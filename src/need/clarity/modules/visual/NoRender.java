@@ -53,7 +53,7 @@ public class NoRender extends ModuleBase {
 
    public static boolean hideExplosionParticlesAt(double x, double y, double z) {
       NoRender noRender = instance;
-      return noRender != null && noRender.shouldHideExplosionParticles() ? true : CrystalView.b(x, y, z);
+      return noRender != null && noRender.shouldHideExplosionParticles() ? true : CrystalView.shouldHideVanillaParticlesAt(x, y, z);
    }
 
    public boolean shouldHideExplosionParticles() {
