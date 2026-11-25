@@ -11,15 +11,25 @@ final class ScanFx$Scan {
    final float[] dist;
    final int n;
 
-   ScanFx$Scan(double var1, double var3, double var5, float var7, float var8, long var9, float[] var11, float[] var12, int var13) {
-      this.x = var1;
-      this.y = var3;
-      this.z = var5;
-      this.range = var7;
-      this.speed = var8;
-      this.t = var9;
-      this.bx = var11;
-      this.dist = var12;
-      this.n = var13;
+   ScanFx$Scan(
+      double originX,
+      double originY,
+      double originZ,
+      float range,
+      float speed,
+      long createdAtNanos,
+      float[] packedBoundsAndFaces,
+      float[] blockDistances,
+      int blockCount
+   ) {
+      this.x = originX;
+      this.y = originY;
+      this.z = originZ;
+      this.range = range;
+      this.speed = speed;
+      this.t = createdAtNanos;
+      this.bx = packedBoundsAndFaces;
+      this.dist = blockDistances;
+      this.n = blockCount;
    }
 }
