@@ -6,13 +6,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.Holder;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 
 public class Fullbright extends ModuleBase {
-   private static final double a = 16.0;
-   private double b = 1.0;
-   private static Field c;
+   private static final double MAX_GAMMA = 16.0;
+   private double previousGamma = 1.0;
+   private static Field gammaValueField;
 
    public Fullbright() {
       super("Fullbright", "Visual");
@@ -20,88 +21,81 @@ public class Fullbright extends ModuleBase {
 
    @Override
    public void onEnable() {
-      Minecraft var3 = Minecraft.getInstance();
-      if (var3.player != null) {
-         if (this.a(var3)) {
-            if (var3.options != null) {
-               this.b = (Double)var3.options.gamma().get();
-               a(var3, 16.0);
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player != null) {
+         if (this.isGammaMode()) {
+            if (minecraft.options != null) {
+               this.previousGamma = (Double)minecraft.options.gamma().get();
+               setGamma(minecraft, MAX_GAMMA);
             }
          } else {
-            b(var3);
+            applyNightVision(minecraft);
          }
       }
    }
 
    @Override
    public void onDisable() {
-      Minecraft var3 = Minecraft.getInstance();
-      if (var3.player != null) {
-         if (var3.options != null) {
-            a(var3, this.b);
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player != null) {
+         if (minecraft.options != null) {
+            setGamma(minecraft, this.previousGamma);
          }
 
-         c(var3);
+         removeNightVision(minecraft);
       }
    }
 
    @Override
    public void onTick() {
-      Minecraft var5 = Minecraft.getInstance();
-      if (var5.player != null) {
-         if (this.a(var5)) {
-            c(var5);
-            if (var5.options != null) {
-               a(var5, 16.0);
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player != null) {
+         if (this.isGammaMode()) {
+            removeNightVision(minecraft);
+            if (minecraft.options != null) {
+               setGamma(minecraft, MAX_GAMMA);
             }
          } else {
-            if (var5.options != null && (Double)var5.options.gamma().get() > 1.0) {
-               a(var5, this.b);
+            if (minecraft.options != null && (Double)minecraft.options.gamma().get() > 1.0) {
+               setGamma(minecraft, this.previousGamma);
             }
 
-            b(var5);
+            applyNightVision(minecraft);
          }
       }
    }
 
-   private boolean a(Minecraft var1) {
-      Object var5 = this.getSetting("Mode", "Gamma");
-      boolean var10;
-      if (var5 != null && !"Gamma".equals(var5.toString())) {
-         var10 = false;
-      } else {
-         var10 = true;
-      }
-
-      return var10;
+   private boolean isGammaMode() {
+      Object mode = this.getSetting("Mode", "Gamma");
+      return mode == null || "Gamma".equals(mode.toString());
    }
 
-   private static void b(Minecraft var0) {
-      if (var0.player != null) {
-         Holder var9 = MobEffects.NIGHT_VISION;
-         MobEffectInstance var10 = var0.player.getEffect(var9);
-         if (var10 == null || var10.getDuration() < 40) {
-            LocalPlayer var10000 = var0.player;
-            MobEffectInstance var23 = new MobEffectInstance(var9, Integer.MAX_VALUE, 0, false, false, false);
-            var10000.addEffect(var23);
+   private static void applyNightVision(Minecraft minecraft) {
+      if (minecraft.player != null) {
+         Holder<MobEffect> nightVision = MobEffects.NIGHT_VISION;
+         MobEffectInstance existingEffect = minecraft.player.getEffect(nightVision);
+         if (existingEffect == null || existingEffect.getDuration() < 40) {
+            LocalPlayer player = minecraft.player;
+            MobEffectInstance effect = new MobEffectInstance(nightVision, Integer.MAX_VALUE, 0, false, false, false);
+            player.addEffect(effect);
          }
       }
    }
 
-   private static void c(Minecraft var0) {
-      if (var0.player != null) {
-         var0.player.removeEffect(MobEffects.NIGHT_VISION);
+   private static void removeNightVision(Minecraft minecraft) {
+      if (minecraft.player != null) {
+         minecraft.player.removeEffect(MobEffects.NIGHT_VISION);
       }
    }
 
-   private static void a(Minecraft var0, double var1) {
-      if (var0.options != null) {
-         if (c == null) {
-            var0.options.gamma().set(Math.min(var1, 1.0));
+   private static void setGamma(Minecraft minecraft, double gamma) {
+      if (minecraft.options != null) {
+         if (gammaValueField == null) {
+            minecraft.options.gamma().set(Math.min(gamma, 1.0));
          } else {
             try {
-               c.set(var0.options.gamma(), var1);
-            } catch (IllegalAccessException var3) {
+               gammaValueField.set(minecraft.options.gamma(), gamma);
+            } catch (IllegalAccessException exception) {
             }
          }
       }
@@ -109,13 +103,13 @@ public class Fullbright extends ModuleBase {
 
    static {
       try {
-         c = OptionInstance.class.getDeclaredField("value");
-         c.setAccessible(true);
-      } catch (NoSuchFieldException var1) {
+         gammaValueField = OptionInstance.class.getDeclaredField("value");
+         gammaValueField.setAccessible(true);
+      } catch (NoSuchFieldException exception) {
          try {
-            c = OptionInstance.class.getDeclaredField("f_231548_");
-            c.setAccessible(true);
-         } catch (NoSuchFieldException var0) {
+            gammaValueField = OptionInstance.class.getDeclaredField("f_231548_");
+            gammaValueField.setAccessible(true);
+         } catch (NoSuchFieldException ignored) {
          }
       }
    }
