@@ -16,20 +16,20 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 public class SilentTotem extends ModuleBase {
-   private SilentTotemState state;
-   private long nextActionTimeMs;
+   private SilentTotemState swapState;
+   private long nextSwapActionAtMillis;
    private static final Random DELAY_RANDOM = new Random();
 
    public SilentTotem() {
       super("Silent Totem", "utility");
-      this.state = SilentTotemState.IDLE;
-      this.nextActionTimeMs = 0L;
+      this.swapState = SilentTotemState.IDLE;
+      this.nextSwapActionAtMillis = 0L;
    }
 
    @Override
    public void onDisable() {
       MoveFix.setForced(false);
-      this.state = SilentTotemState.IDLE;
+      this.swapState = SilentTotemState.IDLE;
    }
 
    @Override
@@ -40,30 +40,30 @@ public class SilentTotem extends ModuleBase {
       }
 
       if (minecraft.screen != null && !(minecraft.screen instanceof InventoryScreen)) {
-         if (this.state != SilentTotemState.IDLE) {
+         if (this.swapState != SilentTotemState.IDLE) {
             this.abortSwap(minecraft);
          }
          return;
       }
 
-      switch (this.state) {
+      switch (this.swapState) {
          case IDLE -> this.beginTotemSwap(minecraft);
          case WAITING_TO_SWAP -> this.completeTotemSwap(minecraft);
          case WAITING_TO_CLOSE -> this.closeInventoryWhenReady(minecraft);
       }
 
-      MoveFix.setForced(this.getSetting("Bypass", true) && this.state != SilentTotemState.IDLE);
+      MoveFix.setForced(this.getSetting("Bypass", true) && this.swapState != SilentTotemState.IDLE);
    }
 
    private void beginTotemSwap(Minecraft minecraft) {
       if (!this.hasOffhandTotem(minecraft) && this.findTotemSlot(minecraft) != -1) {
-         this.nextActionTimeMs = currentTimeMillis() + this.randomDelayBetweenSettings("Open Delay_lo", "Open Delay_hi");
-         this.state = SilentTotemState.WAITING_TO_SWAP;
+         this.nextSwapActionAtMillis = currentTimeMillis() + this.randomDelayBetweenSettings("Open Delay_lo", "Open Delay_hi");
+         this.swapState = SilentTotemState.WAITING_TO_SWAP;
       }
    }
 
    private void completeTotemSwap(Minecraft minecraft) {
-      if (currentTimeMillis() >= this.nextActionTimeMs) {
+      if (currentTimeMillis() >= this.nextSwapActionAtMillis) {
          if (this.hasOffhandTotem(minecraft)) {
             this.abortSwap(minecraft);
             return;
@@ -71,27 +71,27 @@ public class SilentTotem extends ModuleBase {
 
          int inventorySlot = this.findTotemSlot(minecraft);
          if (inventorySlot == -1) {
-            this.state = SilentTotemState.IDLE;
+            this.swapState = SilentTotemState.IDLE;
             return;
          }
 
          int containerSlot = inventorySlot < 9 ? inventorySlot + 36 : inventorySlot;
          this.swapOffhandWithInventorySlot(minecraft, containerSlot, inventorySlot);
-         this.nextActionTimeMs = currentTimeMillis() + this.randomDelayBetweenSettings("Close Delay_lo", "Close Delay_hi");
-         this.state = SilentTotemState.WAITING_TO_CLOSE;
+         this.nextSwapActionAtMillis = currentTimeMillis() + this.randomDelayBetweenSettings("Close Delay_lo", "Close Delay_hi");
+         this.swapState = SilentTotemState.WAITING_TO_CLOSE;
       }
    }
 
    private void closeInventoryWhenReady(Minecraft minecraft) {
-      if (currentTimeMillis() >= this.nextActionTimeMs) {
+      if (currentTimeMillis() >= this.nextSwapActionAtMillis) {
          this.closeInventory(minecraft);
-         this.state = SilentTotemState.IDLE;
+         this.swapState = SilentTotemState.IDLE;
       }
    }
 
    private void swapOffhandWithInventorySlot(Minecraft minecraft, int containerSlot, int inventorySlot) {
       int containerId = minecraft.player.inventoryMenu.containerId;
-      int stateId = minecraft.player.inventoryMenu.getStateId();
+      int containerStateId = minecraft.player.inventoryMenu.getStateId();
       HashGenerator hashGenerator = minecraft.player.connection.decoratedHashOpsGenenerator();
       Inventory inventory = minecraft.player.getInventory();
       ItemStack inventoryStack = inventory.getItem(inventorySlot);
@@ -104,7 +104,7 @@ public class SilentTotem extends ModuleBase {
 
       ServerboundContainerClickPacket clickPacket = new ServerboundContainerClickPacket(
          containerId,
-         stateId,
+         containerStateId,
          (short)containerSlot,
          (byte)40,
          ClickType.SWAP,
@@ -123,12 +123,12 @@ public class SilentTotem extends ModuleBase {
    }
 
    private void abortSwap(Minecraft minecraft) {
-      if (this.state != SilentTotemState.IDLE) {
+      if (this.swapState != SilentTotemState.IDLE) {
          this.closeInventory(minecraft);
       }
 
       MoveFix.setForced(false);
-      this.state = SilentTotemState.IDLE;
+      this.swapState = SilentTotemState.IDLE;
    }
 
    private boolean hasOffhandTotem(Minecraft minecraft) {
