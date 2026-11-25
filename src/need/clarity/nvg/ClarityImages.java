@@ -15,25 +15,25 @@ public final class ClarityImages {
    private ClarityImages() {
    }
 
-   public static int get(long var0, String var2) {
-      Integer var7 = CACHE.get(var2);
-      if (var7 != null) {
-         return var7;
+   public static int get(long nanoVgContext, String imageName) {
+      Integer cachedImageId = CACHE.get(imageName);
+      if (cachedImageId != null) {
+         return cachedImageId;
       } else {
-         int var8 = 0;
+         int imageId = 0;
 
-         try (InputStream var9 = ClarityImages.class.getResourceAsStream("/assets/clarity/textures/fx/" + var2 + ".png")) {
-            if (var9 != null) {
-               byte[] var10 = var9.readAllBytes();
-               ByteBuffer var11 = BufferUtils.createByteBuffer(var10.length);
-               var11.put(var10).flip();
-               var8 = NanoVG.nvgCreateImageMem(var0, 1, var11);
+         try (InputStream imageStream = ClarityImages.class.getResourceAsStream("/assets/clarity/textures/fx/" + imageName + ".png")) {
+            if (imageStream != null) {
+               byte[] imageBytes = imageStream.readAllBytes();
+               ByteBuffer imageBuffer = BufferUtils.createByteBuffer(imageBytes.length);
+               imageBuffer.put(imageBytes).flip();
+               imageId = NanoVG.nvgCreateImageMem(nanoVgContext, 1, imageBuffer);
             }
-         } catch (Throwable var56) {
+         } catch (Throwable imageLoadFailure) {
          }
 
-         CACHE.put(var2, var8);
-         return var8;
+         CACHE.put(imageName, imageId);
+         return imageId;
       }
    }
 
@@ -41,48 +41,48 @@ public final class ClarityImages {
       CACHE.clear();
    }
 
-   public static void draw(long var0, int var2, float var3, float var4, float var5, float var6, int var7) {
-      if (var2 > 0) {
-         float var18 = (var7 >>> 24 & 0xFF) / 255.0F;
-         float var19 = (var7 >>> 16 & 0xFF) / 255.0F;
-         float var20 = (var7 >>> 8 & 0xFF) / 255.0F;
-         float var21 = (var7 & 0xFF) / 255.0F;
-         float var22 = var5 * 0.5F;
-         MemoryStack var23 = MemoryStack.stackPush();
+   public static void draw(long nanoVgContext, int imageId, float x, float y, float size, float rotation, int argbColor) {
+      if (imageId > 0) {
+         float alpha = (argbColor >>> 24 & 0xFF) / 255.0F;
+         float red = (argbColor >>> 16 & 0xFF) / 255.0F;
+         float green = (argbColor >>> 8 & 0xFF) / 255.0F;
+         float blue = (argbColor & 0xFF) / 255.0F;
+         float halfSize = size * 0.5F;
+         MemoryStack memoryStack = MemoryStack.stackPush();
 
          try {
-            NVGPaint var24 = NVGPaint.malloc(var23);
-            NanoVG.nvgSave(var0);
-            NanoVG.nvgTranslate(var0, var3, var4);
-            NanoVG.nvgRotate(var0, var6);
-            NanoVG.nvgImagePattern(var0, var22, var22, var5, var5, 0.0F, var2, 1.0F, var24);
-            var24.innerColor().r(var19).g(var20).b(var21).a(var18);
-            var24.outerColor().r(var19).g(var20).b(var21).a(var18);
-            NanoVG.nvgBeginPath(var0);
-            NanoVG.nvgRect(var0, var22, var22, var5, var5);
-            NanoVG.nvgFillPaint(var0, var24);
-            NanoVG.nvgFill(var0);
-            NanoVG.nvgRestore(var0);
-         } catch (Throwable var119) {
-            if (var23 != null) {
+            NVGPaint imagePaint = NVGPaint.malloc(memoryStack);
+            NanoVG.nvgSave(nanoVgContext);
+            NanoVG.nvgTranslate(nanoVgContext, x, y);
+            NanoVG.nvgRotate(nanoVgContext, rotation);
+            NanoVG.nvgImagePattern(nanoVgContext, halfSize, halfSize, size, size, 0.0F, imageId, 1.0F, imagePaint);
+            imagePaint.innerColor().r(red).g(green).b(blue).a(alpha);
+            imagePaint.outerColor().r(red).g(green).b(blue).a(alpha);
+            NanoVG.nvgBeginPath(nanoVgContext);
+            NanoVG.nvgRect(nanoVgContext, halfSize, halfSize, size, size);
+            NanoVG.nvgFillPaint(nanoVgContext, imagePaint);
+            NanoVG.nvgFill(nanoVgContext);
+            NanoVG.nvgRestore(nanoVgContext);
+         } catch (Throwable drawFailure) {
+            if (memoryStack != null) {
                try {
-                  var23.close();
-               } catch (Throwable var118) {
-                  var119.addSuppressed(var118);
+                  memoryStack.close();
+               } catch (Throwable stackCloseFailure) {
+                  drawFailure.addSuppressed(stackCloseFailure);
                }
             }
 
-            throw var119;
+            throw drawFailure;
          }
 
-         if (var23 != null) {
-            var23.close();
+         if (memoryStack != null) {
+            memoryStack.close();
          }
       }
    }
 
    static {
-      HashMap var0 = new HashMap();
-      CACHE = var0;
+      HashMap imageCache = new HashMap();
+      CACHE = imageCache;
    }
 }
