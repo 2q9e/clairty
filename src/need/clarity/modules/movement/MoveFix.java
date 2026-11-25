@@ -35,17 +35,8 @@ public class MoveFix extends ModuleBase {
       } else if (!Rotation.hasSilentRotation()) {
          return false;
       } else {
-         String var10000 = instance.getSetting("Mode", "Silent");
-         String var11 = "None";
-         String var15 = var10000;
-         boolean var14;
-         if (!var11.equals(var15)) {
-            var14 = true;
-         } else {
-            var14 = false;
-         }
-
-         return var14;
+         String configuredMode = instance.getSetting("Mode", "Silent");
+         return !"None".equals(configuredMode);
       }
    }
 
@@ -57,61 +48,63 @@ public class MoveFix extends ModuleBase {
       }
    }
 
-   private void onMovement(MovementEvent var1) {
+   private void onMovement(MovementEvent movementEvent) {
       if (isSilentModeActive()) {
          if (LocalPlayerRotationState.silentActive) {
-            var1.syncFloatsFromBooleans();
-            float var5 = var1.forwardAmount;
-            float var6 = var1.sidewaysAmount;
-            if (var5 != 0.0F || var6 != 0.0F) {
-               float var8 = LocalPlayerRotationState.tickServerYaw;
-               float var9 = (float)Math.toDegrees(directionRadians(LocalPlayerRotationState.realYaw, var5, var6));
-               float var10 = 0.0F;
-               float var11 = 0.0F;
-               float var12 = Float.MAX_VALUE;
+            movementEvent.syncFloatsFromBooleans();
+            float forwardInput = movementEvent.forwardAmount;
+            float sidewaysInput = movementEvent.sidewaysAmount;
+            if (forwardInput != 0.0F || sidewaysInput != 0.0F) {
+               float silentServerYaw = LocalPlayerRotationState.tickServerYaw;
+               float realMovementDirection = (float)Math.toDegrees(directionRadians(LocalPlayerRotationState.realYaw, forwardInput, sidewaysInput));
+               float correctedForwardInput = 0.0F;
+               float correctedSidewaysInput = 0.0F;
+               float smallestYawDifference = Float.MAX_VALUE;
 
-               for (float var13 = -1.0F; var13 <= 1.0F; var13++) {
-                  for (float var14 = -1.0F; var14 <= 1.0F; var14++) {
-                     if (var13 != 0.0F || var14 != 0.0F) {
-                     float var79 = (float)Math.toDegrees(directionRadians(var8, var13, var14));
-                        float var16 = Math.abs(Mth.wrapDegrees(var9 - var79));
-                        if (!(var16 >= var12)) {
-                           var12 = var16;
-                           var10 = var13;
-                           var11 = var14;
+               for (float candidateForwardInput = -1.0F; candidateForwardInput <= 1.0F; candidateForwardInput++) {
+                  for (float candidateSidewaysInput = -1.0F; candidateSidewaysInput <= 1.0F; candidateSidewaysInput++) {
+                     if (candidateForwardInput != 0.0F || candidateSidewaysInput != 0.0F) {
+                        float candidateDirection = (float)Math.toDegrees(
+                           directionRadians(silentServerYaw, candidateForwardInput, candidateSidewaysInput)
+                        );
+                        float yawDifference = Math.abs(Mth.wrapDegrees(realMovementDirection - candidateDirection));
+                        if (!(yawDifference >= smallestYawDifference)) {
+                           smallestYawDifference = yawDifference;
+                           correctedForwardInput = candidateForwardInput;
+                           correctedSidewaysInput = candidateSidewaysInput;
                         }
                      }
                   }
                }
 
-               var1.forwardAmount = var10;
-               var1.sidewaysAmount = var11;
-               var1.syncBooleansFromFloats();
+               movementEvent.forwardAmount = correctedForwardInput;
+               movementEvent.sidewaysAmount = correctedSidewaysInput;
+               movementEvent.syncBooleansFromFloats();
             }
          }
       }
    }
 
-   private static double directionRadians(float var0, float var1, float var2) {
-      if (var1 < 0.0F) {
-         var0 += 180.0F;
+   private static double directionRadians(float yaw, float forwardInput, float sidewaysInput) {
+      if (forwardInput < 0.0F) {
+         yaw += 180.0F;
       }
 
-      float var6 = 1.0F;
-      if (var1 < 0.0F) {
-         var6 = -0.5F;
-      } else if (var1 > 0.0F) {
-         var6 = 0.5F;
+      float sidewaysYawScale = 1.0F;
+      if (forwardInput < 0.0F) {
+         sidewaysYawScale = -0.5F;
+      } else if (forwardInput > 0.0F) {
+         sidewaysYawScale = 0.5F;
       }
 
-      if (var2 > 0.0F) {
-         var0 -= 90.0F * var6;
+      if (sidewaysInput > 0.0F) {
+         yaw -= 90.0F * sidewaysYawScale;
       }
 
-      if (var2 < 0.0F) {
-         var0 += 90.0F * var6;
+      if (sidewaysInput < 0.0F) {
+         yaw += 90.0F * sidewaysYawScale;
       }
 
-      return Math.toRadians(var0);
+      return Math.toRadians(yaw);
    }
 }
