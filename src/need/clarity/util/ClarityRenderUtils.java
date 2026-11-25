@@ -10,7 +10,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.PoseStack.Pose;
 import com.mojang.blaze3d.vertex.VertexFormat.Mode;
-import java.util.Iterator;
 import java.util.List;
 import need.clarity.api.Modules;
 import need.clarity.api.RenderApi;
@@ -61,10 +60,10 @@ public final class ClarityRenderUtils {
    public static final RenderType TRACER_LINES;
    private static final double TRACER_MIN_DIST = 2.0;
 
-   private static RenderType makeWingType(String var0, RenderPipeline var1) {
+   private static RenderType makeWingType(String name, RenderPipeline pipeline) {
       return RenderType.create(
-         "clarity:" + var0,
-         RenderSetup.builder(var1)
+         "clarity:" + name,
+         RenderSetup.builder(pipeline)
             .setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
             .setOutputTarget(OutputTarget.ITEM_ENTITY_TARGET)
             .sortOnUpload()
@@ -75,16 +74,13 @@ public final class ClarityRenderUtils {
    static RenderPipeline wingChamsPipe() {
       if (wingsChamsPipe == null) {
          DepthTestFunction depthTest = RenderApi.chamsThroughWallsDepthFunction();
-         Snippet[] var7 = new Snippet[1];
-         Snippet var2 = RenderPipelines.DEBUG_FILLED_SNIPPET;
-         var7[0] = var2;
-         Builder var4 = RenderPipeline.builder(var7)
+         Snippet[] snippets = {RenderPipelines.DEBUG_FILLED_SNIPPET};
+         Builder pipelineBuilder = RenderPipeline.builder(snippets)
             .withLocation(Identifier.parse("clarity:pipeline/wings_chams"))
             .withDepthTestFunction(depthTest)
             .withDepthWrite(false)
             .withCull(false);
-
-         wingsChamsPipe = RenderPipelines.register(var4.build());
+         wingsChamsPipe = RenderPipelines.register(pipelineBuilder.build());
       }
 
       return wingsChamsPipe;
@@ -98,650 +94,563 @@ public final class ClarityRenderUtils {
       return wingsChams;
    }
 
-   private static RenderType makeOrderedType(String var0, RenderPipeline var1) {
+   private static RenderType makeOrderedType(String name, RenderPipeline pipeline) {
       return RenderType.create(
-         "clarity:" + var0,
-         RenderSetup.builder(var1)
+         "clarity:" + name,
+         RenderSetup.builder(pipeline)
             .setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
             .setOutputTarget(OutputTarget.ITEM_ENTITY_TARGET)
             .createRenderSetup()
       );
    }
 
-   static RenderType orderedType(int var0) {
-      if (var0 == 1) {
+   static RenderType orderedType(int visibilityMode) {
+      if (visibilityMode == WING_THROUGH_WALLS) {
          return ORDERED_WALLS;
-      } else if (var0 == 2) {
+      }
+
+      if (visibilityMode == WING_CHAMS_LAYERED) {
          if (orderedChams == null) {
             orderedChams = makeOrderedType("ordered_chams", wingChamsPipe());
          }
 
          return orderedChams;
-      } else {
-         return ORDERED_OCCLUDED;
-      }
-   }
-
-   public static void drawWingQuad(PoseStack var0, Vec3 var1, Vec3 var2, Vec3 var3, Vec3 var4, int var5, int var6) {
-      Vec3 var14 = getCameraPos().reverse();
-      BufferSource var15 = getVCP();
-      RenderType var26;
-      if (var6 == 2) {
-         var26 = wingChamsType();
-      } else if (var6 == 1) {
-         var26 = WINGS_WALLS;
-      } else {
-         var26 = WINGS_OCCLUDED;
       }
 
-      VertexConsumer var29 = var15.getBuffer(var26);
-      Vec3 var31 = var1.add(var14);
-      Vec3 var33 = var2.add(var14);
-      Vec3 var35 = var3.add(var14);
-      Vec3 var37 = var4.add(var14);
-      int var39 = anim(var5);
-      drawQuad(var0, var29, var31, var33, var35, var37, var39);
-      var15.endBatch(var26);
+      return ORDERED_OCCLUDED;
    }
 
-   public static ClarityRenderUtils$OrderedBatch beginOrdered(PoseStack var0, int var1) {
-      return new ClarityRenderUtils$OrderedBatch(var0, var1);
+   public static void drawWingQuad(PoseStack poseStack, Vec3 first, Vec3 second, Vec3 third, Vec3 fourth, int argb, int renderMode) {
+      Vec3 cameraOffset = getCameraPos().reverse();
+      BufferSource buffers = getVCP();
+      RenderType renderType;
+      if (renderMode == WING_CHAMS_LAYERED) {
+         renderType = wingChamsType();
+      } else if (renderMode == WING_THROUGH_WALLS) {
+         renderType = WINGS_WALLS;
+      } else {
+         renderType = WINGS_OCCLUDED;
+      }
+
+      VertexConsumer vertices = buffers.getBuffer(renderType);
+      Vec3 offsetFirst = first.add(cameraOffset);
+      Vec3 offsetSecond = second.add(cameraOffset);
+      Vec3 offsetThird = third.add(cameraOffset);
+      Vec3 offsetFourth = fourth.add(cameraOffset);
+      int animatedArgb = anim(argb);
+      drawQuad(poseStack, vertices, offsetFirst, offsetSecond, offsetThird, offsetFourth, animatedArgb);
+      buffers.endBatch(renderType);
    }
 
-   public static ClarityRenderUtils$CosmeticBatch beginCosmetics(PoseStack var0, int var1) {
-      return new ClarityRenderUtils$CosmeticBatch(var0, var1);
+   public static ClarityRenderUtils$OrderedBatch beginOrdered(PoseStack poseStack, int renderMode) {
+      return new ClarityRenderUtils$OrderedBatch(poseStack, renderMode);
    }
 
-   public static ClarityRenderUtils$CosmeticBatch beginWings(PoseStack var0, int var1) {
-      return beginCosmetics(var0, var1);
+   public static ClarityRenderUtils$CosmeticBatch beginCosmetics(PoseStack poseStack, int renderMode) {
+      return new ClarityRenderUtils$CosmeticBatch(poseStack, renderMode);
    }
 
-   public static void drawEspMaskUV(PoseStack var0, List<ClarityRenderUtils$ESPEntry> var1) {
-      if (!var1.isEmpty()) {
-         Vec3 var8 = getCameraPos().reverse();
-         BufferSource var9 = getVCP();
-         VertexConsumer var10 = var9.getBuffer(CHAMS_UV);
-         Iterator var11 = var1.iterator();
+   public static ClarityRenderUtils$CosmeticBatch beginWings(PoseStack poseStack, int renderMode) {
+      return beginCosmetics(poseStack, renderMode);
+   }
 
-         while (var11.hasNext()) {
-            AABB var31 = ((ClarityRenderUtils$ESPEntry)var11.next()).box().move(var8.x, var8.y, var8.z);
-            drawUVBox(var0, var10, var31);
+   public static void drawEspMaskUV(PoseStack poseStack, List<ClarityRenderUtils$ESPEntry> entries) {
+      if (!entries.isEmpty()) {
+         Vec3 cameraOffset = getCameraPos().reverse();
+         BufferSource buffers = getVCP();
+         VertexConsumer vertices = buffers.getBuffer(CHAMS_UV);
+         for (ClarityRenderUtils$ESPEntry entry : entries) {
+            AABB cameraRelativeBox = entry.box().move(cameraOffset.x, cameraOffset.y, cameraOffset.z);
+            drawUVBox(poseStack, vertices, cameraRelativeBox);
          }
 
-         var9.endBatch(CHAMS_UV);
+         buffers.endBatch(CHAMS_UV);
       }
    }
 
-   private static void drawUVBox(PoseStack var0, VertexConsumer var1, AABB var2) {
-      Pose var17 = var0.last();
-      float var18 = (float)var2.minX;
-      float var19 = (float)var2.minY;
-      float var20 = (float)var2.minZ;
-      float var21 = (float)var2.maxX;
-      float var22 = (float)var2.maxY;
-      float var23 = (float)var2.maxZ;
-      uvQuad(var1, var17, var18, var19, var20, var21, var19, var20, var21, var19, var23, var18, var19, var23);
-      uvQuad(var1, var17, var18, var22, var20, var18, var22, var23, var21, var22, var23, var21, var22, var20);
-      uvQuad(var1, var17, var18, var19, var20, var18, var22, var20, var21, var22, var20, var21, var19, var20);
-      uvQuad(var1, var17, var18, var19, var23, var21, var19, var23, var21, var22, var23, var18, var22, var23);
-      uvQuad(var1, var17, var18, var19, var20, var18, var19, var23, var18, var22, var23, var18, var22, var20);
-      uvQuad(var1, var17, var21, var19, var20, var21, var22, var20, var21, var22, var23, var21, var19, var23);
+   private static void drawUVBox(PoseStack poseStack, VertexConsumer vertices, AABB box) {
+      Pose pose = poseStack.last();
+      float minX = (float)box.minX;
+      float minY = (float)box.minY;
+      float minZ = (float)box.minZ;
+      float maxX = (float)box.maxX;
+      float maxY = (float)box.maxY;
+      float maxZ = (float)box.maxZ;
+      uvQuad(vertices, pose, minX, minY, minZ, maxX, minY, minZ, maxX, minY, maxZ, minX, minY, maxZ);
+      uvQuad(vertices, pose, minX, maxY, minZ, minX, maxY, maxZ, maxX, maxY, maxZ, maxX, maxY, minZ);
+      uvQuad(vertices, pose, minX, minY, minZ, minX, maxY, minZ, maxX, maxY, minZ, maxX, minY, minZ);
+      uvQuad(vertices, pose, minX, minY, maxZ, maxX, minY, maxZ, maxX, maxY, maxZ, minX, maxY, maxZ);
+      uvQuad(vertices, pose, minX, minY, minZ, minX, minY, maxZ, minX, maxY, maxZ, minX, maxY, minZ);
+      uvQuad(vertices, pose, maxX, minY, minZ, maxX, maxY, minZ, maxX, maxY, maxZ, maxX, minY, maxZ);
    }
 
    private static void uvQuad(
-      VertexConsumer var0,
-      Pose var1,
-      float var2,
-      float var3,
-      float var4,
-      float var5,
-      float var6,
-      float var7,
-      float var8,
-      float var9,
-      float var10,
-      float var11,
-      float var12,
-      float var13
+      VertexConsumer vertices,
+      Pose pose,
+      float firstX,
+      float firstY,
+      float firstZ,
+      float secondX,
+      float secondY,
+      float secondZ,
+      float thirdX,
+      float thirdY,
+      float thirdZ,
+      float fourthX,
+      float fourthY,
+      float fourthZ
    ) {
-      var0.addVertex(var1, var2, var3, var4).setColor(uv(0, 0));
-      var0.addVertex(var1, var5, var6, var7).setColor(uv(1, 0));
-      var0.addVertex(var1, var8, var9, var10).setColor(uv(1, 1));
-      var0.addVertex(var1, var11, var12, var13).setColor(uv(0, 1));
+      vertices.addVertex(pose, firstX, firstY, firstZ).setColor(uv(0, 0));
+      vertices.addVertex(pose, secondX, secondY, secondZ).setColor(uv(1, 0));
+      vertices.addVertex(pose, thirdX, thirdY, thirdZ).setColor(uv(1, 1));
+      vertices.addVertex(pose, fourthX, fourthY, fourthZ).setColor(uv(0, 1));
    }
 
-   private static int uv(int var0, int var1) {
-      int var8 = (var0 & 0xFF) << 16;
-      return 0xFF000000 | var8 | (var1 & 0xFF) << 8;
+   private static int uv(int u, int v) {
+      int red = (u & 0xFF) << 16;
+      return 0xFF000000 | red | (v & 0xFF) << 8;
    }
 
-   public static ClarityRenderUtils$TexBatch beginTextured(PoseStack var0, Identifier var1) {
-      return beginTextured(var0, var1, false);
+   public static ClarityRenderUtils$TexBatch beginTextured(PoseStack poseStack, Identifier texture) {
+      return beginTextured(poseStack, texture, false);
    }
 
-   public static ClarityRenderUtils$TexBatch beginTextured(PoseStack var0, Identifier var1, boolean var2) {
-      RenderType var8 = RenderTypes.itemEntityTranslucentCull(var1);
-      if (var2) {
-         var8 = RenderApi.throughWallsConvert(var8);
+   public static ClarityRenderUtils$TexBatch beginTextured(PoseStack poseStack, Identifier texture, boolean throughWalls) {
+      RenderType renderType = RenderTypes.itemEntityTranslucentCull(texture);
+      if (throughWalls) {
+         renderType = RenderApi.throughWallsConvert(renderType);
       }
 
-      BufferSource var4 = getVCP();
-      Vec3 var7 = getCameraPos();
-      return new ClarityRenderUtils$TexBatch(var4, var8, var0, var7);
+      BufferSource buffers = getVCP();
+      Vec3 cameraPosition = getCameraPos();
+      return new ClarityRenderUtils$TexBatch(buffers, renderType, poseStack, cameraPosition);
    }
 
    private ClarityRenderUtils() {
    }
 
-   static int anim(int var0) {
-      float var4 = Modules.renderAnimationsFactor();
-      if (var4 >= 0.999F) {
-         return var0;
-      } else {
-         int var5 = Math.round((var0 >>> 24 & 0xFF) * var4);
-         if (var5 < 0) {
-            var5 = 0;
-         } else if (var5 > 255) {
-            var5 = 255;
-         }
-
-         return var5 << 24 | var0 & 16777215;
+   static int anim(int argb) {
+      float animationFactor = Modules.renderAnimationsFactor();
+      if (animationFactor >= 0.999F) {
+         return argb;
       }
+
+      int alpha = Math.round((argb >>> 24 & 0xFF) * animationFactor);
+      if (alpha < 0) {
+         alpha = 0;
+      } else if (alpha > 255) {
+         alpha = 255;
+      }
+
+      return alpha << 24 | argb & 16777215;
    }
 
    public static Vec3 getCameraPos() {
-      Camera var1 = Minecraft.getInstance().gameRenderer.getMainCamera();
-      Vec3 var6;
-      if (var1 == null) {
-         var6 = Vec3.ZERO;
-      } else {
-         var6 = var1.position();
-      }
-
-      return var6;
+      Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+      return camera == null ? Vec3.ZERO : camera.position();
    }
 
    static BufferSource getVCP() {
       return Minecraft.getInstance().renderBuffers().bufferSource();
    }
 
-   public static void drawBoxes(PoseStack var0, List<AABB> var1, int var2, int var3, boolean var4, boolean var5) {
-      if (!var1.isEmpty()) {
-         Vec3 var12 = getCameraPos().reverse();
-         BufferSource var13 = getVCP();
-         if (var4) {
-            VertexConsumer var14 = var13.getBuffer(ESP_QUADS);
-
-            for (AABB var72 : var1) {
-               drawFilledBox(var0, var14, var72.move(var12.x, var12.y, var12.z), var2);
+   public static void drawBoxes(PoseStack poseStack, List<AABB> boxes, int fillArgb, int outlineArgb, boolean drawFill, boolean drawOutline) {
+      if (!boxes.isEmpty()) {
+         Vec3 cameraOffset = getCameraPos().reverse();
+         BufferSource buffers = getVCP();
+         if (drawFill) {
+            VertexConsumer fillVertices = buffers.getBuffer(ESP_QUADS);
+            for (AABB box : boxes) {
+               drawFilledBox(poseStack, fillVertices, box.move(cameraOffset.x, cameraOffset.y, cameraOffset.z), fillArgb);
             }
 
-            var13.endBatch(ESP_QUADS);
+            buffers.endBatch(ESP_QUADS);
          }
 
-         if (var5) {
-            VertexConsumer var70 = var13.getBuffer(ESP_OUTLINE);
-            Iterator var71 = var1.iterator();
-
-            while (var71.hasNext()) {
-               AABB var50 = ((AABB)var71.next()).move(var12.x, var12.y, var12.z);
-               drawOutlineBox(var0, var70, var50, var3);
+         if (drawOutline) {
+            VertexConsumer outlineVertices = buffers.getBuffer(ESP_OUTLINE);
+            for (AABB box : boxes) {
+               AABB cameraRelativeBox = box.move(cameraOffset.x, cameraOffset.y, cameraOffset.z);
+               drawOutlineBox(poseStack, outlineVertices, cameraRelativeBox, outlineArgb);
             }
 
-            var13.endBatch(ESP_OUTLINE);
+            buffers.endBatch(ESP_OUTLINE);
          }
       }
    }
 
-   public static void drawBoxes(PoseStack var0, List<AABB> var1, int var2, int var3) {
-      drawBoxes(var0, var1, var2, var3, true, true);
+   public static void drawBoxes(PoseStack poseStack, List<AABB> boxes, int fillArgb, int outlineArgb) {
+      drawBoxes(poseStack, boxes, fillArgb, outlineArgb, true, true);
    }
 
-   public static void drawEspMask(PoseStack var0, List<ClarityRenderUtils$ESPEntry> var1, boolean var2) {
-      if (!var1.isEmpty()) {
-         Vec3 var8 = getCameraPos().reverse();
-         BufferSource var9 = getVCP();
-         RenderType var34;
-         if (var2) {
-            var34 = ESP_QUADS;
-         } else {
-            var34 = ESP_QUADS_OCCLUDED;
+   public static void drawEspMask(PoseStack poseStack, List<ClarityRenderUtils$ESPEntry> entries, boolean throughWalls) {
+      if (!entries.isEmpty()) {
+         Vec3 cameraOffset = getCameraPos().reverse();
+         BufferSource buffers = getVCP();
+         RenderType renderType = throughWalls ? ESP_QUADS : ESP_QUADS_OCCLUDED;
+         VertexConsumer vertices = buffers.getBuffer(renderType);
+         for (ClarityRenderUtils$ESPEntry entry : entries) {
+            AABB cameraRelativeBox = entry.box().move(cameraOffset.x, cameraOffset.y, cameraOffset.z);
+            drawFilledBox(poseStack, vertices, cameraRelativeBox, entry.argb());
          }
 
-         VertexConsumer var11 = var9.getBuffer(var34);
-
-         for (ClarityRenderUtils$ESPEntry var13 : var1) {
-            AABB var5 = var13.box().move(var8.x, var8.y, var8.z);
-            int var43 = var13.argb();
-            drawFilledBox(var0, var11, var5, var43);
-         }
-
-         var9.endBatch(var34);
+         buffers.endBatch(renderType);
       }
    }
 
    public static void drawEspBoxes(
-      PoseStack var0, List<ClarityRenderUtils$ESPEntry> var1, boolean var2, int var3, boolean var4, boolean var5, boolean var6, float var7
+      PoseStack poseStack,
+      List<ClarityRenderUtils$ESPEntry> entries,
+      boolean drawFill,
+      int fillArgb,
+      boolean drawOutline,
+      boolean throughWalls,
+      boolean cornerStyle,
+      float lineWidth
    ) {
-      if (!var1.isEmpty()) {
-         Vec3 var14 = getCameraPos().reverse();
-         BufferSource var15 = getVCP();
-         if (var2) {
-            RenderType var66;
-            if (var5) {
-               var66 = ESP_QUADS;
-            } else {
-               var66 = ESP_QUADS_OCCLUDED;
+      if (!entries.isEmpty()) {
+         Vec3 cameraOffset = getCameraPos().reverse();
+         BufferSource buffers = getVCP();
+         if (drawFill) {
+            RenderType fillType = throughWalls ? ESP_QUADS : ESP_QUADS_OCCLUDED;
+            VertexConsumer fillVertices = buffers.getBuffer(fillType);
+            int animatedFillArgb = anim(fillArgb);
+            for (ClarityRenderUtils$ESPEntry entry : entries) {
+               AABB cameraRelativeBox = entry.box().move(cameraOffset.x, cameraOffset.y, cameraOffset.z);
+               drawFilledBox(poseStack, fillVertices, cameraRelativeBox, animatedFillArgb);
             }
 
-            VertexConsumer var17 = var15.getBuffer(var66);
-            int var18 = anim(var3);
-            Iterator var19 = var1.iterator();
-
-            while (var19.hasNext()) {
-               AABB var10 = ((ClarityRenderUtils$ESPEntry)var19.next()).box().move(var14.x, var14.y, var14.z);
-               drawFilledBox(var0, var17, var10, var18);
-            }
-
-            var15.endBatch(var66);
+            buffers.endBatch(fillType);
          }
 
-         if (var4) {
-            RenderType var65;
-            if (var5) {
-               var65 = ESP_OUTLINE;
-            } else {
-               var65 = ESP_OUTLINE_OCCLUDED;
-            }
-
-            VertexConsumer var96 = var15.getBuffer(var65);
-
-            for (ClarityRenderUtils$ESPEntry var98 : var1) {
-               AABB var99 = var98.box().move(var14.x, var14.y, var14.z);
-               int var100 = anim(var98.argb());
-               if (var6) {
-                  drawCornerBox(var0, var96, var99, var100, var7);
+         if (drawOutline) {
+            RenderType outlineType = throughWalls ? ESP_OUTLINE : ESP_OUTLINE_OCCLUDED;
+            VertexConsumer outlineVertices = buffers.getBuffer(outlineType);
+            for (ClarityRenderUtils$ESPEntry entry : entries) {
+               AABB cameraRelativeBox = entry.box().move(cameraOffset.x, cameraOffset.y, cameraOffset.z);
+               int animatedArgb = anim(entry.argb());
+               if (cornerStyle) {
+                  drawCornerBox(poseStack, outlineVertices, cameraRelativeBox, animatedArgb, lineWidth);
                } else {
-                  drawOutlineBox(var0, var96, var99, var100, var7);
+                  drawOutlineBox(poseStack, outlineVertices, cameraRelativeBox, animatedArgb, lineWidth);
                }
             }
 
-            var15.endBatch(var65);
+            buffers.endBatch(outlineType);
          }
       }
    }
 
-   public static void drawFilledQuad(PoseStack var0, Vec3 var1, Vec3 var2, Vec3 var3, Vec3 var4, int var5, boolean var6) {
-      Vec3 var14 = getCameraPos().reverse();
-      BufferSource var15 = getVCP();
-      RenderType var25;
-      if (var6) {
-         var25 = ESP_QUADS;
-      } else {
-         var25 = ESP_QUADS_OCCLUDED;
-      }
-
-      VertexConsumer var26 = var15.getBuffer(var25);
-      Vec3 var28 = var1.add(var14);
-      Vec3 var30 = var2.add(var14);
-      Vec3 var32 = var3.add(var14);
-      Vec3 var34 = var4.add(var14);
-      int var36 = anim(var5);
-      drawQuad(var0, var26, var28, var30, var32, var34, var36);
-      var15.endBatch(var25);
+   public static void drawFilledQuad(PoseStack poseStack, Vec3 first, Vec3 second, Vec3 third, Vec3 fourth, int argb, boolean throughWalls) {
+      Vec3 cameraOffset = getCameraPos().reverse();
+      BufferSource buffers = getVCP();
+      RenderType renderType = throughWalls ? ESP_QUADS : ESP_QUADS_OCCLUDED;
+      VertexConsumer vertices = buffers.getBuffer(renderType);
+      Vec3 offsetFirst = first.add(cameraOffset);
+      Vec3 offsetSecond = second.add(cameraOffset);
+      Vec3 offsetThird = third.add(cameraOffset);
+      Vec3 offsetFourth = fourth.add(cameraOffset);
+      int animatedArgb = anim(argb);
+      drawQuad(poseStack, vertices, offsetFirst, offsetSecond, offsetThird, offsetFourth, animatedArgb);
+      buffers.endBatch(renderType);
    }
 
-   private static void drawQuad(PoseStack var0, VertexConsumer var1, Vec3 var2, Vec3 var3, Vec3 var4, Vec3 var5, int var6) {
-      Pose var12 = var0.last();
-      var1.addVertex(var12, (float)var2.x, (float)var2.y, (float)var2.z).setColor(var6);
-      var1.addVertex(var12, (float)var3.x, (float)var3.y, (float)var3.z).setColor(var6);
-      var1.addVertex(var12, (float)var4.x, (float)var4.y, (float)var4.z).setColor(var6);
-      var1.addVertex(var12, (float)var5.x, (float)var5.y, (float)var5.z).setColor(var6);
+   private static void drawQuad(PoseStack poseStack, VertexConsumer vertices, Vec3 first, Vec3 second, Vec3 third, Vec3 fourth, int argb) {
+      Pose pose = poseStack.last();
+      vertices.addVertex(pose, (float)first.x, (float)first.y, (float)first.z).setColor(argb);
+      vertices.addVertex(pose, (float)second.x, (float)second.y, (float)second.z).setColor(argb);
+      vertices.addVertex(pose, (float)third.x, (float)third.y, (float)third.z).setColor(argb);
+      vertices.addVertex(pose, (float)fourth.x, (float)fourth.y, (float)fourth.z).setColor(argb);
    }
 
-   public static void drawGroundRing(PoseStack var0, Vec3 var1, double var2, int var4, boolean var5, int var6) {
-      Minecraft var22 = Minecraft.getInstance();
-      if (var22 != null && var22.level != null) {
-         double var23 = 0.6;
-
-         for (int var25 = 0; var25 < var6; var25++) {
-            double var26 = (Math.PI * 2) / var6 * var25;
-            double var10000 = var1.x + Math.cos(var26) * var2;
-            double var30 = var1.z + Math.sin(var26) * var2;
-            int var32 = (int)Math.floor(var10000);
-            int var33 = (int)Math.floor(var30);
-            var10000 = var22.level.getHeight(Types.MOTION_BLOCKING, var32, var33) + 0.02;
-            double var107 = var32 + 0.5;
-            double var123 = var10000;
-            double var138 = var33 + 0.5;
-            Vec3 var79 = new Vec3(var107, var123, var138);
+   public static void drawGroundRing(PoseStack poseStack, Vec3 center, double radius, int argb, boolean throughWalls, int segmentCount) {
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft != null && minecraft.level != null) {
+         double tileHalfSize = 0.6;
+         for (int segment = 0; segment < segmentCount; segment++) {
+            double angle = Math.PI * 2.0 / segmentCount * segment;
+            double worldX = center.x + Math.cos(angle) * radius;
+            double worldZ = center.z + Math.sin(angle) * radius;
+            int blockX = (int)Math.floor(worldX);
+            int blockZ = (int)Math.floor(worldZ);
+            double surfaceY = minecraft.level.getHeight(Types.MOTION_BLOCKING, blockX, blockZ) + 0.02;
+            Vec3 tileCenter = new Vec3(blockX + 0.5, surfaceY, blockZ + 0.5);
             drawFilledQuad(
-               var0, var79.add(-var23, 0.0, -var23), var79.add(var23, 0.0, -var23), var79.add(var23, 0.0, var23), var79.add(-var23, 0.0, var23), var4, var5
+               poseStack,
+               tileCenter.add(-tileHalfSize, 0.0, -tileHalfSize),
+               tileCenter.add(tileHalfSize, 0.0, -tileHalfSize),
+               tileCenter.add(tileHalfSize, 0.0, tileHalfSize),
+               tileCenter.add(-tileHalfSize, 0.0, tileHalfSize),
+               argb,
+               throughWalls
             );
          }
       }
    }
 
-   public static void drawFlatRing(PoseStack var0, Vec3 var1, double var2, int var4, double var5, int var7) {
-      for (int var31 = 0; var31 < var7; var31++) {
-         double var32 = (Math.PI * 2) / var7 * var31;
-         double var34 = var1.x + Math.cos(var32) * var2;
-         double var36 = var1.z + Math.sin(var32) * var2;
-         double var75 = var34 - var5;
-         double var86 = var1.y;
-         double var101 = var36 - var5;
-         Vec3 var56 = new Vec3(var75, var86, var101);
-         double var82 = var34 + var5;
-         double var94 = var1.y;
-         double var108 = var36 - var5;
-         Vec3 var74 = new Vec3(var82, var94, var108);
-         double var90 = var34 + var5;
-         double var106 = var1.y;
-         double var117 = var36 + var5;
-         Vec3 var77 = new Vec3(var90, var106, var117);
-         double var98 = var34 - var5;
-         double var113 = var1.y;
-         double var121 = var36 + var5;
-         Vec3 var84 = new Vec3(var98, var113, var121);
-         drawFilledQuad(var0, var56, var74, var77, var84, var4, false);
+   public static void drawFlatRing(PoseStack poseStack, Vec3 center, double radius, int argb, double tileHalfSize, int segmentCount) {
+      for (int segment = 0; segment < segmentCount; segment++) {
+         double angle = Math.PI * 2.0 / segmentCount * segment;
+         double centerX = center.x + Math.cos(angle) * radius;
+         double centerZ = center.z + Math.sin(angle) * radius;
+         Vec3 first = new Vec3(centerX - tileHalfSize, center.y, centerZ - tileHalfSize);
+         Vec3 second = new Vec3(centerX + tileHalfSize, center.y, centerZ - tileHalfSize);
+         Vec3 third = new Vec3(centerX + tileHalfSize, center.y, centerZ + tileHalfSize);
+         Vec3 fourth = new Vec3(centerX - tileHalfSize, center.y, centerZ + tileHalfSize);
+         drawFilledQuad(poseStack, first, second, third, fourth, argb, false);
       }
    }
 
-   private static Vec3 clampTracerEnd(Vec3 var0) {
-      double var10 = var0.length();
-      if (var10 < 2.0) {
-         if (var10 < 1.0E-6) {
-            double var30 = 0.0;
-            double var6 = 0.0;
-            double var8 = -2.0;
-            return new Vec3(var30, var6, var8);
-         } else {
-            return var0.scale(2.0 / var10);
+   private static Vec3 clampTracerEnd(Vec3 endpoint) {
+      double distance = endpoint.length();
+      if (distance < TRACER_MIN_DIST) {
+         if (distance < 1.0E-6) {
+            return new Vec3(0.0, 0.0, -TRACER_MIN_DIST);
          }
-      } else {
-         return var0;
+
+         return endpoint.scale(TRACER_MIN_DIST / distance);
+      }
+
+      return endpoint;
+   }
+
+   public static void drawTracer(PoseStack poseStack, float partialTick, Vec3 targetPosition, int argb) {
+      drawTracer(poseStack, partialTick, targetPosition, argb, 2.0F);
+   }
+
+   public static void drawTracer(PoseStack poseStack, float partialTick, Vec3 targetPosition, int argb, float lineWidth) {
+      Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+      if (camera != null) {
+         Vec3 cameraOffset = getCameraPos().reverse();
+         Vec3 cameraRelativeTarget = clampTracerEnd(targetPosition.add(cameraOffset));
+         double yawRadians = Math.toRadians(camera.yRot());
+         double pitchRadians = Math.toRadians(camera.xRot());
+         Vec3 cameraForward = new Vec3(
+            Math.sin(-yawRadians) * Math.cos(pitchRadians),
+            -Math.sin(pitchRadians),
+            Math.cos(-yawRadians) * Math.cos(pitchRadians)
+         );
+         Vec3 lineStart = cameraForward.scale(10.0);
+         BufferSource buffers = getVCP();
+         VertexConsumer vertices = buffers.getBuffer(ESP_OUTLINE);
+         drawLine(poseStack, vertices, lineStart, cameraRelativeTarget, argb, lineWidth);
+         buffers.endBatch(ESP_OUTLINE);
       }
    }
 
-   public static void drawTracer(PoseStack var0, float var1, Vec3 var2, int var3) {
-      drawTracer(var0, var1, var2, var3, 2.0F);
+   public static void drawWorldLine(PoseStack poseStack, Vec3 start, Vec3 end, int argb, float lineWidth) {
+      drawWorldLine(poseStack, start, end, argb, lineWidth, true);
    }
 
-   public static void drawTracer(PoseStack var0, float var1, Vec3 var2, int var3, float var4) {
-      Camera var13 = Minecraft.getInstance().gameRenderer.getMainCamera();
-      if (var13 != null) {
-         Vec3 var6 = getCameraPos().reverse();
-         Vec3 var10000 = clampTracerEnd(var2.add(var6));
-         double var48 = Math.sin(-Math.toRadians(var13.yRot())) * Math.cos(Math.toRadians(var13.xRot()));
-         double var66 = -Math.sin(Math.toRadians(var13.xRot()));
-         double var78 = Math.cos(-Math.toRadians(var13.yRot())) * Math.cos(Math.toRadians(var13.xRot()));
-         Vec3 var27 = new Vec3(var48, var66, var78);
-         double var34 = 10.0;
-         Vec3 var10001 = var27.scale(var34);
-         BufferSource var17 = getVCP();
-         VertexConsumer var37 = var17.getBuffer(ESP_OUTLINE);
-         Vec3 var50 = var10001;
-         Vec3 var8 = var10000;
-         drawLine(var0, var37, var50, var8, var3, var4);
-         var17.endBatch(ESP_OUTLINE);
-      }
+   public static void drawWorldLine(PoseStack poseStack, Vec3 start, Vec3 end, int argb, float lineWidth, boolean throughWalls) {
+      Vec3 cameraOffset = getCameraPos().reverse();
+      BufferSource buffers = getVCP();
+      RenderType renderType = throughWalls ? ESP_OUTLINE : ESP_OUTLINE_OCCLUDED;
+      VertexConsumer vertices = buffers.getBuffer(renderType);
+      Vec3 cameraRelativeStart = start.add(cameraOffset);
+      Vec3 cameraRelativeEnd = end.add(cameraOffset);
+      int animatedArgb = anim(argb);
+      drawLine(poseStack, vertices, cameraRelativeStart, cameraRelativeEnd, animatedArgb, lineWidth);
+      buffers.endBatch(renderType);
    }
 
-   public static void drawWorldLine(PoseStack var0, Vec3 var1, Vec3 var2, int var3, float var4) {
-      drawWorldLine(var0, var1, var2, var3, var4, true);
+   public static void drawTracers(PoseStack poseStack, float partialTick, List<Vec3> positions, int argb) {
+      drawTracers(poseStack, partialTick, positions, argb, 2.0F);
    }
 
-   public static void drawWorldLine(PoseStack var0, Vec3 var1, Vec3 var2, int var3, float var4, boolean var5) {
-      Vec3 var12 = getCameraPos().reverse();
-      BufferSource var13 = getVCP();
-      RenderType var19;
-      if (var5) {
-         var19 = ESP_OUTLINE;
-      } else {
-         var19 = ESP_OUTLINE_OCCLUDED;
-      }
-
-      VertexConsumer var24 = var13.getBuffer(var19);
-      Vec3 var26 = var1.add(var12);
-      Vec3 var28 = var2.add(var12);
-      int var30 = anim(var3);
-      drawLine(var0, var24, var26, var28, var30, var4);
-      var13.endBatch(var19);
-   }
-
-   public static void drawTracers(PoseStack var0, float var1, List<Vec3> var2, int var3) {
-      drawTracers(var0, var1, var2, var3, 2.0F);
-   }
-
-   public static void drawTracers(PoseStack var0, float var1, List<Vec3> var2, int var3, float var4) {
-      if (!var2.isEmpty()) {
-         Camera var12 = Minecraft.getInstance().gameRenderer.getMainCamera();
-         if (var12 != null) {
-            Vec3 var13 = getCameraPos().reverse();
-            double var59 = Math.sin(-Math.toRadians(var12.yRot())) * Math.cos(Math.toRadians(var12.xRot()));
-            double var77 = -Math.sin(Math.toRadians(var12.xRot()));
-            double var90 = Math.cos(-Math.toRadians(var12.yRot())) * Math.cos(Math.toRadians(var12.xRot()));
-            Vec3 var27 = new Vec3(var59, var77, var90);
-            double var44 = 10.0;
-            Vec3 var14 = var27.scale(var44);
-            BufferSource var15 = getVCP();
-            VertexConsumer var16 = var15.getBuffer(ESP_OUTLINE);
-            Iterator var17 = var2.iterator();
-
-            while (var17.hasNext()) {
-               Vec3 var7 = clampTracerEnd(((Vec3)var17.next()).add(var13));
-               int var80 = anim(var3);
-               drawLine(var0, var16, var14, var7, var80, var4);
+   public static void drawTracers(PoseStack poseStack, float partialTick, List<Vec3> positions, int argb, float lineWidth) {
+      if (!positions.isEmpty()) {
+         Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+         if (camera != null) {
+            Vec3 cameraOffset = getCameraPos().reverse();
+            double yawRadians = Math.toRadians(camera.yRot());
+            double pitchRadians = Math.toRadians(camera.xRot());
+            Vec3 cameraForward = new Vec3(
+               Math.sin(-yawRadians) * Math.cos(pitchRadians),
+               -Math.sin(pitchRadians),
+               Math.cos(-yawRadians) * Math.cos(pitchRadians)
+            );
+            Vec3 lineStart = cameraForward.scale(10.0);
+            BufferSource buffers = getVCP();
+            VertexConsumer vertices = buffers.getBuffer(ESP_OUTLINE);
+            for (Vec3 position : positions) {
+               Vec3 cameraRelativePosition = clampTracerEnd(position.add(cameraOffset));
+               int animatedArgb = anim(argb);
+               drawLine(poseStack, vertices, lineStart, cameraRelativePosition, animatedArgb, lineWidth);
             }
 
-            var15.endBatch(ESP_OUTLINE);
+            buffers.endBatch(ESP_OUTLINE);
          }
       }
    }
 
-   private static void drawFilledBox(PoseStack var0, VertexConsumer var1, AABB var2, int var3) {
-      Pose var9 = var0.last();
-      float var10 = (float)var2.minX;
-      float var11 = (float)var2.minY;
-      float var12 = (float)var2.minZ;
-      float var13 = (float)var2.maxX;
-      float var14 = (float)var2.maxY;
-      float var15 = (float)var2.maxZ;
-      var1.addVertex(var9, var10, var11, var12).setColor(var3);
-      var1.addVertex(var9, var13, var11, var12).setColor(var3);
-      var1.addVertex(var9, var13, var11, var15).setColor(var3);
-      var1.addVertex(var9, var10, var11, var15).setColor(var3);
-      var1.addVertex(var9, var10, var14, var12).setColor(var3);
-      var1.addVertex(var9, var10, var14, var15).setColor(var3);
-      var1.addVertex(var9, var13, var14, var15).setColor(var3);
-      var1.addVertex(var9, var13, var14, var12).setColor(var3);
-      var1.addVertex(var9, var10, var11, var12).setColor(var3);
-      var1.addVertex(var9, var10, var14, var12).setColor(var3);
-      var1.addVertex(var9, var13, var14, var12).setColor(var3);
-      var1.addVertex(var9, var13, var11, var12).setColor(var3);
-      var1.addVertex(var9, var10, var11, var15).setColor(var3);
-      var1.addVertex(var9, var13, var11, var15).setColor(var3);
-      var1.addVertex(var9, var13, var14, var15).setColor(var3);
-      var1.addVertex(var9, var10, var14, var15).setColor(var3);
-      var1.addVertex(var9, var10, var11, var12).setColor(var3);
-      var1.addVertex(var9, var10, var11, var15).setColor(var3);
-      var1.addVertex(var9, var10, var14, var15).setColor(var3);
-      var1.addVertex(var9, var10, var14, var12).setColor(var3);
-      var1.addVertex(var9, var13, var11, var12).setColor(var3);
-      var1.addVertex(var9, var13, var14, var12).setColor(var3);
-      var1.addVertex(var9, var13, var14, var15).setColor(var3);
-      var1.addVertex(var9, var13, var11, var15).setColor(var3);
+   private static void drawFilledBox(PoseStack poseStack, VertexConsumer vertices, AABB box, int argb) {
+      Pose pose = poseStack.last();
+      float minX = (float)box.minX;
+      float minY = (float)box.minY;
+      float minZ = (float)box.minZ;
+      float maxX = (float)box.maxX;
+      float maxY = (float)box.maxY;
+      float maxZ = (float)box.maxZ;
+      vertices.addVertex(pose, minX, minY, minZ).setColor(argb);
+      vertices.addVertex(pose, maxX, minY, minZ).setColor(argb);
+      vertices.addVertex(pose, maxX, minY, maxZ).setColor(argb);
+      vertices.addVertex(pose, minX, minY, maxZ).setColor(argb);
+      vertices.addVertex(pose, minX, maxY, minZ).setColor(argb);
+      vertices.addVertex(pose, minX, maxY, maxZ).setColor(argb);
+      vertices.addVertex(pose, maxX, maxY, maxZ).setColor(argb);
+      vertices.addVertex(pose, maxX, maxY, minZ).setColor(argb);
+      vertices.addVertex(pose, minX, minY, minZ).setColor(argb);
+      vertices.addVertex(pose, minX, maxY, minZ).setColor(argb);
+      vertices.addVertex(pose, maxX, maxY, minZ).setColor(argb);
+      vertices.addVertex(pose, maxX, minY, minZ).setColor(argb);
+      vertices.addVertex(pose, minX, minY, maxZ).setColor(argb);
+      vertices.addVertex(pose, maxX, minY, maxZ).setColor(argb);
+      vertices.addVertex(pose, maxX, maxY, maxZ).setColor(argb);
+      vertices.addVertex(pose, minX, maxY, maxZ).setColor(argb);
+      vertices.addVertex(pose, minX, minY, minZ).setColor(argb);
+      vertices.addVertex(pose, minX, minY, maxZ).setColor(argb);
+      vertices.addVertex(pose, minX, maxY, maxZ).setColor(argb);
+      vertices.addVertex(pose, minX, maxY, minZ).setColor(argb);
+      vertices.addVertex(pose, maxX, minY, minZ).setColor(argb);
+      vertices.addVertex(pose, maxX, maxY, minZ).setColor(argb);
+      vertices.addVertex(pose, maxX, maxY, maxZ).setColor(argb);
+      vertices.addVertex(pose, maxX, minY, maxZ).setColor(argb);
    }
 
-   private static void drawOutlineBox(PoseStack var0, VertexConsumer var1, AABB var2, int var3) {
-      drawOutlineBox(var0, var1, var2, var3, 2.0F);
+   private static void drawOutlineBox(PoseStack poseStack, VertexConsumer vertices, AABB box, int argb) {
+      drawOutlineBox(poseStack, vertices, box, argb, 2.0F);
    }
 
-   private static void drawOutlineBox(PoseStack var0, VertexConsumer var1, AABB var2, int var3, float var4) {
-      Pose var18 = var0.last();
-      float var19 = (float)var2.minX;
-      float var20 = (float)var2.minY;
-      float var21 = (float)var2.minZ;
-      float var22 = (float)var2.maxX;
-      float var23 = (float)var2.maxY;
-      float var24 = (float)var2.maxZ;
-      line(var1, var18, var19, var20, var21, var22, var20, var21, 1.0F, 0.0F, 0.0F, var3, var4);
-      line(var1, var18, var22, var20, var21, var22, var20, var24, 0.0F, 0.0F, 1.0F, var3, var4);
-      line(var1, var18, var22, var20, var24, var19, var20, var24, -1.0F, 0.0F, 0.0F, var3, var4);
-      line(var1, var18, var19, var20, var24, var19, var20, var21, 0.0F, 0.0F, -1.0F, var3, var4);
-      line(var1, var18, var19, var23, var21, var22, var23, var21, 1.0F, 0.0F, 0.0F, var3, var4);
-      line(var1, var18, var22, var23, var21, var22, var23, var24, 0.0F, 0.0F, 1.0F, var3, var4);
-      line(var1, var18, var22, var23, var24, var19, var23, var24, -1.0F, 0.0F, 0.0F, var3, var4);
-      line(var1, var18, var19, var23, var24, var19, var23, var21, 0.0F, 0.0F, -1.0F, var3, var4);
-      line(var1, var18, var19, var20, var21, var19, var23, var21, 0.0F, 1.0F, 0.0F, var3, var4);
-      line(var1, var18, var22, var20, var21, var22, var23, var21, 0.0F, 1.0F, 0.0F, var3, var4);
-      line(var1, var18, var22, var20, var24, var22, var23, var24, 0.0F, 1.0F, 0.0F, var3, var4);
-      line(var1, var18, var19, var20, var24, var19, var23, var24, 0.0F, 1.0F, 0.0F, var3, var4);
+   private static void drawOutlineBox(PoseStack poseStack, VertexConsumer vertices, AABB box, int argb, float lineWidth) {
+      Pose pose = poseStack.last();
+      float minX = (float)box.minX;
+      float minY = (float)box.minY;
+      float minZ = (float)box.minZ;
+      float maxX = (float)box.maxX;
+      float maxY = (float)box.maxY;
+      float maxZ = (float)box.maxZ;
+      line(vertices, pose, minX, minY, minZ, maxX, minY, minZ, 1.0F, 0.0F, 0.0F, argb, lineWidth);
+      line(vertices, pose, maxX, minY, minZ, maxX, minY, maxZ, 0.0F, 0.0F, 1.0F, argb, lineWidth);
+      line(vertices, pose, maxX, minY, maxZ, minX, minY, maxZ, -1.0F, 0.0F, 0.0F, argb, lineWidth);
+      line(vertices, pose, minX, minY, maxZ, minX, minY, minZ, 0.0F, 0.0F, -1.0F, argb, lineWidth);
+      line(vertices, pose, minX, maxY, minZ, maxX, maxY, minZ, 1.0F, 0.0F, 0.0F, argb, lineWidth);
+      line(vertices, pose, maxX, maxY, minZ, maxX, maxY, maxZ, 0.0F, 0.0F, 1.0F, argb, lineWidth);
+      line(vertices, pose, maxX, maxY, maxZ, minX, maxY, maxZ, -1.0F, 0.0F, 0.0F, argb, lineWidth);
+      line(vertices, pose, minX, maxY, maxZ, minX, maxY, minZ, 0.0F, 0.0F, -1.0F, argb, lineWidth);
+      line(vertices, pose, minX, minY, minZ, minX, maxY, minZ, 0.0F, 1.0F, 0.0F, argb, lineWidth);
+      line(vertices, pose, maxX, minY, minZ, maxX, maxY, minZ, 0.0F, 1.0F, 0.0F, argb, lineWidth);
+      line(vertices, pose, maxX, minY, maxZ, maxX, maxY, maxZ, 0.0F, 1.0F, 0.0F, argb, lineWidth);
+      line(vertices, pose, minX, minY, maxZ, minX, maxY, maxZ, 0.0F, 1.0F, 0.0F, argb, lineWidth);
    }
 
-   private static void drawCornerBox(PoseStack var0, VertexConsumer var1, AABB var2, int var3, float var4) {
-      Pose var18 = var0.last();
-      float var19 = (float)var2.minX;
-      float var20 = (float)var2.minY;
-      float var21 = (float)var2.minZ;
-      float var22 = (float)var2.maxX;
-      float var23 = (float)var2.maxY;
-      float var24 = (float)var2.maxZ;
-      float var10000 = var22 - var19;
-      float var10001 = var23 - var20;
-      float var27 = var24 - var21;
-      float var69 = 0.1F;
-      float var97 = Math.min(Math.min(var10000, var10001), var27) * 0.25F;
-      float var28 = Math.max(var69, var97);
+   private static void drawCornerBox(PoseStack poseStack, VertexConsumer vertices, AABB box, int argb, float lineWidth) {
+      Pose pose = poseStack.last();
+      float minX = (float)box.minX;
+      float minY = (float)box.minY;
+      float minZ = (float)box.minZ;
+      float maxX = (float)box.maxX;
+      float maxY = (float)box.maxY;
+      float maxZ = (float)box.maxZ;
+      float xSize = maxX - minX;
+      float ySize = maxY - minY;
+      float zSize = maxZ - minZ;
+      float cornerLength = Math.max(0.1F, Math.min(Math.min(xSize, ySize), zSize) * 0.25F);
 
-      for (int var29 = 0; var29 < 2; var29++) {
-         for (int var30 = 0; var30 < 2; var30++) {
-            for (int var31 = 0; var31 < 2; var31++) {
-               float var78;
-               if (var29 == 0) {
-                  var78 = var19;
-               } else {
-                  var78 = var22;
-               }
-
-               float var90;
-               if (var30 == 0) {
-                  var90 = var20;
-               } else {
-                  var90 = var23;
-               }
-
-               float var89;
-               if (var31 == 0) {
-                  var89 = var21;
-               } else {
-                  var89 = var24;
-               }
-
-               float var91;
-               if (var29 == 0) {
-                  var91 = var28;
-               } else {
-                  var91 = var28;
-               }
-
-               float var83;
-               if (var30 == 0) {
-                  var83 = var28;
-               } else {
-                  var83 = var28;
-               }
-
-               float var85;
-               if (var31 == 0) {
-                  var85 = var28;
-               } else {
-                  var85 = var28;
-               }
-
-               line(var1, var18, var78, var90, var89, var78 + var91, var90, var89, var91, 0.0F, 0.0F, var3, var4);
-               line(var1, var18, var78, var90, var89, var78, var90 + var83, var89, 0.0F, var83, 0.0F, var3, var4);
-               line(var1, var18, var78, var90, var89, var78, var90, var89 + var85, 0.0F, 0.0F, var85, var3, var4);
+      for (int xSide = 0; xSide < 2; xSide++) {
+         for (int ySide = 0; ySide < 2; ySide++) {
+            for (int zSide = 0; zSide < 2; zSide++) {
+               float x = xSide == 0 ? minX : maxX;
+               float y = ySide == 0 ? minY : maxY;
+               float z = zSide == 0 ? minZ : maxZ;
+               line(vertices, pose, x, y, z, x + cornerLength, y, z, cornerLength, 0.0F, 0.0F, argb, lineWidth);
+               line(vertices, pose, x, y, z, x, y + cornerLength, z, 0.0F, cornerLength, 0.0F, argb, lineWidth);
+               line(vertices, pose, x, y, z, x, y, z + cornerLength, 0.0F, 0.0F, cornerLength, argb, lineWidth);
             }
          }
       }
    }
 
-   private static void drawLine(PoseStack var0, VertexConsumer var1, Vec3 var2, Vec3 var3, int var4) {
-      drawLine(var0, var1, var2, var3, var4, 2.0F);
+   private static void drawLine(PoseStack poseStack, VertexConsumer vertices, Vec3 start, Vec3 end, int argb) {
+      drawLine(poseStack, vertices, start, end, argb, 2.0F);
    }
 
-   private static void drawLine(PoseStack var0, VertexConsumer var1, Vec3 var2, Vec3 var3, int var4, float var5) {
-      Pose var11 = var0.last();
-      float var12 = (float)var2.x;
-      float var13 = (float)var2.y;
-      float var14 = (float)var2.z;
-      float var15 = (float)var3.x;
-      float var16 = (float)var3.y;
-      float var17 = (float)var3.z;
-      float var64 = var15 - var12;
-      float var72 = var16 - var13;
-      float var80 = var17 - var14;
-      Vector3f var44 = new Vector3f(var64, var72, var80);
-      Vector3f var18 = var44.normalize();
-      var1.addVertex(var11, var12, var13, var14).setColor(var4).setNormal(var11, var18.x, var18.y, var18.z).setLineWidth(var5);
-      var1.addVertex(var11, var15, var16, var17).setColor(var4).setNormal(var11, var18.x, var18.y, var18.z).setLineWidth(var5);
-   }
-
-   private static void line(
-      VertexConsumer var0, Pose var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8, float var9, float var10, int var11
-   ) {
-      line(var0, var1, var2, var3, var4, var5, var6, var7, var8, var9, var10, var11, 2.0F);
+   private static void drawLine(PoseStack poseStack, VertexConsumer vertices, Vec3 start, Vec3 end, int argb, float lineWidth) {
+      Pose pose = poseStack.last();
+      float startX = (float)start.x;
+      float startY = (float)start.y;
+      float startZ = (float)start.z;
+      float endX = (float)end.x;
+      float endY = (float)end.y;
+      float endZ = (float)end.z;
+      float deltaX = endX - startX;
+      float deltaY = endY - startY;
+      float deltaZ = endZ - startZ;
+      Vector3f normal = new Vector3f(deltaX, deltaY, deltaZ).normalize();
+      vertices.addVertex(pose, startX, startY, startZ).setColor(argb).setNormal(pose, normal.x, normal.y, normal.z).setLineWidth(lineWidth);
+      vertices.addVertex(pose, endX, endY, endZ).setColor(argb).setNormal(pose, normal.x, normal.y, normal.z).setLineWidth(lineWidth);
    }
 
    private static void line(
-      VertexConsumer var0,
-      Pose var1,
-      float var2,
-      float var3,
-      float var4,
-      float var5,
-      float var6,
-      float var7,
-      float var8,
-      float var9,
-      float var10,
-      int var11,
-      float var12
+      VertexConsumer vertices,
+      Pose pose,
+      float startX,
+      float startY,
+      float startZ,
+      float endX,
+      float endY,
+      float endZ,
+      float normalX,
+      float normalY,
+      float normalZ,
+      int argb
    ) {
-      var0.addVertex(var1, var2, var3, var4).setColor(var11).setNormal(var1, var8, var9, var10).setLineWidth(var12);
-      var0.addVertex(var1, var5, var6, var7).setColor(var11).setNormal(var1, var8, var9, var10).setLineWidth(var12);
+      line(vertices, pose, startX, startY, startZ, endX, endY, endZ, normalX, normalY, normalZ, argb, 2.0F);
+   }
+
+   private static void line(
+      VertexConsumer vertices,
+      Pose pose,
+      float startX,
+      float startY,
+      float startZ,
+      float endX,
+      float endY,
+      float endZ,
+      float normalX,
+      float normalY,
+      float normalZ,
+      int argb,
+      float lineWidth
+   ) {
+      vertices.addVertex(pose, startX, startY, startZ).setColor(argb).setNormal(pose, normalX, normalY, normalZ).setLineWidth(lineWidth);
+      vertices.addVertex(pose, endX, endY, endZ).setColor(argb).setNormal(pose, normalX, normalY, normalZ).setLineWidth(lineWidth);
    }
 
    static {
-      Snippet[] var4 = new Snippet[2];
-      Snippet var2 = RenderPipelines.MATRICES_FOG_SNIPPET;
-      var4[0] = var2;
-      Snippet var190 = RenderPipelines.GLOBALS_SNIPPET;
-      var4[1] = var190;
-      Builder var10000 = RenderPipeline.builder(var4)
+      Snippet[] foglessLineSnippets = {RenderPipelines.MATRICES_FOG_SNIPPET, RenderPipelines.GLOBALS_SNIPPET};
+      FOGLESS_LINES_SNIPPET = RenderPipeline.builder(foglessLineSnippets)
          .withVertexShader(Identifier.parse("clarity:core/fogless_lines"))
-         .withFragmentShader(Identifier.parse("clarity:core/fogless_lines"));
-      BlendFunction var191 = BlendFunction.TRANSLUCENT;
-      FOGLESS_LINES_SNIPPET = var10000.withBlend(var191)
+         .withFragmentShader(Identifier.parse("clarity:core/fogless_lines"))
+         .withBlend(BlendFunction.TRANSLUCENT)
          .withCull(false)
          .withVertexFormat(DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH, Mode.LINES)
          .buildSnippet();
-      Snippet[] var13 = new Snippet[1];
-      Snippet var192 = RenderPipelines.DEBUG_FILLED_SNIPPET;
-      var13[0] = var192;
+
+      Snippet[] filledEspSnippets = {RenderPipelines.DEBUG_FILLED_SNIPPET};
       ESP_FILLED_PIPE = RenderPipelines.register(
-         RenderPipeline.builder(var13)
+         RenderPipeline.builder(filledEspSnippets)
             .withLocation(Identifier.parse("clarity:pipeline/esp_filled"))
             .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
             .withDepthWrite(false)
             .withCull(true)
             .build()
       );
-      Snippet[] var21 = new Snippet[1];
-      Snippet var193 = FOGLESS_LINES_SNIPPET;
-      var21[0] = var193;
-      ESP_LINES_PIPE = RenderPipelines.register(RenderPipeline.builder(var21).withLocation(Identifier.parse("clarity:pipeline/esp_lines")).build());
+
+      Snippet[] espLineSnippets = {FOGLESS_LINES_SNIPPET};
+      ESP_LINES_PIPE = RenderPipelines.register(
+         RenderPipeline.builder(espLineSnippets).withLocation(Identifier.parse("clarity:pipeline/esp_lines")).build()
+      );
       ESP_QUADS = RenderType.create(
          "clarity:esp_quads",
          RenderSetup.builder(ESP_FILLED_PIPE)
@@ -757,23 +666,21 @@ public final class ClarityRenderUtils {
             .setOutputTarget(OutputTarget.ITEM_ENTITY_TARGET)
             .createRenderSetup()
       );
+
       ESP_OCCLUDED_DEPTH = DepthTestFunction.LEQUAL_DEPTH_TEST;
-      Snippet[] var32 = new Snippet[1];
-      Snippet var195 = RenderPipelines.DEBUG_FILLED_SNIPPET;
-      var32[0] = var195;
+      Snippet[] filledEspOccludedSnippets = {RenderPipelines.DEBUG_FILLED_SNIPPET};
       ESP_FILLED_OCCLUDED_PIPE = RenderPipelines.register(
-         RenderPipeline.builder(var32)
+         RenderPipeline.builder(filledEspOccludedSnippets)
             .withLocation(Identifier.parse("clarity:pipeline/esp_filled_occluded"))
             .withDepthTestFunction(ESP_OCCLUDED_DEPTH)
             .withDepthWrite(false)
             .withCull(true)
             .build()
       );
-      Snippet[] var40 = new Snippet[1];
-      Snippet var196 = FOGLESS_LINES_SNIPPET;
-      var40[0] = var196;
+
+      Snippet[] espOccludedLineSnippets = {FOGLESS_LINES_SNIPPET};
       ESP_LINES_OCCLUDED_PIPE = RenderPipelines.register(
-         RenderPipeline.builder(var40)
+         RenderPipeline.builder(espOccludedLineSnippets)
             .withLocation(Identifier.parse("clarity:pipeline/esp_lines_occluded"))
             .withDepthTestFunction(ESP_OCCLUDED_DEPTH)
             .withDepthWrite(false)
@@ -794,22 +701,19 @@ public final class ClarityRenderUtils {
             .setOutputTarget(OutputTarget.ITEM_ENTITY_TARGET)
             .createRenderSetup()
       );
-      Snippet[] var51 = new Snippet[1];
-      Snippet var197 = RenderPipelines.DEBUG_FILLED_SNIPPET;
-      var51[0] = var197;
+
+      Snippet[] occludedWingSnippets = {RenderPipelines.DEBUG_FILLED_SNIPPET};
       WINGS_OCCLUDED_PIPE = RenderPipelines.register(
-         RenderPipeline.builder(var51)
+         RenderPipeline.builder(occludedWingSnippets)
             .withLocation(Identifier.parse("clarity:pipeline/wings_occluded"))
             .withDepthTestFunction(ESP_OCCLUDED_DEPTH)
             .withDepthWrite(false)
             .withCull(false)
             .build()
       );
-      Snippet[] var59 = new Snippet[1];
-      Snippet var198 = RenderPipelines.DEBUG_FILLED_SNIPPET;
-      var59[0] = var198;
+      Snippet[] throughWallWingSnippets = {RenderPipelines.DEBUG_FILLED_SNIPPET};
       WINGS_WALLS_PIPE = RenderPipelines.register(
-         RenderPipeline.builder(var59)
+         RenderPipeline.builder(throughWallWingSnippets)
             .withLocation(Identifier.parse("clarity:pipeline/wings_walls"))
             .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
             .withDepthWrite(false)
@@ -820,12 +724,12 @@ public final class ClarityRenderUtils {
       WINGS_WALLS = makeWingType("wings_walls", WINGS_WALLS_PIPE);
       ORDERED_OCCLUDED = makeOrderedType("ordered_occluded", WINGS_OCCLUDED_PIPE);
       ORDERED_WALLS = makeOrderedType("ordered_walls", WINGS_WALLS_PIPE);
-      Snippet[] var75 = new Snippet[1];
-      Snippet var199 = RenderPipelines.DEBUG_FILLED_SNIPPET;
-      var75[0] = var199;
-      var10000 = RenderPipeline.builder(var75).withLocation(Identifier.parse("clarity:pipeline/chams_uv"));
+
+      Snippet[] chamsUvSnippets = {RenderPipelines.DEBUG_FILLED_SNIPPET};
       CHAMS_UV_PIPE = RenderPipelines.register(
-         var10000.withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+         RenderPipeline.builder(chamsUvSnippets)
+            .withLocation(Identifier.parse("clarity:pipeline/chams_uv"))
+            .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
             .withDepthWrite(false)
             .withCull(false)
             .build()
@@ -838,11 +742,10 @@ public final class ClarityRenderUtils {
             .sortOnUpload()
             .createRenderSetup()
       );
-      Snippet[] var86 = new Snippet[1];
-      Snippet var202 = FOGLESS_LINES_SNIPPET;
-      var86[0] = var202;
+
+      Snippet[] tracerLineSnippets = {FOGLESS_LINES_SNIPPET};
       TRACER_LINES_PIPE = RenderPipelines.register(
-         RenderPipeline.builder(var86)
+         RenderPipeline.builder(tracerLineSnippets)
             .withLocation(Identifier.parse("clarity:pipeline/tracer_lines"))
             .withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
             .build()

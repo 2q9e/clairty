@@ -17,18 +17,18 @@ public final class KennyPipeline {
    private KennyPipeline() {
    }
 
-   private static RenderType make(String var0, DepthTestFunction depthTest, boolean writeDepth) {
-      RenderPipeline var2 = RenderPipelines.register(
+   private static RenderType make(String pipelineName, DepthTestFunction depthTest, boolean writeDepth) {
+      RenderPipeline pipeline = RenderPipelines.register(
          RenderPipeline.builder(new Snippet[]{RenderPipelines.DEBUG_FILLED_SNIPPET})
-            .withLocation(Identifier.parse("clarity:pipeline/" + var0))
+            .withLocation(Identifier.parse("clarity:pipeline/" + pipelineName))
             .withDepthTestFunction(depthTest)
             .withDepthWrite(writeDepth)
             .withCull(true)
             .build()
       );
       return RenderType.create(
-         "clarity:" + var0,
-         RenderSetup.builder(var2)
+         "clarity:" + pipelineName,
+         RenderSetup.builder(pipeline)
             .setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
             .setOutputTarget(OutputTarget.ITEM_ENTITY_TARGET)
             .createRenderSetup()
