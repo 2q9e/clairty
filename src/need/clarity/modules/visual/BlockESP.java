@@ -171,19 +171,19 @@ public class BlockESP extends ModuleBase {
 
          while (var29.hasNext()) {
             for (BlockEspBlock var248 : var29.next().b()) {
-               double var192 = var248.c().minX + 0.5;
-               double var229 = var248.c().minY + 0.5;
-               double var243 = var248.c().minZ + 0.5;
+               double var192 = var248.box().minX + 0.5;
+               double var229 = var248.box().minY + 0.5;
+               double var243 = var248.box().minZ + 0.5;
                Vec3 var116 = new Vec3(var192, var229, var243);
                if (!(var18 > 0.5) || !(var26.distanceTo(var116) > var18)) {
                   int var250;
                   if (var21) {
-                     float var251 = (float)(var24 * var23 + var248.e().getX() * 0.015 + var248.e().getZ() * 0.015);
+                     float var251 = (float)(var24 * var23 + var248.pos().getX() * 0.015 + var248.pos().getZ() * 0.015);
                      var250 = a(Math.round((var251 - (float)Math.floor(var251)) * 20.0F) / 20.0F, 0.85F, 1.0F);
                   } else if (var22) {
-                     var250 = var248.f();
+                     var250 = var248.mapColor();
                   } else if (var27 != null) {
-                     var250 = a(var248.d(), var27);
+                     var250 = a(var248.block(), var27);
                   } else {
                      var250 = c() & 16777215;
                   }
@@ -191,7 +191,7 @@ public class BlockESP extends ModuleBase {
                   List<ClarityRenderUtils$ESPEntry> var10000 = var28.computeIfAbsent(
                      var250 & 16777215, var0 -> new java.util.ArrayList<>()
                   );
-                  AABB var220 = var248.c();
+                  AABB var220 = var248.box();
                   ClarityRenderUtils$ESPEntry var183 = new ClarityRenderUtils$ESPEntry(var220, 0);
                   var10000.add(var183);
                }
