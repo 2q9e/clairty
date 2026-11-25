@@ -174,7 +174,7 @@ public class Notifications extends ModuleBase {
       }
 
       if (var13 != null && !"None".equals(var13)) {
-         SoundEvent var8 = HitSounds.a(var13);
+         SoundEvent var8 = HitSounds.getSoundEvent(var13);
          if (var8 != null) {
             float var9 = this.n();
             float var10 = this.o();
