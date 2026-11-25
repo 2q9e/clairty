@@ -15,90 +15,90 @@ public final class ClarityRenderUtils$TexBatch {
    private final Pose pose;
    private final Vec3 cam;
 
-   ClarityRenderUtils$TexBatch(BufferSource var1, RenderType var2, PoseStack var3, Vec3 var4) {
-      this.vcp = var1;
-      this.type = var2;
-      this.vc = var1.getBuffer(var2);
-      this.pose = var3.last();
-      this.cam = var4;
+   ClarityRenderUtils$TexBatch(BufferSource bufferSource, RenderType renderType, PoseStack poseStack, Vec3 cameraPosition) {
+      this.vcp = bufferSource;
+      this.type = renderType;
+      this.vc = bufferSource.getBuffer(renderType);
+      this.pose = poseStack.last();
+      this.cam = cameraPosition;
    }
 
-   public void quad(Vec3 var1, Vec3 var2, Vec3 var3, Vec3 var4, int var5) {
-      int var69 = ClarityRenderUtils.anim(var5);
-      boolean var30;
-      if (var2.subtract(var1).cross(var3.subtract(var1)).dot(this.cam.subtract(var1)) >= 0.0) {
-         var30 = true;
-      } else {
-         var30 = false;
-      }
+   public void quad(Vec3 firstCorner, Vec3 secondCorner, Vec3 thirdCorner, Vec3 fourthCorner, int color) {
+      int animatedColor = ClarityRenderUtils.anim(color);
+      boolean frontFacing = secondCorner.subtract(firstCorner).cross(thirdCorner.subtract(firstCorner)).dot(this.cam.subtract(firstCorner)) >= 0.0;
 
-      if (var30) {
-         this.vert(var1, 0.0F, 0.0F, var69);
-         this.vert(var2, 1.0F, 0.0F, var69);
-         this.vert(var3, 1.0F, 1.0F, var69);
-         this.vert(var4, 0.0F, 1.0F, var69);
+      if (frontFacing) {
+         this.vert(firstCorner, 0.0F, 0.0F, animatedColor);
+         this.vert(secondCorner, 1.0F, 0.0F, animatedColor);
+         this.vert(thirdCorner, 1.0F, 1.0F, animatedColor);
+         this.vert(fourthCorner, 0.0F, 1.0F, animatedColor);
       } else {
-         this.vert(var4, 0.0F, 1.0F, var69);
-         this.vert(var3, 1.0F, 1.0F, var69);
-         this.vert(var2, 1.0F, 0.0F, var69);
-         this.vert(var1, 0.0F, 0.0F, var69);
+         this.vert(fourthCorner, 0.0F, 1.0F, animatedColor);
+         this.vert(thirdCorner, 1.0F, 1.0F, animatedColor);
+         this.vert(secondCorner, 1.0F, 0.0F, animatedColor);
+         this.vert(firstCorner, 0.0F, 0.0F, animatedColor);
       }
    }
 
-   public void billboard(Vec3 var1, double var2, double var4, double var6, int var8) {
-      Vec3 var20 = this.cam.subtract(var1);
-      double var21 = var20.length();
-      if (!(var21 < 1.0E-4)) {
-         Vec3 var140 = var20.scale(1.0 / var21);
-         double var105 = 0.0;
-         double var15 = 1.0;
-         double var18 = 0.0;
-         Vec3 var44 = new Vec3(var105, var15, var18);
-         Vec3 var23 = var44.cross(var140);
-         double var24 = var23.length();
-         Vec3 var79;
-         if (var24 < 1.0E-4) {
-            double var120 = 1.0;
-            double var134 = 0.0;
-            double var138 = 0.0;
-            var79 = new Vec3(var120, var134, var138);
+   public void billboard(Vec3 center, double halfWidth, double halfHeight, double rollRadians, int color) {
+      Vec3 cameraOffset = this.cam.subtract(center);
+      double cameraDistance = cameraOffset.length();
+      if (!(cameraDistance < 1.0E-4)) {
+         Vec3 viewDirection = cameraOffset.scale(1.0 / cameraDistance);
+         double worldUpX = 0.0;
+         double worldUpY = 1.0;
+         double worldUpZ = 0.0;
+         Vec3 worldUp = new Vec3(worldUpX, worldUpY, worldUpZ);
+         Vec3 rightVectorCandidate = worldUp.cross(viewDirection);
+         double rightVectorLength = rightVectorCandidate.length();
+         Vec3 rightVector;
+         if (rightVectorLength < 1.0E-4) {
+            double fallbackRightX = 1.0;
+            double fallbackRightY = 0.0;
+            double fallbackRightZ = 0.0;
+            rightVector = new Vec3(fallbackRightX, fallbackRightY, fallbackRightZ);
          } else {
-            var79 = var23.scale(1.0 / var24);
+            rightVector = rightVectorCandidate.scale(1.0 / rightVectorLength);
          }
 
-         Vec3 var141 = var79;
-         Vec3 var26 = var140.cross(var79);
-         if (var6 != 0.0) {
-            double var27 = Math.cos(var6);
-            double var30 = Math.sin(var6);
-            Vec3 var10000 = var79.scale(var27).add(var26.scale(var30));
-            Vec3 var33 = var26.scale(var27).subtract(var79.scale(var30));
-            var141 = var10000;
-            var26 = var33;
+         Vec3 rolledRightVector = rightVector;
+         Vec3 upVector = viewDirection.cross(rightVector);
+         if (rollRadians != 0.0) {
+            double rollCosine = Math.cos(rollRadians);
+            double rollSine = Math.sin(rollRadians);
+            Vec3 rotatedRightVector = rightVector.scale(rollCosine).add(upVector.scale(rollSine));
+            Vec3 rotatedUpVector = upVector.scale(rollCosine).subtract(rightVector.scale(rollSine));
+            rolledRightVector = rotatedRightVector;
+            upVector = rotatedUpVector;
          }
 
-         Vec3 var142 = var141.scale(var2);
-         Vec3 var29 = var26.scale(var4);
-         this.quad(var1.subtract(var142).add(var29), var1.add(var142).add(var29), var1.add(var142).subtract(var29), var1.subtract(var142).subtract(var29), var8);
+         Vec3 halfWidthVector = rolledRightVector.scale(halfWidth);
+         Vec3 halfHeightVector = upVector.scale(halfHeight);
+         this.quad(
+            center.subtract(halfWidthVector).add(halfHeightVector),
+            center.add(halfWidthVector).add(halfHeightVector),
+            center.add(halfWidthVector).subtract(halfHeightVector),
+            center.subtract(halfWidthVector).subtract(halfHeightVector),
+            color
+         );
       }
    }
 
-   public void flat(Vec3 var1, double var2, double var4, int var6) {
-      double var20 = Math.cos(var4) * var2;
-      double var22 = Math.sin(var4) * var2;
-      Vec3 var10000 = var1.add(-var20 + var22, 0.0, -var22 - var20);
-      Vec3 var25 = var1.add(var20 + var22, 0.0, var22 - var20);
-      Vec3 var26 = var1.add(var20 - var22, 0.0, var22 + var20);
-      Vec3 var27 = var1.add(-var20 - var22, 0.0, -var22 + var20);
-      Vec3 var65 = var10000;
-      this.quad(var65, var25, var26, var27, var6);
+   public void flat(Vec3 center, double radius, double rotationRadians, int color) {
+      double cosineScaledRadius = Math.cos(rotationRadians) * radius;
+      double sineScaledRadius = Math.sin(rotationRadians) * radius;
+      Vec3 firstCorner = center.add(-cosineScaledRadius + sineScaledRadius, 0.0, -sineScaledRadius - cosineScaledRadius);
+      Vec3 secondCorner = center.add(cosineScaledRadius + sineScaledRadius, 0.0, sineScaledRadius - cosineScaledRadius);
+      Vec3 thirdCorner = center.add(cosineScaledRadius - sineScaledRadius, 0.0, sineScaledRadius + cosineScaledRadius);
+      Vec3 fourthCorner = center.add(-cosineScaledRadius - sineScaledRadius, 0.0, -sineScaledRadius + cosineScaledRadius);
+      this.quad(firstCorner, secondCorner, thirdCorner, fourthCorner, color);
    }
 
-   private void vert(Vec3 var1, float var2, float var3, int var4) {
+   private void vert(Vec3 position, float textureU, float textureV, int color) {
       this.vc
-         .addVertex(this.pose, (float)(var1.x - this.cam.x), (float)(var1.y - this.cam.y), (float)(var1.z - this.cam.z))
-         .setColor(var4)
-         .setUv(var2, var3)
+         .addVertex(this.pose, (float)(position.x - this.cam.x), (float)(position.y - this.cam.y), (float)(position.z - this.cam.z))
+         .setColor(color)
+         .setUv(textureU, textureV)
          .setOverlay(OverlayTexture.NO_OVERLAY)
          .setLight(15728880)
          .setNormal(this.pose, 0.0F, 1.0F, 0.0F);
