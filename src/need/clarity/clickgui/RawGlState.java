@@ -54,86 +54,86 @@ final class RawGlState implements AutoCloseable {
    private int clearStencil;
 
    static RawGlState capture() {
-      RawGlState var0 = new RawGlState();
-      var0.program = GL33C.glGetInteger(35725);
-      var0.vao = GL33C.glGetInteger(34229);
-      var0.arrayBuffer = GL33C.glGetInteger(34964);
-      var0.uniformBuffer = GL33C.glGetInteger(35368);
-      var0.activeTexture = GL33C.glGetInteger(34016);
-      var0.readFb = GL33C.glGetInteger(36010);
-      var0.drawFb = GL33C.glGetInteger(36006);
-      var0.pixelUnpackBuffer = GL33C.glGetInteger(35055);
-      var0.pixelPackBuffer = GL33C.glGetInteger(35053);
-      var0.unpackAlignment = GL33C.glGetInteger(3317);
-      var0.unpackRowLength = GL33C.glGetInteger(3314);
-      var0.unpackSkipPixels = GL33C.glGetInteger(3316);
-      var0.unpackSkipRows = GL33C.glGetInteger(3315);
+      RawGlState state = new RawGlState();
+      state.program = GL33C.glGetInteger(35725);
+      state.vao = GL33C.glGetInteger(34229);
+      state.arrayBuffer = GL33C.glGetInteger(34964);
+      state.uniformBuffer = GL33C.glGetInteger(35368);
+      state.activeTexture = GL33C.glGetInteger(34016);
+      state.readFb = GL33C.glGetInteger(36010);
+      state.drawFb = GL33C.glGetInteger(36006);
+      state.pixelUnpackBuffer = GL33C.glGetInteger(35055);
+      state.pixelPackBuffer = GL33C.glGetInteger(35053);
+      state.unpackAlignment = GL33C.glGetInteger(3317);
+      state.unpackRowLength = GL33C.glGetInteger(3314);
+      state.unpackSkipPixels = GL33C.glGetInteger(3316);
+      state.unpackSkipRows = GL33C.glGetInteger(3315);
 
-      for (int var1 = 0; var1 < 4; var1++) {
-         GL33C.glActiveTexture(33984 + var1);
-         var0.tex2d[var1] = GL33C.glGetInteger(32873);
-         var0.samplers[var1] = GL33C.glGetInteger(35097);
+      for (int textureUnitIndex = 0; textureUnitIndex < 4; textureUnitIndex++) {
+         GL33C.glActiveTexture(33984 + textureUnitIndex);
+         state.tex2d[textureUnitIndex] = GL33C.glGetInteger(32873);
+         state.samplers[textureUnitIndex] = GL33C.glGetInteger(35097);
       }
 
-      GL33C.glActiveTexture(var0.activeTexture);
-      MemoryStack var7 = MemoryStack.stackPush();
+      GL33C.glActiveTexture(state.activeTexture);
+      MemoryStack memoryStack = MemoryStack.stackPush();
 
       try {
-         IntBuffer var2 = var7.mallocInt(4);
-         GL33C.glGetIntegerv(2978, var2);
-         var0.vpX = var2.get(0);
-         var0.vpY = var2.get(1);
-         var0.vpW = var2.get(2);
-         var0.vpH = var2.get(3);
-         ByteBuffer var3 = var7.malloc(4);
-         GL33C.glGetBooleanv(3107, var3);
-         var3.get(var0.colorMask);
-         ByteBuffer var4 = var7.malloc(1);
-         GL33C.glGetBooleanv(2930, var4);
-         var0.depthMask = var4.get(0) != 0;
-      } catch (Throwable var6) {
-         if (var7 != null) {
+         IntBuffer viewportValues = memoryStack.mallocInt(4);
+         GL33C.glGetIntegerv(2978, viewportValues);
+         state.vpX = viewportValues.get(0);
+         state.vpY = viewportValues.get(1);
+         state.vpW = viewportValues.get(2);
+         state.vpH = viewportValues.get(3);
+         ByteBuffer colorMaskValues = memoryStack.malloc(4);
+         GL33C.glGetBooleanv(3107, colorMaskValues);
+         colorMaskValues.get(state.colorMask);
+         ByteBuffer depthMaskValues = memoryStack.malloc(1);
+         GL33C.glGetBooleanv(2930, depthMaskValues);
+         state.depthMask = depthMaskValues.get(0) != 0;
+      } catch (Throwable captureFailure) {
+         if (memoryStack != null) {
             try {
-               var7.close();
-            } catch (Throwable var5) {
-               var6.addSuppressed(var5);
+               memoryStack.close();
+            } catch (Throwable stackCloseFailure) {
+               captureFailure.addSuppressed(stackCloseFailure);
             }
          }
 
-         throw var6;
+         throw captureFailure;
       }
 
-      if (var7 != null) {
-         var7.close();
+      if (memoryStack != null) {
+         memoryStack.close();
       }
 
-      var0.ubo0 = GL33C.glGetIntegeri(35368, 0);
-      var0.ubo0Start = GL33C.glGetInteger64i(35369, 0);
-      var0.ubo0Size = GL33C.glGetInteger64i(35370, 0);
-      GL33C.glGetFloatv(3106, var0.clearColor);
-      var0.clearStencil = GL33C.glGetInteger(2961);
-      var0.blend = GL33C.glIsEnabled(3042);
-      var0.depth = GL33C.glIsEnabled(2929);
-      var0.cull = GL33C.glIsEnabled(2884);
-      var0.stencil = GL33C.glIsEnabled(2960);
-      var0.scissor = GL33C.glIsEnabled(3089);
-      var0.blendSrcRgb = GL33C.glGetInteger(32969);
-      var0.blendDstRgb = GL33C.glGetInteger(32968);
-      var0.blendSrcA = GL33C.glGetInteger(32971);
-      var0.blendDstA = GL33C.glGetInteger(32970);
+      state.ubo0 = GL33C.glGetIntegeri(35368, 0);
+      state.ubo0Start = GL33C.glGetInteger64i(35369, 0);
+      state.ubo0Size = GL33C.glGetInteger64i(35370, 0);
+      GL33C.glGetFloatv(3106, state.clearColor);
+      state.clearStencil = GL33C.glGetInteger(2961);
+      state.blend = GL33C.glIsEnabled(3042);
+      state.depth = GL33C.glIsEnabled(2929);
+      state.cull = GL33C.glIsEnabled(2884);
+      state.stencil = GL33C.glIsEnabled(2960);
+      state.scissor = GL33C.glIsEnabled(3089);
+      state.blendSrcRgb = GL33C.glGetInteger(32969);
+      state.blendDstRgb = GL33C.glGetInteger(32968);
+      state.blendSrcA = GL33C.glGetInteger(32971);
+      state.blendDstA = GL33C.glGetInteger(32970);
       GL33C.glGetInteger(32777);
-      var0.blendEqA = GL33C.glGetInteger(34877);
-      var0.cullMode = GL33C.glGetInteger(2885);
-      var0.frontFace = GL33C.glGetInteger(2886);
-      var0.depthFunc = GL33C.glGetInteger(2932);
-      var0.stencilWriteMask = GL33C.glGetInteger(2968);
-      var0.stencilFunc = GL33C.glGetInteger(2962);
+      state.blendEqA = GL33C.glGetInteger(34877);
+      state.cullMode = GL33C.glGetInteger(2885);
+      state.frontFace = GL33C.glGetInteger(2886);
+      state.depthFunc = GL33C.glGetInteger(2932);
+      state.stencilWriteMask = GL33C.glGetInteger(2968);
+      state.stencilFunc = GL33C.glGetInteger(2962);
       GL33C.glGetInteger(2967);
-      var0.stencilValueMask = GL33C.glGetInteger(2963);
-      var0.stencilFail = GL33C.glGetInteger(2964);
-      var0.stencilZFail = GL33C.glGetInteger(2965);
-      var0.stencilZPass = GL33C.glGetInteger(2966);
-      return var0;
+      state.stencilValueMask = GL33C.glGetInteger(2963);
+      state.stencilFail = GL33C.glGetInteger(2964);
+      state.stencilZFail = GL33C.glGetInteger(2965);
+      state.stencilZPass = GL33C.glGetInteger(2966);
+      return state;
    }
 
    @Override
@@ -152,10 +152,10 @@ final class RawGlState implements AutoCloseable {
 
       GL33C.glBindBuffer(35345, this.uniformBuffer);
 
-      for (int var1 = 0; var1 < 4; var1++) {
-         GL33C.glActiveTexture(33984 + var1);
-         GL33C.glBindTexture(3553, this.tex2d[var1]);
-         GL33C.glBindSampler(var1, this.samplers[var1]);
+      for (int textureUnitIndex = 0; textureUnitIndex < 4; textureUnitIndex++) {
+         GL33C.glActiveTexture(33984 + textureUnitIndex);
+         GL33C.glBindTexture(3553, this.tex2d[textureUnitIndex]);
+         GL33C.glBindSampler(textureUnitIndex, this.samplers[textureUnitIndex]);
       }
 
       GL33C.glActiveTexture(this.activeTexture);
@@ -184,11 +184,11 @@ final class RawGlState implements AutoCloseable {
       GL33C.glClearStencil(this.clearStencil);
    }
 
-   private static void toggle(int var0, boolean var1) {
-      if (var1) {
-         GL33C.glEnable(var0);
+   private static void toggle(int capability, boolean enabled) {
+      if (enabled) {
+         GL33C.glEnable(capability);
       } else {
-         GL33C.glDisable(var0);
+         GL33C.glDisable(capability);
       }
    }
 }
