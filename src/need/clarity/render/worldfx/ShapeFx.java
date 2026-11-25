@@ -16,251 +16,251 @@ public final class ShapeFx {
    private ShapeFx() {
    }
 
-   public static int comboStyle(String var0) {
-      int var1 = targetStyle(var0);
-      return var1 >= 5 ? var1 - 5 : -1;
+   public static int comboStyle(String styleName) {
+      int targetStyleIndex = targetStyle(styleName);
+      return targetStyleIndex >= 5 ? targetStyleIndex - 5 : -1;
    }
 
-   public static int targetStyle(String var0) {
-      return indexOf(TARGET, var0);
+   public static int targetStyle(String styleName) {
+      return indexOf(TARGET, styleName);
    }
 
-   public static int auraStyle(String var0) {
-      return indexOf(AURA, var0);
+   public static int auraStyle(String styleName) {
+      return indexOf(AURA, styleName);
    }
 
    public static void target(
-      int var0,
-      double var1,
-      double var3,
-      double var5,
-      float var7,
-      float var8,
-      float[] var9,
-      float[] var10,
-      float var11,
-      float var12,
-      float var13,
-      boolean var14
+      int style,
+      double worldX,
+      double worldY,
+      double worldZ,
+      float targetWidth,
+      float targetHeight,
+      float[] primaryColor,
+      float[] secondaryColor,
+      float time,
+      float flash,
+      float introProgress,
+      boolean throughWalls
    ) {
-      Vec3 var15 = ClarityRenderUtils.getCameraPos();
+      Vec3 cameraPosition = ClarityRenderUtils.getCameraPos();
       WorldFx.axes(R, U, F);
-      float var16 = (float)(var1 - var15.x);
-      float var17 = (float)(var3 - var15.y);
-      float var18 = (float)(var5 - var15.z);
-      float var19 = Math.max(var8, var7);
+      float relativeX = (float)(worldX - cameraPosition.x);
+      float relativeY = (float)(worldY - cameraPosition.y);
+      float relativeZ = (float)(worldZ - cameraPosition.z);
+      float shapeSize = Math.max(targetHeight, targetWidth);
       WorldFx.begin();
-      switch (var0) {
+      switch (style) {
          case 0:
-            float var40 = (var7 * 0.7F + 0.35F) * 1.25F;
-            quad(var16, var17 + 0.02F, var18, 1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F, var40, var40, -1.25F, -1.25F, 1.25F, 1.25F, var9);
+            float squareScale = (targetWidth * 0.7F + 0.35F) * 1.25F;
+            quad(relativeX, relativeY + 0.02F, relativeZ, 1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F, squareScale, squareScale, -1.25F, -1.25F, 1.25F, 1.25F, primaryColor);
             break;
          case 1:
-            float var39 = var19 * 0.62F * 1.3F * (1.0F + (1.0F - var13) * 0.8F);
-            quad(var16, var17 + var8 * 0.5F, var18, R[0], R[1], R[2], U[0], U[1], U[2], var39, var39, -1.3F, -1.3F, 1.3F, 1.3F, var9);
+            float reticleScale = shapeSize * 0.62F * 1.3F * (1.0F + (1.0F - introProgress) * 0.8F);
+            quad(relativeX, relativeY + targetHeight * 0.5F, relativeZ, R[0], R[1], R[2], U[0], U[1], U[2], reticleScale, reticleScale, -1.3F, -1.3F, 1.3F, 1.3F, primaryColor);
             break;
          case 2:
-            float var38 = var7 * 0.85F + 0.1F;
-            float var42 = var8 * 1.2F;
-            byte var43 = 24;
+            float ringRadius = targetWidth * 0.85F + 0.1F;
+            float ringHeight = targetHeight * 1.2F;
+            byte segmentCount = 24;
 
-            for (int var45 = 0; var45 < 24; var45++) {
-               double var47 = (Math.PI * 2) * var45 / 24;
-               double var48 = (Math.PI * 2) * (var45 + 1) / 24;
-               float var49 = var16 + (float)Math.cos(var47) * var38;
-               float var50 = var18 + (float)Math.sin(var47) * var38;
-               float var30 = var16 + (float)Math.cos(var48) * var38;
-               float var31 = var18 + (float)Math.sin(var48) * var38;
-               float var32 = (float)var45 / 24;
-               float var33 = (float)(var45 + 1) / 24;
-               v(var49, var17, var50, var32, 0.0F, var9);
-               v(var30, var17, var31, var33, 0.0F, var9);
-               v(var30, var17 + var42, var31, var33, 1.0F, var9);
-               v(var49, var17, var50, var32, 0.0F, var9);
-               v(var30, var17 + var42, var31, var33, 1.0F, var9);
-               v(var49, var17 + var42, var50, var32, 1.0F, var9);
+            for (int segmentIndex = 0; segmentIndex < 24; segmentIndex++) {
+               double startAngle = (Math.PI * 2) * segmentIndex / 24;
+               double endAngle = (Math.PI * 2) * (segmentIndex + 1) / 24;
+               float startX = relativeX + (float)Math.cos(startAngle) * ringRadius;
+               float startZ = relativeZ + (float)Math.sin(startAngle) * ringRadius;
+               float endX = relativeX + (float)Math.cos(endAngle) * ringRadius;
+               float endZ = relativeZ + (float)Math.sin(endAngle) * ringRadius;
+               float startU = (float)segmentIndex / 24;
+               float endU = (float)(segmentIndex + 1) / 24;
+               emitVertex(startX, relativeY, startZ, startU, 0.0F, primaryColor);
+               emitVertex(endX, relativeY, endZ, endU, 0.0F, primaryColor);
+               emitVertex(endX, relativeY + ringHeight, endZ, endU, 1.0F, primaryColor);
+               emitVertex(startX, relativeY, startZ, startU, 0.0F, primaryColor);
+               emitVertex(endX, relativeY + ringHeight, endZ, endU, 1.0F, primaryColor);
+               emitVertex(startX, relativeY + ringHeight, startZ, startU, 1.0F, primaryColor);
             }
             break;
          case 3:
-            float var37 = var19 * 0.62F;
-            quad(var16, var17 + var8 * 0.5F, var18, R[0], R[1], R[2], U[0], U[1], U[2], var37, var37, -1.0F, -1.0F, 1.0F, 1.0F, var9);
+            float shieldScale = shapeSize * 0.62F;
+            quad(relativeX, relativeY + targetHeight * 0.5F, relativeZ, R[0], R[1], R[2], U[0], U[1], U[2], shieldScale, shieldScale, -1.0F, -1.0F, 1.0F, 1.0F, primaryColor);
             break;
          case 4:
-            float var36 = 0.364F;
-            quad(var16, var17 + var8 + 0.55F, var18, R[0], R[1], R[2], U[0], U[1], U[2], var36, var36, -1.3F, -1.3F, 1.3F, 1.3F, var9);
+            float markerScale = 0.364F;
+            quad(relativeX, relativeY + targetHeight + 0.55F, relativeZ, R[0], R[1], R[2], U[0], U[1], U[2], markerScale, markerScale, -1.3F, -1.3F, 1.3F, 1.3F, primaryColor);
             break;
          case 5:
          case 6:
-            float var34 = R[0];
-            float var21 = R[2];
-            float var22 = (float)Math.sqrt(var34 * var34 + var21 * var21);
-            if (var22 < 1.0E-4F) {
-               var34 = 1.0F;
-               var21 = 0.0F;
+            float rightAxisX = R[0];
+            float rightAxisZ = R[2];
+            float rightAxisLength = (float)Math.sqrt(rightAxisX * rightAxisX + rightAxisZ * rightAxisZ);
+            if (rightAxisLength < 1.0E-4F) {
+               rightAxisX = 1.0F;
+               rightAxisZ = 0.0F;
             } else {
-               var34 /= var22;
-               var21 /= var22;
+               rightAxisX /= rightAxisLength;
+               rightAxisZ /= rightAxisLength;
             }
 
-            float var23 = F[0];
-            float var24 = F[2];
-            float var25 = (float)Math.sqrt(var23 * var23 + var24 * var24);
-            if (var25 < 1.0E-4F) {
-               var23 = 0.0F;
-               var24 = 1.0F;
+            float forwardAxisX = F[0];
+            float forwardAxisZ = F[2];
+            float forwardAxisLength = (float)Math.sqrt(forwardAxisX * forwardAxisX + forwardAxisZ * forwardAxisZ);
+            if (forwardAxisLength < 1.0E-4F) {
+               forwardAxisX = 0.0F;
+               forwardAxisZ = 1.0F;
             } else {
-               var23 /= var25;
-               var24 /= var25;
+               forwardAxisX /= forwardAxisLength;
+               forwardAxisZ /= forwardAxisLength;
             }
 
-            float var26 = 0.6F;
-            float var27 = (float)Math.cos(var26);
-            float var28 = (float)Math.sin(var26);
-            float var29 = (var7 * 0.9F + 0.5F) * 1.3F;
-            quad(var16, var17 + var8 * 0.55F, var18, var34, 0.0F, var21, var23 * var27, var28, var24 * var27, var29, var29, -1.3F, -1.3F, 1.3F, 1.3F, var9);
+            float sliceAngle = 0.6F;
+            float sliceCosine = (float)Math.cos(sliceAngle);
+            float sliceSine = (float)Math.sin(sliceAngle);
+            float sliceScale = (targetWidth * 0.9F + 0.5F) * 1.3F;
+            quad(relativeX, relativeY + targetHeight * 0.55F, relativeZ, rightAxisX, 0.0F, rightAxisZ, forwardAxisX * sliceCosine, sliceSine, forwardAxisZ * sliceCosine, sliceScale, sliceScale, -1.3F, -1.3F, 1.3F, 1.3F, primaryColor);
             break;
          case 7:
-            float var20 = var19 * 0.62F * 1.3F;
-            quad(var16, var17 + var8 * 0.5F, var18, R[0], R[1], R[2], U[0], U[1], U[2], var20, var20, -1.3F, -1.3F, 1.3F, 1.3F, var9);
+            float reaperScale = shapeSize * 0.62F * 1.3F;
+            quad(relativeX, relativeY + targetHeight * 0.5F, relativeZ, R[0], R[1], R[2], U[0], U[1], U[2], reaperScale, reaperScale, -1.3F, -1.3F, 1.3F, 1.3F, primaryColor);
       }
 
-      WorldFx.flush("target", var14, var5x -> {
-         var5x.setUniform1f("uTime", var11);
-         var5x.setUniform1i("uStyle", var0);
-         var5x.setUniform3f("uColor2", var10[0], var10[1], var10[2]);
-         var5x.setUniform1f("uFlash", var12);
-         var5x.setUniform1f("uIn", var13);
+      WorldFx.flush("target", throughWalls, shader -> {
+         shader.setUniform1f("uTime", time);
+         shader.setUniform1i("uStyle", style);
+         shader.setUniform3f("uColor2", secondaryColor[0], secondaryColor[1], secondaryColor[2]);
+         shader.setUniform1f("uFlash", flash);
+         shader.setUniform1f("uIn", introProgress);
       });
    }
 
    public static void aura(
-      int var0,
-      double var1,
-      double var3,
-      double var5,
-      float var7,
-      float var8,
-      float var9,
-      int var10,
-      float[] var11,
-      float[] var12,
-      float var13,
-      float var14,
-      boolean var15
+      int style,
+      double worldX,
+      double worldY,
+      double worldZ,
+      float entityHeight,
+      float scale,
+      float particleScale,
+      int particleCount,
+      float[] primaryColor,
+      float[] secondaryColor,
+      float opacity,
+      float time,
+      boolean throughWalls
    ) {
-      if (var0 != 3 && var0 != 4) {
-         Vec3 var16 = ClarityRenderUtils.getCameraPos();
+      if (style != 3 && style != 4) {
+         Vec3 cameraPosition = ClarityRenderUtils.getCameraPos();
          WorldFx.axes(R, U, F);
-         float var17 = (float)(var1 - var16.x);
-         float var18 = (float)(var3 - var16.y);
-         float var19 = (float)(var5 - var16.z);
-         float[] var20 = new float[]{var11[0], var11[1], var11[2]};
-         alpha = var13;
+         float relativeX = (float)(worldX - cameraPosition.x);
+         float relativeY = (float)(worldY - cameraPosition.y);
+         float relativeZ = (float)(worldZ - cameraPosition.z);
+         float[] shapeColor = new float[]{primaryColor[0], primaryColor[1], primaryColor[2]};
+         alpha = opacity;
          WorldFx.begin();
-         switch (var0) {
+         switch (style) {
             case 0:
-               float var28 = 1.05F * var8;
-               quad(var17, var18 + var7 * 0.5F, var19, R[0], R[1], R[2], U[0], U[1], U[2], var28, var28, -1.0F, -1.0F, 1.0F, 1.0F, var20);
+               float shieldScale = 1.05F * scale;
+               quad(relativeX, relativeY + entityHeight * 0.5F, relativeZ, R[0], R[1], R[2], U[0], U[1], U[2], shieldScale, shieldScale, -1.0F, -1.0F, 1.0F, 1.0F, shapeColor);
                break;
             case 1:
-               float var26 = R[0];
-               float var22 = R[2];
-               float var23 = (float)Math.sqrt(var26 * var26 + var22 * var22);
-               if (var23 < 1.0E-4F) {
-                  var26 = 1.0F;
-                  var22 = 0.0F;
-                  var23 = 1.0F;
+               float flameAxisX = R[0];
+               float flameAxisZ = R[2];
+               float flameAxisLength = (float)Math.sqrt(flameAxisX * flameAxisX + flameAxisZ * flameAxisZ);
+               if (flameAxisLength < 1.0E-4F) {
+                  flameAxisX = 1.0F;
+                  flameAxisZ = 0.0F;
+                  flameAxisLength = 1.0F;
                }
 
-               var26 /= var23;
-               var22 /= var23;
-               float var24 = 1.0F * var8;
-               float var25 = 1.4F * var8;
-               quad(var17, var18 + var25 - 0.05F, var19, var26, 0.0F, var22, 0.0F, 1.0F, 0.0F, var24, var25, -1.0F, 0.0F, 1.0F, 1.0F, var20);
+               flameAxisX /= flameAxisLength;
+               flameAxisZ /= flameAxisLength;
+               float flameWidth = 1.0F * scale;
+               float flameHeight = 1.4F * scale;
+               quad(relativeX, relativeY + flameHeight - 0.05F, relativeZ, flameAxisX, 0.0F, flameAxisZ, 0.0F, 1.0F, 0.0F, flameWidth, flameHeight, -1.0F, 0.0F, 1.0F, 1.0F, shapeColor);
                break;
             case 2:
-               float var21 = 1.5F * var8 * 1.2F;
-               quad(var17, var18 + var7 * 0.5F, var19, 1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F, var21, var21, -1.2F, -1.2F, 1.2F, 1.2F, var20);
+               float galaxyScale = 1.5F * scale * 1.2F;
+               quad(relativeX, relativeY + entityHeight * 0.5F, relativeZ, 1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F, galaxyScale, galaxyScale, -1.2F, -1.2F, 1.2F, 1.2F, shapeColor);
          }
 
          alpha = 1.0F;
-         WorldFx.flush("aura", var15, var3x -> {
-            var3x.setUniform1f("uTime", var14);
-            var3x.setUniform1i("uStyle", var0);
-            var3x.setUniform3f("uColor2", var12[0], var12[1], var12[2]);
+         WorldFx.flush("aura", throughWalls, shader -> {
+            shader.setUniform1f("uTime", time);
+            shader.setUniform1i("uStyle", style);
+            shader.setUniform3f("uColor2", secondaryColor[0], secondaryColor[1], secondaryColor[2]);
          });
       } else {
          GpuFx.auraParticles(
-            var0 == 3 ? 0 : 1,
-            var1,
-            var3,
-            var5,
-            var7,
-            var9 * var8,
-            var0 == 3 ? Math.max(1, var10) : Math.round(140.0F * var8),
-            var8,
-            var11,
-            var12,
-            var13,
-            var14,
-            var15
+            style == 3 ? 0 : 1,
+            worldX,
+            worldY,
+            worldZ,
+            entityHeight,
+            particleScale * scale,
+            style == 3 ? Math.max(1, particleCount) : Math.round(140.0F * scale),
+            scale,
+            primaryColor,
+            secondaryColor,
+            opacity,
+            time,
+            throughWalls
          );
       }
    }
 
    private static void quad(
-      float var0,
-      float var1,
-      float var2,
-      float var3,
-      float var4,
-      float var5,
-      float var6,
-      float var7,
-      float var8,
-      float var9,
-      float var10,
-      float var11,
-      float var12,
-      float var13,
-      float var14,
-      float[] var15
+      float centerX,
+      float centerY,
+      float centerZ,
+      float axisOneX,
+      float axisOneY,
+      float axisOneZ,
+      float axisTwoX,
+      float axisTwoY,
+      float axisTwoZ,
+      float halfWidth,
+      float halfHeight,
+      float minU,
+      float minV,
+      float maxU,
+      float maxV,
+      float[] color
    ) {
-      float var16 = (var11 + var13) * 0.5F;
-      float var17 = (var12 + var14) * 0.5F;
-      float var18 = var0;
-      float var19 = var1;
-      float var20 = var2;
-      float[][] var21 = new float[4][];
-      float[][] var22 = new float[][]{{var11, var12}, {var13, var12}, {var13, var14}, {var11, var14}};
+      float centerU = (minU + maxU) * 0.5F;
+      float centerV = (minV + maxV) * 0.5F;
+      float vertexCenterX = centerX;
+      float vertexCenterY = centerY;
+      float vertexCenterZ = centerZ;
+      float[][] vertices = new float[4][];
+      float[][] uvCorners = new float[][]{{minU, minV}, {maxU, minV}, {maxU, maxV}, {minU, maxV}};
 
-      for (int var23 = 0; var23 < 4; var23++) {
-         float var24 = (var22[var23][0] - var16) / ((var13 - var11) * 0.5F);
-         float var25 = (var22[var23][1] - var17) / ((var14 - var12) * 0.5F);
-         var21[var23] = new float[]{
-            var18 + var3 * var9 * var24 + var6 * var10 * var25,
-            var19 + var4 * var9 * var24 + var7 * var10 * var25,
-            var20 + var5 * var9 * var24 + var8 * var10 * var25
+      for (int cornerIndex = 0; cornerIndex < 4; cornerIndex++) {
+         float normalizedU = (uvCorners[cornerIndex][0] - centerU) / ((maxU - minU) * 0.5F);
+         float normalizedV = (uvCorners[cornerIndex][1] - centerV) / ((maxV - minV) * 0.5F);
+         vertices[cornerIndex] = new float[]{
+            vertexCenterX + axisOneX * halfWidth * normalizedU + axisTwoX * halfHeight * normalizedV,
+            vertexCenterY + axisOneY * halfWidth * normalizedU + axisTwoY * halfHeight * normalizedV,
+            vertexCenterZ + axisOneZ * halfWidth * normalizedU + axisTwoZ * halfHeight * normalizedV
          };
       }
 
-      v(var21[0][0], var21[0][1], var21[0][2], var11, var12, var15);
-      v(var21[1][0], var21[1][1], var21[1][2], var13, var12, var15);
-      v(var21[2][0], var21[2][1], var21[2][2], var13, var14, var15);
-      v(var21[0][0], var21[0][1], var21[0][2], var11, var12, var15);
-      v(var21[2][0], var21[2][1], var21[2][2], var13, var14, var15);
-      v(var21[3][0], var21[3][1], var21[3][2], var11, var14, var15);
+      emitVertex(vertices[0][0], vertices[0][1], vertices[0][2], minU, minV, color);
+      emitVertex(vertices[1][0], vertices[1][1], vertices[1][2], maxU, minV, color);
+      emitVertex(vertices[2][0], vertices[2][1], vertices[2][2], maxU, maxV, color);
+      emitVertex(vertices[0][0], vertices[0][1], vertices[0][2], minU, minV, color);
+      emitVertex(vertices[2][0], vertices[2][1], vertices[2][2], maxU, maxV, color);
+      emitVertex(vertices[3][0], vertices[3][1], vertices[3][2], minU, maxV, color);
    }
 
-   private static void v(float var0, float var1, float var2, float var3, float var4, float[] var5) {
-      WorldFx.vertex(var0, var1, var2, var3, var4, var5[0], var5[1], var5[2], alpha, 0.0F, 0.0F);
+   private static void emitVertex(float positionX, float positionY, float positionZ, float textureU, float textureV, float[] color) {
+      WorldFx.vertex(positionX, positionY, positionZ, textureU, textureV, color[0], color[1], color[2], alpha, 0.0F, 0.0F);
    }
 
-   private static int indexOf(String[] var0, String var1) {
-      if (var1 != null) {
-         for (int var2 = 0; var2 < var0.length; var2++) {
-            if (var0[var2].equalsIgnoreCase(var1)) {
-               return var2;
+   private static int indexOf(String[] options, String selectedName) {
+      if (selectedName != null) {
+         for (int optionIndex = 0; optionIndex < options.length; optionIndex++) {
+            if (options[optionIndex].equalsIgnoreCase(selectedName)) {
+               return optionIndex;
             }
          }
       }
@@ -268,7 +268,7 @@ public final class ShapeFx {
       return -1;
    }
 
-   public static float[] rgb(int var0) {
-      return new float[]{(var0 >> 16 & 0xFF) / 255.0F, (var0 >> 8 & 0xFF) / 255.0F, (var0 & 0xFF) / 255.0F};
+   public static float[] rgb(int rgbColor) {
+      return new float[]{(rgbColor >> 16 & 0xFF) / 255.0F, (rgbColor >> 8 & 0xFF) / 255.0F, (rgbColor & 0xFF) / 255.0F};
    }
 }
