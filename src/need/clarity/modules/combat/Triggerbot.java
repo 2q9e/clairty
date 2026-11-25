@@ -39,87 +39,89 @@ public class Triggerbot extends ModuleBase {
 
    @Override
    public void onTick() {
-      if (this.minecraft.player != null && this.minecraft.level != null) {
-         if (!this.getSetting("Not in GUI", true) || this.minecraft.screen == null) {
-            if (!this.getSetting("Not While Using", true) || !this.minecraft.player.isUsingItem()) {
-               HitResult var6 = this.minecraft.hitResult;
-               if (var6 != null && var6.getType() == Type.ENTITY) {
-                  if (((EntityHitResult)var6).getEntity() instanceof LivingEntity var8) {
-                     if (var8 != this.minecraft.player && var8.isAlive()) {
-                        if (!AimAssist.isRotationControlActive()) {
-                           AimAssist.setTarget(var8);
-                        }
+      if (this.minecraft.player == null || this.minecraft.level == null) {
+         return;
+      }
 
-                        if (this.getSetting("Only Weapon", false) && !isValidWeapon(this.minecraft.player.getMainHandItem())) {
-                           this.clearPendingAttack();
-                        } else if (this.getSetting("Check Shielding", true) && var8.isBlocking()) {
-                           this.clearPendingAttack();
-                        } else {
-                           float var9 = this.getSetting("Cooldown Threshold_lo", 0.9F);
-                           float var10000 = this.getSetting("Cooldown Threshold_hi", 1.0F);
-                           float var159 = this.random.nextFloat();
-                           float var194 = 0.0F;
-                           float var209 = var10000 - var9;
-                           float var195 = Math.max(var194, var209);
-                           float var160 = var159 * var195;
-                           var10000 = var9 + var160;
-                           float var86 = this.minecraft.player.getAttackStrengthScale(0.0F);
-                           float var162 = var10000;
-                           if (var86 < var162) {
-                              this.clearPendingAttack();
-                           } else if (this.getSetting("Prioritize Criticals", true) && !isAttackTimingEligibleForCriticals()) {
-                              this.clearPendingAttack();
-                           } else {
-                              int var12 = this.getSetting("Extra Delay_lo", 0);
-                              int var13 = this.getSetting("Extra Delay_hi", 0);
-                              long var14 = System.currentTimeMillis();
-                              if (!this.attackPending) {
-                                 long var142;
-                                 if (var13 > var12) {
-                                    var142 = (long)(this.random.nextFloat() * (var13 - var12)) + var12;
-                                 } else {
-                                    var142 = var12;
-                                 }
+      if (this.getSetting("Not in GUI", true) && this.minecraft.screen != null) {
+         return;
+      }
 
-                                 long var172 = var14 + var142;
-                                 this.attackAtMs = var172;
-                                 this.attackPending = true;
-                              }
+      if (this.getSetting("Not While Using", true) && this.minecraft.player.isUsingItem()) {
+         return;
+      }
 
-                              if (var14 >= this.attackAtMs) {
-                                 HitResult var212 = this.minecraft.hitResult;
-                                 if (var212 != null && var212.getType() == Type.ENTITY) {
-                                    Entity var18 = ((EntityHitResult)var212).getEntity();
-                                    if (var18 instanceof LivingEntity && var18.isAlive() && var18 != this.minecraft.player) {
-                                       attack(var18);
-                                    }
-                                 }
+      HitResult hitResult = this.minecraft.hitResult;
+      if (hitResult == null || hitResult.getType() != Type.ENTITY) {
+         this.clearPendingAttack();
+         if (!AimAssist.isRotationControlActive()) {
+            AimAssist.clearTarget();
+         }
+         return;
+      }
 
-                                 this.attackPending = false;
-                                 this.attackAtMs = -1L;
-                              }
-                           }
-                        }
-                     } else {
-                        this.clearPendingAttack();
-                        if (!AimAssist.isRotationControlActive()) {
-                           AimAssist.clearTarget();
-                        }
-                     }
-                  } else {
-                     this.clearPendingAttack();
-                     if (!AimAssist.isRotationControlActive()) {
-                        AimAssist.clearTarget();
-                     }
-                  }
-               } else {
-                  this.clearPendingAttack();
-                  if (!AimAssist.isRotationControlActive()) {
-                     AimAssist.clearTarget();
-                  }
-               }
+      Entity hitEntity = ((EntityHitResult)hitResult).getEntity();
+      if (!(hitEntity instanceof LivingEntity target) || target == this.minecraft.player || !target.isAlive()) {
+         this.clearPendingAttack();
+         if (!AimAssist.isRotationControlActive()) {
+            AimAssist.clearTarget();
+         }
+         return;
+      }
+
+      if (!AimAssist.isRotationControlActive()) {
+         AimAssist.setTarget(target);
+      }
+
+      if (this.getSetting("Only Weapon", false) && !isValidWeapon(this.minecraft.player.getMainHandItem())) {
+         this.clearPendingAttack();
+         return;
+      }
+
+      if (this.getSetting("Check Shielding", true) && target.isBlocking()) {
+         this.clearPendingAttack();
+         return;
+      }
+
+      float minimumCooldownThreshold = this.getSetting("Cooldown Threshold_lo", 0.9F);
+      float maximumCooldownThreshold = this.getSetting("Cooldown Threshold_hi", 1.0F);
+      float randomizedCooldownThreshold = minimumCooldownThreshold
+         + this.random.nextFloat() * Math.max(0.0F, maximumCooldownThreshold - minimumCooldownThreshold);
+      float attackStrength = this.minecraft.player.getAttackStrengthScale(0.0F);
+      if (attackStrength < randomizedCooldownThreshold) {
+         this.clearPendingAttack();
+         return;
+      }
+
+      if (this.getSetting("Prioritize Criticals", true) && !isAttackTimingEligibleForCriticals()) {
+         this.clearPendingAttack();
+         return;
+      }
+
+      int minimumExtraDelayMs = this.getSetting("Extra Delay_lo", 0);
+      int maximumExtraDelayMs = this.getSetting("Extra Delay_hi", 0);
+      long currentTimeMs = System.currentTimeMillis();
+      if (!this.attackPending) {
+         long extraDelayMs = minimumExtraDelayMs;
+         if (maximumExtraDelayMs > minimumExtraDelayMs) {
+            extraDelayMs = (long)(this.random.nextFloat() * (maximumExtraDelayMs - minimumExtraDelayMs)) + minimumExtraDelayMs;
+         }
+
+         this.attackAtMs = currentTimeMs + extraDelayMs;
+         this.attackPending = true;
+      }
+
+      if (currentTimeMs >= this.attackAtMs) {
+         HitResult currentHitResult = this.minecraft.hitResult;
+         if (currentHitResult != null && currentHitResult.getType() == Type.ENTITY) {
+            Entity currentHitEntity = ((EntityHitResult)currentHitResult).getEntity();
+            if (currentHitEntity instanceof LivingEntity livingEntity && livingEntity.isAlive() && livingEntity != this.minecraft.player) {
+               this.attack(livingEntity);
             }
          }
+
+         this.attackPending = false;
+         this.attackAtMs = -1L;
       }
    }
 
@@ -133,14 +135,7 @@ public class Triggerbot extends ModuleBase {
       } else if (this.minecraft.player.isPassenger()) {
          return false;
       } else {
-         boolean var33;
-         if (this.minecraft.player.getDeltaMovement().y <= -0.1) {
-            var33 = true;
-         } else {
-            var33 = false;
-         }
-
-         return var33;
+         return this.minecraft.player.getDeltaMovement().y <= -0.1;
       }
    }
 
