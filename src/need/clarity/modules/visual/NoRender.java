@@ -4,59 +4,59 @@ import need.clarity.api.Hooks;
 import need.clarity.modules.ModuleBase;
 
 public class NoRender extends ModuleBase {
-   public static volatile NoRender a;
+   public static volatile NoRender instance;
 
    public NoRender() {
       super("NoRender", "Visual");
-      a = this;
-      Hooks.bool0("NoRender.nausea", this::b);
-      Hooks.bool0("NoRender.portal", this::c);
-      Hooks.bool0("NoRender.spyglass", this::d);
-      Hooks.bool0("NoRender.scoreboard", this::e);
-      Hooks.bool0("NoRender.vignette", this::f);
-      Hooks.bool0("NoRender.fire", this::a);
-      Hooks.bool0("NoRender.totem", this::g);
-      Hooks.bool0("NoRender.explosion", this::h);
-      Hooks.bool1("NoRender.hideExplosionAt", var0 -> {
-         double[] var7 = (double[])var0;
-         return hideExplosionParticlesAt(var7[0], var7[1], var7[2]);
+      instance = this;
+      Hooks.bool0("NoRender.nausea", this::shouldHideNauseaOverlay);
+      Hooks.bool0("NoRender.portal", this::shouldHidePortalOverlay);
+      Hooks.bool0("NoRender.spyglass", this::shouldHideSpyglassOverlay);
+      Hooks.bool0("NoRender.scoreboard", this::shouldHideScoreboard);
+      Hooks.bool0("NoRender.vignette", this::shouldHideVignette);
+      Hooks.bool0("NoRender.fire", this::shouldHideFireOverlay);
+      Hooks.bool0("NoRender.totem", this::shouldHideTotemAnimation);
+      Hooks.bool0("NoRender.explosion", this::shouldHideExplosionParticles);
+      Hooks.bool1("NoRender.hideExplosionAt", coordinates -> {
+         double[] position = (double[])coordinates;
+         return hideExplosionParticlesAt(position[0], position[1], position[2]);
       });
    }
 
-   public boolean a() {
-      return !this.isEnabled() ? false : this.getSetting("Fire Overlay", true);
+   public boolean shouldHideFireOverlay() {
+      return this.isEnabled() && this.getSetting("Fire Overlay", true);
    }
 
-   public boolean b() {
-      return !this.isEnabled() ? false : this.getSetting("Nausea Overlay", true);
+   public boolean shouldHideNauseaOverlay() {
+      return this.isEnabled() && this.getSetting("Nausea Overlay", true);
    }
 
-   public boolean c() {
-      return !this.isEnabled() ? false : this.getSetting("Portal Overlay", true);
+   public boolean shouldHidePortalOverlay() {
+      return this.isEnabled() && this.getSetting("Portal Overlay", true);
    }
 
-   public boolean d() {
-      return !this.isEnabled() ? false : this.getSetting("Spyglass Overlay", true);
+   public boolean shouldHideSpyglassOverlay() {
+      return this.isEnabled() && this.getSetting("Spyglass Overlay", true);
    }
 
-   public boolean e() {
-      return !this.isEnabled() ? false : this.getSetting("Scoreboard", false);
+   public boolean shouldHideScoreboard() {
+      return this.isEnabled() && this.getSetting("Scoreboard", false);
    }
 
-   public boolean f() {
-      return !this.isEnabled() ? false : this.getSetting("Vignette", false);
+   public boolean shouldHideVignette() {
+      return this.isEnabled() && this.getSetting("Vignette", false);
    }
 
-   public boolean g() {
-      return !this.isEnabled() ? false : this.getSetting("Totem Animation", false);
+   public boolean shouldHideTotemAnimation() {
+      return this.isEnabled() && this.getSetting("Totem Animation", false);
    }
 
-   public static boolean hideExplosionParticlesAt(double var0, double var2, double var4) {
-      NoRender var11 = a;
-      return var11 != null && var11.h() ? true : CrystalView.b(var0, var2, var4);
+   public static boolean hideExplosionParticlesAt(double x, double y, double z) {
+      NoRender noRender = instance;
+      return noRender != null && noRender.shouldHideExplosionParticles() ? true : CrystalView.b(x, y, z);
    }
 
-   public boolean h() {
-      return !this.isEnabled() ? false : this.getSetting("Explosion Particles", false);
+   public boolean shouldHideExplosionParticles() {
+      return this.isEnabled() && this.getSetting("Explosion Particles", false);
    }
 }
