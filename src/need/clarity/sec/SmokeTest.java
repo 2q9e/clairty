@@ -25,19 +25,19 @@ public final class SmokeTest {
       }
    }
 
-   private static void tick(Minecraft var0) {
-      if (!done && var0 != null && var0.level != null && var0.player != null) {
+   private static void tick(Minecraft minecraft) {
+      if (!done && minecraft != null && minecraft.level != null && minecraft.player != null) {
          if (wait > 0) {
             wait--;
          } else {
-            List var8 = ModuleRegistry.all();
-            if (idx >= var8.size()) {
+            List modules = ModuleRegistry.all();
+            if (idx >= modules.size()) {
                done = true;
-               Telemetry.info("smoke.done", Map.of("modules", var8.size()));
+               Telemetry.info("smoke.done", Map.of("modules", modules.size()));
             } else {
                try {
                   if (phase == 0) {
-                     current = (ModuleBase)var8.get(idx);
+                     current = (ModuleBase)modules.get(idx);
                      if (current.isEnabled()) {
                         idx++;
                         wait = 1;
@@ -55,28 +55,28 @@ public final class SmokeTest {
                      phase = 0;
                      wait = 2;
                   }
-               } catch (Throwable var79) {
-                  String var30 = "smoke.fail";
-                  String var60 = "module";
-                  String var74;
+               } catch (Throwable smokeFailure) {
+                  String failureEvent = "smoke.fail";
+                  String moduleKey = "module";
+                  String failedModuleName;
                   if (current != null) {
-                     var74 = current.getName();
+                     failedModuleName = current.getName();
                   } else {
-                     var74 = "?";
+                     failedModuleName = "?";
                   }
 
-                  String var4 = "err";
-                  String var75 = String.valueOf(var79);
-                  String var6 = "cause";
-                  String var77 = String.valueOf(var79.getCause());
-                  Map var61 = Map.of(var60, var74, var4, var75, var6, var77);
-                  Telemetry.warn(var30, var61);
+                  String errorKey = "err";
+                  String failureDescription = String.valueOf(smokeFailure);
+                  String causeKey = "cause";
+                  String failureCauseDescription = String.valueOf(smokeFailure.getCause());
+                  Map failureDetails = Map.of(moduleKey, failedModuleName, errorKey, failureDescription, causeKey, failureCauseDescription);
+                  Telemetry.warn(failureEvent, failureDetails);
 
                   try {
                      if (current != null) {
                         current.setEnabled(false);
                      }
-                  } catch (Throwable var78) {
+                  } catch (Throwable cleanupFailure) {
                   }
 
                   current = null;
