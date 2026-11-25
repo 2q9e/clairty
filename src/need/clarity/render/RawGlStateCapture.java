@@ -62,23 +62,23 @@ public final class RawGlStateCapture implements AutoCloseable {
       this.program = GL11.glGetInteger(35725);
       this.vertexArray = GL11.glGetInteger(34229);
       this.arrayBuffer = GL11.glGetInteger(34964);
-      IntBuffer var1 = BufferUtils.createIntBuffer(4);
-      GL11.glGetIntegerv(2978, var1);
-      this.viewportX = var1.get(0);
-      this.viewportY = var1.get(1);
-      this.viewportWidth = var1.get(2);
-      this.viewportHeight = var1.get(3);
-      var1.clear();
-      GL11.glGetIntegerv(3088, var1);
-      this.scissorX = var1.get(0);
-      this.scissorY = var1.get(1);
-      this.scissorWidth = var1.get(2);
-      this.scissorHeight = var1.get(3);
+      IntBuffer stateValues = BufferUtils.createIntBuffer(4);
+      GL11.glGetIntegerv(2978, stateValues);
+      this.viewportX = stateValues.get(0);
+      this.viewportY = stateValues.get(1);
+      this.viewportWidth = stateValues.get(2);
+      this.viewportHeight = stateValues.get(3);
+      stateValues.clear();
+      GL11.glGetIntegerv(3088, stateValues);
+      this.scissorX = stateValues.get(0);
+      this.scissorY = stateValues.get(1);
+      this.scissorWidth = stateValues.get(2);
+      this.scissorHeight = stateValues.get(3);
       this.activeTexture = GL11.glGetInteger(34016);
 
-      for (int var2 = 0; var2 < 3; var2++) {
-         GlStateManager._activeTexture(33984 + var2);
-         this.textureBindings[var2] = GL11.glGetInteger(32873);
+      for (int textureUnitOffset = 0; textureUnitOffset < 3; textureUnitOffset++) {
+         GlStateManager._activeTexture(33984 + textureUnitOffset);
+         this.textureBindings[textureUnitOffset] = GL11.glGetInteger(32873);
       }
 
       GlStateManager._activeTexture(this.activeTexture);
@@ -87,12 +87,12 @@ public final class RawGlStateCapture implements AutoCloseable {
       this.cull = GL11.glIsEnabled(2884);
       this.scissorEnabled = GL11.glIsEnabled(3089);
       this.depthMask = GL11.glGetBoolean(2930);
-      ByteBuffer var4 = BufferUtils.createByteBuffer(4);
-      GL11.glGetBooleanv(3107, var4);
-      this.colorMaskRed = var4.get(0) != 0;
-      this.colorMaskGreen = var4.get(1) != 0;
-      this.colorMaskBlue = var4.get(2) != 0;
-      this.colorMaskAlpha = var4.get(3) != 0;
+      ByteBuffer colorMaskValues = BufferUtils.createByteBuffer(4);
+      GL11.glGetBooleanv(3107, colorMaskValues);
+      this.colorMaskRed = colorMaskValues.get(0) != 0;
+      this.colorMaskGreen = colorMaskValues.get(1) != 0;
+      this.colorMaskBlue = colorMaskValues.get(2) != 0;
+      this.colorMaskAlpha = colorMaskValues.get(3) != 0;
       this.blendSrcRgb = GL11.glGetInteger(32969);
       this.blendDstRgb = GL11.glGetInteger(32968);
       this.blendSrcAlpha = GL11.glGetInteger(32971);
@@ -102,12 +102,12 @@ public final class RawGlStateCapture implements AutoCloseable {
       this.depthFunction = GL11.glGetInteger(2932);
       this.cullFace = GL11.glGetInteger(2885);
       this.frontFace = GL11.glGetInteger(2886);
-      FloatBuffer var3 = BufferUtils.createFloatBuffer(4);
-      GL11.glGetFloatv(3106, var3);
-      this.clearRed = var3.get(0);
-      this.clearGreen = var3.get(1);
-      this.clearBlue = var3.get(2);
-      this.clearAlpha = var3.get(3);
+      FloatBuffer clearColorValues = BufferUtils.createFloatBuffer(4);
+      GL11.glGetFloatv(3106, clearColorValues);
+      this.clearRed = clearColorValues.get(0);
+      this.clearGreen = clearColorValues.get(1);
+      this.clearBlue = clearColorValues.get(2);
+      this.clearAlpha = clearColorValues.get(3);
       this.outputColorOverride = RenderSystem.outputColorTextureOverride;
       this.outputDepthOverride = RenderSystem.outputDepthTextureOverride;
    }
@@ -125,9 +125,9 @@ public final class RawGlStateCapture implements AutoCloseable {
          GlStateManager._viewport(this.viewportX, this.viewportY, this.viewportWidth, this.viewportHeight);
          GlStateManager._scissorBox(this.scissorX, this.scissorY, this.scissorWidth, this.scissorHeight);
 
-         for (int var1 = 0; var1 < 3; var1++) {
-            GlStateManager._activeTexture(33984 + var1);
-            GlStateManager._bindTexture(this.textureBindings[var1]);
+         for (int textureUnitOffset = 0; textureUnitOffset < 3; textureUnitOffset++) {
+            GlStateManager._activeTexture(33984 + textureUnitOffset);
+            GlStateManager._bindTexture(this.textureBindings[textureUnitOffset]);
          }
 
          GlStateManager._activeTexture(this.activeTexture);
@@ -151,32 +151,32 @@ public final class RawGlStateCapture implements AutoCloseable {
       }
    }
 
-   private static void setBlend(boolean var0) {
-      if (var0) {
+   private static void setBlend(boolean enabled) {
+      if (enabled) {
          GlStateManager._enableBlend();
       } else {
          GlStateManager._disableBlend();
       }
    }
 
-   private static void setDepthTest(boolean var0) {
-      if (var0) {
+   private static void setDepthTest(boolean enabled) {
+      if (enabled) {
          GlStateManager._enableDepthTest();
       } else {
          GlStateManager._disableDepthTest();
       }
    }
 
-   private static void setCull(boolean var0) {
-      if (var0) {
+   private static void setCull(boolean enabled) {
+      if (enabled) {
          GlStateManager._enableCull();
       } else {
          GlStateManager._disableCull();
       }
    }
 
-   private static void setScissor(boolean var0) {
-      if (var0) {
+   private static void setScissor(boolean enabled) {
+      if (enabled) {
          GlStateManager._enableScissorTest();
       } else {
          GlStateManager._disableScissorTest();
