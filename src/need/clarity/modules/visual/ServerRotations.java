@@ -5,39 +5,32 @@ import need.clarity.modules.ModuleBase;
 import net.minecraft.util.Mth;
 
 public class ServerRotations extends ModuleBase {
-   private static ServerRotations a;
-   private static float b;
-   private static float c;
+   private static ServerRotations instance;
+   private static float previousPitch;
+   private static float currentPitch;
 
    public ServerRotations() {
       super("Server Rotations", "Visual");
-      a = this;
-      Hooks.bool0("ServerRotations.shouldApply", ServerRotations::a);
-      Hooks.dbl1("ServerRotations.pitchLerp", var0 -> c(((Float)var0).floatValue()));
-      Hooks.act1("ServerRotations.captureLast", var0 -> a(((Float)var0).floatValue()));
-      Hooks.act1("ServerRotations.captureCurrent", var0 -> b(((Float)var0).floatValue()));
+      instance = this;
+      Hooks.bool0("ServerRotations.shouldApply", ServerRotations::shouldApply);
+      Hooks.dbl1("ServerRotations.pitchLerp", pitchDelta -> lerpPitch(((Float)pitchDelta).floatValue()));
+      Hooks.act1("ServerRotations.captureLast", pitch -> capturePreviousPitch(((Float)pitch).floatValue()));
+      Hooks.act1("ServerRotations.captureCurrent", pitch -> captureCurrentPitch(((Float)pitch).floatValue()));
    }
 
-   public static boolean a() {
-      boolean var3;
-      if (a != null && a.isEnabled()) {
-         var3 = true;
-      } else {
-         var3 = false;
-      }
-
-      return var3;
+   public static boolean shouldApply() {
+      return instance != null && instance.isEnabled();
    }
 
-   public static void a(float var0) {
-      b = var0;
+   public static void capturePreviousPitch(float pitch) {
+      previousPitch = pitch;
    }
 
-   public static void b(float var0) {
-      c = var0;
+   public static void captureCurrentPitch(float pitch) {
+      currentPitch = pitch;
    }
 
-   public static float c(float var0) {
-      return Mth.lerp(Mth.clamp(var0, 0.0F, 1.0F), b, c);
+   public static float lerpPitch(float partialTick) {
+      return Mth.lerp(Mth.clamp(partialTick, 0.0F, 1.0F), previousPitch, currentPitch);
    }
 }

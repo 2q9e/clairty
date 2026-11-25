@@ -104,8 +104,8 @@ public class Hats extends ModuleBase {
                float var43 = Mth.rotLerp(var2, var23.yBodyRotO, var23.yBodyRot);
                float var44 = Mth.rotLerp(var2, var23.yHeadRotO, var23.yHeadRot);
                float var184;
-               if (ServerRotations.a() && AimAssist.hasSilentRotation()) {
-                  var184 = ServerRotations.c(var2);
+               if (ServerRotations.shouldApply() && AimAssist.hasSilentRotation()) {
+                  var184 = ServerRotations.lerpPitch(var2);
                } else {
                   var184 = Mth.lerp(var2, var23.xRotO, var23.getXRot());
                }

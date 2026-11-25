@@ -161,7 +161,7 @@ public class PlayerModel extends ModuleBase {
             double var20 = Mth.lerp(var2, var4.zOld, var4.getZ());
             float var22 = Mth.rotLerp(var2, var4.yBodyRotO, var4.yBodyRot);
             float var23 = Mth.rotLerp(var2, var4.yHeadRotO, var4.yHeadRot);
-            float var10000 = ServerRotations.a() && AimAssist.hasSilentRotation() ? ServerRotations.c(var2) : Mth.lerp(var2, var4.xRotO, var4.getXRot());
+            float var10000 = ServerRotations.shouldApply() && AimAssist.hasSilentRotation() ? ServerRotations.lerpPitch(var2) : Mth.lerp(var2, var4.xRotO, var4.getXRot());
             double var25 = Math.toRadians(Mth.clamp(Mth.wrapDegrees(var23 - var22), -85.0F, 85.0F));
             double var27 = Math.toRadians(Mth.clamp(var10000, -89.0F, 89.0F));
             need.clarity.modules.visual.player_model.PlayerModelGeometry.a(this.e, this.f, var4.getAttackAnim(var2), var4.getPose() == Pose.CROUCHING, var25, var27, this.g);
