@@ -11,48 +11,45 @@ public final class PerFrameEvents {
    private PerFrameEvents() {
    }
 
-   public static void register(Runnable var0) {
-      if (!CALLBACKS.contains(var0)) {
-         CALLBACKS.add(var0);
+   public static void register(Runnable callback) {
+      if (!CALLBACKS.contains(callback)) {
+         CALLBACKS.add(callback);
       }
    }
 
-   public static void unregister(Runnable var0) {
-      CALLBACKS.remove(var0);
+   public static void unregister(Runnable callback) {
+      CALLBACKS.remove(callback);
    }
 
    public static void fire() {
-      int var3 = 0;
+      int callbackCount = 0;
 
-      for (Runnable var5 : CALLBACKS) {
-         var3++;
+      for (Runnable callback : CALLBACKS) {
+         callbackCount++;
 
          try {
-            var5.run();
-         } catch (Throwable var40) {
-            Throwable var6 = var40;
-
+            callback.run();
+         } catch (Throwable callbackError) {
             try {
-               Diag.log("perframe callback error: " + var6);
-            } catch (Throwable var39) {
+               Diag.log("perframe callback error: " + callbackError);
+            } catch (Throwable ignored) {
             }
          }
       }
 
       try {
          if (Diag.enabled()) {
-            long var36 = System.currentTimeMillis();
-            if (var36 - lastDiag >= 5000L) {
-               lastDiag = var36;
-               Diag.log("perframe callbacks=" + var3);
+            long currentTimeMillis = System.currentTimeMillis();
+            if (currentTimeMillis - lastDiag >= 5000L) {
+               lastDiag = currentTimeMillis;
+               Diag.log("perframe callbacks=" + callbackCount);
             }
          }
-      } catch (Throwable var38) {
+      } catch (Throwable ignored) {
       }
    }
 
    static {
-      CopyOnWriteArrayList var0 = new CopyOnWriteArrayList();
-      CALLBACKS = var0;
+      CALLBACKS = new CopyOnWriteArrayList<>();
    }
 }
