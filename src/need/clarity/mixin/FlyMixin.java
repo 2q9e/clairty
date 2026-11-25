@@ -17,13 +17,13 @@ public class FlyMixin {
       method = {"travel"},
       at = {@At("HEAD")}
    )
-   private void cl$flyNoGravity(Vec3 var1, CallbackInfo var2) {
+   private void cl$flyNoGravity(Vec3 travelInput, CallbackInfo callbackInfo) {
       if (Modules.flyActive()) {
-         Minecraft var3 = Minecraft.getInstance();
-         if (var3.player != null && ((Object)this) == var3.player) {
-            LivingEntity var4 = (LivingEntity)(Object)this;
-            if (var4.getDeltaMovement().y < 0.0 && !Modules.flyJumpDown(var3) && !Modules.flyDescendDown(var3)) {
-               var4.setDeltaMovement(var4.getDeltaMovement().x, 0.0, var4.getDeltaMovement().z);
+         Minecraft minecraft = Minecraft.getInstance();
+         if (minecraft.player != null && ((Object)this) == minecraft.player) {
+            LivingEntity livingEntity = (LivingEntity)(Object)this;
+            if (livingEntity.getDeltaMovement().y < 0.0 && !Modules.flyJumpDown(minecraft) && !Modules.flyDescendDown(minecraft)) {
+               livingEntity.setDeltaMovement(livingEntity.getDeltaMovement().x, 0.0, livingEntity.getDeltaMovement().z);
             }
          }
       }
@@ -33,17 +33,17 @@ public class FlyMixin {
       method = {"travel"},
       at = {@At("RETURN")}
    )
-   private void cl$flyApplyVelocity(Vec3 var1, CallbackInfo var2) {
+   private void cl$flyApplyVelocity(Vec3 travelInput, CallbackInfo callbackInfo) {
       if (Modules.flyActive() && Modules.flyHasPending()) {
-         Minecraft var3 = Minecraft.getInstance();
-         if (var3.player != null && ((Object)this) == var3.player) {
-            LivingEntity var4 = (LivingEntity)(Object)this;
-            String var5 = Modules.flyMode();
-            if ("Full".equals(var5)) {
-               var4.setDeltaMovement(Modules.flyPendingX(), Modules.flyPendingY(), Modules.flyPendingZ());
+         Minecraft minecraft = Minecraft.getInstance();
+         if (minecraft.player != null && ((Object)this) == minecraft.player) {
+            LivingEntity livingEntity = (LivingEntity)(Object)this;
+            String flyMode = Modules.flyMode();
+            if ("Full".equals(flyMode)) {
+               livingEntity.setDeltaMovement(Modules.flyPendingX(), Modules.flyPendingY(), Modules.flyPendingZ());
             } else {
-               Vec3 var6 = var4.getDeltaMovement();
-               var4.setDeltaMovement(var6.x * 0.91 + Modules.flyPendingX(), Modules.flyPendingY(), var6.z * 0.91 + Modules.flyPendingZ());
+               Vec3 currentMovement = livingEntity.getDeltaMovement();
+               livingEntity.setDeltaMovement(currentMovement.x * 0.91 + Modules.flyPendingX(), Modules.flyPendingY(), currentMovement.z * 0.91 + Modules.flyPendingZ());
             }
 
             Modules.flyClearPending();
@@ -56,11 +56,11 @@ public class FlyMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void cl$flyNoFallDamage(double var1, float var3, DamageSource var4, CallbackInfoReturnable<Boolean> var5) {
+   private void cl$flyNoFallDamage(double fallDistance, float damageMultiplier, DamageSource damageSource, CallbackInfoReturnable<Boolean> callbackInfo) {
       if (Modules.flyActive()) {
-         Minecraft var6 = Minecraft.getInstance();
-         if (var6.player != null && ((Object)this) == var6.player) {
-            var5.setReturnValue(false);
+         Minecraft minecraft = Minecraft.getInstance();
+         if (minecraft.player != null && ((Object)this) == minecraft.player) {
+            callbackInfo.setReturnValue(false);
          }
       }
    }
