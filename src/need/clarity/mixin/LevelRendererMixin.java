@@ -25,9 +25,9 @@ public class LevelRendererMixin {
       at = {@At("RETURN")}
    )
    private void clarity$onRenderReturn(
-      GraphicsResourceAllocator var1,
-      DeltaTracker var2,
-      boolean var3,
+      GraphicsResourceAllocator resourceAllocator,
+      DeltaTracker deltaTracker,
+      boolean renderFlag,
       Camera camera,
       Matrix4f viewMatrix,
       Matrix4f projectionMatrix,
@@ -37,10 +37,10 @@ public class LevelRendererMixin {
       boolean renderBlockOutline,
       CallbackInfo ci
    ) {
-      PoseStack var11 = new PoseStack();
-      var11.mulPose(viewMatrix);
-      float var12 = var2.getGameTimeDeltaPartialTick(false);
-      WorldRenderEvent.fire(var11, var12);
+      PoseStack poseStack = new PoseStack();
+      poseStack.mulPose(viewMatrix);
+      float partialTick = deltaTracker.getGameTimeDeltaPartialTick(false);
+      WorldRenderEvent.fire(poseStack, partialTick);
       RenderApi.motionBlurApply();
    }
 
@@ -48,10 +48,16 @@ public class LevelRendererMixin {
       method = {"extractVisibleEntities(Lnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/culling/Frustum;Lnet/minecraft/client/DeltaTracker;Lnet/minecraft/client/renderer/state/LevelRenderState;)V"},
       at = {@At("TAIL")}
    )
-   private void clarity$overtickGhostEntities(Camera var1, Frustum var2, DeltaTracker var3, LevelRenderState var4, CallbackInfo var5) {
+   private void clarity$overtickGhostEntities(
+      Camera camera,
+      Frustum frustum,
+      DeltaTracker deltaTracker,
+      LevelRenderState renderState,
+      CallbackInfo callbackInfo
+   ) {
       try {
-         OvertickApi.addGhostRenderStates(var4, var3.getGameTimeDeltaPartialTick(false));
-      } catch (Throwable var6) {
+         OvertickApi.addGhostRenderStates(renderState, deltaTracker.getGameTimeDeltaPartialTick(false));
+      } catch (Throwable ignored) {
       }
    }
 }

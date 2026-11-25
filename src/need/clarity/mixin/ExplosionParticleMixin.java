@@ -22,9 +22,15 @@ public class ExplosionParticleMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void clarity$noTrackedExplosionParticles(Vec3 var1, float var2, int var3, WeightedList<?> var4, CallbackInfo var5) {
-      if (Modules.noRenderHideExplosionAt(var1.x, var1.y, var1.z)) {
-         var5.cancel();
+   private void clarity$noTrackedExplosionParticles(
+      Vec3 explosionPosition,
+      float explosionRadius,
+      int particleCount,
+      WeightedList<?> particles,
+      CallbackInfo callbackInfo
+   ) {
+      if (Modules.noRenderHideExplosionAt(explosionPosition.x, explosionPosition.y, explosionPosition.z)) {
+         callbackInfo.cancel();
       }
    }
 
@@ -34,23 +40,23 @@ public class ExplosionParticleMixin {
       cancellable = true
    )
    private void clarity$noExplosionParticles(
-      Entity var1,
-      DamageSource var2,
-      ExplosionDamageCalculator var3,
-      double var4,
-      double var6,
-      double var8,
-      float var10,
-      boolean var11,
-      ExplosionInteraction var12,
-      ParticleOptions var13,
-      ParticleOptions var14,
-      WeightedList<?> var15,
-      Holder<?> var16,
-      CallbackInfo var17
+      Entity entity,
+      DamageSource damageSource,
+      ExplosionDamageCalculator damageCalculator,
+      double x,
+      double y,
+      double z,
+      float power,
+      boolean createsFire,
+      ExplosionInteraction interaction,
+      ParticleOptions smallExplosionParticle,
+      ParticleOptions largeExplosionParticle,
+      WeightedList<?> particles,
+      Holder<?> soundEvent,
+      CallbackInfo callbackInfo
    ) {
       if (Modules.noRenderExplosion()) {
-         var17.cancel();
+         callbackInfo.cancel();
       }
    }
 }

@@ -17,40 +17,40 @@ public class KeyboardHandlerMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void onKeyPress(long var1, int var3, KeyEvent var4, CallbackInfo var5) {
-      Minecraft var6 = Minecraft.getInstance();
-      if (var6.player != null) {
-         int var7 = var4.key();
-         if (var3 == 0 && (var6.screen != null || Modules.hudLayoutIsEditing())) {
-            KeybindHandler.onKeyEvent(var7, false);
+   private void onKeyPress(long window, int action, KeyEvent keyEvent, CallbackInfo callbackInfo) {
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player != null) {
+         int keyCode = keyEvent.key();
+         if (action == 0 && (minecraft.screen != null || Modules.hudLayoutIsEditing())) {
+            KeybindHandler.onKeyEvent(keyCode, false);
          }
 
          if (Modules.hudLayoutIsEditing()) {
-            if (var6.screen == null) {
-               if (var3 == 1 && (var7 == 345 || var7 == 256)) {
+            if (minecraft.screen == null) {
+               if (action == 1 && (keyCode == 345 || keyCode == 256)) {
                   Modules.hudLayoutExit();
                }
 
-               var5.cancel();
+               callbackInfo.cancel();
                return;
             }
 
             Modules.hudLayoutExitNoGrab();
          }
 
-         if (var6.screen == null) {
-            if (var3 == 1 && var7 == 345) {
+         if (minecraft.screen == null) {
+            if (action == 1 && keyCode == 345) {
                Modules.hudLayoutEnter();
                if (Modules.hudLayoutIsEditing()) {
-                  var5.cancel();
+                  callbackInfo.cancel();
                   return;
                }
             }
 
-            if (var3 == 1) {
-               KeybindHandler.onKeyEvent(var7, true);
-            } else if (var3 == 0) {
-               KeybindHandler.onKeyEvent(var7, false);
+            if (action == 1) {
+               KeybindHandler.onKeyEvent(keyCode, true);
+            } else if (action == 0) {
+               KeybindHandler.onKeyEvent(keyCode, false);
             }
          }
       }
