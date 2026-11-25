@@ -6,8 +6,8 @@ import need.clarity.modules.visual.cosmetics.CosmeticRenderContext;
 import need.clarity.modules.visual.cosmetics.CosmeticRenderer;
 
 public final class AuraParticleOrbitRenderer implements CosmeticRenderer {
-   static final int a = 12;
-   static final int b = 4;
+   static final int QUALITY_TIER_COUNT = 4;
+   static final int MAX_QUALITY_TIER = QUALITY_TIER_COUNT - 1;
    private static final int[] PATH_POINT_COUNTS = {16, 13, 10, 7};
    private static final int[] BRANCH_COUNTS = {3, 2, 2, 1};
    private static final int[] BRANCH_POINT_COUNTS = {6, 6, 5, 4};
@@ -18,28 +18,28 @@ public final class AuraParticleOrbitRenderer implements CosmeticRenderer {
    private final AuraParticleSettings settings;
 
    public AuraParticleOrbitRenderer() {
-      this(AuraParticleSettings.a());
+      this(AuraParticleSettings.defaults());
    }
 
    public AuraParticleOrbitRenderer(AuraParticleSettings settings) {
       this.settings = settings;
    }
 
-   public static int a(int qualityTier) {
+   public static int vertexCountPerParticle(int qualityTier) {
       int branchVertexCount = PATH_POINT_COUNTS[qualityTier] + BRANCH_COUNTS[qualityTier] * BRANCH_POINT_COUNTS[qualityTier];
       return 2 * branchVertexCount + 4;
    }
 
-   public static int a(AuraParticleSettings settings) {
-      return settings.c() * a(settings.b());
+   public static int estimatedTotalVertexCount(AuraParticleSettings settings) {
+      return settings.effectiveCount() * vertexCountPerParticle(settings.qualityTier());
    }
 
    @Override
    public void render(CosmeticRenderContext context) {
-      int particleCount = this.settings.c();
-      int qualityTier = this.settings.b();
+      int particleCount = this.settings.effectiveCount();
+      int qualityTier = this.settings.qualityTier();
       double[] cameraPosition = context.getCameraPositionInLocalSpace();
-      double animationRate = Math.max(2.0, Math.min(60.0, this.settings.h()));
+      double animationRate = Math.max(2.0, Math.min(60.0, this.settings.rate()));
 
       for (int particleIndex = 0; particleIndex < particleCount; particleIndex++) {
          int particleSeed;
@@ -98,7 +98,7 @@ public final class AuraParticleOrbitRenderer implements CosmeticRenderer {
    ) {
       int pathPointCount = PATH_POINT_COUNTS[qualityTier];
       boolean flowerArc = seededRandom(seed, 0) < 0.5;
-      double reach = this.settings.g();
+      double reach = this.settings.reach();
       double directionAzimuth = Math.PI * 2 * seededRandom(seed, 1);
       double directionElevation = Math.asin((2.0 * seededRandom(seed, 2) - 1.0) * 0.9);
       double cosElevation = Math.cos(directionElevation);
