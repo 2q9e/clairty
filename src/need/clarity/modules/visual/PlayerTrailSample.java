@@ -1,48 +1,17 @@
 package need.clarity.modules.visual;
 
-/** Immutable trail sample used by {@link PlayerTrails}. */
+/** Immutable position and timestamp captured for a player trail. */
 final class PlayerTrailSample {
-   // Package access is retained because the decompiled PlayerTrails source
-   // reads these components directly.
-   final double a;
-   final double b;
-   final double c;
-   final long d;
+   final double x;
+   final double y;
+   final double z;
+   final long timestampNanos;
 
-   PlayerTrailSample(double x, double y, double z, long time) {
-      this.a = x;
-      this.b = y;
-      this.c = z;
-      this.d = time;
-   }
-
-   double c() {
-      return this.a;
-   }
-
-   double d() {
-      return this.b;
-   }
-
-   double e() {
-      return this.c;
-   }
-
-   long f() {
-      return this.d;
-   }
-
-   // Keep the decompiled helper names as well as the standard Object methods.
-   public final String a() {
-      return this.toString();
-   }
-
-   public final int b() {
-      return this.hashCode();
-   }
-
-   public final boolean a(Object other) {
-      return this.equals(other);
+   PlayerTrailSample(double x, double y, double z, long timestampNanos) {
+      this.x = x;
+      this.y = y;
+      this.z = z;
+      this.timestampNanos = timestampNanos;
    }
 
    @Override
@@ -53,23 +22,23 @@ final class PlayerTrailSample {
       if (!(other instanceof PlayerTrailSample sample)) {
          return false;
       }
-      return Double.compare(this.a, sample.a) == 0
-         && Double.compare(this.b, sample.b) == 0
-         && Double.compare(this.c, sample.c) == 0
-         && this.d == sample.d;
+      return Double.compare(this.x, sample.x) == 0
+         && Double.compare(this.y, sample.y) == 0
+         && Double.compare(this.z, sample.z) == 0
+         && this.timestampNanos == sample.timestampNanos;
    }
 
    @Override
    public int hashCode() {
-      int result = Double.hashCode(this.a);
-      result = 31 * result + Double.hashCode(this.b);
-      result = 31 * result + Double.hashCode(this.c);
-      result = 31 * result + Long.hashCode(this.d);
+      int result = Double.hashCode(this.x);
+      result = 31 * result + Double.hashCode(this.y);
+      result = 31 * result + Double.hashCode(this.z);
+      result = 31 * result + Long.hashCode(this.timestampNanos);
       return result;
    }
 
    @Override
    public String toString() {
-      return "W[x=" + this.a + ", y=" + this.b + ", z=" + this.c + ", t=" + this.d + "]";
+      return "PlayerTrailSample[x=" + this.x + ", y=" + this.y + ", z=" + this.z + ", timestampNanos=" + this.timestampNanos + "]";
    }
 }
