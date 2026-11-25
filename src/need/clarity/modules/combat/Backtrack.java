@@ -35,135 +35,131 @@ import net.minecraft.world.phys.Vec3;
 public class Backtrack extends ModuleBase {
    private final Queue<BacktrackPacket> queuedPackets;
    private final Random packetDelayRandom;
-   private Entity c;
-   private Vec3 d;
-   private static volatile LivingEntity e = null;
-   private VecDeltaCodec f;
-   private float g;
+   private Entity targetEntity;
+   private Vec3 trackedPosition;
+   private static volatile LivingEntity trackedLivingTarget = null;
+   private VecDeltaCodec targetPositionCodec;
+   private float packetDelayMs;
 
-   public static LivingEntity a() {
-      return e;
+   public static LivingEntity getTrackedLivingTarget() {
+      return trackedLivingTarget;
    }
 
    public Backtrack() {
       super("Backtrack", "Combat");
-      ConcurrentLinkedDeque var12 = new ConcurrentLinkedDeque();
-      this.queuedPackets = var12;
-      Random var13 = new Random();
-      this.packetDelayRandom = var13;
-      PerAttackEvents.register(this::a);
-      PerPacketEvents.register(this::a);
-      WorldRenderEvent.register(this::a);
+      this.queuedPackets = new ConcurrentLinkedDeque<>();
+      this.packetDelayRandom = new Random();
+      PerAttackEvents.register(this::handleAttackStart);
+      PerPacketEvents.register(this::handlePacketReceive);
+      WorldRenderEvent.register(this::renderTrackedPosition);
    }
 
    @Override
    public void onEnable() {
       this.queuedPackets.clear();
-      this.d();
+      this.resetTrackingState();
    }
 
    @Override
    public void onDisable() {
-      this.a(false);
-      this.d();
+      this.releaseQueuedPackets(false);
+      this.resetTrackingState();
    }
 
-   private void a(EventStartAttack var1) {
+   private void handleAttackStart(EventStartAttack event) {
       if (this.isEnabled()) {
-         this.c = var1.getTarget();
-         Entity var14 = this.c;
-         LivingEntity var15;
-         if (var14 instanceof LivingEntity) {
-            var15 = (LivingEntity)var14;
-         } else {
-            var15 = null;
-         }
-
-         e = var15;
-         this.d();
+         this.targetEntity = event.getTarget();
+         trackedLivingTarget = this.targetEntity instanceof LivingEntity livingTarget ? livingTarget : null;
+         this.resetTrackingState();
       }
    }
 
-   private void a(EventPacketReceive var1) {
-      if (this.isEnabled()) {
-         Minecraft var8 = Minecraft.getInstance();
-         if (var8.player != null && var8.level != null) {
-            if (!var8.isSingleplayer()) {
-               Packet var9 = var1.getPacket();
-               if (var9 != null) {
-                  if (!this.a(var8)) {
-                     this.a(false);
-                     this.d();
-                  } else if (!(var9 instanceof ServerboundChatPacket)
-                     && !(var9 instanceof ClientboundSystemChatPacket)
-                     && !(var9 instanceof ServerboundChatCommandPacket)) {
-                     if (var9 instanceof ClientboundPlayerPositionPacket || var9 instanceof ClientboundDisconnectPacket) {
-                        this.a(false);
-                        this.d();
-                     } else if (var9 instanceof ClientboundSetHealthPacket && ((ClientboundSetHealthPacket)var9).getHealth() <= 0.0F) {
-                        this.a(false);
-                        this.d();
-                     } else {
-                        if (this.g <= 0.0F) {
-                           float var123 = this.getSetting("Delay_lo", 150.0F);
-                           float var11 = this.getSetting("Delay_hi", 250.0F);
-                           float var95;
-                           if (var11 > var123) {
-                              var95 = var123 + this.packetDelayRandom.nextFloat() * (var11 - var123);
-                           } else {
-                              var95 = var123;
-                           }
+   private void handlePacketReceive(EventPacketReceive event) {
+      if (!this.isEnabled()) {
+         return;
+      }
 
-                           this.g = var95;
-                        }
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player == null || minecraft.level == null || minecraft.isSingleplayer()) {
+         return;
+      }
 
-                        float var124 = this.g;
-                        if (var124 <= 0.0F) {
-                           this.a(false);
-                        } else {
-                           this.a(true);
-                           if (this.a(var9, var8)) {
-                              this.a(false);
-                              this.d();
-                           } else {
-                              this.b(var9, var8);
-                              Queue var10000 = this.queuedPackets;
-                              long var6 = System.currentTimeMillis();
-                              BacktrackPacket var100 = new BacktrackPacket(var9, var6);
-                              var10000.add(var100);
-                              var1.cancel();
-                              BacktrackPacket var125 = this.queuedPackets.peek();
-                              if (var125 != null && (float)(System.currentTimeMillis() - var125.enqueuedAtMs) > var124) {
-                                 this.a(false);
-                              }
-                           }
-                        }
-                     }
-                  }
-               }
-            }
-         }
+      Packet<?> packet = event.getPacket();
+      if (packet == null) {
+         return;
+      }
+
+      if (!this.isTargetInRange(minecraft)) {
+         this.releaseQueuedPackets(false);
+         this.resetTrackingState();
+         return;
+      }
+
+      if (packet instanceof ServerboundChatPacket
+         || packet instanceof ClientboundSystemChatPacket
+         || packet instanceof ServerboundChatCommandPacket) {
+         return;
+      }
+
+      if (packet instanceof ClientboundPlayerPositionPacket || packet instanceof ClientboundDisconnectPacket) {
+         this.releaseQueuedPackets(false);
+         this.resetTrackingState();
+         return;
+      }
+
+      if (packet instanceof ClientboundSetHealthPacket healthPacket && healthPacket.getHealth() <= 0.0F) {
+         this.releaseQueuedPackets(false);
+         this.resetTrackingState();
+         return;
+      }
+
+      if (this.packetDelayMs <= 0.0F) {
+         float minimumDelay = this.getSetting("Delay_lo", 150.0F);
+         float maximumDelay = this.getSetting("Delay_hi", 250.0F);
+         this.packetDelayMs = maximumDelay > minimumDelay
+            ? minimumDelay + this.packetDelayRandom.nextFloat() * (maximumDelay - minimumDelay)
+            : minimumDelay;
+      }
+
+      if (this.packetDelayMs <= 0.0F) {
+         this.releaseQueuedPackets(false);
+         return;
+      }
+
+      this.releaseQueuedPackets(true);
+      if (this.shouldQueueBecauseTargetMovesAway(packet, minecraft)) {
+         this.releaseQueuedPackets(false);
+         this.resetTrackingState();
+         return;
+      }
+
+      this.trackIncomingTargetPosition(packet, minecraft);
+      this.queuedPackets.add(new BacktrackPacket(packet, System.currentTimeMillis()));
+      event.cancel();
+      BacktrackPacket oldestPacket = this.queuedPackets.peek();
+      if (oldestPacket != null && (float)(System.currentTimeMillis() - oldestPacket.enqueuedAtMs) > this.packetDelayMs) {
+         this.releaseQueuedPackets(false);
       }
    }
 
-   private void a(boolean var1) {
-      ClientPacketListener var6 = Minecraft.getInstance().getConnection();
-      if (var6 == null) {
+   private void releaseQueuedPackets(boolean respectPacketDelay) {
+      ClientPacketListener connection = Minecraft.getInstance().getConnection();
+      if (connection == null) {
          this.queuedPackets.clear();
-         this.d();
+         this.resetTrackingState();
       } else {
-         long var7 = System.currentTimeMillis();
+         long now = System.currentTimeMillis();
 
          while (true) {
-            BacktrackPacket var9 = this.queuedPackets.peek();
-            if (var9 == null || var1 && (float)(var7 - var9.enqueuedAtMs) < this.g) {
-               if (!var1) {
+            BacktrackPacket oldestPacket = this.queuedPackets.peek();
+            if (oldestPacket == null || respectPacketDelay && (float)(now - oldestPacket.enqueuedAtMs) < this.packetDelayMs) {
+               if (!respectPacketDelay) {
                   this.queuedPackets.clear();
-                  this.d();
+                  this.resetTrackingState();
                   return;
                } else {
                   if (this.queuedPackets.isEmpty()) {
-                     this.d();
+                     this.resetTrackingState();
                   }
 
                   return;
@@ -173,49 +169,44 @@ public class Backtrack extends ModuleBase {
             this.queuedPackets.poll();
 
             try {
-               this.a(var9.packet, var6);
-            } catch (Throwable var10) {
+               this.replayQueuedPacket(oldestPacket.packet, connection);
+            } catch (Throwable ignored) {
             }
          }
       }
    }
 
-   private void a(Packet<?> var1, ClientPacketListener var2) {
+   private void replayQueuedPacket(Packet<?> packet, ClientPacketListener connection) {
       @SuppressWarnings("unchecked")
-      Packet<? super ClientPacketListener> var3 = (Packet<? super ClientPacketListener>)var1;
-      var3.handle(var2);
+      Packet<? super ClientPacketListener> typedPacket = (Packet<? super ClientPacketListener>)packet;
+      typedPacket.handle(connection);
    }
 
-   private void a(PoseStack var1, float var2) {
+   private void renderTrackedPosition(PoseStack poseStack, float tickDelta) {
       if (this.isEnabled()) {
          if (this.getSetting("Render", true)) {
-            if (!this.a(Minecraft.getInstance())) {
-               this.d();
+            if (!this.isTargetInRange(Minecraft.getInstance())) {
+               this.resetTrackingState();
             } else {
-               AABB var9 = this.c();
-               if (var9 != null) {
-                  boolean var10 = this.getSetting("Fill", true);
-                  boolean var11 = this.getSetting("Outline", true);
-                  if (var10 || var11) {
-                     int var38;
-                     if (var10) {
-                        var38 = a(this.getSetting("Fill Color", "#3a7fcc"), 80, false);
-                     } else {
-                        var38 = 0;
-                     }
-
-                     byte var12 = (byte)var38;
-                     int var44;
-                     if (var11) {
-                        var44 = a(this.getSetting("Outline Color", "#ffffff"), 255, true);
-                     } else {
-                        var44 = 0;
-                     }
-
-                     byte var10000 = (byte)var44;
-                     List var54 = List.of(var9);
-                     byte var6 = var10000;
-                     ClarityRenderUtils.drawBoxes(var1, var54, var12, var6, var10, var11);
+               AABB trackedBoundingBox = this.getTrackedBoundingBox();
+               if (trackedBoundingBox != null) {
+                  boolean renderFill = this.getSetting("Fill", true);
+                  boolean renderOutline = this.getSetting("Outline", true);
+                  if (renderFill || renderOutline) {
+                     int fillColor = renderFill
+                        ? withAlphaColor(this.getSetting("Fill Color", "#3a7fcc"), 80, false)
+                        : 0;
+                     int outlineColor = renderOutline
+                        ? withAlphaColor(this.getSetting("Outline Color", "#ffffff"), 255, true)
+                        : 0;
+                     ClarityRenderUtils.drawBoxes(
+                        poseStack,
+                        List.of(trackedBoundingBox),
+                        (byte)fillColor,
+                        (byte)outlineColor,
+                        renderFill,
+                        renderOutline
+                     );
                   }
                }
             }
@@ -223,226 +214,155 @@ public class Backtrack extends ModuleBase {
       }
    }
 
-   private boolean a(Packet<?> var1, Minecraft var2) {
-      if (var2.player != null && var2.level != null && this.c != null) {
-         Vec3 var12 = null;
-         if (var1 instanceof ClientboundMoveEntityPacket var13) {
-            if (!this.a(var13, var2)) {
+   private boolean shouldQueueBecauseTargetMovesAway(Packet<?> packet, Minecraft minecraft) {
+      if (minecraft.player != null && minecraft.level != null && this.targetEntity != null) {
+         Vec3 incomingTargetPosition = null;
+         if (packet instanceof ClientboundMoveEntityPacket movePacket) {
+            if (!this.isTargetMovePacket(movePacket, minecraft)) {
                return false;
             }
 
-            if (!var13.hasPosition()) {
+            if (!movePacket.hasPosition()) {
                return false;
             }
 
-            this.b();
-            if (this.f == null) {
+            this.initializeTrackedPosition();
+            if (this.targetPositionCodec == null) {
                return false;
             }
 
-            var12 = this.f.decode(var13.getXa(), var13.getYa(), var13.getZa());
-         } else if (var1 instanceof ClientboundEntityPositionSyncPacket var156) {
-            if (var156.id() != this.c.getId()) {
+            incomingTargetPosition = this.targetPositionCodec.decode(movePacket.getXa(), movePacket.getYa(), movePacket.getZa());
+         } else if (packet instanceof ClientboundEntityPositionSyncPacket positionSyncPacket) {
+            if (positionSyncPacket.id() != this.targetEntity.getId()) {
                return false;
             }
 
-            var12 = var156.values().position();
-         } else if (var1 instanceof ClientboundTeleportEntityPacket var16) {
-            if (var16.id() != this.c.getId()) {
+            incomingTargetPosition = positionSyncPacket.values().position();
+         } else if (packet instanceof ClientboundTeleportEntityPacket teleportPacket) {
+            if (teleportPacket.id() != this.targetEntity.getId()) {
                return false;
             }
 
-            Vec3 var84;
-            if (this.d != null) {
-               var84 = this.d;
-            } else {
-               var84 = this.c.position();
-            }
-
-            Vec3 var19 = var16.change().position();
-            double var94;
-            if (var16.relatives().contains(Relative.X)) {
-               var94 = var84.x + var19.x;
-            } else {
-               var94 = var19.x;
-            }
-
-            double var113;
-            if (var16.relatives().contains(Relative.Y)) {
-               var113 = var84.y + var19.y;
-            } else {
-               var113 = var19.y;
-            }
-
-            double var108;
-            if (var16.relatives().contains(Relative.Z)) {
-               var108 = var84.z + var19.z;
-            } else {
-               var108 = var19.z;
-            }
-
-            Vec3 var104 = new Vec3(var94, var113, var108);
-            var12 = var104;
+            Vec3 basePosition = this.trackedPosition != null ? this.trackedPosition : this.targetEntity.position();
+            Vec3 teleportPosition = teleportPacket.change().position();
+            double x = teleportPacket.relatives().contains(Relative.X) ? basePosition.x + teleportPosition.x : teleportPosition.x;
+            double y = teleportPacket.relatives().contains(Relative.Y) ? basePosition.y + teleportPosition.y : teleportPosition.y;
+            double z = teleportPacket.relatives().contains(Relative.Z) ? basePosition.z + teleportPosition.z : teleportPosition.z;
+            incomingTargetPosition = new Vec3(x, y, z);
          }
 
-         if (var12 == null) {
+         if (incomingTargetPosition == null) {
             return false;
          } else {
-            Vec3 var155 = var2.player.position();
-            double var10000 = var155.distanceToSqr(this.c.position());
-            double var59 = var155.distanceToSqr(var12);
-            double var136 = var10000;
-            boolean var62;
-            if (var59 > var136) {
-               var62 = true;
-            } else {
-               var62 = false;
-            }
-
-            return var62;
+            Vec3 playerPosition = minecraft.player.position();
+            double currentDistance = playerPosition.distanceToSqr(this.targetEntity.position());
+            double incomingDistance = playerPosition.distanceToSqr(incomingTargetPosition);
+            return incomingDistance > currentDistance;
          }
       } else {
          return false;
       }
    }
 
-   private void b(Packet<?> var1, Minecraft var2) {
-      if (this.a(var2)) {
-         if (var2.level != null) {
-            if (var1 instanceof ClientboundMoveEntityPacket var44) {
-               if (this.a(var44, var2)) {
-                  this.a(var44);
+   private void trackIncomingTargetPosition(Packet<?> packet, Minecraft minecraft) {
+      if (this.isTargetInRange(minecraft)) {
+         if (minecraft.level != null) {
+            if (packet instanceof ClientboundMoveEntityPacket movePacket) {
+               if (this.isTargetMovePacket(movePacket, minecraft)) {
+                  this.updateFromMovePacket(movePacket);
                }
-            } else if (var1 instanceof ClientboundEntityPositionSyncPacket var6) {
-               if (var6.id() == this.c.getId()) {
-                  this.a(var6.values().position());
+            } else if (packet instanceof ClientboundEntityPositionSyncPacket positionSyncPacket) {
+               if (positionSyncPacket.id() == this.targetEntity.getId()) {
+                  this.setTrackedPosition(positionSyncPacket.values().position());
                }
             } else {
-               if (var1 instanceof ClientboundTeleportEntityPacket var43) {
-                  if (var43.id() != this.c.getId()) {
+               if (packet instanceof ClientboundTeleportEntityPacket teleportPacket) {
+                  if (teleportPacket.id() != this.targetEntity.getId()) {
                      return;
                   }
 
-                  this.a(var43);
+                  this.updateFromTeleportPacket(teleportPacket);
                }
             }
          }
       }
    }
 
-   private void a(ClientboundMoveEntityPacket var1) {
-      this.b();
-      if (this.f != null) {
-         if (var1.hasPosition()) {
-            Vec3 var6 = this.f.decode(var1.getXa(), var1.getYa(), var1.getZa());
-            this.d = var6;
-            this.f.setBase(var6);
+   private void updateFromMovePacket(ClientboundMoveEntityPacket packet) {
+      this.initializeTrackedPosition();
+      if (this.targetPositionCodec != null) {
+         if (packet.hasPosition()) {
+            Vec3 newPosition = this.targetPositionCodec.decode(packet.getXa(), packet.getYa(), packet.getZa());
+            this.trackedPosition = newPosition;
+            this.targetPositionCodec.setBase(newPosition);
          }
       }
    }
 
-   private void a(ClientboundTeleportEntityPacket var1) {
-      this.b();
-      if (this.d != null) {
-         Vec3 var11 = var1.change().position();
-         double var52;
-         if (var1.relatives().contains(Relative.X)) {
-            var52 = this.d.x + var11.x;
-         } else {
-            var52 = var11.x;
-         }
-
-         double var49;
-         if (var1.relatives().contains(Relative.Y)) {
-            var49 = this.d.y + var11.y;
-         } else {
-            var49 = var11.y;
-         }
-
-         double var41;
-         if (var1.relatives().contains(Relative.Z)) {
-            var41 = this.d.z + var11.z;
-         } else {
-            var41 = var11.z;
-         }
-
-         Vec3 var56 = new Vec3(var52, var49, var41);
-         this.a(var56);
+   private void updateFromTeleportPacket(ClientboundTeleportEntityPacket packet) {
+      this.initializeTrackedPosition();
+      if (this.trackedPosition != null) {
+         Vec3 teleportPosition = packet.change().position();
+         double x = packet.relatives().contains(Relative.X) ? this.trackedPosition.x + teleportPosition.x : teleportPosition.x;
+         double y = packet.relatives().contains(Relative.Y) ? this.trackedPosition.y + teleportPosition.y : teleportPosition.y;
+         double z = packet.relatives().contains(Relative.Z) ? this.trackedPosition.z + teleportPosition.z : teleportPosition.z;
+         this.setTrackedPosition(new Vec3(x, y, z));
       }
    }
 
-   private void b() {
-      if (this.d == null || this.f == null) {
-         if (this.c != null) {
-            this.a(this.c.getPositionCodec().getBase());
+   private void initializeTrackedPosition() {
+      if (this.trackedPosition == null || this.targetPositionCodec == null) {
+         if (this.targetEntity != null) {
+            this.setTrackedPosition(this.targetEntity.getPositionCodec().getBase());
          }
       }
    }
 
-   private void a(Vec3 var1) {
-      this.d = var1;
-      VecDeltaCodec var7 = new VecDeltaCodec();
-      this.f = var7;
-      this.f.setBase(var1);
+   private void setTrackedPosition(Vec3 position) {
+      this.trackedPosition = position;
+      this.targetPositionCodec = new VecDeltaCodec();
+      this.targetPositionCodec.setBase(position);
    }
 
-   private AABB c() {
-      if (this.d != null && this.c != null) {
-         Vec3 var10000 = this.d.subtract(this.c.position());
-         AABB var12 = this.c.getBoundingBox();
-         Vec3 var17 = var10000;
-         return var12.move(var17);
+   private AABB getTrackedBoundingBox() {
+      if (this.trackedPosition != null && this.targetEntity != null) {
+         Vec3 trackedOffset = this.trackedPosition.subtract(this.targetEntity.position());
+         return this.targetEntity.getBoundingBox().move(trackedOffset);
       } else {
          return null;
       }
    }
 
-   private boolean a(ClientboundMoveEntityPacket var1, Minecraft var2) {
-      if (var2.level == null) {
+   private boolean isTargetMovePacket(ClientboundMoveEntityPacket packet, Minecraft minecraft) {
+      if (minecraft.level == null || this.targetEntity == null) {
          return false;
       } else {
-         Entity var5 = var1.getEntity(var2.level);
-         boolean var13;
-         if (var5 != null && var5.getId() == this.c.getId()) {
-            var13 = true;
-         } else {
-            var13 = false;
-         }
-
-         return var13;
+         Entity packetEntity = packet.getEntity(minecraft.level);
+         return packetEntity != null && packetEntity.getId() == this.targetEntity.getId();
       }
    }
 
-   private void d() {
-      this.d = null;
-      this.f = null;
-      this.g = 0.0F;
+   private void resetTrackingState() {
+      this.trackedPosition = null;
+      this.targetPositionCodec = null;
+      this.packetDelayMs = 0.0F;
    }
 
-   private boolean a(Minecraft var1) {
-      if (this.c != null && var1.player != null) {
-         if (!this.c.isAlive()) {
+   private boolean isTargetInRange(Minecraft minecraft) {
+      if (this.targetEntity != null && minecraft.player != null) {
+         if (!this.targetEntity.isAlive()) {
             return false;
          } else {
-            int var6 = this.getSetting("Range", 6);
-            boolean var22;
-            if (var1.player.distanceToSqr(this.c) <= var6 * var6) {
-               var22 = true;
-            } else {
-               var22 = false;
-            }
-
-            return var22;
+            int range = this.getSetting("Range", 6);
+            return minecraft.player.distanceToSqr(this.targetEntity) <= range * range;
          }
       } else {
          return false;
       }
    }
 
-   private static int a(String var0, int var1, boolean var2) {
-      int var10000 = ThemeColors.resolveRgb(var0, 3833804, var2);
-      int var10 = (var1 & 0xFF) << 24;
-      int var15 = var10000 & 16777215;
-      return var10 | var15;
+   private static int withAlphaColor(String color, int alpha, boolean allowFormatting) {
+      int rgb = ThemeColors.resolveRgb(color, 3833804, allowFormatting);
+      return (alpha & 0xFF) << 24 | rgb & 16777215;
    }
 }
