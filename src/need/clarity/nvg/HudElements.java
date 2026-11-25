@@ -89,7 +89,7 @@ public final class HudElements {
       TargetHud var2 = TargetHud.instance;
       Nametags var3 = Nametags.instance;
       ItemTags var4 = ItemTags.instance;
-      TNTTimer var5 = TNTTimer.a;
+      TNTTimer var5 = TNTTimer.instance;
       if (HudLayout.isEditing()) {
          return true;
       } else if (Notifications.A()) {
@@ -696,7 +696,7 @@ public final class HudElements {
    }
 
    private static void drawTntTimers(long var0, Minecraft var2, float var3, float var4) {
-      if (TNTTimer.a() && var2.level != null) {
+      if (TNTTimer.isModuleEnabled() && var2.level != null) {
          for (Entity var17 : var2.level.entitiesForRendering()) {
             if (var17 instanceof PrimedTnt var18) {
                Vec3 var19;

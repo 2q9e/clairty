@@ -1,6 +1,7 @@
 package need.clarity.modules.visual;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.ArrayList;
 import need.clarity.WorldRenderEvent;
 import need.clarity.WorldRenderEvent$Listener;
 import need.clarity.modules.ModuleBase;
@@ -14,127 +15,113 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public class TNTTimer extends ModuleBase {
-   public static TNTTimer a;
-   private final WorldRenderEvent$Listener b = this::a;
-   private boolean c = false;
+   public static TNTTimer instance;
+
+   private final WorldRenderEvent$Listener worldRenderListener = this::renderTntBoxes;
+   private boolean renderListenerRegistered;
 
    public TNTTimer() {
       super("TNT Timer", "Visual");
-      a = this;
+      instance = this;
       if (this.isEnabled()) {
-         this.g();
+         this.registerWorldRenderListener();
       }
    }
 
-   public static boolean a() {
-      boolean var3;
-      if (a != null && a.isEnabled()) {
-         var3 = true;
-      } else {
-         var3 = false;
-      }
-
-      return var3;
+   public static boolean isModuleEnabled() {
+      return instance != null && instance.isEnabled();
    }
 
    @Override
    public void onEnable() {
-      this.g();
+      this.registerWorldRenderListener();
    }
 
    @Override
    public void onDisable() {
-      this.h();
+      this.unregisterWorldRenderListener();
    }
 
-   private void g() {
-      if (!this.c) {
-         this.c = true;
-         WorldRenderEvent.register(this.b);
+   private void registerWorldRenderListener() {
+      if (!this.renderListenerRegistered) {
+         this.renderListenerRegistered = true;
+         WorldRenderEvent.register(this.worldRenderListener);
       }
    }
 
-   private void h() {
-      if (this.c) {
-         this.c = false;
-         WorldRenderEvent.unregister(this.b);
+   private void unregisterWorldRenderListener() {
+      if (this.renderListenerRegistered) {
+         this.renderListenerRegistered = false;
+         WorldRenderEvent.unregister(this.worldRenderListener);
       }
    }
 
-   private void a(PoseStack var1, float var2) {
-      if (this.isEnabled()) {
-         Minecraft var11 = Minecraft.getInstance();
-         if (var11 != null && var11.level != null) {
-            double var12 = b();
-            boolean var14 = c();
-            int var15 = e();
-            int var16 = f();
-            Vec3 var17 = ClarityRenderUtils.getCameraPos();
-            java.util.ArrayList var38 = new java.util.ArrayList();
-            java.util.ArrayList var18 = var38;
+   private void renderTntBoxes(PoseStack poseStack, float partialTick) {
+      if (!this.isEnabled()) {
+         return;
+      }
 
-            for (Entity var20 : var11.level.entitiesForRendering()) {
-               if (var20 instanceof PrimedTnt var21 && (!(var12 > 0.5) || !(var17.distanceTo(var21.position()) > var12))) {
-                  float var89 = a(var21.getFuse() / 80.0F);
-                  int var82 = a(var16, var15, var89) & 16777215;
-                  int var10000 = 0xFF000000 | var82;
-                  AABB var6 = var21.getBoundingBox().inflate(0.1);
-                  int var7 = var10000;
-                  ClarityRenderUtils$ESPEntry var85 = new ClarityRenderUtils$ESPEntry(var6, var7);
-                  var18.add(var85);
-               }
-            }
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft == null || minecraft.level == null) {
+         return;
+      }
 
-            if (!var18.isEmpty()) {
-               float var10 = d();
-               ClarityRenderUtils.drawEspBoxes(var1, var18, false, 0, true, var14, false, var10);
-            }
+      double maxDistance = maxDistance();
+      boolean throughWalls = throughWalls();
+      int safeColor = safeColor();
+      int dangerColor = dangerColor();
+      Vec3 cameraPosition = ClarityRenderUtils.getCameraPos();
+      ArrayList<ClarityRenderUtils$ESPEntry> boxes = new ArrayList<>();
+
+      for (Entity entity : minecraft.level.entitiesForRendering()) {
+         if (entity instanceof PrimedTnt tnt
+            && (!(maxDistance > 0.5) || !(cameraPosition.distanceTo(tnt.position()) > maxDistance))) {
+            float fuseProgress = clamp01(tnt.getFuse() / 80.0F);
+            int color = interpolateRgb(dangerColor, safeColor, fuseProgress) & 0xFFFFFF;
+            AABB bounds = tnt.getBoundingBox().inflate(0.1);
+            boxes.add(new ClarityRenderUtils$ESPEntry(bounds, 0xFF000000 | color));
          }
       }
-   }
 
-   public static double b() {
-      return a.getSetting("Max Distance", 0.0F).floatValue();
-   }
-
-   public static boolean c() {
-      return a.getSetting("Through Walls", true);
-   }
-
-   public static float d() {
-      return a.getSetting("Outline Thickness", 2.0F);
-   }
-
-   public static int e() {
-      return ThemeColors.resolveArgb(a.getSetting("Safe Color", ""), -12845218, false);
-   }
-
-   public static int f() {
-      return ThemeColors.resolveArgb(a.getSetting("Danger Color", ""), -50373, true);
-   }
-
-   private static float a(float var0) {
-      float var6;
-      if (var0 < 0.0F) {
-         var6 = 0.0F;
-      } else if (var0 > 1.0F) {
-         var6 = 1.0F;
-      } else {
-         var6 = var0;
+      if (!boxes.isEmpty()) {
+         ClarityRenderUtils.drawEspBoxes(poseStack, boxes, false, 0, true, throughWalls, false, outlineThickness());
       }
-
-      return var6;
    }
 
-   private static int a(int var0, int var1, float var2) {
-      int var7 = var0 >> 16 & 0xFF;
-      int var8 = var0 >> 8 & 0xFF;
-      int var9 = var0 & 0xFF;
-      int var10000 = var1 >> 16 & 0xFF;
-      int var11 = var1 >> 8 & 0xFF;
-      int var12 = var1 & 0xFF;
-      float var29 = var7;
-      float var47 = (var10000 - var7) * var2;
-      return Math.round(var29 + var47) << 16 | Math.round(var8 + (var11 - var8) * var2) << 8 | Math.round(var9 + (var12 - var9) * var2);
+   public static double maxDistance() {
+      return instance.getSetting("Max Distance", 0.0F).floatValue();
+   }
+
+   public static boolean throughWalls() {
+      return instance.getSetting("Through Walls", true);
+   }
+
+   public static float outlineThickness() {
+      return instance.getSetting("Outline Thickness", 2.0F);
+   }
+
+   public static int safeColor() {
+      return ThemeColors.resolveArgb(instance.getSetting("Safe Color", ""), -12845218, false);
+   }
+
+   public static int dangerColor() {
+      return ThemeColors.resolveArgb(instance.getSetting("Danger Color", ""), -50373, true);
+   }
+
+   private static float clamp01(float value) {
+      return Math.max(0.0F, Math.min(1.0F, value));
+   }
+
+   private static int interpolateRgb(int startColor, int endColor, float amount) {
+      int startRed = startColor >> 16 & 0xFF;
+      int startGreen = startColor >> 8 & 0xFF;
+      int startBlue = startColor & 0xFF;
+      int endRed = endColor >> 16 & 0xFF;
+      int endGreen = endColor >> 8 & 0xFF;
+      int endBlue = endColor & 0xFF;
+      int red = Math.round(startRed + (endRed - startRed) * amount);
+      int green = Math.round(startGreen + (endGreen - startGreen) * amount);
+      int blue = Math.round(startBlue + (endBlue - startBlue) * amount);
+      return red << 16 | green << 8 | blue;
    }
 }
