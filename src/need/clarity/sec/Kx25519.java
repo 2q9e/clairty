@@ -31,11 +31,11 @@ public final class Kx25519 {
    }
 
    public static boolean hasPin() {
-      byte[] var2 = PIN;
-      int var3 = var2.length;
+      byte[] pinBytes = PIN;
+      int pinLength = pinBytes.length;
 
-      for (int var4 = 0; var4 < var3; var4++) {
-         if (var2[var4] != 0) {
+      for (int pinIndex = 0; pinIndex < pinLength; pinIndex++) {
+         if (pinBytes[pinIndex] != 0) {
             return true;
          }
       }
@@ -45,165 +45,140 @@ public final class Kx25519 {
 
    public synchronized byte[] init() {
       try {
-         KeyPairGenerator var3 = KeyPairGenerator.getInstance("XDH");
-         var3.initialize(NamedParameterSpec.X25519);
-         KeyPair var4 = var3.generateKeyPair();
-         this.priv = var4.getPrivate();
+         KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance("XDH");
+         keyPairGenerator.initialize(NamedParameterSpec.X25519);
+         KeyPair keyPair = keyPairGenerator.generateKeyPair();
+         this.priv = keyPair.getPrivate();
          this.wrapKey = null;
-         return tail(var4.getPublic().getEncoded());
-      } catch (Throwable var15) {
+         return tail(keyPair.getPublic().getEncoded());
+      } catch (Throwable keyInitializationFailure) {
          return null;
       }
    }
 
    // $VF: Handled exception range with multiple entry points by splitting it
    // $VF: Duplicated exception handlers to handle obfuscated exceptions
-   public synchronized boolean finish(byte[] var1) {
+   public synchronized boolean finish(byte[] salt) {
       try {
          if (this.priv == null) {
             return false;
          }
-      } catch (Throwable var30) {
+      } catch (Throwable privateKeyCheckFailure) {
          return false;
       }
 
-      boolean var22;
+      boolean wrapKeyDerived;
       label33: {
          try {
-            KeyAgreement var6 = KeyAgreement.getInstance("XDH");
-            var6.init(this.priv);
-            var6.doPhase(parsePublic(PIN), true);
-            byte[] var27 = hkdf32(var6.generateSecret(), var1, "clarity/v1/kx");
-            this.wrapKey = var27;
+            KeyAgreement keyAgreement = KeyAgreement.getInstance("XDH");
+            keyAgreement.init(this.priv);
+            keyAgreement.doPhase(parsePublic(PIN), true);
+            byte[] derivedWrapKey = hkdf32(keyAgreement.generateSecret(), salt, "clarity/v1/kx");
+            this.wrapKey = derivedWrapKey;
             if (this.wrapKey != null) {
-               var22 = true;
+               wrapKeyDerived = true;
                break label33;
             }
-         } catch (Throwable var31) {
+         } catch (Throwable keyAgreementFailure) {
             return false;
          }
 
          try {
-            var22 = false;
-         } catch (Throwable var29) {
+            wrapKeyDerived = false;
+         } catch (Throwable wrapKeyCheckFailure) {
             return false;
          }
       }
 
       try {
-         return var22;
-      } catch (Throwable var28) {
+         return wrapKeyDerived;
+      } catch (Throwable resultCheckFailure) {
          return false;
       }
    }
 
-   public byte[] unwrap(byte[] param1, byte[] param2) {
-      // $VF: Couldn't be decompiled
-      // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
-      // java.lang.RuntimeException: parsing failure!
-      //   at org.jetbrains.java.decompiler.modules.decompiler.decompose.DomHelper.parseGraph(DomHelper.java:211)
-      //   at org.jetbrains.java.decompiler.main.rels.MethodProcessor.codeToJava(MethodProcessor.java:166)
-      //
-      // Bytecode:
-      // 00: aload 0
-      // 01: getfield need/clarity/sec/Kx25519.wrapKey [B
-      // 04: astore 5
-      // 06: aload 5
-      // 08: ifnull 3f
-      // 0b: aload 2
-      // 0c: ifnonnull 18
-      // 0f: aconst_null
-      // 10: astore 21
-      // 12: aload 21
-      // 14: areturn
-      // 15: goto 3c
-      // 18: aload 5
-      // 1a: aload 1
-      // 1b: invokestatic need/clarity/sec/Kx25519.gcmOpen ([B[B)[B
-      // 1e: astore 6
-      // 20: aload 6
-      // 22: ifnonnull 2b
-      // 25: aconst_null
-      // 26: astore 14
-      // 28: aload 14
-      // 2a: areturn
-      // 2b: aload 6
-      // 2d: aload 2
-      // 2e: invokestatic need/clarity/sec/Kx25519.gcmOpen ([B[B)[B
-      // 31: aload 6
-      // 33: bipush 0
-      // 34: invokestatic java/util/Arrays.fill ([BB)V
-      // 37: astore 20
-      // 39: aload 20
-      // 3b: areturn
-      // 3c: pop
-      // 3d: aconst_null
-      // 3e: areturn
-      // 3f: goto 0f
+   public byte[] unwrap(byte[] wrappedContentKey, byte[] encryptedContent) {
+      byte[] activeWrapKey = this.wrapKey;
+      if (activeWrapKey == null || encryptedContent == null) {
+         return null;
+      } else {
+         try {
+            byte[] contentKey = gcmOpen(activeWrapKey, wrappedContentKey);
+            if (contentKey == null) {
+               return null;
+            } else {
+               byte[] unwrappedContent = gcmOpen(contentKey, encryptedContent);
+               Arrays.fill(contentKey, (byte)0);
+               return unwrappedContent;
+            }
+         } catch (Throwable decryptionFailure) {
+            return null;
+         }
+      }
    }
 
-   private static byte[] gcmOpen(byte[] var0, byte[] var1) {
+   private static byte[] gcmOpen(byte[] aesKey, byte[] encryptedBytes) {
       try {
-         byte[] var8 = Arrays.copyOf(var1, 12);
-         int var24 = var1.length;
-         byte[] var10000 = Arrays.copyOfRange(var1, 12, var24);
-         Cipher var10 = Cipher.getInstance("AES/GCM/NoPadding");
-         String var6 = "AES";
-         SecretKeySpec var25 = new SecretKeySpec(var0, var6);
-         GCMParameterSpec var26 = new GCMParameterSpec(128, var8);
-         var10.init(2, var25, var26);
-         byte[] var23 = var10000;
-         return var10.doFinal(var23);
-      } catch (Throwable var27) {
+         byte[] initializationVector = Arrays.copyOf(encryptedBytes, 12);
+         int encryptedLength = encryptedBytes.length;
+         byte[] encryptedPayload = Arrays.copyOfRange(encryptedBytes, 12, encryptedLength);
+         Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+         String keyAlgorithm = "AES";
+         SecretKeySpec secretKey = new SecretKeySpec(aesKey, keyAlgorithm);
+         GCMParameterSpec gcmParameters = new GCMParameterSpec(128, initializationVector);
+         cipher.init(2, secretKey, gcmParameters);
+         byte[] ciphertext = encryptedPayload;
+         return cipher.doFinal(ciphertext);
+      } catch (Throwable decryptionFailure) {
          return null;
       }
    }
 
-   private static byte[] hkdf32(byte[] var0, byte[] var1, String var2) {
-      Mac var7 = Mac.getInstance("HmacSHA256");
-      byte[] var14;
-      if (var1 != null && var1.length != 0) {
-         var14 = var1;
+   private static byte[] hkdf32(byte[] inputKeyMaterial, byte[] salt, String info) {
+      Mac hmac = Mac.getInstance("HmacSHA256");
+      byte[] effectiveSalt;
+      if (salt != null && salt.length != 0) {
+         effectiveSalt = salt;
       } else {
-         var14 = new byte[32];
+         effectiveSalt = new byte[32];
       }
 
-      String var6 = "HmacSHA256";
-      SecretKeySpec var4 = new SecretKeySpec(var14, var6);
-      var7.init(var4);
-      byte[] var30 = var7.doFinal(var0);
-      String var31 = "HmacSHA256";
-      SecretKeySpec var25 = new SecretKeySpec(var30, var31);
-      var7.init(var25);
-      var7.update(var2.getBytes(StandardCharsets.UTF_8));
-      var7.update((byte)1);
-      return var7.doFinal();
+      String macAlgorithm = "HmacSHA256";
+      SecretKeySpec saltKey = new SecretKeySpec(effectiveSalt, macAlgorithm);
+      hmac.init(saltKey);
+      byte[] pseudorandomKey = hmac.doFinal(inputKeyMaterial);
+      String expandMacAlgorithm = "HmacSHA256";
+      SecretKeySpec pseudorandomKeySpec = new SecretKeySpec(pseudorandomKey, expandMacAlgorithm);
+      hmac.init(pseudorandomKeySpec);
+      hmac.update(info.getBytes(StandardCharsets.UTF_8));
+      hmac.update((byte)1);
+      return hmac.doFinal();
    }
 
-   private static PublicKey parsePublic(byte[] var0) {
-      KeyFactory var10000 = KeyFactory.getInstance("XDH");
-      byte[] var7 = prefix(SPKI_PREFIX, var0);
-      X509EncodedKeySpec var2 = new X509EncodedKeySpec(var7);
-      return var10000.generatePublic(var2);
+   private static PublicKey parsePublic(byte[] rawPublicKey) {
+      KeyFactory keyFactory = KeyFactory.getInstance("XDH");
+      byte[] encodedPublicKey = prefix(SPKI_PREFIX, rawPublicKey);
+      X509EncodedKeySpec publicKeySpec = new X509EncodedKeySpec(encodedPublicKey);
+      return keyFactory.generatePublic(publicKeySpec);
    }
 
-   private static byte[] tail(byte[] var0) {
-      return Arrays.copyOfRange(var0, var0.length - 32, var0.length);
+   private static byte[] tail(byte[] encodedKey) {
+      return Arrays.copyOfRange(encodedKey, encodedKey.length - 32, encodedKey.length);
    }
 
-   private static byte[] prefix(byte[] var0, byte[] var1) {
-      byte[] var7 = new byte[var0.length + var1.length];
-      int var20 = var0.length;
-      System.arraycopy(var0, 0, var7, 0, var20);
-      int var19 = var0.length;
-      int var22 = var1.length;
-      System.arraycopy(var1, 0, var7, var19, var22);
-      return var7;
+   private static byte[] prefix(byte[] prefixBytes, byte[] valueBytes) {
+      byte[] prefixedBytes = new byte[prefixBytes.length + valueBytes.length];
+      int prefixLength = prefixBytes.length;
+      System.arraycopy(prefixBytes, 0, prefixedBytes, 0, prefixLength);
+      int valueOffset = prefixBytes.length;
+      int valueLength = valueBytes.length;
+      System.arraycopy(valueBytes, 0, prefixedBytes, valueOffset, valueLength);
+      return prefixedBytes;
    }
 
    static {
       HexFormat.of().parseHex("302e020100300506032b656e04220420");
-      Kx25519 var7 = new Kx25519();
-      INSTANCE = var7;
+      Kx25519 instance = new Kx25519();
+      INSTANCE = instance;
    }
 }
