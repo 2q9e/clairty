@@ -6,14 +6,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.LivingEntity;
 
 public class NoJumpDelay extends ModuleBase {
-   private static final Field JUMP_DELAY_FIELD = resolveJumpDelayField();
+   private static final Field NO_JUMP_DELAY_FIELD = resolveNoJumpDelayField();
 
-   private static Field resolveJumpDelayField() {
+   private static Field resolveNoJumpDelayField() {
       try {
-         Field var2 = LivingEntity.class.getDeclaredField("noJumpDelay");
-         var2.setAccessible(true);
-         return var2;
-      } catch (NoSuchFieldException var6) {
+         Field jumpDelayField = LivingEntity.class.getDeclaredField("noJumpDelay");
+         jumpDelayField.setAccessible(true);
+         return jumpDelayField;
+      } catch (NoSuchFieldException ignored) {
          return null;
       }
    }
@@ -24,13 +24,11 @@ public class NoJumpDelay extends ModuleBase {
 
    @Override
    public void onTick() {
-      Minecraft var4 = Minecraft.getInstance();
-      if (var4.player != null && var4.level != null) {
-         if (JUMP_DELAY_FIELD != null) {
-            try {
-               JUMP_DELAY_FIELD.setInt(var4.player, 0);
-            } catch (IllegalAccessException var5) {
-            }
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player != null && minecraft.level != null && NO_JUMP_DELAY_FIELD != null) {
+         try {
+            NO_JUMP_DELAY_FIELD.setInt(minecraft.player, 0);
+         } catch (IllegalAccessException ignored) {
          }
       }
    }
