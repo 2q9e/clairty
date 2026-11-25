@@ -21,43 +21,43 @@ public final class HandFx {
    private static Shader blurShader;
    private static Shader glowShader;
    private static Shader glassShader;
-   private static Shader holoShader;
+   private static Shader hologramShader;
    private static Shader plainBlurShader;
-   private static Shader wispAdvect;
+   private static Shader wispAdvectionShader;
    private static Shader wispShader;
-   private static final HandFx$Target wispA = new HandFx$Target();
-   private static final HandFx$Target wispB = new HandFx$Target();
-   private static boolean initDone = false;
-   private static boolean initFailed = false;
-   private static final HandFx$Target half1 = new HandFx$Target();
-   private static final HandFx$Target half2 = new HandFx$Target();
-   private static final HandFx$Target quarter1 = new HandFx$Target();
-   private static final HandFx$Target quarter2 = new HandFx$Target();
-   private static int samplerLinear = 0;
-   private static int samplerNearest = 0;
-   private static boolean bgValid = false;
-   private static int bgDiv = 2;
-   private static long wispLastNanos = 0L;
+   private static final HandFxTarget currentWispHistory = new HandFxTarget();
+   private static final HandFxTarget nextWispHistory = new HandFxTarget();
+   private static boolean initialized = false;
+   private static boolean initializationFailed = false;
+   private static final HandFxTarget halfResolutionTarget = new HandFxTarget();
+   private static final HandFxTarget halfResolutionScratch = new HandFxTarget();
+   private static final HandFxTarget quarterResolutionTarget = new HandFxTarget();
+   private static final HandFxTarget quarterResolutionScratch = new HandFxTarget();
+   private static int linearSampler = 0;
+   private static int nearestSampler = 0;
+   private static boolean backgroundCaptureValid = false;
+   private static int backgroundCaptureDivisor = 2;
+   private static long lastWispUpdateNanos = 0L;
    private static float windX;
    private static float windY;
-   private static float windVX;
-   private static float windVY;
-   private static float lastYaw;
-   private static float lastPitch;
-   private static boolean haveLook = false;
-   private static final long START = System.nanoTime();
+   private static float windVelocityX;
+   private static float windVelocityY;
+   private static float previousYaw;
+   private static float previousPitch;
+   private static boolean havePreviousLook = false;
+   private static final long START_NANOS = System.nanoTime();
 
    private HandFx() {
    }
 
-   public static boolean handles(String var0) {
-      return "Glass".equals(var0) || "Glow".equals(var0) || "Hologram".equals(var0) || "Blur".equals(var0) || "Wisp".equals(var0);
+   public static boolean handles(String shaderName) {
+      return "Glass".equals(shaderName) || "Glow".equals(shaderName) || "Hologram".equals(shaderName) || "Blur".equals(shaderName) || "Wisp".equals(shaderName);
    }
 
-   private static boolean ensureInit() {
-      if (initDone) {
+   private static boolean ensureInitialized() {
+      if (initialized) {
          return true;
-      } else if (initFailed) {
+      } else if (initializationFailed) {
          return false;
       } else {
          try {
@@ -65,200 +65,179 @@ public final class HandFx {
             blurShader = new Shader("hand", "fx_blur");
             glowShader = new Shader("hand", "glowfx");
             glassShader = new Shader("hand", "glass");
-            holoShader = new Shader("hand", "holo");
+            hologramShader = new Shader("hand", "holo");
             plainBlurShader = new Shader("hand", "plainblur");
-            wispAdvect = new Shader("hand", "wisp_advect");
+            wispAdvectionShader = new Shader("hand", "wisp_advect");
             wispShader = new Shader("hand", "wisp");
-            samplerLinear = makeSampler(9729);
-            samplerNearest = makeSampler(9728);
-            initDone = true;
-         } catch (Exception var0) {
-            initFailed = true;
+            linearSampler = makeSampler(9729);
+            nearestSampler = makeSampler(9728);
+            initialized = true;
+         } catch (Exception initializationError) {
+            initializationFailed = true;
          }
 
-         return initDone;
+         return initialized;
       }
    }
 
-   private static int makeSampler(int var0) {
-      int var1 = GL33.glGenSamplers();
-      GL33.glSamplerParameteri(var1, 10241, var0);
-      GL33.glSamplerParameteri(var1, 10240, var0);
-      GL33.glSamplerParameteri(var1, 10242, 33071);
-      GL33.glSamplerParameteri(var1, 10243, 33071);
-      return var1;
+   private static int makeSampler(int filterMode) {
+      int samplerId = GL33.glGenSamplers();
+      GL33.glSamplerParameteri(samplerId, 10241, filterMode);
+      GL33.glSamplerParameteri(samplerId, 10240, filterMode);
+      GL33.glSamplerParameteri(samplerId, 10242, 33071);
+      GL33.glSamplerParameteri(samplerId, 10243, 33071);
+      return samplerId;
    }
 
-   private static int glassDiv(float var0) {
-      return HandShaders.F() * var0 <= 8.0F ? 2 : 4;
+   private static int backgroundDownsampleDivisor(float resolutionScale) {
+      return HandShaders.blurRadius() * resolutionScale <= 8.0F ? 2 : 4;
    }
 
    public static void captureBackground() {
-      bgValid = false;
-      String var0 = HandShaders.b();
-      boolean var1 = "Blur".equals(var0) && !HandShaders.D();
-      if ("Glass".equals(var0) || "Hologram".equals(var0) || var1) {
-         RenderTarget var2 = Minecraft.getInstance().getMainRenderTarget();
-         if (var2 != null && var2.width > 0 && var2.height > 0 && ensureInit()) {
+      backgroundCaptureValid = false;
+      String shaderName = HandShaders.selectedShader();
+      boolean captureBackgroundBlur = "Blur".equals(shaderName) && !HandShaders.blurTargetsHandItself();
+      if ("Glass".equals(shaderName) || "Hologram".equals(shaderName) || captureBackgroundBlur) {
+         RenderTarget mainRenderTarget = Minecraft.getInstance().getMainRenderTarget();
+         if (mainRenderTarget != null && mainRenderTarget.width > 0 && mainRenderTarget.height > 0 && ensureInitialized()) {
             try {
-               try (RawGlStateCapture var3 = RawGlStateCapture.capture()) {
-                  int var4 = !"Glass".equals(var0) && !var1 ? 2 : glassDiv(var2.height / 1080.0F);
-                  HandFx$Target var5 = var4 == 2 ? half1 : quarter1;
-                  if (ensure(var5, var2.width / var4, var2.height / var4)) {
-                     if (!RawFramebufferUtil.bindDirect(var2)) {
+               try (RawGlStateCapture glStateCapture = RawGlStateCapture.capture()) {
+                  int downsampleDivisor = !"Glass".equals(shaderName) && !captureBackgroundBlur ? 2 : backgroundDownsampleDivisor(mainRenderTarget.height / 1080.0F);
+                  HandFxTarget captureTarget = downsampleDivisor == 2 ? halfResolutionTarget : quarterResolutionTarget;
+                  if (ensure(captureTarget, mainRenderTarget.width / downsampleDivisor, mainRenderTarget.height / downsampleDivisor)) {
+                     if (!RawFramebufferUtil.bindDirect(mainRenderTarget)) {
                         return;
                      }
 
                      GlStateManager._disableScissorTest();
-                     GL30.glBindFramebuffer(36009, var5.fbo);
-                     GL30.glBlitFramebuffer(0, 0, var2.width, var2.height, 0, 0, var5.w, var5.h, 16384, 9729);
-                     bgValid = true;
-                     bgDiv = var4;
+                     GL30.glBindFramebuffer(36009, captureTarget.framebufferId);
+                     GL30.glBlitFramebuffer(0, 0, mainRenderTarget.width, mainRenderTarget.height, 0, 0, captureTarget.width, captureTarget.height, 16384, 9729);
+                     backgroundCaptureValid = true;
+                     backgroundCaptureDivisor = downsampleDivisor;
                      return;
                   }
                }
-            } catch (Throwable var8) {
+            } catch (Throwable captureError) {
             }
          }
       }
    }
 
-   // $VF: Could not verify finally blocks. A semaphore variable has been added to preserve control flow.
-   // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
-   public static void render(String var0, RenderTarget var1, RenderTarget var2) {
-      if (ensureInit()) {
-         int var3 = RawFramebufferUtil.getColorTextureId(var2);
-         int var4 = RawFramebufferUtil.getDepthTextureId(var2);
-         if (var3 != 0 && var4 != 0) {
-            int[] var5 = new int[4];
+   public static void render(String shaderName, RenderTarget mainRenderTarget, RenderTarget copyTarget) {
+      if (ensureInitialized()) {
+         int colorTextureId = RawFramebufferUtil.getColorTextureId(copyTarget);
+         int depthTextureId = RawFramebufferUtil.getDepthTextureId(copyTarget);
+         if (colorTextureId != 0 && depthTextureId != 0) {
+            int[] previousSamplers = new int[4];
 
-            for (int var6 = 0; var6 < 4; var6++) {
-               GlStateManager._activeTexture(33984 + var6);
-               var5[var6] = GL11.glGetInteger(35097);
+            for (int textureUnit = 0; textureUnit < 4; textureUnit++) {
+               GlStateManager._activeTexture(33984 + textureUnit);
+               previousSamplers[textureUnit] = GL11.glGetInteger(35097);
             }
 
             GlStateManager._activeTexture(33987);
-            int var17 = GL11.glGetInteger(32873);
-            boolean var15 = false /* VF: Semaphore variable */;
-
+            int previousTextureBinding = GL11.glGetInteger(32873);
             try {
-               var15 = true;
                GlStateManager._disableBlend();
                GlStateManager._disableDepthTest();
                GlStateManager._disableScissorTest();
                GlStateManager._disableCull();
-               bind(0, var3, samplerLinear);
-               bind(1, var4, samplerNearest);
-               int var7 = var1.width;
-               int var8 = var1.height;
-               float var9 = var8 / 1080.0F;
-               switch (var0) {
+               bind(0, colorTextureId, linearSampler);
+               bind(1, depthTextureId, nearestSampler);
+               int width = mainRenderTarget.width;
+               int height = mainRenderTarget.height;
+               float resolutionScale = height / 1080.0F;
+               switch (shaderName) {
                   case "Glow":
-                     glow(var1, var7, var8, var9);
-                     var15 = false;
+                     glow(mainRenderTarget, width, height, resolutionScale);
                      break;
                   case "Glass":
-                     glass(var1, var7, var8, var9);
-                     var15 = false;
+                     glass(mainRenderTarget, width, height, resolutionScale);
                      break;
                   case "Hologram":
-                     hologram(var1, var7, var8, var9);
-                     var15 = false;
+                     hologram(mainRenderTarget, width, height, resolutionScale);
                      break;
                   case "Blur":
-                     plainBlur(var1, var7, var8, var9);
-                     var15 = false;
+                     plainBlur(mainRenderTarget, width, height, resolutionScale);
                      break;
                   case "Wisp":
-                     wisp(var1, var7, var8);
-                     var15 = false;
+                     wisp(mainRenderTarget, width, height);
                      break;
                   default:
-                     var15 = false;
+                     break;
                }
             } finally {
-               if (var15) {
-                  for (int var13 = 0; var13 < 4; var13++) {
-                     GL33.glBindSampler(var13, var5[var13]);
-                  }
-
-                  GlStateManager._activeTexture(33987);
-                  GlStateManager._bindTexture(var17);
-                  GlStateManager._activeTexture(33984);
-                  bgValid = false;
+               for (int textureUnit = 0; textureUnit < 4; textureUnit++) {
+                  GL33.glBindSampler(textureUnit, previousSamplers[textureUnit]);
                }
-            }
 
-            for (int var18 = 0; var18 < 4; var18++) {
-               GL33.glBindSampler(var18, var5[var18]);
+               GlStateManager._activeTexture(33987);
+               GlStateManager._bindTexture(previousTextureBinding);
+               GlStateManager._activeTexture(33984);
+               backgroundCaptureValid = false;
             }
-
-            GlStateManager._activeTexture(33987);
-            GlStateManager._bindTexture(var17);
-            GlStateManager._activeTexture(33984);
-            bgValid = false;
          }
       }
    }
 
-   private static void glow(RenderTarget var0, int var1, int var2, float var3) {
-      float var4 = Math.max(0.5F, HandShaders.N() * var3 / 1.6F);
-      int var5 = var4 <= 6.0F ? 2 : 4;
-      HandFx$Target var6 = var5 == 2 ? half1 : quarter1;
-      HandFx$Target var7 = var5 == 2 ? half2 : quarter2;
-      if (ensure(var6, var1 / var5, var2 / var5) && ensure(var7, var1 / var5, var2 / var5)) {
-         mask(var6, var1, var2, var5);
-         blur(var6, var7, var4 / var5);
-         if (RawFramebufferUtil.bindDirect(var0)) {
-            bind(2, var6.tex, samplerLinear);
-            int var8 = HandShaders.M();
+   private static void glow(RenderTarget mainRenderTarget, int width, int height, float resolutionScale) {
+      float blurSigma = Math.max(0.5F, HandShaders.glowRadius() * resolutionScale / 1.6F);
+      int downsampleDivisor = blurSigma <= 6.0F ? 2 : 4;
+      HandFxTarget glowMask = downsampleDivisor == 2 ? halfResolutionTarget : quarterResolutionTarget;
+      HandFxTarget blurScratch = downsampleDivisor == 2 ? halfResolutionScratch : quarterResolutionScratch;
+      if (ensure(glowMask, width / downsampleDivisor, height / downsampleDivisor) && ensure(blurScratch, width / downsampleDivisor, height / downsampleDivisor)) {
+         mask(glowMask, width, height, downsampleDivisor);
+         blur(glowMask, blurScratch, blurSigma / downsampleDivisor);
+         if (RawFramebufferUtil.bindDirect(mainRenderTarget)) {
+            bind(2, glowMask.textureId, linearSampler);
+            int argbColor = HandShaders.glowModeColor();
             glowShader.bind();
             glowShader.setUniform1i("ColorTexture", 0);
             glowShader.setUniform1i("DepthTexture", 1);
             glowShader.setUniform1i("GlowTexture", 2);
-            glowShader.setUniform3f("glowColor", r(var8), g(var8), b(var8));
-            glowShader.setUniform1f("intensity", HandShaders.O());
-            Shader var10000 = glowShader;
-            String var9 = HandShaders.L();
+            glowShader.setUniform3f("glowColor", redChannel(argbColor), greenChannel(argbColor), blueChannel(argbColor));
+            glowShader.setUniform1f("intensity", HandShaders.glowIntensity());
+            Shader shader = glowShader;
+            String mode = HandShaders.glowMode();
 
-            var10000.setUniform1i("mode", switch (var9) {
+            shader.setUniform1i("mode", switch (mode) {
                case "Item Colors" -> 1;
                case "Chroma" -> 2;
                default -> 0;
             });
             glowShader.setUniform1f("time", time());
-            glowShader.setUniform1f("pulse", HandShaders.P() ? 1.0F : 0.0F);
+            glowShader.setUniform1f("pulse", HandShaders.glowPulseEnabled() ? 1.0F : 0.0F);
             ShaderHelper.drawFullScreenQuad();
             glowShader.unbind();
          }
       }
    }
 
-   private static void plainBlur(RenderTarget var0, int var1, int var2, float var3) {
-      boolean var4 = HandShaders.D();
-      if (!var4) {
-         if (!bgValid) {
+   private static void plainBlur(RenderTarget mainRenderTarget, int width, int height, float resolutionScale) {
+      boolean blurHandItself = HandShaders.blurTargetsHandItself();
+      if (!blurHandItself) {
+         if (!backgroundCaptureValid) {
             return;
          }
 
-         int var5 = bgDiv;
-         HandFx$Target var6 = var5 == 2 ? half1 : quarter1;
-         HandFx$Target var7 = var5 == 2 ? half2 : quarter2;
-         if (var6.fbo == 0 || !ensure(var7, var6.w, var6.h)) {
+         int downsampleDivisor = backgroundCaptureDivisor;
+         HandFxTarget backgroundTarget = downsampleDivisor == 2 ? halfResolutionTarget : quarterResolutionTarget;
+         HandFxTarget blurScratch = downsampleDivisor == 2 ? halfResolutionScratch : quarterResolutionScratch;
+         if (backgroundTarget.framebufferId == 0 || !ensure(blurScratch, backgroundTarget.width, backgroundTarget.height)) {
             return;
          }
 
-         float var8 = HandShaders.F() * var3 / var5;
-         if (var8 > 0.3F) {
-            blur(var6, var7, var8);
+         float blurSigma = HandShaders.blurRadius() * resolutionScale / downsampleDivisor;
+         if (blurSigma > 0.3F) {
+            blur(backgroundTarget, blurScratch, blurSigma);
          }
 
-         if (!RawFramebufferUtil.bindDirect(var0)) {
+         if (!RawFramebufferUtil.bindDirect(mainRenderTarget)) {
             return;
          }
 
-         bind(2, var6.tex, samplerLinear);
-      } else if (!RawFramebufferUtil.bindDirect(var0)) {
+         bind(2, backgroundTarget.textureId, linearSampler);
+      } else if (!RawFramebufferUtil.bindDirect(mainRenderTarget)) {
          return;
       }
 
@@ -266,38 +245,38 @@ public final class HandFx {
       plainBlurShader.setUniform1i("ColorTexture", 0);
       plainBlurShader.setUniform1i("DepthTexture", 1);
       plainBlurShader.setUniform1i("Background", 2);
-      plainBlurShader.setUniform1i("selfBlur", var4 ? 1 : 0);
-      plainBlurShader.setUniform2f("texel", 1.0F / var1, 1.0F / var2);
-      plainBlurShader.setUniform1f("radius", HandShaders.F() * var3);
+      plainBlurShader.setUniform1i("selfBlur", blurHandItself ? 1 : 0);
+      plainBlurShader.setUniform2f("texel", 1.0F / width, 1.0F / height);
+      plainBlurShader.setUniform1f("radius", HandShaders.blurRadius() * resolutionScale);
       ShaderHelper.drawFullScreenQuad();
       plainBlurShader.unbind();
    }
 
-   private static void glass(RenderTarget var0, int var1, int var2, float var3) {
-      if (bgValid) {
-         int var4 = bgDiv;
-         HandFx$Target var5 = var4 == 2 ? half1 : quarter1;
-         HandFx$Target var6 = var4 == 2 ? half2 : quarter2;
-         if (var5.fbo != 0 && ensure(var6, var5.w, var5.h)) {
-            float var7 = HandShaders.F() * var3 / var4;
-            if (var7 > 0.3F) {
-               blur(var5, var6, var7);
+   private static void glass(RenderTarget mainRenderTarget, int width, int height, float resolutionScale) {
+      if (backgroundCaptureValid) {
+         int downsampleDivisor = backgroundCaptureDivisor;
+         HandFxTarget backgroundTarget = downsampleDivisor == 2 ? halfResolutionTarget : quarterResolutionTarget;
+         HandFxTarget blurScratch = downsampleDivisor == 2 ? halfResolutionScratch : quarterResolutionScratch;
+         if (backgroundTarget.framebufferId != 0 && ensure(blurScratch, backgroundTarget.width, backgroundTarget.height)) {
+            float blurSigma = HandShaders.blurRadius() * resolutionScale / downsampleDivisor;
+            if (blurSigma > 0.3F) {
+               blur(backgroundTarget, blurScratch, blurSigma);
             }
 
-            if (RawFramebufferUtil.bindDirect(var0)) {
-               bind(2, var5.tex, samplerLinear);
-               int var8 = HandShaders.G();
+            if (RawFramebufferUtil.bindDirect(mainRenderTarget)) {
+               bind(2, backgroundTarget.textureId, linearSampler);
+               int argbTint = HandShaders.glassTint();
                glassShader.bind();
                glassShader.setUniform1i("ColorTexture", 0);
                glassShader.setUniform1i("DepthTexture", 1);
                glassShader.setUniform1i("Background", 2);
-               glassShader.setUniform2f("texel", 1.0F / var1, 1.0F / var2);
-               glassShader.setUniform1f("pxScale", var3);
-               glassShader.setUniform3f("tint", r(var8), g(var8), b(var8));
-               glassShader.setUniform1f("tintAmount", HandShaders.H());
-               glassShader.setUniform1f("refraction", HandShaders.I());
-               glassShader.setUniform1f("detail", HandShaders.J());
-               glassShader.setUniform1f("rim", HandShaders.K());
+               glassShader.setUniform2f("texel", 1.0F / width, 1.0F / height);
+               glassShader.setUniform1f("pxScale", resolutionScale);
+               glassShader.setUniform3f("tint", redChannel(argbTint), greenChannel(argbTint), blueChannel(argbTint));
+               glassShader.setUniform1f("tintAmount", HandShaders.glassTintAmount());
+               glassShader.setUniform1f("refraction", HandShaders.refraction());
+               glassShader.setUniform1f("detail", HandShaders.detail());
+               glassShader.setUniform1f("rim", HandShaders.rimLight());
                ShaderHelper.drawFullScreenQuad();
                glassShader.unbind();
             }
@@ -305,261 +284,258 @@ public final class HandFx {
       }
    }
 
-   private static void hologram(RenderTarget var0, int var1, int var2, float var3) {
-      float var4 = HandShaders.aa();
-      if (var4 > 0.01F) {
-         if (!ensure(quarter1, var1 / 4, var2 / 4) || !ensure(quarter2, var1 / 4, var2 / 4)) {
+   private static void hologram(RenderTarget mainRenderTarget, int width, int height, float resolutionScale) {
+      float haloStrength = HandShaders.haloStrength();
+      if (haloStrength > 0.01F) {
+         if (!ensure(quarterResolutionTarget, width / 4, height / 4) || !ensure(quarterResolutionScratch, width / 4, height / 4)) {
             return;
          }
 
-         mask(quarter1, var1, var2, 4);
-         blur(quarter1, quarter2, Math.max(0.5F, 9.0F * var3 / 4.0F));
+         mask(quarterResolutionTarget, width, height, 4);
+         blur(quarterResolutionTarget, quarterResolutionScratch, Math.max(0.5F, 9.0F * resolutionScale / 4.0F));
       }
 
-      boolean var5 = bgValid && bgDiv == 2 && half1.fbo != 0;
-      if (RawFramebufferUtil.bindDirect(var0)) {
-         bind(2, var5 ? half1.tex : 0, samplerLinear);
-         bind(3, var4 > 0.01F ? quarter1.tex : 0, samplerLinear);
-         int var6 = HandShaders.W();
-         holoShader.bind();
-         holoShader.setUniform1i("ColorTexture", 0);
-         holoShader.setUniform1i("DepthTexture", 1);
-         holoShader.setUniform1i("Background", 2);
-         holoShader.setUniform1i("HaloTexture", 3);
-         holoShader.setUniform2f("texel", 1.0F / var1, 1.0F / var2);
-         holoShader.setUniform1f("pxScale", var3);
-         holoShader.setUniform3f("holoColor", r(var6), g(var6), b(var6));
-         holoShader.setUniform1f("opacity", HandShaders.X());
-         holoShader.setUniform1f("scanlines", HandShaders.Y() ? 1.0F : 0.0F);
-         holoShader.setUniform1f("glitch", HandShaders.Z() ? 1.0F : 0.0F);
-         holoShader.setUniform1f("halo", var4);
-         holoShader.setUniform1f("hasBackground", var5 ? 1.0F : 0.0F);
-         holoShader.setUniform1f("time", time());
+      boolean hasBackground = backgroundCaptureValid && backgroundCaptureDivisor == 2 && halfResolutionTarget.framebufferId != 0;
+      if (RawFramebufferUtil.bindDirect(mainRenderTarget)) {
+         bind(2, hasBackground ? halfResolutionTarget.textureId : 0, linearSampler);
+         bind(3, haloStrength > 0.01F ? quarterResolutionTarget.textureId : 0, linearSampler);
+         int argbColor = HandShaders.hologramColor();
+         hologramShader.bind();
+         hologramShader.setUniform1i("ColorTexture", 0);
+         hologramShader.setUniform1i("DepthTexture", 1);
+         hologramShader.setUniform1i("Background", 2);
+         hologramShader.setUniform1i("HaloTexture", 3);
+         hologramShader.setUniform2f("texel", 1.0F / width, 1.0F / height);
+         hologramShader.setUniform1f("pxScale", resolutionScale);
+         hologramShader.setUniform3f("holoColor", redChannel(argbColor), greenChannel(argbColor), blueChannel(argbColor));
+         hologramShader.setUniform1f("opacity", HandShaders.hologramOpacity());
+         hologramShader.setUniform1f("scanlines", HandShaders.scanlinesEnabled() ? 1.0F : 0.0F);
+         hologramShader.setUniform1f("glitch", HandShaders.glitchEnabled() ? 1.0F : 0.0F);
+         hologramShader.setUniform1f("halo", haloStrength);
+         hologramShader.setUniform1f("hasBackground", hasBackground ? 1.0F : 0.0F);
+         hologramShader.setUniform1f("time", time());
          ShaderHelper.drawFullScreenQuad();
-         holoShader.unbind();
+         hologramShader.unbind();
       }
    }
 
-   private static void wisp(RenderTarget var0, int var1, int var2) {
-      int var3 = Math.max(1, var1 / 4);
-      int var4 = Math.max(1, var2 / 4);
-      boolean var5 = wispA.w != var3 || wispA.h != var4;
-      if (ensure(quarter1, var3, var4) && ensure(wispA, var3, var4) && ensure(wispB, var3, var4)) {
-         long var6 = System.nanoTime();
-         float var8 = wispLastNanos == 0L ? 0.016666668F : (float)(var6 - wispLastNanos) / 1.0E9F;
-         boolean var10000 = wispLastNanos == 0L || var8 > 0.5F || var5;
-         wispLastNanos = var6;
-         var8 = Math.max(0.001F, Math.min(var8, 0.05F));
-         if (var10000) {
-            clear(wispA);
-            clear(wispB);
-            windVY = 0.0F;
-            windVX = 0.0F;
+   private static void wisp(RenderTarget mainRenderTarget, int width, int height) {
+      int quarterWidth = Math.max(1, width / 4);
+      int quarterHeight = Math.max(1, height / 4);
+      boolean historySizeChanged = currentWispHistory.width != quarterWidth || currentWispHistory.height != quarterHeight;
+      if (ensure(quarterResolutionTarget, quarterWidth, quarterHeight) && ensure(currentWispHistory, quarterWidth, quarterHeight) && ensure(nextWispHistory, quarterWidth, quarterHeight)) {
+         long currentNanos = System.nanoTime();
+         float deltaSeconds = lastWispUpdateNanos == 0L ? 0.016666668F : (float)(currentNanos - lastWispUpdateNanos) / 1.0E9F;
+         boolean resetHistory = lastWispUpdateNanos == 0L || deltaSeconds > 0.5F || historySizeChanged;
+         lastWispUpdateNanos = currentNanos;
+         deltaSeconds = Math.max(0.001F, Math.min(deltaSeconds, 0.05F));
+         if (resetHistory) {
+            clear(currentWispHistory);
+            clear(nextWispHistory);
+            windVelocityY = 0.0F;
+            windVelocityX = 0.0F;
             windY = 0.0F;
             windX = 0.0F;
-            haveLook = false;
+            havePreviousLook = false;
          }
 
-         updateWind(var8, (float)var1 / var2);
-         mask(quarter1, var1, var2, 4);
-         float var10 = HandShaders.S();
-         float var11 = (float)Math.exp(-var8 / Math.max(0.03F, var10 / 3.0F));
-         target(wispB);
-         bind(2, wispA.tex, samplerLinear);
-         bind(3, quarter1.tex, samplerLinear);
-         wispAdvect.bind();
-         wispAdvect.setUniform1i("History", 2);
-         wispAdvect.setUniform1i("Mask", 3);
-         wispAdvect.setUniform2f("wind", windX, windY);
-         wispAdvect.setUniform1f("dt", var8);
-         wispAdvect.setUniform1f("decay", var11);
-         wispAdvect.setUniform1f("turbulence", HandShaders.T());
-         wispAdvect.setUniform1f("time", time());
-         wispAdvect.setUniform1f("aspect", (float)var1 / var2);
-         wispAdvect.setUniform1f("rise", 0.05F * HandShaders.T());
-         wispAdvect.setUniform2f("texel", 1.0F / var3, 1.0F / var4);
-         wispAdvect.setUniform1f("spread", Math.min(3.0F, 2.0F * (float)Math.sqrt(var8 * 60.0F)));
+         updateWind(deltaSeconds, (float)width / height);
+         mask(quarterResolutionTarget, width, height, 4);
+         float trailLength = HandShaders.trailLength();
+         float historyDecay = (float)Math.exp(-deltaSeconds / Math.max(0.03F, trailLength / 3.0F));
+         target(nextWispHistory);
+         bind(2, currentWispHistory.textureId, linearSampler);
+         bind(3, quarterResolutionTarget.textureId, linearSampler);
+         wispAdvectionShader.bind();
+         wispAdvectionShader.setUniform1i("History", 2);
+         wispAdvectionShader.setUniform1i("Mask", 3);
+         wispAdvectionShader.setUniform2f("wind", windX, windY);
+         wispAdvectionShader.setUniform1f("dt", deltaSeconds);
+         wispAdvectionShader.setUniform1f("decay", historyDecay);
+         wispAdvectionShader.setUniform1f("turbulence", HandShaders.turbulence());
+         wispAdvectionShader.setUniform1f("time", time());
+         wispAdvectionShader.setUniform1f("aspect", (float)width / height);
+         wispAdvectionShader.setUniform1f("rise", 0.05F * HandShaders.turbulence());
+         wispAdvectionShader.setUniform2f("texel", 1.0F / quarterWidth, 1.0F / quarterHeight);
+         wispAdvectionShader.setUniform1f("spread", Math.min(3.0F, 2.0F * (float)Math.sqrt(deltaSeconds * 60.0F)));
          ShaderHelper.drawFullScreenQuad();
-         wispAdvect.unbind();
-         int var12 = wispA.tex;
-         wispA.tex = wispB.tex;
-         wispB.tex = var12;
-         int var13 = wispA.fbo;
-         wispA.fbo = wispB.fbo;
-         wispB.fbo = var13;
-         if (RawFramebufferUtil.bindDirect(var0)) {
-            bind(2, wispA.tex, samplerLinear);
-            int var14 = HandShaders.R();
+         wispAdvectionShader.unbind();
+         int textureId = currentWispHistory.textureId;
+         currentWispHistory.textureId = nextWispHistory.textureId;
+         nextWispHistory.textureId = textureId;
+         int framebufferId = currentWispHistory.framebufferId;
+         currentWispHistory.framebufferId = nextWispHistory.framebufferId;
+         nextWispHistory.framebufferId = framebufferId;
+         if (RawFramebufferUtil.bindDirect(mainRenderTarget)) {
+            bind(2, currentWispHistory.textureId, linearSampler);
+            int argbColor = HandShaders.wispColor();
             wispShader.bind();
             wispShader.setUniform1i("ColorTexture", 0);
             wispShader.setUniform1i("DepthTexture", 1);
             wispShader.setUniform1i("WispTexture", 2);
-            wispShader.setUniform3f("wispColor", r(var14), g(var14), b(var14));
-            wispShader.setUniform1f("intensity", HandShaders.V());
-            Shader var18 = wispShader;
-            String var15 = HandShaders.Q();
+            wispShader.setUniform3f("wispColor", redChannel(argbColor), greenChannel(argbColor), blueChannel(argbColor));
+            wispShader.setUniform1f("intensity", HandShaders.wispIntensity());
+            Shader shader = wispShader;
+            String mode = HandShaders.wispMode();
 
-            var18.setUniform1i("mode", switch (var15) {
+            shader.setUniform1i("mode", switch (mode) {
                case "Item Colors" -> 1;
                case "Chroma" -> 2;
                default -> 0;
             });
             wispShader.setUniform1f("time", time());
-            wispShader.setUniform2f("texel", 1.0F / var3, 1.0F / var4);
-            wispShader.setUniform1f("aspect", (float)var1 / var2);
+            wispShader.setUniform2f("texel", 1.0F / quarterWidth, 1.0F / quarterHeight);
+            wispShader.setUniform1f("aspect", (float)width / height);
             ShaderHelper.drawFullScreenQuad();
             wispShader.unbind();
          }
       }
    }
 
-   private static void updateWind(float var0, float var1) {
-      Minecraft var2 = Minecraft.getInstance();
-      float var3 = 0.0F;
-      float var4 = 0.0F;
-      if (var2.player != null) {
-         float var5 = var2.player.getYRot();
-         float var6 = var2.player.getXRot();
-         if (haveLook) {
-            float var7 = Mth.wrapDegrees(var5 - lastYaw) / var0;
-            float var8 = (var6 - lastPitch) / var0;
-            float var9 = 1.428F;
-            var3 -= (float)Math.toRadians(var7) * var9 * 0.5F / var1;
-            var4 += (float)Math.toRadians(var8) * var9 * 0.5F;
+   private static void updateWind(float deltaSeconds, float aspectRatio) {
+      Minecraft minecraft = Minecraft.getInstance();
+      float targetWindX = 0.0F;
+      float targetWindY = 0.0F;
+      if (minecraft.player != null) {
+         float playerYaw = minecraft.player.getYRot();
+         float playerPitch = minecraft.player.getXRot();
+         if (havePreviousLook) {
+            float yawRate = Mth.wrapDegrees(playerYaw - previousYaw) / deltaSeconds;
+            float pitchRate = (playerPitch - previousPitch) / deltaSeconds;
+            float lookSensitivity = 1.428F;
+            targetWindX -= (float)Math.toRadians(yawRate) * lookSensitivity * 0.5F / aspectRatio;
+            targetWindY += (float)Math.toRadians(pitchRate) * lookSensitivity * 0.5F;
          }
 
-         lastYaw = var5;
-         lastPitch = var6;
-         haveLook = true;
-         Vec3 var16 = var2.player.getDeltaMovement();
-         double var18 = Math.toRadians(var5);
-         double var10 = -Math.cos(var18) * var16.x + -Math.sin(var18) * var16.z;
-         var3 -= (float)var10 * 20.0F * 0.1F;
-         var4 -= (float)var16.y * 20.0F * 0.06F;
+         previousYaw = playerYaw;
+         previousPitch = playerPitch;
+         havePreviousLook = true;
+         Vec3 movement = minecraft.player.getDeltaMovement();
+         double yawRadians = Math.toRadians(playerYaw);
+         double forwardSpeed = -Math.cos(yawRadians) * movement.x + -Math.sin(yawRadians) * movement.z;
+         targetWindX -= (float)forwardSpeed * 20.0F * 0.1F;
+         targetWindY -= (float)movement.y * 20.0F * 0.06F;
       }
 
-      float var14 = 0.7F * HandShaders.U();
-      var3 *= var14;
-      var4 *= var14;
-      float var15 = (float)Math.hypot(var3, var4);
-      if (var15 > 1.6F) {
-         var3 *= 1.6F / var15;
-         var4 *= 1.6F / var15;
+      float inertiaScale = 0.7F * HandShaders.inertia();
+      targetWindX *= inertiaScale;
+      targetWindY *= inertiaScale;
+      float windMagnitude = (float)Math.hypot(targetWindX, targetWindY);
+      if (windMagnitude > 1.6F) {
+         targetWindX *= 1.6F / windMagnitude;
+         targetWindY *= 1.6F / windMagnitude;
       }
 
-      float var17 = 55.0F;
-      float var19 = 6.5F;
-      int var20 = Math.max(1, (int)Math.ceil(var0 * 240.0F));
-      float var21 = var0 / var20;
+      float springStrength = 55.0F;
+      float drag = 6.5F;
+      int simulationSteps = Math.max(1, (int)Math.ceil(deltaSeconds * 240.0F));
+      float stepSeconds = deltaSeconds / simulationSteps;
 
-      for (int var11 = 0; var11 < var20; var11++) {
-         windVX = windVX + ((var3 - windX) * 55.0F - windVX * 6.5F) * var21;
-         windVY = windVY + ((var4 - windY) * 55.0F - windVY * 6.5F) * var21;
-         windX = windX + windVX * var21;
-         windY = windY + windVY * var21;
+      for (int step = 0; step < simulationSteps; step++) {
+         windVelocityX = windVelocityX + ((targetWindX - windX) * springStrength - windVelocityX * drag) * stepSeconds;
+         windVelocityY = windVelocityY + ((targetWindY - windY) * springStrength - windVelocityY * drag) * stepSeconds;
+         windX = windX + windVelocityX * stepSeconds;
+         windY = windY + windVelocityY * stepSeconds;
       }
    }
 
-   private static void clear(HandFx$Target var0) {
-      target(var0);
+   private static void clear(HandFxTarget target) {
+      target(target);
       GL11.glClearColor(0.0F, 0.0F, 0.0F, 0.0F);
       GL11.glClear(16384);
    }
 
-   private static void mask(HandFx$Target var0, int var1, int var2, int var3) {
-      target(var0);
+   private static void mask(HandFxTarget target, int sourceWidth, int sourceHeight, int downsampleDivisor) {
+      target(target);
       maskShader.bind();
       maskShader.setUniform1i("ColorTexture", 0);
       maskShader.setUniform1i("DepthTexture", 1);
-      maskShader.setUniform2f("srcTexel", 1.0F / var1, 1.0F / var2);
-      maskShader.setUniform1f("spread", var3 == 2 ? 0.5F : 1.0F);
+      maskShader.setUniform2f("srcTexel", 1.0F / sourceWidth, 1.0F / sourceHeight);
+      maskShader.setUniform1f("spread", downsampleDivisor == 2 ? 0.5F : 1.0F);
       ShaderHelper.drawFullScreenQuad();
       maskShader.unbind();
    }
 
-   private static void blur(HandFx$Target var0, HandFx$Target var1, float var2) {
-      var2 = Math.min(var2, 16.0F);
+   private static void blur(HandFxTarget input, HandFxTarget scratch, float sigma) {
+      sigma = Math.min(sigma, 16.0F);
       blurShader.bind();
       blurShader.setUniform1i("Source", 2);
-      blurShader.setUniform1f("sigma", var2);
-      target(var1);
-      bind(2, var0.tex, samplerLinear);
-      blurShader.setUniform2f("direction", 1.0F / var0.w, 0.0F);
+      blurShader.setUniform1f("sigma", sigma);
+      target(scratch);
+      bind(2, input.textureId, linearSampler);
+      blurShader.setUniform2f("direction", 1.0F / input.width, 0.0F);
       ShaderHelper.drawFullScreenQuad();
-      target(var0);
-      bind(2, var1.tex, samplerLinear);
-      blurShader.setUniform2f("direction", 0.0F, 1.0F / var1.h);
+      target(input);
+      bind(2, scratch.textureId, linearSampler);
+      blurShader.setUniform2f("direction", 0.0F, 1.0F / scratch.height);
       ShaderHelper.drawFullScreenQuad();
       blurShader.unbind();
    }
 
-   private static void target(HandFx$Target var0) {
-      GL30.glBindFramebuffer(36160, var0.fbo);
+   private static void target(HandFxTarget target) {
+      GL30.glBindFramebuffer(36160, target.framebufferId);
       GL11.glDrawBuffer(36064);
-      GlStateManager._viewport(0, 0, var0.w, var0.h);
+      GlStateManager._viewport(0, 0, target.width, target.height);
    }
 
-   private static void bind(int var0, int var1, int var2) {
-      GlStateManager._activeTexture(33984 + var0);
-      GlStateManager._bindTexture(var1);
-      GL33.glBindSampler(var0, var2);
+   private static void bind(int textureUnit, int textureId, int samplerId) {
+      GlStateManager._activeTexture(33984 + textureUnit);
+      GlStateManager._bindTexture(textureId);
+      GL33.glBindSampler(textureUnit, samplerId);
       GlStateManager._activeTexture(33984);
    }
 
-   private static boolean ensure(HandFx$Target var0, int var1, int var2) {
-      var1 = Math.max(1, var1);
-      var2 = Math.max(1, var2);
-      if (var0.fbo != 0 && var0.w == var1 && var0.h == var2) {
+   private static boolean ensure(HandFxTarget target, int width, int height) {
+      width = Math.max(1, width);
+      height = Math.max(1, height);
+      if (target.framebufferId != 0 && target.width == width && target.height == height) {
          return true;
       } else {
-         if (var0.tex == 0) {
-            var0.tex = GL11.glGenTextures();
+         if (target.textureId == 0) {
+            target.textureId = GL11.glGenTextures();
          }
 
          GlStateManager._activeTexture(33984);
-         int var10000 = GL11.glGetInteger(32873);
-         GlStateManager._bindTexture(var0.tex);
+         int previousTextureBinding = GL11.glGetInteger(32873);
+         GlStateManager._bindTexture(target.textureId);
          GL11.glTexParameteri(3553, 10241, 9729);
          GL11.glTexParameteri(3553, 10240, 9729);
          GL11.glTexParameteri(3553, 10242, 33071);
          GL11.glTexParameteri(3553, 10243, 33071);
          GL11.glTexParameteri(3553, 33085, 0);
-         int var4 = GL11.glGetInteger(35055);
+         int previousPixelUnpackBuffer = GL11.glGetInteger(35055);
          GL15.glBindBuffer(35052, 0);
-         GL11.glTexImage2D(3553, 0, 34842, var1, var2, 0, 6408, 5126, (FloatBuffer)null);
-         GL15.glBindBuffer(35052, var4);
-         GlStateManager._bindTexture(var10000);
-         if (var0.fbo == 0) {
-            var0.fbo = GL30.glGenFramebuffers();
+         GL11.glTexImage2D(3553, 0, 34842, width, height, 0, 6408, 5126, (FloatBuffer)null);
+         GL15.glBindBuffer(35052, previousPixelUnpackBuffer);
+         GlStateManager._bindTexture(previousTextureBinding);
+         if (target.framebufferId == 0) {
+            target.framebufferId = GL30.glGenFramebuffers();
          }
 
-         int var5 = GL11.glGetInteger(36006);
-         GL30.glBindFramebuffer(36160, var0.fbo);
-         GL30.glFramebufferTexture2D(36160, 36064, 3553, var0.tex, 0);
-         boolean var6 = GL30.glCheckFramebufferStatus(36160) == 36053;
-         GL30.glBindFramebuffer(36160, var5);
-         var0.w = var6 ? var1 : 0;
-         var0.h = var6 ? var2 : 0;
-         if (!var6) {
-         }
-
-         return var6;
+         int previousFramebuffer = GL11.glGetInteger(36006);
+         GL30.glBindFramebuffer(36160, target.framebufferId);
+         GL30.glFramebufferTexture2D(36160, 36064, 3553, target.textureId, 0);
+         boolean framebufferComplete = GL30.glCheckFramebufferStatus(36160) == 36053;
+         GL30.glBindFramebuffer(36160, previousFramebuffer);
+         target.width = framebufferComplete ? width : 0;
+         target.height = framebufferComplete ? height : 0;
+         return framebufferComplete;
       }
    }
 
    private static float time() {
-      return (float)((System.nanoTime() - START) / 1.0E9 % 3600.0);
+      return (float)((System.nanoTime() - START_NANOS) / 1.0E9 % 3600.0);
    }
 
-   private static float r(int var0) {
-      return (var0 >> 16 & 0xFF) / 255.0F;
+   private static float redChannel(int argbColor) {
+      return (argbColor >> 16 & 0xFF) / 255.0F;
    }
 
-   private static float g(int var0) {
-      return (var0 >> 8 & 0xFF) / 255.0F;
+   private static float greenChannel(int argbColor) {
+      return (argbColor >> 8 & 0xFF) / 255.0F;
    }
 
-   private static float b(int var0) {
-      return (var0 & 0xFF) / 255.0F;
+   private static float blueChannel(int argbColor) {
+      return (argbColor & 0xFF) / 255.0F;
    }
 }

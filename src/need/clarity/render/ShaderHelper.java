@@ -99,9 +99,9 @@ public final class ShaderHelper {
 
    public static void render() {
       if (initialized) {
-         try (RawGlStateCapture var0 = RawGlStateCapture.capture()) {
-            String var1 = Modules.handShadersShader();
-            switch (var1) {
+         try (RawGlStateCapture glStateCapture = RawGlStateCapture.capture()) {
+            String shaderName = Modules.handShadersShader();
+            switch (shaderName) {
                case "Chroma":
                   renderChroma();
                   break;
@@ -109,7 +109,7 @@ public final class ShaderHelper {
                   renderPrism();
                   break;
                case "Pixelate":
-                  renderSimple(pixelShader, var0x -> var0x.setUniform1f("pixelSize", HandShaders.E()));
+                  renderSimple(pixelShader, shader -> shader.setUniform1f("pixelSize", HandShaders.pixelSize()));
                   break;
                case "Galaxy":
                   renderSimple(galaxyShader, ShaderHelper::themeUniforms);
@@ -128,9 +128,9 @@ public final class ShaderHelper {
                case "Hologram":
                case "Blur":
                case "Wisp":
-                  renderFx(var1);
+                  renderFx(shaderName);
             }
-         } catch (Exception var6) {
+         } catch (Exception ignored) {
          }
       }
    }
