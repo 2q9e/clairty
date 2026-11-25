@@ -11,326 +11,274 @@ public final class ClarityDraw {
    private ClarityDraw() {
    }
 
-   public static void fillRRect(long var0, float var2, float var3, float var4, float var5, float var6, int var7) {
-      MemoryStack var15 = MemoryStack.stackPush();
-
-      try {
-         NVGColor var10000 = NVGColor.malloc(var15);
-         NanoVG.nvgBeginPath(var0);
-         NanoVG.nvgRoundedRect(var0, var2, var3, var4, var5, var6);
-         NVGColor var38 = var10000;
-         NVGColor var37 = ClarityNvg.argb(var7, var38);
-         NanoVG.nvgFillColor(var0, var37);
-         NanoVG.nvgFill(var0);
-      } catch (Throwable var41) {
-         if (var15 != null) {
-            try {
-               var15.close();
-            } catch (Throwable var40) {
-               var41.addSuppressed(var40);
-            }
-         }
-
-         throw var41;
-      }
-
-      if (var15 != null) {
-         var15.close();
+   public static void fillRRect(long nanoVgContext, float x, float y, float width, float height, float radius, int argb) {
+      try (MemoryStack stack = MemoryStack.stackPush()) {
+         NVGColor fillColor = ClarityNvg.argb(argb, NVGColor.malloc(stack));
+         NanoVG.nvgBeginPath(nanoVgContext);
+         NanoVG.nvgRoundedRect(nanoVgContext, x, y, width, height, radius);
+         NanoVG.nvgFillColor(nanoVgContext, fillColor);
+         NanoVG.nvgFill(nanoVgContext);
       }
    }
 
-   public static void fillRRect(long var0, float var2, float var3, float var4, float var5, float var6, NVGColor var7) {
-      NanoVG.nvgBeginPath(var0);
-      NanoVG.nvgRoundedRect(var0, var2, var3, var4, var5, var6);
-      NanoVG.nvgFillColor(var0, var7);
-      NanoVG.nvgFill(var0);
+   public static void fillRRect(long nanoVgContext, float x, float y, float width, float height, float radius, NVGColor fillColor) {
+      NanoVG.nvgBeginPath(nanoVgContext);
+      NanoVG.nvgRoundedRect(nanoVgContext, x, y, width, height, radius);
+      NanoVG.nvgFillColor(nanoVgContext, fillColor);
+      NanoVG.nvgFill(nanoVgContext);
    }
 
-   public static void fillRRectVarying(long var0, float var2, float var3, float var4, float var5, float var6, float var7, float var8, float var9, int var10) {
-      MemoryStack var21 = MemoryStack.stackPush();
-
-      try {
-         NVGColor var10000 = NVGColor.malloc(var21);
-         NanoVG.nvgBeginPath(var0);
-         NanoVG.nvgRoundedRectVarying(var0, var2, var3, var4, var5, var6, var7, var8, var9);
-         NVGColor var44 = var10000;
-         NVGColor var43 = ClarityNvg.argb(var10, var44);
-         NanoVG.nvgFillColor(var0, var43);
-         NanoVG.nvgFill(var0);
-      } catch (Throwable var47) {
-         if (var21 != null) {
-            try {
-               var21.close();
-            } catch (Throwable var46) {
-               var47.addSuppressed(var46);
-            }
-         }
-
-         throw var47;
-      }
-
-      if (var21 != null) {
-         var21.close();
+   public static void fillRRectVarying(
+      long nanoVgContext,
+      float x,
+      float y,
+      float width,
+      float height,
+      float topLeftRadius,
+      float topRightRadius,
+      float bottomRightRadius,
+      float bottomLeftRadius,
+      int argb
+   ) {
+      try (MemoryStack stack = MemoryStack.stackPush()) {
+         NVGColor fillColor = ClarityNvg.argb(argb, NVGColor.malloc(stack));
+         NanoVG.nvgBeginPath(nanoVgContext);
+         NanoVG.nvgRoundedRectVarying(
+            nanoVgContext, x, y, width, height, topLeftRadius, topRightRadius, bottomRightRadius, bottomLeftRadius
+         );
+         NanoVG.nvgFillColor(nanoVgContext, fillColor);
+         NanoVG.nvgFill(nanoVgContext);
       }
    }
 
    public static void fillRRectVaryingLinear(
-      long var0,
-      float var2,
-      float var3,
-      float var4,
-      float var5,
-      float var6,
-      float var7,
-      float var8,
-      float var9,
-      float var10,
-      float var11,
-      float var12,
-      float var13,
-      int var14,
-      int var15
+      long nanoVgContext,
+      float x,
+      float y,
+      float width,
+      float height,
+      float topLeftRadius,
+      float topRightRadius,
+      float bottomRightRadius,
+      float bottomLeftRadius,
+      float gradientStartX,
+      float gradientStartY,
+      float gradientEndX,
+      float gradientEndY,
+      int startArgb,
+      int endArgb
    ) {
-      MemoryStack var26 = MemoryStack.stackPush();
-
-      try {
-         NVGColor var28;
-         NVGColor var10000 = var28 = NVGColor.malloc(var26);
-         NVGPaint var29 = NVGPaint.malloc(var26);
-         NanoVG.nvgBeginPath(var0);
-         NanoVG.nvgRoundedRectVarying(var0, var2, var3, var4, var5, var6, var7, var8, var9);
-         NVGColor var62 = var10000;
-         NVGColor var61 = ClarityNvg.argb(var14, var62);
-         NVGColor var64 = ClarityNvg.argb(var15, var28);
-         NanoVG.nvgLinearGradient(var0, var10, var11, var12, var13, var61, var64, var29);
-         NanoVG.nvgFillPaint(var0, var29);
-         NanoVG.nvgFill(var0);
-      } catch (Throwable var69) {
-         if (var26 != null) {
-            try {
-               var26.close();
-            } catch (Throwable var68) {
-               var69.addSuppressed(var68);
-            }
-         }
-
-         throw var69;
-      }
-
-      if (var26 != null) {
-         var26.close();
+      try (MemoryStack stack = MemoryStack.stackPush()) {
+         NVGColor gradientColor = NVGColor.malloc(stack);
+         NVGPaint gradientPaint = NVGPaint.malloc(stack);
+         NanoVG.nvgBeginPath(nanoVgContext);
+         NanoVG.nvgRoundedRectVarying(
+            nanoVgContext, x, y, width, height, topLeftRadius, topRightRadius, bottomRightRadius, bottomLeftRadius
+         );
+         NVGColor startColor = ClarityNvg.argb(startArgb, gradientColor);
+         NVGColor endColor = ClarityNvg.argb(endArgb, gradientColor);
+         NanoVG.nvgLinearGradient(
+            nanoVgContext, gradientStartX, gradientStartY, gradientEndX, gradientEndY, startColor, endColor, gradientPaint
+         );
+         NanoVG.nvgFillPaint(nanoVgContext, gradientPaint);
+         NanoVG.nvgFill(nanoVgContext);
       }
    }
 
    public static void fillRRectLinear(
-      long var0, float var2, float var3, float var4, float var5, float var6, float var7, float var8, float var9, float var10, int var11, int var12
+      long nanoVgContext,
+      float x,
+      float y,
+      float width,
+      float height,
+      float radius,
+      float gradientStartX,
+      float gradientStartY,
+      float gradientEndX,
+      float gradientEndY,
+      int startArgb,
+      int endArgb
    ) {
-      MemoryStack var22 = MemoryStack.stackPush();
-
-      try {
-         NVGColor var24;
-         NVGColor var10000 = var24 = NVGColor.malloc(var22);
-         NVGPaint var25 = NVGPaint.malloc(var22);
-         NanoVG.nvgBeginPath(var0);
-         NanoVG.nvgRoundedRect(var0, var2, var3, var4, var5, var6);
-         NVGColor var20 = var10000;
-         NVGColor var57 = ClarityNvg.argb(var11, var20);
-         NVGColor var59 = ClarityNvg.argb(var12, var24);
-         NanoVG.nvgLinearGradient(var0, var7, var8, var9, var10, var57, var59, var25);
-         NanoVG.nvgFillPaint(var0, var25);
-         NanoVG.nvgFill(var0);
-      } catch (Throwable var64) {
-         if (var22 != null) {
-            try {
-               var22.close();
-            } catch (Throwable var63) {
-               var64.addSuppressed(var63);
-            }
-         }
-
-         throw var64;
-      }
-
-      if (var22 != null) {
-         var22.close();
+      try (MemoryStack stack = MemoryStack.stackPush()) {
+         NVGColor gradientColor = NVGColor.malloc(stack);
+         NVGPaint gradientPaint = NVGPaint.malloc(stack);
+         NanoVG.nvgBeginPath(nanoVgContext);
+         NanoVG.nvgRoundedRect(nanoVgContext, x, y, width, height, radius);
+         NVGColor startColor = ClarityNvg.argb(startArgb, gradientColor);
+         NVGColor endColor = ClarityNvg.argb(endArgb, gradientColor);
+         NanoVG.nvgLinearGradient(
+            nanoVgContext, gradientStartX, gradientStartY, gradientEndX, gradientEndY, startColor, endColor, gradientPaint
+         );
+         NanoVG.nvgFillPaint(nanoVgContext, gradientPaint);
+         NanoVG.nvgFill(nanoVgContext);
       }
    }
 
-   public static void strokeRRect(long var0, float var2, float var3, float var4, float var5, float var6, float var7, int var8) {
-      MemoryStack var18 = MemoryStack.stackPush();
-
-      try {
-         NVGColor var19 = NVGColor.malloc(var18);
-         float var20 = var7 * 0.5F;
-         NanoVG.nvgBeginPath(var0);
-         NanoVG.nvgRoundedRect(var0, var2 + var20, var3 + var20, var4 - var7, var5 - var7, Math.max(0.0F, var6 - var20));
-         NanoVG.nvgStrokeColor(var0, ClarityNvg.argb(var8, var19));
-         NanoVG.nvgStrokeWidth(var0, var7);
-         NanoVG.nvgStroke(var0);
-      } catch (Throwable var61) {
-         if (var18 != null) {
-            try {
-               var18.close();
-            } catch (Throwable var60) {
-               var61.addSuppressed(var60);
-            }
-         }
-
-         throw var61;
-      }
-
-      if (var18 != null) {
-         var18.close();
+   public static void strokeRRect(
+      long nanoVgContext, float x, float y, float width, float height, float radius, float lineWidth, int argb
+   ) {
+      try (MemoryStack stack = MemoryStack.stackPush()) {
+         NVGColor strokeColor = NVGColor.malloc(stack);
+         float halfLineWidth = lineWidth * 0.5F;
+         NanoVG.nvgBeginPath(nanoVgContext);
+         NanoVG.nvgRoundedRect(
+            nanoVgContext,
+            x + halfLineWidth,
+            y + halfLineWidth,
+            width - lineWidth,
+            height - lineWidth,
+            Math.max(0.0F, radius - halfLineWidth)
+         );
+         NanoVG.nvgStrokeColor(nanoVgContext, ClarityNvg.argb(argb, strokeColor));
+         NanoVG.nvgStrokeWidth(nanoVgContext, lineWidth);
+         NanoVG.nvgStroke(nanoVgContext);
       }
    }
 
-   public static void edgeHighlight(long var0, float var2, float var3, float var4, float var5, boolean var6, float var7) {
-      MemoryStack var13 = MemoryStack.stackPush();
-
-      try {
-         NVGColor var14 = NVGColor.malloc(var13);
-         NanoVG.nvgBeginPath(var0);
-         if (var6) {
-            NanoVG.nvgMoveTo(var0, var2 + 0.75F, var3 + 1.0F);
-            NanoVG.nvgLineTo(var0, var2 + 0.75F, var3 + var5 - 1.0F);
+   public static void edgeHighlight(
+      long nanoVgContext, float x, float y, float width, float height, boolean leftEdge, float opacity
+   ) {
+      try (MemoryStack stack = MemoryStack.stackPush()) {
+         NVGColor highlightColor = NVGColor.malloc(stack);
+         NanoVG.nvgBeginPath(nanoVgContext);
+         if (leftEdge) {
+            NanoVG.nvgMoveTo(nanoVgContext, x + 0.75F, y + 1.0F);
+            NanoVG.nvgLineTo(nanoVgContext, x + 0.75F, y + height - 1.0F);
          } else {
-            NanoVG.nvgMoveTo(var0, var2 + var4 - 0.75F, var3 + 1.0F);
-            NanoVG.nvgLineTo(var0, var2 + var4 - 0.75F, var3 + var5 - 1.0F);
+            NanoVG.nvgMoveTo(nanoVgContext, x + width - 0.75F, y + 1.0F);
+            NanoVG.nvgLineTo(nanoVgContext, x + width - 0.75F, y + height - 1.0F);
          }
 
-         NanoVG.nvgStrokeColor(var0, ClarityNvg.white(var7, var14));
-         NanoVG.nvgStrokeWidth(var0, 1.0F);
-         NanoVG.nvgStroke(var0);
-      } catch (Throwable var78) {
-         if (var13 != null) {
-            try {
-               var13.close();
-            } catch (Throwable var77) {
-               var78.addSuppressed(var77);
-            }
-         }
-
-         throw var78;
-      }
-
-      if (var13 != null) {
-         var13.close();
+         NanoVG.nvgStrokeColor(nanoVgContext, ClarityNvg.white(opacity, highlightColor));
+         NanoVG.nvgStrokeWidth(nanoVgContext, 1.0F);
+         NanoVG.nvgStroke(nanoVgContext);
       }
    }
 
    public static void textOutlined(
-      long var0, String var2, float var3, float var4, int var5, float var6, float var7, String var8, int var9, int var10, float var11
+      long nanoVgContext,
+      String fontFace,
+      float fontSize,
+      float letterSpacing,
+      int textAlign,
+      float x,
+      float y,
+      String value,
+      int textArgb,
+      int outlineArgb,
+      float outlineRadius
    ) {
-      if (var11 <= 0.0F) {
-         text(var0, var2, var3, var4, var9, var5, var6, var7, var8);
-      } else {
-         MemoryStack var22 = MemoryStack.stackPush();
+      if (outlineRadius <= 0.0F) {
+         text(nanoVgContext, fontFace, fontSize, letterSpacing, textArgb, textAlign, x, y, value);
+         return;
+      }
 
-         try {
-            NVGColor var10000 = NVGColor.malloc(var22);
-            NanoVG.nvgFontFace(var0, var2);
-            NanoVG.nvgFontSize(var0, var3);
-            NanoVG.nvgTextLetterSpacing(var0, var4);
-            NanoVG.nvgTextAlign(var0, var5);
-            NVGColor var75 = var10000;
-            NVGColor var71 = ClarityNvg.argb(var10, var75);
-            NanoVG.nvgFillColor(var0, var71);
+      try (MemoryStack stack = MemoryStack.stackPush()) {
+         NVGColor outlineColor = ClarityNvg.argb(outlineArgb, NVGColor.malloc(stack));
+         NanoVG.nvgFontFace(nanoVgContext, fontFace);
+         NanoVG.nvgFontSize(nanoVgContext, fontSize);
+         NanoVG.nvgTextLetterSpacing(nanoVgContext, letterSpacing);
+         NanoVG.nvgTextAlign(nanoVgContext, textAlign);
+         NanoVG.nvgFillColor(nanoVgContext, outlineColor);
 
-            for (int var24 = -1; var24 <= 1; var24++) {
-               for (int var25 = -1; var25 <= 1; var25++) {
-                  if (var24 != 0 || var25 != 0) {
-                     NanoVG.nvgText(var0, var6 + var24 * var11, var7 + var25 * var11, var8);
-                  }
+         for (int xOffset = -1; xOffset <= 1; xOffset++) {
+            for (int yOffset = -1; yOffset <= 1; yOffset++) {
+               if (xOffset != 0 || yOffset != 0) {
+                  NanoVG.nvgText(nanoVgContext, x + xOffset * outlineRadius, y + yOffset * outlineRadius, value);
                }
             }
-         } catch (Throwable var97) {
-            if (var22 != null) {
-               try {
-                  var22.close();
-               } catch (Throwable var96) {
-                  var97.addSuppressed(var96);
-               }
-            }
-
-            throw var97;
          }
+      }
 
-         if (var22 != null) {
-            var22.close();
-         }
+      text(nanoVgContext, fontFace, fontSize, letterSpacing, textArgb, textAlign, x, y, value);
+   }
 
-         text(var0, var2, var3, var4, var9, var5, var6, var7, var8);
+   public static void panel(
+      long nanoVgContext,
+      float x,
+      float y,
+      float width,
+      float height,
+      float radius,
+      int topArgb,
+      int bottomArgb,
+      int borderArgb,
+      float borderWidth
+   ) {
+      fillRRectLinear(nanoVgContext, x, y, width, height, radius, x, y, x, y + height, topArgb, bottomArgb);
+      if (borderWidth > 0.0F) {
+         strokeRRect(nanoVgContext, x, y, width, height, radius, borderWidth, borderArgb);
       }
    }
 
-   public static void panel(long var0, float var2, float var3, float var4, float var5, float var6, int var7, int var8, int var9, float var10) {
-      fillRRectLinear(var0, var2, var3, var4, var5, var6, var2, var3, var2, var3 + var5, var7, var8);
-      if (var10 > 0.0F) {
-         strokeRRect(var0, var2, var3, var4, var5, var6, var10, var9);
+   public static void topHighlight(long nanoVgContext, float x, float y, float width, float height, float radius, int argb) {
+      float horizontalInset = Math.max(2.0F, radius * 0.7F);
+      fillRRect(nanoVgContext, x + horizontalInset, y + 1.0F, Math.max(1.0F, width - horizontalInset * 2.0F), 1.0F, 0.5F, argb);
+   }
+
+   public static void bottomShadow(long nanoVgContext, float x, float y, float width, float height, float radius, int argb) {
+      float horizontalInset = Math.max(2.0F, radius * 0.7F);
+      fillRRect(
+         nanoVgContext,
+         x + horizontalInset,
+         y + height - 2.0F,
+         Math.max(1.0F, width - horizontalInset * 2.0F),
+         1.0F,
+         0.5F,
+         argb
+      );
+   }
+
+   public static float text(
+      long nanoVgContext,
+      String fontFace,
+      float fontSize,
+      float letterSpacing,
+      NVGColor fillColor,
+      int textAlign,
+      float x,
+      float y,
+      String value
+   ) {
+      NanoVG.nvgFontFace(nanoVgContext, fontFace);
+      NanoVG.nvgFontSize(nanoVgContext, fontSize);
+      NanoVG.nvgTextLetterSpacing(nanoVgContext, letterSpacing);
+      NanoVG.nvgTextAlign(nanoVgContext, textAlign);
+      NanoVG.nvgFillColor(nanoVgContext, fillColor);
+      return NanoVG.nvgText(nanoVgContext, x, y, value);
+   }
+
+   public static float text(
+      long nanoVgContext,
+      String fontFace,
+      float fontSize,
+      float letterSpacing,
+      int textArgb,
+      int textAlign,
+      float x,
+      float y,
+      String value
+   ) {
+      try (MemoryStack stack = MemoryStack.stackPush()) {
+         NVGColor fillColor = ClarityNvg.argb(textArgb, NVGColor.malloc(stack));
+         NanoVG.nvgFontFace(nanoVgContext, fontFace);
+         NanoVG.nvgFontSize(nanoVgContext, fontSize);
+         NanoVG.nvgTextLetterSpacing(nanoVgContext, letterSpacing);
+         NanoVG.nvgTextAlign(nanoVgContext, textAlign);
+         NanoVG.nvgFillColor(nanoVgContext, fillColor);
+         return NanoVG.nvgText(nanoVgContext, x, y, value);
       }
    }
 
-   public static void topHighlight(long var0, float var2, float var3, float var4, float var5, float var6, int var7) {
-      float var16 = Math.max(2.0F, var6 * 0.7F);
-      fillRRect(var0, var2 + var16, var3 + 1.0F, Math.max(1.0F, var4 - var16 * 2.0F), 1.0F, 0.5F, var7);
+   public static float textWidth(long nanoVgContext, String fontFace, float fontSize, float letterSpacing, String value) {
+      NanoVG.nvgFontFace(nanoVgContext, fontFace);
+      NanoVG.nvgFontSize(nanoVgContext, fontSize);
+      NanoVG.nvgTextLetterSpacing(nanoVgContext, letterSpacing);
+      NanoVG.nvgTextAlign(nanoVgContext, 9);
+      return NanoVG.nvgTextBounds(nanoVgContext, 0.0F, 0.0F, value, BOUNDS);
    }
 
-   public static void bottomShadow(long var0, float var2, float var3, float var4, float var5, float var6, int var7) {
-      float var16 = Math.max(2.0F, var6 * 0.7F);
-      fillRRect(var0, var2 + var16, var3 + var5 - 2.0F, Math.max(1.0F, var4 - var16 * 2.0F), 1.0F, 0.5F, var7);
-   }
-
-   public static float text(long var0, String var2, float var3, float var4, NVGColor var5, int var6, float var7, float var8, String var9) {
-      NanoVG.nvgFontFace(var0, var2);
-      NanoVG.nvgFontSize(var0, var3);
-      NanoVG.nvgTextLetterSpacing(var0, var4);
-      NanoVG.nvgTextAlign(var0, var6);
-      NanoVG.nvgFillColor(var0, var5);
-      return NanoVG.nvgText(var0, var7, var8, var9);
-   }
-
-   public static float text(long var0, String var2, float var3, float var4, int var5, int var6, float var7, float var8, String var9) {
-      MemoryStack var15 = MemoryStack.stackPush();
-
-      float var17;
-      try {
-         NVGColor var10000 = NVGColor.malloc(var15);
-         NanoVG.nvgFontFace(var0, var2);
-         NanoVG.nvgFontSize(var0, var3);
-         NanoVG.nvgTextLetterSpacing(var0, var4);
-         NanoVG.nvgTextAlign(var0, var6);
-         NVGColor var13 = var10000;
-         NVGColor var46 = ClarityNvg.argb(var5, var13);
-         NanoVG.nvgFillColor(var0, var46);
-         var17 = NanoVG.nvgText(var0, var7, var8, var9);
-      } catch (Throwable var52) {
-         if (var15 != null) {
-            try {
-               var15.close();
-            } catch (Throwable var51) {
-               var52.addSuppressed(var51);
-            }
-         }
-
-         throw var52;
-      }
-
-      if (var15 != null) {
-         var15.close();
-      }
-
-      return var17;
-   }
-
-   public static float textWidth(long var0, String var2, float var3, float var4, String var5) {
-      NanoVG.nvgFontFace(var0, var2);
-      NanoVG.nvgFontSize(var0, var3);
-      NanoVG.nvgTextLetterSpacing(var0, var4);
-      NanoVG.nvgTextAlign(var0, 9);
-      return NanoVG.nvgTextBounds(var0, 0.0F, 0.0F, var5, BOUNDS);
-   }
-
-   public static void hudText(long var0, float var2, int var3, int var4, float var5, float var6, String var7) {
-      text(var0, "inter-sb", var2, 0.0F, var3, var4, var5, var6, var7);
+   public static void hudText(long nanoVgContext, float fontSize, int textArgb, int textAlign, float x, float y, String value) {
+      text(nanoVgContext, "inter-sb", fontSize, 0.0F, textArgb, textAlign, x, y, value);
    }
 }

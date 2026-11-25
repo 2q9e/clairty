@@ -8,50 +8,50 @@ public final class ClarityNvg {
    private ClarityNvg() {
    }
 
-   public static NVGColor argb(int var0, NVGColor var1) {
-      int var7 = var0 >>> 24 & 0xFF;
-      int var10000 = var0 >> 16 & 0xFF;
-      int var9 = var0 >> 8 & 0xFF;
-      int var10 = var0 & 0xFF;
-      return NanoVG.nvgRGBA((byte)var10000, (byte)var9, (byte)var10, (byte)var7, var1);
+   public static NVGColor argb(int argb, NVGColor outputColor) {
+      int alpha = argb >>> 24 & 0xFF;
+      int red = argb >> 16 & 0xFF;
+      int green = argb >> 8 & 0xFF;
+      int blue = argb & 0xFF;
+      return NanoVG.nvgRGBA((byte)red, (byte)green, (byte)blue, (byte)alpha, outputColor);
    }
 
-   public static NVGColor rgb(int var0, float var1, NVGColor var2) {
-      int var10000 = var0 >> 16 & 0xFF;
-      int var9 = var0 >> 8 & 0xFF;
-      int var10 = var0 & 0xFF;
-      return NanoVG.nvgRGBA((byte)var10000, (byte)var9, (byte)var10, (byte)clamp255(var1 * 255.0F), var2);
+   public static NVGColor rgb(int rgb, float alpha, NVGColor outputColor) {
+      int red = rgb >> 16 & 0xFF;
+      int green = rgb >> 8 & 0xFF;
+      int blue = rgb & 0xFF;
+      return NanoVG.nvgRGBA((byte)red, (byte)green, (byte)blue, (byte)clamp255(alpha * 255.0F), outputColor);
    }
 
-   public static NVGColor white(float var0, NVGColor var1) {
-      byte var10 = (byte)clamp255(var0 * 255.0F);
-      return NanoVG.nvgRGBA((byte)-1, (byte)-1, (byte)-1, var10, var1);
+   public static NVGColor white(float alpha, NVGColor outputColor) {
+      byte alphaByte = (byte)clamp255(alpha * 255.0F);
+      return NanoVG.nvgRGBA((byte)-1, (byte)-1, (byte)-1, alphaByte, outputColor);
    }
 
-   public static NVGColor black(float var0, NVGColor var1) {
-      byte var10 = (byte)clamp255(var0 * 255.0F);
-      return NanoVG.nvgRGBA((byte)0, (byte)0, (byte)0, var10, var1);
+   public static NVGColor black(float alpha, NVGColor outputColor) {
+      byte alphaByte = (byte)clamp255(alpha * 255.0F);
+      return NanoVG.nvgRGBA((byte)0, (byte)0, (byte)0, alphaByte, outputColor);
    }
 
-   public static int withAlpha(int var0, float var1) {
-      return clamp255(var1 * 255.0F) << 24 | var0 & 16777215;
+   public static int withAlpha(int rgb, float alpha) {
+      return clamp255(alpha * 255.0F) << 24 | rgb & 16777215;
    }
 
-   public static NVGColor color(MemoryStack var0) {
-      return NVGColor.malloc(var0);
+   public static NVGColor color(MemoryStack stack) {
+      return NVGColor.malloc(stack);
    }
 
-   private static int clamp255(float var0) {
-      int var3 = Math.round(var0);
-      int var7;
-      if (var3 < 0) {
-         var7 = 0;
-      } else if (var3 > 255) {
-         var7 = 255;
+   private static int clamp255(float value) {
+      int roundedValue = Math.round(value);
+      int clampedValue;
+      if (roundedValue < 0) {
+         clampedValue = 0;
+      } else if (roundedValue > 255) {
+         clampedValue = 255;
       } else {
-         var7 = var3;
+         clampedValue = roundedValue;
       }
 
-      return var7;
+      return clampedValue;
    }
 }
