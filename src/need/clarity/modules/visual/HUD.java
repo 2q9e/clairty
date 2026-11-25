@@ -35,9 +35,9 @@ public class HUD extends ModuleBase {
    }
 
    public int getBlurStrength() {
-      int var10 = this.getSetting("Blur Strength", 2);
-      int var7 = Math.min(4, var10);
-      return Math.max(1, var7);
+      int configuredStrength = this.getSetting("Blur Strength", 2);
+      int cappedStrength = Math.min(4, configuredStrength);
+      return Math.max(1, cappedStrength);
    }
 
    public float getBlurTint() {

@@ -13,13 +13,13 @@ public class AntiPush extends ModuleBase {
    }
 
    public static boolean shouldCancelPush() {
-      boolean var3;
+      boolean shouldCancel;
       if (instance != null && instance.isEnabled()) {
-         var3 = true;
+         shouldCancel = true;
       } else {
-         var3 = false;
+         shouldCancel = false;
       }
 
-      return var3;
+      return shouldCancel;
    }
 }

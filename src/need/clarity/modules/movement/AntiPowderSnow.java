@@ -10,14 +10,14 @@ public class AntiPowderSnow extends ModuleBase {
       super("Anti Powder Snow", "Movement");
       a = this;
       Hooks.bool0("AntiPowderSnow.enabled", () -> {
-         boolean var3;
+         boolean moduleEnabled;
          if (a != null && a.isEnabled()) {
-            var3 = true;
+            moduleEnabled = true;
          } else {
-            var3 = false;
+            moduleEnabled = false;
          }
 
-         return var3;
+         return moduleEnabled;
       });
    }
 }

@@ -11,9 +11,9 @@ public class AntiLevitation extends ModuleBase {
 
    @Override
    public void onTick() {
-      Minecraft var3 = Minecraft.getInstance();
-      if (var3.player != null) {
-         var3.player.removeEffect(MobEffects.LEVITATION);
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player != null) {
+         minecraft.player.removeEffect(MobEffects.LEVITATION);
       }
    }
 }
