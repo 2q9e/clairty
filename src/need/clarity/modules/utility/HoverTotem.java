@@ -11,171 +11,172 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Items;
 
 public class HoverTotem extends ModuleBase {
-   private boolean a = false;
-   private long b = -1L;
-   private boolean c = false;
-   private long d = -1L;
-   private int e = -1;
-   private final Random f;
+   private boolean offhandSwapPending = false;
+   private long offhandSwapReadyAtMs = -1L;
+   private boolean hotbarActionPending = false;
+   private long hotbarActionReadyAtMs = -1L;
+   private int hoveredTotemSlot = -1;
+   private final Random delayRandom;
 
    public HoverTotem() {
       super("Hover Totem", "Utility");
-      Random var17 = new Random();
-      this.f = var17;
+      this.delayRandom = new Random();
    }
 
    @Override
    public void onDisable() {
-      this.a();
+      this.resetPendingActions();
    }
 
    @Override
    public void onTick() {
-      Minecraft var4 = Minecraft.getInstance();
-      if (var4.player != null && var4.gameMode != null) {
-         if (var4.screen instanceof AbstractContainerScreen var5) {
-            this.a(var4, var5);
-         } else {
-            this.a();
-         }
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player == null || minecraft.gameMode == null) {
+         return;
       }
-   }
 
-   private void a(Minecraft var1, AbstractContainerScreen<?> var2) {
-      Slot var9 = ContainerScreenHelper.getHoveredSlot(var2);
-      boolean var21;
-      if (var9 != null && var9.hasItem() && var9.getItem().is(Items.TOTEM_OF_UNDYING)) {
-         var21 = true;
+      if (minecraft.screen instanceof AbstractContainerScreen<?> containerScreen) {
+         this.handleContainerScreen(minecraft, containerScreen);
       } else {
-         var21 = false;
+         this.resetPendingActions();
+      }
+   }
+
+   private void handleContainerScreen(Minecraft minecraft, AbstractContainerScreen<?> screen) {
+      Slot hoveredSlot = ContainerScreenHelper.getHoveredSlot(screen);
+      boolean hoveringTotem = hoveredSlot != null && hoveredSlot.hasItem() && hoveredSlot.getItem().is(Items.TOTEM_OF_UNDYING);
+      if (!hoveringTotem) {
+         this.resetPendingActions();
+         return;
       }
 
-      if (var21) {
-         int var11 = a(var2, var9);
-         if (var9.container instanceof Inventory && var9.getContainerSlot() == 40) {
-            this.a();
-            return;
+      int menuSlotIndex = findMenuSlotIndex(screen, hoveredSlot);
+      if (hoveredSlot.container instanceof Inventory && hoveredSlot.getContainerSlot() == 40) {
+         this.resetPendingActions();
+         return;
+      }
+
+      if (this.hoveredTotemSlot != -1 && menuSlotIndex != this.hoveredTotemSlot) {
+         this.resetPendingActions();
+      }
+
+      long now = System.currentTimeMillis();
+      if (!minecraft.player.getOffhandItem().is(Items.TOTEM_OF_UNDYING) && !this.offhandSwapPending) {
+         this.offhandSwapPending = true;
+         this.offhandSwapReadyAtMs = now + this.randomHoverDelayMs();
+         this.hoveredTotemSlot = menuSlotIndex;
+      }
+
+      if (this.offhandSwapPending && now >= this.offhandSwapReadyAtMs) {
+         if (!minecraft.player.getOffhandItem().is(Items.TOTEM_OF_UNDYING)) {
+            ContainerScreenHelper.swapToOffhand(minecraft.gameMode, screen.getMenu().containerId, menuSlotIndex, minecraft.player);
          }
 
-         if (this.e != -1 && var11 != this.e) {
-            this.a();
-         }
+         this.offhandSwapPending = false;
+         this.offhandSwapReadyAtMs = -1L;
+      }
 
-         long var12 = System.currentTimeMillis();
-         if (!var1.player.getOffhandItem().is(Items.TOTEM_OF_UNDYING) && !this.a) {
-            this.a = true;
-            this.b = var12 + this.b();
-            this.e = var11;
-         }
-
-         if (this.a && var12 >= this.b) {
-            if (!var1.player.getOffhandItem().is(Items.TOTEM_OF_UNDYING)) {
-               ContainerScreenHelper.swapToOffhand(var1.gameMode, var2.getMenu().containerId, var11, var1.player);
-            }
-
-            this.a = false;
-            this.b = -1L;
-         }
-
-         if (!this.getSetting("Fill Hotbar", false)) {
-            this.c = false;
-            this.d = -1L;
-         } else if ("Empty".equals(this.getSetting("Fill Hotbar Mode", "Slot"))) {
-            this.b(var1, var2, var11, var12);
-         } else {
-            this.a(var1, var2, var11, var12);
-         }
+      if (!this.getSetting("Fill Hotbar", false)) {
+         this.hotbarActionPending = false;
+         this.hotbarActionReadyAtMs = -1L;
+      } else if ("Empty".equals(this.getSetting("Fill Hotbar Mode", "Slot"))) {
+         this.fillEmptyHotbarSlot(minecraft, screen, menuSlotIndex, now);
       } else {
-         this.a();
+         this.fillConfiguredHotbarSlot(minecraft, screen, menuSlotIndex, now);
       }
    }
 
-   private void a(Minecraft var1, AbstractContainerScreen<?> var2, int var3, long var4) {
-      if (!var1.player.getOffhandItem().is(Items.TOTEM_OF_UNDYING)) {
-         this.c = false;
-         this.d = -1L;
+   private void fillConfiguredHotbarSlot(Minecraft minecraft, AbstractContainerScreen<?> screen, int menuSlotIndex, long now) {
+      if (!minecraft.player.getOffhandItem().is(Items.TOTEM_OF_UNDYING)) {
+         this.hotbarActionPending = false;
+         this.hotbarActionReadyAtMs = -1L;
+         return;
+      }
+
+      int hotbarSlot = this.getSetting("Slot", 1) - 1;
+      if (minecraft.player.getInventory().getItem(hotbarSlot).is(Items.TOTEM_OF_UNDYING)) {
+         this.hotbarActionPending = false;
+         this.hotbarActionReadyAtMs = -1L;
+         return;
+      }
+
+      if (!this.hotbarActionPending) {
+         this.hotbarActionPending = true;
+         this.hotbarActionReadyAtMs = now + this.randomHoverDelayMs();
+      }
+
+      if (now >= this.hotbarActionReadyAtMs) {
+         ContainerScreenHelper.swapToHotbar(
+            minecraft.gameMode,
+            screen.getMenu().containerId,
+            menuSlotIndex,
+            hotbarSlot,
+            minecraft.player
+         );
+         this.hotbarActionPending = false;
+         this.hotbarActionReadyAtMs = -1L;
+      }
+   }
+
+   private void fillEmptyHotbarSlot(Minecraft minecraft, AbstractContainerScreen<?> screen, int menuSlotIndex, long now) {
+      if (!this.hotbarActionPending) {
+         this.hotbarActionPending = true;
+         this.hotbarActionReadyAtMs = now + this.randomHoverDelayMs();
+      }
+
+      if (now >= this.hotbarActionReadyAtMs) {
+         ContainerScreenHelper.shiftClick(minecraft.gameMode, screen.getMenu().containerId, menuSlotIndex, minecraft.player);
+         this.hotbarActionPending = false;
+         this.hotbarActionReadyAtMs = -1L;
+      }
+   }
+
+   private static int findMenuSlotIndex(AbstractContainerScreen<?> screen, Slot slot) {
+      return screen.getMenu().slots.indexOf(slot);
+   }
+
+   private void resetPendingActions() {
+      this.offhandSwapPending = false;
+      this.offhandSwapReadyAtMs = -1L;
+      this.hotbarActionPending = false;
+      this.hotbarActionReadyAtMs = -1L;
+      this.hoveredTotemSlot = -1;
+   }
+
+   private long randomHoverDelayMs() {
+      Object delaySetting = this.getSetting("Hover Delay", null);
+      long minimumDelayMs;
+      long maximumDelayMs;
+      if (delaySetting instanceof List<?> delayRange && delayRange.size() >= 2) {
+         minimumDelayMs = toLong(delayRange.get(0));
+         maximumDelayMs = toLong(delayRange.get(1));
       } else {
-         int var11 = this.getSetting("Slot", 1) - 1;
-         if (var1.player.getInventory().getItem(var11).is(Items.TOTEM_OF_UNDYING)) {
-            this.c = false;
-            this.d = -1L;
-         } else {
-            if (!this.c) {
-               this.c = true;
-               this.d = var4 + this.b();
-            }
-
-            if (var4 >= this.d) {
-               ContainerScreenHelper.swapToHotbar(var1.gameMode, var2.getMenu().containerId, var3, var11, var1.player);
-               this.c = false;
-               this.d = -1L;
-            }
-         }
+         minimumDelayMs = toLong(delaySetting);
+         maximumDelayMs = minimumDelayMs;
       }
+
+      if (maximumDelayMs < minimumDelayMs) {
+         maximumDelayMs = minimumDelayMs;
+      }
+      if (minimumDelayMs == maximumDelayMs) {
+         return minimumDelayMs;
+      }
+
+      return minimumDelayMs + (long)(this.delayRandom.nextDouble() * (maximumDelayMs - minimumDelayMs + 1L));
    }
 
-   private void b(Minecraft var1, AbstractContainerScreen<?> var2, int var3, long var4) {
-      if (!this.c) {
-         this.c = true;
-         this.d = var4 + this.b();
-      }
-
-      if (var4 >= this.d) {
-         ContainerScreenHelper.shiftClick(var1.gameMode, var2.getMenu().containerId, var3, var1.player);
-         this.c = false;
-         this.d = -1L;
-      }
-   }
-
-   private static int a(AbstractContainerScreen<?> var0, Slot var1) {
-      return var0.getMenu().slots.indexOf(var1);
-   }
-
-   private void a() {
-      this.a = false;
-      this.b = -1L;
-      this.c = false;
-      this.d = -1L;
-      this.e = -1;
-   }
-
-   private long b() {
-      Object var8 = this.getSetting("Hover Delay", null);
-      long var73;
-      long var75;
-      if (var8 instanceof List var13 && var13.size() >= 2) {
-         var73 = a(var13.get(0));
-         var75 = a(var13.get(1));
-      } else {
-         var73 = a(var8);
-         var75 = var73;
-      }
-
-      if (var75 < var73) {
-         var75 = var73;
-      }
-
-      long var40;
-      if (var73 == var75) {
-         var40 = var73;
-      } else {
-         var40 = var73 + (long)(this.f.nextDouble() * (var75 - var73 + 1L));
-      }
-
-      return var40;
-   }
-
-   private static long a(Object var0) {
-      if (var0 == null) {
+   private static long toLong(Object value) {
+      if (value == null) {
          return 0L;
-      } else if (var0 instanceof Number) {
-         return ((Number)var0).longValue();
-      } else {
-         try {
-            return Long.parseLong(var0.toString());
-         } catch (NumberFormatException var14) {
-            return 0L;
-         }
+      }
+      if (value instanceof Number number) {
+         return number.longValue();
+      }
+
+      try {
+         return Long.parseLong(value.toString());
+      } catch (NumberFormatException ignored) {
+         return 0L;
       }
    }
 }
