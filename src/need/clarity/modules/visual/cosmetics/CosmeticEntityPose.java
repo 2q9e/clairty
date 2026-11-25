@@ -42,16 +42,4 @@ public record CosmeticEntityPose(
 
       return eyeHeight;
    }
-
-   public final String toDisplayString() {
-      return this.toString();
-   }
-
-   public final int computeHashCode() {
-      return this.hashCode();
-   }
-
-   public final boolean samePoseAs(Object other) {
-      return this.equals(other);
-   }
 }
