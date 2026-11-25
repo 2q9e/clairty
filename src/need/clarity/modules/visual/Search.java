@@ -218,12 +218,12 @@ public class Search extends ModuleBase {
 
          for (SearchChunkScanner var24 : this.b.values()) {
             for (SearchBlockMatch var27 : var24.b()) {
-               int var28 = a(var27.d(), var20);
+               int var28 = a(var27.block(), var20);
                Integer var136 = a(var16, var28 >> 16 & 0xFF, var28 >> 8 & 0xFF, var28 & 0xFF);
-               var21.computeIfAbsent(var136, var0 -> new java.util.ArrayList<>()).add(var27.c());
+               var21.computeIfAbsent(var136, var0 -> new java.util.ArrayList<>()).add(var27.box());
                if (var18 && var22 != null) {
                   int var10000 = a(var17, var28 >> 16 & 0xFF, var28 >> 8 & 0xFF, var28 & 0xFF);
-                  AABB var31 = var27.c();
+                  AABB var31 = var27.box();
                   List<Vec3> var214 = var22.computeIfAbsent(var10000, var0 -> new java.util.ArrayList<>());
                   double var187 = var31.minX + 0.5;
                   double var200 = var31.minY + 0.5;
