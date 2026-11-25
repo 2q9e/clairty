@@ -15,44 +15,39 @@ public class Sprint extends ModuleBase {
 
    @Override
    public void onDisable() {
-      Minecraft var3 = Minecraft.getInstance();
-      if (var3.player != null) {
-         var3.player.setSprinting(false);
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player != null) {
+         minecraft.player.setSprinting(false);
       }
    }
 
    @Override
    public void onTick() {
-      Minecraft var4 = Minecraft.getInstance();
-      if (var4.player != null && var4.level != null) {
-         LocalPlayer var5 = var4.player;
-         if (this.canSprint(var4, var5)) {
-            var5.setSprinting(true);
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player != null && minecraft.level != null) {
+         LocalPlayer player = minecraft.player;
+         if (this.canSprint(minecraft, player)) {
+            player.setSprinting(true);
          }
       }
    }
 
-   private boolean canSprint(Minecraft var1, Player var2) {
-      MovementEvent var5 = PerMovementEvents.lastEvent;
-      boolean var38;
-      if (var5 != null) {
-         var38 = var5.forward;
-      } else {
-         var38 = var1.options.keyUp.isDown();
-      }
+   private boolean canSprint(Minecraft minecraft, Player player) {
+      MovementEvent movementEvent = PerMovementEvents.lastEvent;
+      boolean movingForward = movementEvent != null ? movementEvent.forward : minecraft.options.keyUp.isDown();
 
-      if (!var38) {
+      if (!movingForward) {
          return false;
-      } else if (var2.getFoodData().getFoodLevel() <= 6) {
+      } else if (player.getFoodData().getFoodLevel() <= 6) {
          return false;
-      } else if (var2.isShiftKeyDown()) {
+      } else if (player.isShiftKeyDown()) {
          return false;
-      } else if (var2.isBlocking()) {
+      } else if (player.isBlocking()) {
          return false;
-      } else if (var2.isUsingItem()) {
+      } else if (player.isUsingItem()) {
          return false;
       } else {
-         return var2.hasEffect(MobEffects.BLINDNESS) ? false : var2.onGround() || var2.isSprinting();
+         return player.hasEffect(MobEffects.BLINDNESS) ? false : player.onGround() || player.isSprinting();
       }
    }
 }
