@@ -36,11 +36,10 @@ public class ClarityConfig {
    private static volatile JsonObject current;
    private static volatile String cachedJson = "{}";
    private static final ConcurrentHashMap<String, Boolean> moduleEnabled;
-   private static final ScheduledExecutorService SCHEDULER = Executors.newSingleThreadScheduledExecutor(var0 -> {
-      String var3x = "clarity-config-writer";
-      Thread var1 = new Thread(var0, var3x);
-      var1.setDaemon(true);
-      return var1;
+   private static final ScheduledExecutorService SCHEDULER = Executors.newSingleThreadScheduledExecutor(task -> {
+      Thread writerThread = new Thread(task, "clarity-config-writer");
+      writerThread.setDaemon(true);
+      return writerThread;
    });
    private static volatile ScheduledFuture<?> pendingWrite = null;
    private static final String[] GAME_OWNED;
@@ -74,22 +73,14 @@ public class ClarityConfig {
    private static void rebuildLiveState() {
       moduleEnabled.clear();
 
-      for (Entry var4 : current.entrySet()) {
-         String var5 = (String)var4.getKey();
-         if (!var5.startsWith("__")) {
-            JsonElement var6 = (JsonElement)var4.getValue();
-            if (var6.isJsonObject()) {
-               Boolean var8 = ConfigSchema.bool(var6.getAsJsonObject().get("enabled"));
-               ConcurrentHashMap var32 = moduleEnabled;
-               boolean var39;
-               if (var8 != null) {
-                  var39 = var8;
-               } else {
-                  var39 = ConfigSchema.defaultEnabled(var5);
-               }
-
-               Boolean var37 = var39;
-               var32.put(var5, var37);
+      for (Entry<String, JsonElement> moduleEntry : current.entrySet()) {
+         String moduleName = moduleEntry.getKey();
+         if (!moduleName.startsWith("__")) {
+            JsonElement moduleConfig = moduleEntry.getValue();
+            if (moduleConfig.isJsonObject()) {
+               Boolean configuredEnabled = ConfigSchema.bool(moduleConfig.getAsJsonObject().get("enabled"));
+               boolean enabled = configuredEnabled != null ? configuredEnabled : ConfigSchema.defaultEnabled(moduleName);
+               moduleEnabled.put(moduleName, enabled);
             }
          }
       }
@@ -103,32 +94,32 @@ public class ClarityConfig {
       return cachedJson;
    }
 
-   public static synchronized void update(String var0) {
+   public static synchronized void update(String json) {
       try {
-         JsonElement var5 = JsonParser.parseString(var0);
-         if (!var5.isJsonObject()) {
+         JsonElement parsedConfig = JsonParser.parseString(json);
+         if (!parsedConfig.isJsonObject()) {
             return;
          }
 
-         JsonObject var6 = var5.getAsJsonObject();
-         JsonObject var7 = current;
+         JsonObject updatedConfig = parsedConfig.getAsJsonObject();
+         JsonObject previousConfig = current;
 
-         for (Entry var9 : var7.entrySet()) {
-            String var10 = (String)var9.getKey();
-            if (!var10.startsWith("__") && !var6.has(var10)) {
-               var6.add(var10, ((JsonElement)var9.getValue()).deepCopy());
+         for (Entry<String, JsonElement> moduleEntry : previousConfig.entrySet()) {
+            String moduleName = moduleEntry.getKey();
+            if (!moduleName.startsWith("__") && !updatedConfig.has(moduleName)) {
+               updatedConfig.add(moduleName, moduleEntry.getValue().deepCopy());
             }
          }
 
-         for (String var11 : GAME_OWNED) {
-            if (!var6.has(var11) && var7.has(var11)) {
-               var6.add(var11, var7.get(var11).deepCopy());
+         for (String gameOwnedKey : GAME_OWNED) {
+            if (!updatedConfig.has(gameOwnedKey) && previousConfig.has(gameOwnedKey)) {
+               updatedConfig.add(gameOwnedKey, previousConfig.get(gameOwnedKey).deepCopy());
             }
          }
 
-         LegacyConfigMigration.migrateChinaHat(var6, true);
-         ConfigSchema.normalizeRoot(var6);
-         current = var6;
+         LegacyConfigMigration.migrateChinaHat(updatedConfig, true);
+         ConfigSchema.normalizeRoot(updatedConfig);
+         current = updatedConfig;
          reapplyRecentLayout(current);
          rebuildLiveState();
          cachedJson = GSON.toJson(current);
@@ -136,22 +127,22 @@ public class ClarityConfig {
 
          try {
             ModuleRegistry.syncFromConfig();
-         } catch (Throwable var75) {
+         } catch (Throwable ignored) {
          }
 
          guiModeMayHaveChanged();
-      } catch (Exception var76) {
+      } catch (Exception ignored) {
       }
    }
 
-   public static synchronized void mutate(Consumer<JsonObject> var0) {
+   public static synchronized void mutate(Consumer<JsonObject> mutation) {
       try {
-         var0.accept(current);
+         mutation.accept(current);
          current.addProperty("__rev", System.currentTimeMillis());
          rebuildLiveState();
          cachedJson = GSON.toJson(current);
          scheduleWrite();
-      } catch (Exception var1) {
+      } catch (Exception ignored) {
       }
 
       guiModeMayHaveChanged();
@@ -160,67 +151,60 @@ public class ClarityConfig {
    private static void guiModeMayHaveChanged() {
       try {
          ClarityServer.b();
-      } catch (Throwable var0) {
+      } catch (Throwable ignored) {
       }
    }
 
-   public static boolean isEnabled(String var0) {
-      Boolean var3 = moduleEnabled.get(var0);
-      boolean var9;
-      if (var3 != null) {
-         var9 = var3;
-      } else {
-         var9 = ConfigSchema.defaultEnabled(var0);
-      }
-
-      return var9;
+   public static boolean isEnabled(String moduleName) {
+      Boolean configuredEnabled = moduleEnabled.get(moduleName);
+      return configuredEnabled != null ? configuredEnabled : ConfigSchema.defaultEnabled(moduleName);
    }
 
    public static boolean webGuiActive() {
       return "Web".equals(getSetting("Click GUI", "GUI"));
    }
 
-   public static void setModuleEnabled(String var0, boolean var1) {
-      moduleEnabled.put(var0, var1);
-      JsonElement var5 = current.get(var0);
-      JsonObject var6;
-      if (var5 != null && var5.isJsonObject()) {
-         var6 = var5.getAsJsonObject();
+   public static void setModuleEnabled(String moduleName, boolean enabled) {
+      moduleEnabled.put(moduleName, enabled);
+      JsonElement moduleElement = current.get(moduleName);
+      JsonObject moduleConfig;
+      if (moduleElement != null && moduleElement.isJsonObject()) {
+         moduleConfig = moduleElement.getAsJsonObject();
       } else {
-         var6 = ConfigSchema.defaultModule(var0);
-         current.add(var0, var6);
+         moduleConfig = ConfigSchema.defaultModule(moduleName);
+         current.add(moduleName, moduleConfig);
       }
 
-      var6.addProperty("enabled", var1);
+      moduleConfig.addProperty("enabled", enabled);
       cachedJson = GSON.toJson(current);
       scheduleWrite();
    }
 
    // $VF: Handled exception range with multiple entry points by splitting it
    // $VF: Duplicated exception handlers to handle obfuscated exceptions
-   public static int valuesHash(String var0) {
-      int var22 = 2133019628;
-      var22 = 180285566;
+   public static int valuesHash(String moduleName) {
+      int controlState = 2133019628;
+      controlState = 180285566;
 
-      JsonElement var3;
+      JsonElement moduleElement;
       label131: {
          label132: {
             label133: {
                label93: {
                   label92: {
                      try {
-                        var3 = current.get(var0);
-                        if (var3 != null) {
-                           var22 = 1161065547;
-                           if (var3.isJsonObject()) {
+                        moduleElement = current.get(moduleName);
+                        if (moduleElement != null) {
+                           controlState = 1161065547;
+                           if (moduleElement.isJsonObject()) {
                               break label131;
                            }
 
-                           var22 = 1350296811;
+                           controlState = 1350296811;
                            break label92;
                         }
-                     } catch (Exception var26) {
-                        switch (OpaqueControlFlow.transformStateKey(var22)) {
+                     } catch (Exception moduleLookupFailure) {
+                        switch (OpaqueControlFlow.transformStateKey(controlState)) {
                            case -2082527398:
                               break label132;
                            case 698589786:
@@ -232,14 +216,14 @@ public class ClarityConfig {
                         }
                      }
 
-                     var22 = 1350296811;
+                     controlState = 1350296811;
                   }
 
                   try {
-                     var22 = 1380596005;
+                     controlState = 1380596005;
                      return 0;
-                  } catch (Exception var25) {
-                     switch (OpaqueControlFlow.transformStateKey(var22)) {
+                  } catch (Exception missingModuleReturnFailure) {
+                     switch (OpaqueControlFlow.transformStateKey(controlState)) {
                         case -2082527398:
                            break label132;
                         case 698589786:
@@ -252,35 +236,35 @@ public class ClarityConfig {
                   }
                }
 
-               var22 = jdgaofisenufcjqh(var22, 631634152);
-               return (byte)(790300822 ^ var22);
+               controlState = jdgaofisenufcjqh(controlState, 631634152);
+               return (byte)(790300822 ^ controlState);
             }
 
-            var22 = jdgaofisenufcjqh(var22, 1781497053);
-            return (byte)(790300822 ^ var22);
+            controlState = jdgaofisenufcjqh(controlState, 1781497053);
+            return (byte)(790300822 ^ controlState);
          }
 
-         var22 = 2137058429 ^ var22;
-         return (byte)(790300822 ^ var22);
+         controlState = 2137058429 ^ controlState;
+         return (byte)(790300822 ^ controlState);
       }
 
-      var22 = 2037304478;
+      controlState = 2037304478;
 
       label134: {
          label135: {
-            int var33;
+            int valuesHash;
             label136: {
                label104: {
-                  JsonElement var4;
+                  JsonElement valuesElement;
                   try {
-                     var4 = var3.getAsJsonObject().get("values");
-                     if (var4 == null) {
-                        var22 = 1544033237;
-                        var33 = 0;
+                     valuesElement = moduleElement.getAsJsonObject().get("values");
+                     if (valuesElement == null) {
+                        controlState = 1544033237;
+                        valuesHash = 0;
                         break label136;
                      }
-                  } catch (Exception var24) {
-                     switch (OpaqueControlFlow.transformStateKey(var22)) {
+                  } catch (Exception valuesLookupFailure) {
+                     switch (OpaqueControlFlow.transformStateKey(controlState)) {
                         case -881433357:
                            break label134;
                         case -532635990:
@@ -292,14 +276,14 @@ public class ClarityConfig {
                      }
                   }
 
-                  var22 = 1734705782;
+                  controlState = 1734705782;
 
                   try {
-                     var33 = var4.hashCode();
-                     var22 = 753318142;
-                     return var33;
-                  } catch (Exception var23) {
-                     switch (OpaqueControlFlow.transformStateKey(var22)) {
+                     valuesHash = valuesElement.hashCode();
+                     controlState = 753318142;
+                     return valuesHash;
+                  } catch (Exception valuesHashFailure) {
+                     switch (OpaqueControlFlow.transformStateKey(controlState)) {
                         case -881433357:
                            break label134;
                         case -532635990:
@@ -312,37 +296,37 @@ public class ClarityConfig {
                   }
                }
 
-               var22 = 1216252640 ^ var22;
-               return (byte)(790300822 ^ var22);
+               controlState = 1216252640 ^ controlState;
+               return (byte)(790300822 ^ controlState);
             }
 
-            var22 = 1926358602;
-            var22 = 1986565690;
-            var22 = 753318142;
-            return var33;
+            controlState = 1926358602;
+            controlState = 1986565690;
+            controlState = 753318142;
+            return valuesHash;
          }
 
-         var22 = 1930632003 ^ var22;
-         return (byte)(790300822 ^ var22);
+         controlState = 1930632003 ^ controlState;
+         return (byte)(790300822 ^ controlState);
       }
 
-      var22 = jdgaofisenufcjqh(var22, 1450558472);
-      return (byte)(790300822 ^ var22);
+      controlState = jdgaofisenufcjqh(controlState, 1450558472);
+      return (byte)(790300822 ^ controlState);
    }
 
-   public static Object getSetting(String var0, String var1) {
+   public static Object getSetting(String moduleName, String settingName) {
       try {
-         JsonElement var4 = current.get(var0);
-         if (var4 != null && var4.isJsonObject()) {
-            JsonElement var5 = var4.getAsJsonObject().get("values");
-            if (var5 != null && var5.isJsonObject()) {
-               JsonElement var6 = var5.getAsJsonObject().get(var1);
-               if (var6 != null && !var6.isJsonNull()) {
-                  JsonPrimitive var7 = var6.getAsJsonPrimitive();
-                  if (var7.isBoolean()) {
-                     return var7.getAsBoolean();
+         JsonElement moduleElement = current.get(moduleName);
+         if (moduleElement != null && moduleElement.isJsonObject()) {
+            JsonElement valuesElement = moduleElement.getAsJsonObject().get("values");
+            if (valuesElement != null && valuesElement.isJsonObject()) {
+               JsonElement settingElement = valuesElement.getAsJsonObject().get(settingName);
+               if (settingElement != null && !settingElement.isJsonNull()) {
+                  JsonPrimitive settingPrimitive = settingElement.getAsJsonPrimitive();
+                  if (settingPrimitive.isBoolean()) {
+                     return settingPrimitive.getAsBoolean();
                   } else {
-                     return var7.isNumber() ? var7.getAsDouble() : var7.getAsString();
+                     return settingPrimitive.isNumber() ? settingPrimitive.getAsDouble() : settingPrimitive.getAsString();
                   }
                } else {
                   return null;
@@ -353,265 +337,244 @@ public class ClarityConfig {
          } else {
             return null;
          }
-      } catch (Exception var44) {
+      } catch (Exception ignored) {
          return null;
       }
    }
 
-   public static String getString(String var0, String var1, String var2) {
+   public static String getString(String moduleName, String settingName, String defaultValue) {
       try {
-         JsonElement var7 = current.getAsJsonObject(var0).getAsJsonObject("values").get(var1);
-         String var19;
-         if (var7 != null && var7.isJsonPrimitive()) {
-            var19 = var7.getAsString();
-         } else {
-            var19 = var2;
+         JsonElement settingElement = current.getAsJsonObject(moduleName).getAsJsonObject("values").get(settingName);
+         if (settingElement != null && settingElement.isJsonPrimitive()) {
+            return settingElement.getAsString();
          }
 
-         return var19;
-      } catch (Exception var20) {
-         return var2;
+         return defaultValue;
+      } catch (Exception ignored) {
+         return defaultValue;
       }
    }
 
-   public static void putSetting(String var0, String var1, Object var2) {
+   public static void putSetting(String moduleName, String settingName, Object value) {
       try {
-         JsonElement var6 = current.get(var0);
-         JsonObject var55;
-         if (var6 != null && var6.isJsonObject()) {
-            var55 = var6.getAsJsonObject();
+         JsonElement moduleElement = current.get(moduleName);
+         JsonObject moduleConfig;
+         if (moduleElement != null && moduleElement.isJsonObject()) {
+            moduleConfig = moduleElement.getAsJsonObject();
          } else {
-            var55 = ConfigSchema.defaultModule(var0);
-            current.add(var0, var55);
+            moduleConfig = ConfigSchema.defaultModule(moduleName);
+            current.add(moduleName, moduleConfig);
          }
 
-         JsonElement var7 = var55.get("values");
-         JsonObject var56;
-         if (var7 != null && var7.isJsonObject()) {
-            var56 = var7.getAsJsonObject();
+         JsonElement valuesElement = moduleConfig.get("values");
+         JsonObject valuesObject;
+         if (valuesElement != null && valuesElement.isJsonObject()) {
+            valuesObject = valuesElement.getAsJsonObject();
          } else {
-            JsonObject var37 = new JsonObject();
-            var56 = var37;
-            var55.add("values", var37);
+            valuesObject = new JsonObject();
+            moduleConfig.add("values", valuesObject);
          }
 
-         if (var2 instanceof Boolean var5) {
-            var56.addProperty(var1, var5);
-         } else if (var2 instanceof Number var51) {
-            var56.addProperty(var1, var51);
+         if (value instanceof Boolean booleanValue) {
+            valuesObject.addProperty(settingName, booleanValue);
+         } else if (value instanceof Number numberValue) {
+            valuesObject.addProperty(settingName, numberValue);
          } else {
-            var56.addProperty(var1, var2.toString());
+            valuesObject.addProperty(settingName, value.toString());
          }
 
          cachedJson = GSON.toJson(current);
          scheduleWrite();
-      } catch (Exception var57) {
+      } catch (Exception ignored) {
       }
    }
 
-   public static void putSettings(String var0, Map<String, Object> var1, boolean var2) {
-      if (var1 != null && !var1.isEmpty()) {
+   public static void putSettings(String moduleName, Map<String, Object> settings, boolean rememberLayout) {
+      if (settings != null && !settings.isEmpty()) {
          try {
-            writeValues(current, var0, var1);
-            if (var2) {
-               Map var12 = recentLayout;
-               synchronized (var12) {
-                  recentLayout.computeIfAbsent(var0, var0x -> new HashMap<>()).putAll(var1);
+            writeValues(current, moduleName, settings);
+            if (rememberLayout) {
+               synchronized (recentLayout) {
+                  recentLayout.computeIfAbsent(moduleName, ignoredModule -> new HashMap<>()).putAll(settings);
                   recentLayoutAt = System.currentTimeMillis();
                }
             }
 
             cachedJson = GSON.toJson(current);
             scheduleWrite();
-         } catch (Exception var14) {
+         } catch (Exception ignored) {
          }
       }
    }
 
-   private static void writeValues(JsonObject var0, String var1, Map<String, Object> var2) {
-      JsonElement var6 = var0.get(var1);
-      JsonObject var70;
-      if (var6 != null && var6.isJsonObject()) {
-         var70 = var6.getAsJsonObject();
+   private static void writeValues(JsonObject config, String moduleName, Map<String, Object> settings) {
+      JsonElement moduleElement = config.get(moduleName);
+      JsonObject moduleConfig;
+      if (moduleElement != null && moduleElement.isJsonObject()) {
+         moduleConfig = moduleElement.getAsJsonObject();
       } else {
-         var70 = ConfigSchema.defaultModule(var1);
-         var0.add(var1, var70);
+         moduleConfig = ConfigSchema.defaultModule(moduleName);
+         config.add(moduleName, moduleConfig);
       }
 
-      JsonElement var7 = var70.get("values");
-      JsonObject var71;
-      if (var7 != null && var7.isJsonObject()) {
-         var71 = var7.getAsJsonObject();
+      JsonElement valuesElement = moduleConfig.get("values");
+      JsonObject valuesObject;
+      if (valuesElement != null && valuesElement.isJsonObject()) {
+         valuesObject = valuesElement.getAsJsonObject();
       } else {
-         JsonObject var48 = new JsonObject();
-         var71 = var48;
-         var70.add("values", var48);
+         valuesObject = new JsonObject();
+         moduleConfig.add("values", valuesObject);
       }
 
-      for (Entry var9 : var2.entrySet()) {
-         Object var10 = var9.getValue();
-         if (var10 != null) {
-            if (var10 instanceof Boolean var10000) {
-               String var56 = (String)var9.getKey();
-               Boolean var5 = var10000;
-               var71.addProperty(var56, var5);
-            } else if (var10 instanceof Number var72) {
-               String var62 = (String)var9.getKey();
-               Number var67 = var72;
-               var71.addProperty(var62, var67);
+      for (Entry<String, Object> settingEntry : settings.entrySet()) {
+         Object value = settingEntry.getValue();
+         if (value != null) {
+            if (value instanceof Boolean booleanValue) {
+               valuesObject.addProperty(settingEntry.getKey(), booleanValue);
+            } else if (value instanceof Number numberValue) {
+               valuesObject.addProperty(settingEntry.getKey(), numberValue);
             } else {
-               var71.addProperty((String)var9.getKey(), var10.toString());
+               valuesObject.addProperty(settingEntry.getKey(), value.toString());
             }
          }
       }
    }
 
-   private static void reapplyRecentLayout(JsonObject var0) {
-      Map var1 = recentLayout;
-      synchronized (var1) {
+   private static void reapplyRecentLayout(JsonObject config) {
+      synchronized (recentLayout) {
          if (!recentLayout.isEmpty()) {
             if (System.currentTimeMillis() - recentLayoutAt > 2000L) {
                recentLayout.clear();
             } else {
-               for (Entry var6 : recentLayout.entrySet()) {
-                  writeValues(var0, (String)var6.getKey(), (Map<String, Object>)var6.getValue());
+               for (Entry<String, Map<String, Object>> layoutEntry : recentLayout.entrySet()) {
+                  writeValues(config, layoutEntry.getKey(), layoutEntry.getValue());
                }
             }
          }
       }
    }
 
-   public static void setActiveProfile(String var0) {
+   public static void setActiveProfile(String profileName) {
       try {
-         JsonObject var1 = current;
-         String var2 = "__activeProfile";
-         String var9;
-         if (var0 == null) {
-            var9 = "";
-         } else {
-            var9 = var0;
-         }
-
-         var1.addProperty(var2, var9);
+         current.addProperty("__activeProfile", profileName == null ? "" : profileName);
          cachedJson = GSON.toJson(current);
          scheduleWrite();
-      } catch (Exception var10) {
+      } catch (Exception ignored) {
       }
    }
 
-   public static void applyProfileSnapshot(JsonObject var0) {
-      if (var0 != null) {
+   public static void applyProfileSnapshot(JsonObject profileSnapshot) {
+      if (profileSnapshot != null) {
          try {
-            JsonObject var227 = var0.deepCopy();
-            LegacyConfigMigration.migrateChinaHat(var227, false);
-            ConfigSchema.normalizeSnapshot(var227);
-            String[] var21 = new String[2];
-            String var4 = "__customCapes";
-            var21[0] = var4;
-            String var226 = "__customSkins";
-            var21[1] = var226;
+            JsonObject normalizedSnapshot = profileSnapshot.deepCopy();
+            LegacyConfigMigration.migrateChinaHat(normalizedSnapshot, false);
+            ConfigSchema.normalizeSnapshot(normalizedSnapshot);
+            String[] customAssetKeys = new String[2];
+            String customCapesKey = "__customCapes";
+            customAssetKeys[0] = customCapesKey;
+            String customSkinsKey = "__customSkins";
+            customAssetKeys[1] = customSkinsKey;
 
-            for (String var242 : var21) {
-               JsonElement var244 = var227.get(var242);
-               if (var244 != null && var244.isJsonArray()) {
-                  current.add(var242, var244.deepCopy());
+            for (String customAssetKey : customAssetKeys) {
+               JsonElement customAssets = normalizedSnapshot.get(customAssetKey);
+               if (customAssets != null && customAssets.isJsonArray()) {
+                  current.add(customAssetKey, customAssets.deepCopy());
                }
             }
 
-            for (Entry var231 : var227.entrySet()) {
-               String var233 = (String)var231.getKey();
-               if (var233 != null && !var233.isEmpty() && !var233.startsWith("__") && !"Click GUI".equals(var233)) {
-                  JsonElement var8 = (JsonElement)var231.getValue();
-                  if (var8 != null && var8.isJsonObject()) {
-                     JsonObject var9 = var8.getAsJsonObject();
-                     JsonObject var53 = new JsonObject();
-                     JsonObject var10 = var53;
+            for (Entry<String, JsonElement> moduleEntry : normalizedSnapshot.entrySet()) {
+               String moduleName = moduleEntry.getKey();
+               if (moduleName != null && !moduleName.isEmpty() && !moduleName.startsWith("__") && !"Click GUI".equals(moduleName)) {
+                  JsonElement snapshotModuleElement = moduleEntry.getValue();
+                  if (snapshotModuleElement != null && snapshotModuleElement.isJsonObject()) {
+                     JsonObject snapshotModule = snapshotModuleElement.getAsJsonObject();
+                     JsonObject mergedModule = new JsonObject();
 
-                     for (Entry var248 : var9.entrySet()) {
-                        JsonElement var250 = (JsonElement)var248.getValue();
-                        String var182 = (String)var248.getKey();
-                        Object var225;
-                        if (var250 == null) {
-                           var225 = JsonNull.INSTANCE;
+                     for (Entry<String, JsonElement> settingEntry : snapshotModule.entrySet()) {
+                        JsonElement settingValue = settingEntry.getValue();
+                        String settingName = settingEntry.getKey();
+                        Object copiedSettingValue;
+                        if (settingValue == null) {
+                           copiedSettingValue = JsonNull.INSTANCE;
                         } else {
-                           var225 = var250.deepCopy();
+                           copiedSettingValue = settingValue.deepCopy();
                         }
 
-                        var10.add(var182, (JsonElement)var225);
+                        mergedModule.add(settingName, (JsonElement)copiedSettingValue);
                      }
 
-                     JsonElement var246 = current.get(var233);
-                     if (var246 != null && var246.isJsonObject()) {
-                        for (Entry var13 : var246.getAsJsonObject().entrySet()) {
-                           if (!var10.has((String)var13.getKey())) {
-                              JsonElement var14 = (JsonElement)var13.getValue();
-                              String var173 = (String)var13.getKey();
-                              Object var204;
-                              if (var14 == null) {
-                                 var204 = JsonNull.INSTANCE;
+                     JsonElement currentModuleElement = current.get(moduleName);
+                     if (currentModuleElement != null && currentModuleElement.isJsonObject()) {
+                        for (Entry<String, JsonElement> currentEntry : currentModuleElement.getAsJsonObject().entrySet()) {
+                           if (!mergedModule.has(currentEntry.getKey())) {
+                              JsonElement currentValue = currentEntry.getValue();
+                              String currentSettingName = currentEntry.getKey();
+                              Object copiedCurrentValue;
+                              if (currentValue == null) {
+                                 copiedCurrentValue = JsonNull.INSTANCE;
                               } else {
-                                 var204 = var14.deepCopy();
+                                 copiedCurrentValue = currentValue.deepCopy();
                               }
 
-                              var10.add(var173, (JsonElement)var204);
+                              mergedModule.add(currentSettingName, (JsonElement)copiedCurrentValue);
                            }
                         }
                      }
 
-                     JsonElement var247 = var9.get("enabled");
-                     if (var247 != null && var247.isJsonPrimitive()) {
-                        boolean var249;
+                     JsonElement snapshotEnabled = snapshotModule.get("enabled");
+                     if (snapshotEnabled != null && snapshotEnabled.isJsonPrimitive()) {
+                        boolean enabled;
                         try {
-                           var249 = var247.getAsBoolean();
-                        } catch (Exception var252) {
-                           var249 = isEnabled(var233);
+                           enabled = snapshotEnabled.getAsBoolean();
+                        } catch (Exception ignored) {
+                           enabled = isEnabled(moduleName);
                         }
 
-                        moduleEnabled.put(var233, var249);
-                        var10.addProperty("enabled", var249);
-                     } else if (!var10.has("enabled")) {
-                        var10.addProperty("enabled", isEnabled(var233));
+                        moduleEnabled.put(moduleName, enabled);
+                        mergedModule.addProperty("enabled", enabled);
+                     } else if (!mergedModule.has("enabled")) {
+                        mergedModule.addProperty("enabled", isEnabled(moduleName));
                      }
 
-                     current.add(var233, var10);
+                     current.add(moduleName, mergedModule);
                   }
                }
             }
 
-            JsonObject var230 = var227;
-            LinkedHashSet<String> var232 = new LinkedHashSet<>();
+            JsonObject sourceSnapshot = normalizedSnapshot;
+            LinkedHashSet<String> moduleNames = new LinkedHashSet<>();
 
-            for (String var239 : current.keySet()) {
-               if (!var239.startsWith("__")) {
-                  var232.add(var239);
+            for (String currentModuleName : current.keySet()) {
+               if (!currentModuleName.startsWith("__")) {
+                  moduleNames.add(currentModuleName);
                }
             }
 
             try {
-               var232.addAll(GuiData.get().modules.keySet());
-            } catch (Throwable var251) {
+               moduleNames.addAll(GuiData.get().modules.keySet());
+            } catch (Throwable ignored) {
             }
 
             try {
-               for (ModuleBase var241 : ModuleRegistry.all()) {
-                  var232.add(var241.getName());
+               for (ModuleBase module : ModuleRegistry.all()) {
+                  moduleNames.add(module.getName());
                }
-            } catch (Throwable var253) {
+            } catch (Throwable ignored) {
             }
 
-            for (String var240 : var232) {
-               if (!"Click GUI".equals(var240) && !var230.has(var240)) {
-                  JsonElement var243 = current.get(var240);
-                  JsonObject var149;
-                  if (var243 != null && var243.isJsonObject()) {
-                     var149 = var243.getAsJsonObject();
+            for (String moduleName : moduleNames) {
+               if (!"Click GUI".equals(moduleName) && !sourceSnapshot.has(moduleName)) {
+                  JsonElement currentModuleElement = current.get(moduleName);
+                  JsonObject moduleConfig;
+                  if (currentModuleElement != null && currentModuleElement.isJsonObject()) {
+                     moduleConfig = currentModuleElement.getAsJsonObject();
                   } else {
-                     var149 = ConfigSchema.defaultModule(var240);
+                     moduleConfig = ConfigSchema.defaultModule(moduleName);
                   }
 
-                  var149.addProperty("enabled", false);
-                  current.add(var240, var149);
-                  moduleEnabled.put(var240, false);
+                  moduleConfig.addProperty("enabled", false);
+                  current.add(moduleName, moduleConfig);
+                  moduleEnabled.put(moduleName, false);
                }
             }
 
@@ -619,46 +582,45 @@ public class ClarityConfig {
             rebuildLiveState();
             cachedJson = GSON.toJson(current);
             scheduleWrite();
-         } catch (Exception var254) {
+         } catch (Exception ignored) {
          }
       }
    }
 
-   public static JsonObject getBlockColors(String var0) {
+   public static JsonObject getBlockColors(String moduleName) {
       try {
-         JsonElement var3 = current.get(var0);
-         if (var3 != null && var3.isJsonObject()) {
-            JsonElement var4 = var3.getAsJsonObject().get("blockColors");
-            return var4 != null && var4.isJsonObject() ? var4.getAsJsonObject() : new JsonObject();
+         JsonElement moduleElement = current.get(moduleName);
+         if (moduleElement != null && moduleElement.isJsonObject()) {
+            JsonElement blockColors = moduleElement.getAsJsonObject().get("blockColors");
+            return blockColors != null && blockColors.isJsonObject() ? blockColors.getAsJsonObject() : new JsonObject();
          } else {
             return new JsonObject();
          }
-      } catch (Exception var21) {
+      } catch (Exception ignored) {
          return new JsonObject();
       }
    }
 
    public static Map<String, String> getKeybinds() {
-      HashMap var0 = new HashMap();
-      HashMap var2 = var0;
+      HashMap<String, String> keybinds = new HashMap<>();
 
-      for (Entry var4 : current.entrySet()) {
-         String var5 = (String)var4.getKey();
-         if (!var5.startsWith("__")) {
-            JsonElement var6 = (JsonElement)var4.getValue();
-            if (var6.isJsonObject()) {
-               JsonElement var7 = var6.getAsJsonObject().get("bind");
-               if (var7 != null && var7.isJsonPrimitive()) {
-                  String var8 = var7.getAsString();
-                  if (var8 != null && !var8.isEmpty() && !var8.equals("null")) {
-                     var2.put(var5, var8);
+      for (Entry<String, JsonElement> moduleEntry : current.entrySet()) {
+         String moduleName = moduleEntry.getKey();
+         if (!moduleName.startsWith("__")) {
+            JsonElement moduleElement = moduleEntry.getValue();
+            if (moduleElement.isJsonObject()) {
+               JsonElement bindElement = moduleElement.getAsJsonObject().get("bind");
+               if (bindElement != null && bindElement.isJsonPrimitive()) {
+                  String keybind = bindElement.getAsString();
+                  if (keybind != null && !keybind.isEmpty() && !keybind.equals("null")) {
+                     keybinds.put(moduleName, keybind);
                   }
                }
             }
          }
       }
 
-      return var2;
+      return keybinds;
    }
 
    private static synchronized void scheduleWrite() {
@@ -671,13 +633,11 @@ public class ClarityConfig {
 
    private static void writeToDisk() {
       try {
-         String var10000 = GSON.toJson(current);
-         Path var6 = CONFIG_PATH;
-         String var9 = var10000;
-         Charset var2 = StandardCharsets.UTF_8;
-         OpenOption[] var10 = new OpenOption[0];
-         Files.writeString(var6, var9, var2, var10);
-      } catch (Exception var11) {
+         String json = GSON.toJson(current);
+         Charset charset = StandardCharsets.UTF_8;
+         OpenOption[] options = new OpenOption[0];
+         Files.writeString(CONFIG_PATH, json, charset, options);
+      } catch (Exception ignored) {
       }
    }
 
@@ -689,62 +649,50 @@ public class ClarityConfig {
       writeToDisk();
    }
 
-   public static String getCustomCapeUrl(String var0) {
-      return findCustomAsset("__customCapes", var0);
+   public static String getCustomCapeUrl(String assetId) {
+      return findCustomAsset("__customCapes", assetId);
    }
 
-   public static String getCustomSkinUrl(String var0) {
-      return findCustomAsset("__customSkins", var0);
+   public static String getCustomSkinUrl(String assetId) {
+      return findCustomAsset("__customSkins", assetId);
    }
 
-   private static String findCustomAsset(String var0, String var1) {
+   private static String findCustomAsset(String assetListKey, String assetId) {
       try {
-         JsonElement var4 = current.get(var0);
-         if (var4 == null || !var4.isJsonArray()) {
+         JsonElement assetList = current.get(assetListKey);
+         if (assetList == null || !assetList.isJsonArray()) {
             return null;
          }
 
-         for (JsonElement var6 : var4.getAsJsonArray()) {
-            if (var6.isJsonObject()) {
-               JsonObject var7 = var6.getAsJsonObject();
-               JsonElement var8 = var7.get("id");
-               if (var8 != null && var1.equals(var8.getAsString())) {
-                  JsonElement var9 = var7.get("url");
-                  String var38;
-                  if (var9 != null) {
-                     var38 = var9.getAsString();
+         for (JsonElement assetElement : assetList.getAsJsonArray()) {
+            if (assetElement.isJsonObject()) {
+               JsonObject asset = assetElement.getAsJsonObject();
+               JsonElement idElement = asset.get("id");
+               if (idElement != null && assetId.equals(idElement.getAsString())) {
+                  JsonElement urlElement = asset.get("url");
+                  if (urlElement != null) {
+                     return urlElement.getAsString();
                   } else {
-                     var38 = null;
+                     return null;
                   }
-
-                  return var38;
                }
             }
          }
-      } catch (Exception var39) {
+      } catch (Exception ignored) {
       }
 
       return null;
    }
 
    static {
-      GsonBuilder var6 = new GsonBuilder();
-      GSON = var6.setPrettyPrinting().create();
-      JsonObject var9 = new JsonObject();
-      current = var9;
-      ConcurrentHashMap var11 = new ConcurrentHashMap();
-      moduleEnabled = var11;
-      String[] var16 = new String[2];
-      String var3 = "__activeProfile";
-      var16[0] = var3;
-      String var21 = "__rev";
-      var16[1] = var21;
-      GAME_OWNED = var16;
-      HashMap var17 = new HashMap();
-      recentLayout = var17;
+      GSON = new GsonBuilder().setPrettyPrinting().create();
+      current = new JsonObject();
+      moduleEnabled = new ConcurrentHashMap<>();
+      GAME_OWNED = new String[]{"__activeProfile", "__rev"};
+      recentLayout = new HashMap<>();
    }
 
-   private static int jdgaofisenufcjqh(int var0, int var1) {
-      return var0 ^ var1;
+   private static int jdgaofisenufcjqh(int firstValue, int secondValue) {
+      return firstValue ^ secondValue;
    }
 }
