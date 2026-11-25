@@ -6,94 +6,66 @@ import need.clarity.modules.ModuleBase;
 import net.minecraft.client.Minecraft;
 
 public class SnapTap extends ModuleBase {
-   private boolean a = false;
-   private boolean b = false;
-   private boolean c = false;
-   private boolean d = false;
-   private boolean e = false;
-   private boolean f = false;
+   private boolean wasLeftPressed = false;
+   private boolean wasRightPressed = false;
+   private boolean wasForwardPressed = false;
+   private boolean wasBackPressed = false;
+   private boolean preferRight = false;
+   private boolean preferForward = false;
 
    public SnapTap() {
       super("Snap Tap", "Utility");
-      PerMovementEvents.register(this::a);
+      PerMovementEvents.register(this::handleMovement);
    }
 
    @Override
    public void onDisable() {
-      this.a = false;
-      this.b = false;
-      this.c = false;
-      this.d = false;
+      this.wasLeftPressed = false;
+      this.wasRightPressed = false;
+      this.wasForwardPressed = false;
+      this.wasBackPressed = false;
    }
 
-   private void a(MovementEvent var1) {
-      if (this.isEnabled()) {
-         if (Minecraft.getInstance().screen == null) {
-            boolean var15;
-            if (var1.left && !this.a) {
-               var15 = true;
-            } else {
-               var15 = false;
-            }
+   private void handleMovement(MovementEvent event) {
+      if (!this.isEnabled() || Minecraft.getInstance().screen != null) {
+         return;
+      }
 
-            boolean var61;
-            if (var1.right && !this.b) {
-               var61 = true;
-            } else {
-               var61 = false;
-            }
-
-            if (var15 && !var61) {
-               this.e = false;
-            }
-
-            if (var61 && !var15) {
-               this.e = true;
-            }
-
-            if (var1.left && var1.right) {
-               if (this.e) {
-                  var1.left = false;
-               } else {
-                  var1.right = false;
-               }
-            }
-
-            boolean var59;
-            if (var1.forward && !this.c) {
-               var59 = true;
-            } else {
-               var59 = false;
-            }
-
-            boolean var62;
-            if (var1.back && !this.d) {
-               var62 = true;
-            } else {
-               var62 = false;
-            }
-
-            if (var59 && !var62) {
-               this.f = true;
-            }
-
-            if (var62 && !var59) {
-               this.f = false;
-            }
-
-            if (var1.forward && var1.back) {
-               if (this.f) {
-                  var1.back = false;
-               } else {
-                  var1.forward = false;
-               }
-            }
-
-            this.a = var1.originalLeft;
-            this.b = var1.originalRight;
-            this.c = var1.originalForward;
-            this.d = var1.originalBack;
+      boolean leftPressedThisTick = event.left && !this.wasLeftPressed;
+      boolean rightPressedThisTick = event.right && !this.wasRightPressed;
+      if (leftPressedThisTick && !rightPressedThisTick) {
+         this.preferRight = false;
+      }
+      if (rightPressedThisTick && !leftPressedThisTick) {
+         this.preferRight = true;
+      }
+      if (event.left && event.right) {
+         if (this.preferRight) {
+            event.left = false;
+         } else {
+            event.right = false;
          }
       }
+
+      boolean forwardPressedThisTick = event.forward && !this.wasForwardPressed;
+      boolean backPressedThisTick = event.back && !this.wasBackPressed;
+      if (forwardPressedThisTick && !backPressedThisTick) {
+         this.preferForward = true;
+      }
+      if (backPressedThisTick && !forwardPressedThisTick) {
+         this.preferForward = false;
+      }
+      if (event.forward && event.back) {
+         if (this.preferForward) {
+            event.back = false;
+         } else {
+            event.forward = false;
+         }
+      }
+
+      this.wasLeftPressed = event.originalLeft;
+      this.wasRightPressed = event.originalRight;
+      this.wasForwardPressed = event.originalForward;
+      this.wasBackPressed = event.originalBack;
    }
 }
