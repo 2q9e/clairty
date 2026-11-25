@@ -13,7 +13,7 @@ public class CosmeticRenderContext {
    public Predicate<double[][]> quadVisibilityPredicate;
    protected final CosmeticSink sink;
    protected final double opacity;
-   private CosmeticTransform worldTransform = CosmeticTransform.a();
+   private CosmeticTransform worldTransform = CosmeticTransform.identity();
    private double renderScale = 1.0;
    private boolean mirrorX = false;
    private double[] localTransformMatrix = identityMatrix();
@@ -160,13 +160,13 @@ public class CosmeticRenderContext {
 
    public double[] getCameraPositionInLocalSpace() {
       if (this.cameraPosition != null && this.renderScale != 0.0) {
-         double worldOffsetX = this.cameraPosition[0] - this.worldTransform.a;
-         double worldOffsetY = this.cameraPosition[1] - this.worldTransform.b;
-         double worldOffsetZ = this.cameraPosition[2] - this.worldTransform.c;
+         double worldOffsetX = this.cameraPosition[0] - this.worldTransform.translationX;
+         double worldOffsetY = this.cameraPosition[1] - this.worldTransform.translationY;
+         double worldOffsetZ = this.cameraPosition[2] - this.worldTransform.translationZ;
          double inverseScale = 1.0 / this.renderScale;
-         double localCameraX = (this.worldTransform.d * worldOffsetX + this.worldTransform.e * worldOffsetY + this.worldTransform.f * worldOffsetZ) * inverseScale;
-         double localCameraY = (this.worldTransform.g * worldOffsetX + this.worldTransform.h * worldOffsetY + this.worldTransform.i * worldOffsetZ) * inverseScale;
-         double localCameraZ = (this.worldTransform.j * worldOffsetX + this.worldTransform.k * worldOffsetY + this.worldTransform.l * worldOffsetZ) * inverseScale;
+         double localCameraX = (this.worldTransform.xAxisX * worldOffsetX + this.worldTransform.xAxisY * worldOffsetY + this.worldTransform.xAxisZ * worldOffsetZ) * inverseScale;
+         double localCameraY = (this.worldTransform.yAxisX * worldOffsetX + this.worldTransform.yAxisY * worldOffsetY + this.worldTransform.yAxisZ * worldOffsetZ) * inverseScale;
+         double localCameraZ = (this.worldTransform.zAxisX * worldOffsetX + this.worldTransform.zAxisY * worldOffsetY + this.worldTransform.zAxisZ * worldOffsetZ) * inverseScale;
          if (this.mirrorX) {
             localCameraX = -localCameraX;
          }
@@ -237,7 +237,7 @@ public class CosmeticRenderContext {
          x = -x;
       }
 
-      return this.worldTransform.a(x * this.renderScale, y * this.renderScale, z * this.renderScale);
+      return this.worldTransform.transformPosition(x * this.renderScale, y * this.renderScale, z * this.renderScale);
    }
 
    protected final int applyOpacity(int argbColor) {

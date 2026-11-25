@@ -241,7 +241,7 @@ public class KillEffect extends ModuleBase {
 
    private KillEffectGroundFunction createGroundFunction(Minecraft minecraft, CosmeticTransform transform, double scale) {
       return (localX, localZ) -> {
-         double[] worldPosition = transform.a(localX * scale, 0.0, localZ * scale);
+         double[] worldPosition = transform.transformPosition(localX * scale, 0.0, localZ * scale);
          int blockX = (int)Math.floor(worldPosition[0]);
          int blockZ = (int)Math.floor(worldPosition[2]);
          long columnKey = (long)blockX << 32 ^ blockZ & 0xFFFFFFFFL;
@@ -251,8 +251,8 @@ public class KillEffect extends ModuleBase {
             this.groundHeightByColumn.put(columnKey, groundY);
          }
 
-         double adjustedGroundY = Math.abs(groundY - transform.b) > 2.0 ? transform.b : groundY;
-         return (adjustedGroundY - transform.b) / scale;
+         double adjustedGroundY = Math.abs(groundY - transform.translationY) > 2.0 ? transform.translationY : groundY;
+         return (adjustedGroundY - transform.translationY) / scale;
       };
    }
 

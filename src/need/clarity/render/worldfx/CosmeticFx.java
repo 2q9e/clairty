@@ -109,19 +109,19 @@ public final class CosmeticFx {
       boolean animate
    ) {
       Vec3 cameraPosition = ClarityRenderUtils.getCameraPos();
-      double[] rightAxis = new double[]{transform.d, transform.e, transform.f};
-      double[] upAxis = new double[]{transform.g, transform.h, transform.i};
-      double[] forwardAxis = new double[]{transform.j, transform.k, transform.l};
+      double[] rightAxis = new double[]{transform.xAxisX, transform.xAxisY, transform.xAxisZ};
+      double[] upAxis = new double[]{transform.yAxisX, transform.yAxisY, transform.yAxisZ};
+      double[] forwardAxis = new double[]{transform.zAxisX, transform.zAxisY, transform.zAxisZ};
       double bobOffset = animate ? 0.03 * Math.sin(animationTime * 2.0) * scale : 0.0;
       WorldFx.begin();
       switch (styleIndex) {
          case 0:
-            double[] haloCenter = transform.a(0.0, 0.3 * scale + bobOffset, 0.0);
+            double[] haloCenter = transform.transformPosition(0.0, 0.3 * scale + bobOffset, 0.0);
             double haloRadius = 0.36 * scale;
             quad(cameraPosition, haloCenter, rightAxis, forwardAxis, haloRadius, haloRadius, 0.0F, 0.0F, primaryColor, opacity);
             break;
          case 1:
-            double[] orbitCenter = transform.a(0.0, -0.234, 0.0);
+            double[] orbitCenter = transform.transformPosition(0.0, -0.234, 0.0);
             double ringRadius = 0.52 * scale;
 
             for (int ringIndex = 0; ringIndex < 2; ringIndex++) {
@@ -134,7 +134,7 @@ public final class CosmeticFx {
             }
             break;
          case 2:
-            double[] crownBaseCenter = transform.a(0.0, -0.05 * scale, 0.0);
+            double[] crownBaseCenter = transform.transformPosition(0.0, -0.05 * scale, 0.0);
             double crownRadius = 0.25 * scale;
             byte unusedSegmentCount = 24;
 
@@ -159,7 +159,7 @@ public final class CosmeticFx {
                double earAngle = 0.28 * earSide;
                double[] earNormal = add(mul(upAxis, Math.cos(earAngle)), mul(rightAxis, Math.sin(earAngle)));
                double[] secondaryAxis = add(mul(rightAxis, Math.cos(earAngle)), mul(upAxis, -Math.sin(earAngle)));
-               double[] earCenter = add(transform.a(earSide * 0.15 * scale, 0.0, -0.02 * scale), mul(earNormal, 0.12 * scale));
+               double[] earCenter = add(transform.transformPosition(earSide * 0.15 * scale, 0.0, -0.02 * scale), mul(earNormal, 0.12 * scale));
                double[] earWidthAxis = mul(secondaryAxis, earSide);
                quad(cameraPosition, earCenter, earWidthAxis, earNormal, 0.12 * scale, 0.13 * scale, 0.0F, 0.0F, primaryColor, opacity);
             }

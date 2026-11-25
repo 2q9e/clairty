@@ -65,18 +65,18 @@ public enum CosmeticAnchor {
       CosmeticTransform baseTransform = a(pose, pose.d(), pose.e(), pose.f());
       double forwardOffset = 0.37;
       double verticalOffset = pose.j() * 0.42;
-      double x = baseTransform.a + baseTransform.d * forwardOffset;
-      double y = baseTransform.b + verticalOffset;
-      double z = baseTransform.c + baseTransform.f * forwardOffset;
-      double xAxisX = baseTransform.d;
-      double xAxisY = baseTransform.e;
-      double xAxisZ = baseTransform.f;
-      double yAxisX = baseTransform.g;
-      double yAxisY = baseTransform.h;
-      double yAxisZ = baseTransform.i;
-      double zAxisX = baseTransform.j;
-      double zAxisY = baseTransform.k;
-      double zAxisZ = baseTransform.l;
+      double x = baseTransform.translationX + baseTransform.xAxisX * forwardOffset;
+      double y = baseTransform.translationY + verticalOffset;
+      double z = baseTransform.translationZ + baseTransform.xAxisZ * forwardOffset;
+      double xAxisX = baseTransform.xAxisX;
+      double xAxisY = baseTransform.xAxisY;
+      double xAxisZ = baseTransform.xAxisZ;
+      double yAxisX = baseTransform.yAxisX;
+      double yAxisY = baseTransform.yAxisY;
+      double yAxisZ = baseTransform.yAxisZ;
+      double zAxisX = baseTransform.zAxisX;
+      double zAxisY = baseTransform.zAxisY;
+      double zAxisZ = baseTransform.zAxisZ;
       return new CosmeticTransform(x, y, z, xAxisX, xAxisY, xAxisZ, yAxisX, yAxisY, yAxisZ, zAxisX, zAxisY, zAxisZ);
    }
 

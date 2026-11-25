@@ -210,7 +210,7 @@ public class Aura extends ModuleBase {
       }
 
       CosmeticAnchor anchor = !groundRunes && !elemental ? CosmeticAnchor.d : CosmeticAnchor.c;
-      need.clarity.modules.visual.cosmetics.CosmeticTransform transform = anchor.a(entityPose).b(0.0, heightOffset, 0.0);
+      need.clarity.modules.visual.cosmetics.CosmeticTransform transform = anchor.a(entityPose).withOffsetTranslation(0.0, heightOffset, 0.0);
       byte wallMode;
       if (Chams.instance != null && Chams.instance.isEnabled() && Chams.throughWalls() && !Chams.hideSelf()) {
          wallMode = 2;
@@ -341,9 +341,9 @@ public class Aura extends ModuleBase {
    private List<AuraRippleSample> buildRippleSamples(need.clarity.modules.visual.cosmetics.CosmeticTransform transform, double elapsedSeconds) {
       List<AuraRippleSample> rippleSamples = new java.util.ArrayList<>(this.hitRippleDirections.size());
       for (double[] direction : this.hitRippleDirections) {
-         double localDirectionX = direction[0] * transform.d + direction[1] * transform.e + direction[2] * transform.f;
-         double localDirectionY = direction[0] * transform.g + direction[1] * transform.h + direction[2] * transform.i;
-         double localDirectionZ = direction[0] * transform.j + direction[1] * transform.k + direction[2] * transform.l;
+         double localDirectionX = direction[0] * transform.xAxisX + direction[1] * transform.xAxisY + direction[2] * transform.xAxisZ;
+         double localDirectionY = direction[0] * transform.yAxisX + direction[1] * transform.yAxisY + direction[2] * transform.yAxisZ;
+         double localDirectionZ = direction[0] * transform.zAxisX + direction[1] * transform.zAxisY + direction[2] * transform.zAxisZ;
          double rippleAgeSeconds = elapsedSeconds - direction[3];
          rippleSamples.add(new AuraRippleSample(localDirectionX, localDirectionY, localDirectionZ, rippleAgeSeconds));
       }
