@@ -20,48 +20,43 @@ public class ElytraJump extends ModuleBase {
       super("Elytra Jump", "Movement");
    }
 
-   private int findContainerSlot(Item var1) {
-      Minecraft var4 = Minecraft.getInstance();
-      int var5 = -1;
+   private int findContainerSlot(Item itemToFind) {
+      Minecraft minecraft = Minecraft.getInstance();
+      int containerSlot = -1;
 
-      for (int var6 = 0; var6 < 36; var6++) {
-         if (var4.player.getInventory().getItem(var6).getItem() == var1) {
-            var5 = var6;
+      for (int inventorySlot = 0; inventorySlot < 36; inventorySlot++) {
+         if (minecraft.player.getInventory().getItem(inventorySlot).getItem() == itemToFind) {
+            containerSlot = inventorySlot;
             break;
          }
       }
 
-      if (var5 < 9 && var5 != -1) {
-         var5 += 36;
+      if (containerSlot < 9 && containerSlot != -1) {
+         containerSlot += 36;
       }
 
-      return var5;
+      return containerSlot;
    }
 
    private int findChestplateSlot() {
-      Minecraft var4 = Minecraft.getInstance();
-      Item[] var13 = new Item[6];
-      Item var3 = Items.NETHERITE_CHESTPLATE;
-      var13[0] = var3;
-      Item var43 = Items.DIAMOND_CHESTPLATE;
-      var13[1] = var43;
-      Item var44 = Items.GOLDEN_CHESTPLATE;
-      var13[2] = var44;
-      Item var45 = Items.IRON_CHESTPLATE;
-      var13[3] = var45;
-      Item var46 = Items.LEATHER_CHESTPLATE;
-      var13[4] = var46;
-      Item var47 = Items.CHAINMAIL_CHESTPLATE;
-      var13[5] = var47;
+      Minecraft minecraft = Minecraft.getInstance();
+      Item[] chestplatePriority = {
+         Items.NETHERITE_CHESTPLATE,
+         Items.DIAMOND_CHESTPLATE,
+         Items.GOLDEN_CHESTPLATE,
+         Items.IRON_CHESTPLATE,
+         Items.LEATHER_CHESTPLATE,
+         Items.CHAINMAIL_CHESTPLATE
+      };
 
-      for (Item var9 : var13) {
-         for (int var10 = 0; var10 < 36; var10++) {
-            if (var4.player.getInventory().getItem(var10).getItem() == var9) {
-               if (var10 < 9) {
-                  var10 += 36;
+      for (Item chestplate : chestplatePriority) {
+         for (int inventorySlot = 0; inventorySlot < 36; inventorySlot++) {
+            if (minecraft.player.getInventory().getItem(inventorySlot).getItem() == chestplate) {
+               if (inventorySlot < 9) {
+                  inventorySlot += 36;
                }
 
-               return var10;
+               return inventorySlot;
             }
          }
       }
@@ -70,52 +65,52 @@ public class ElytraJump extends ModuleBase {
    }
 
    private void swapElytraIntoChestSlot() {
-      Minecraft var5 = Minecraft.getInstance();
-      int var6 = this.findContainerSlot(Items.ELYTRA);
-      if (var6 != -1 && var5.gameMode != null) {
-         int var21;
-         if (var6 >= 36) {
-            var21 = var6 - 36;
+      Minecraft minecraft = Minecraft.getInstance();
+      int elytraContainerSlot = this.findContainerSlot(Items.ELYTRA);
+      if (elytraContainerSlot != -1 && minecraft.gameMode != null) {
+         int inventorySlot;
+         if (elytraContainerSlot >= 36) {
+            inventorySlot = elytraContainerSlot - 36;
          } else {
-            var21 = var6;
+            inventorySlot = elytraContainerSlot;
          }
 
-         int var20;
-         if (var21 < 9) {
-            var20 = var21 + 36;
+         int menuSlot;
+         if (inventorySlot < 9) {
+            menuSlot = inventorySlot + 36;
          } else {
-            var20 = var21;
+            menuSlot = inventorySlot;
          }
 
-         MultiPlayerGameMode var18 = var5.gameMode;
-         int var29 = var5.player.inventoryMenu.containerId;
-         LocalPlayer var31 = var5.player;
-         ContainerScreenHelper.shiftClick(var18, var29, var20, var31);
+         MultiPlayerGameMode gameMode = minecraft.gameMode;
+         int containerId = minecraft.player.inventoryMenu.containerId;
+         LocalPlayer player = minecraft.player;
+         ContainerScreenHelper.shiftClick(gameMode, containerId, menuSlot, player);
       }
    }
 
    private void restoreChestArmor() {
-      Minecraft var5 = Minecraft.getInstance();
-      int var6 = this.findChestplateSlot();
-      if (var6 != -1 && var5.gameMode != null) {
-         int var21;
-         if (var6 >= 36) {
-            var21 = var6 - 36;
+      Minecraft minecraft = Minecraft.getInstance();
+      int chestplateContainerSlot = this.findChestplateSlot();
+      if (chestplateContainerSlot != -1 && minecraft.gameMode != null) {
+         int inventorySlot;
+         if (chestplateContainerSlot >= 36) {
+            inventorySlot = chestplateContainerSlot - 36;
          } else {
-            var21 = var6;
+            inventorySlot = chestplateContainerSlot;
          }
 
-         int var17;
-         if (var21 < 9) {
-            var17 = var21 + 36;
+         int menuSlot;
+         if (inventorySlot < 9) {
+            menuSlot = inventorySlot + 36;
          } else {
-            var17 = var21;
+            menuSlot = inventorySlot;
          }
 
-         MultiPlayerGameMode var19 = var5.gameMode;
-         int var28 = var5.player.inventoryMenu.containerId;
-         LocalPlayer var30 = var5.player;
-         ContainerScreenHelper.shiftClick(var19, var28, var17, var30);
+         MultiPlayerGameMode gameMode = minecraft.gameMode;
+         int containerId = minecraft.player.inventoryMenu.containerId;
+         LocalPlayer player = minecraft.player;
+         ContainerScreenHelper.shiftClick(gameMode, containerId, menuSlot, player);
       }
    }
 
@@ -131,9 +126,9 @@ public class ElytraJump extends ModuleBase {
 
    @Override
    public void onDisable() {
-      Minecraft var4 = Minecraft.getInstance();
-      if (var4.player != null) {
-         if (this.getSetting(AUTO_SWAP_SETTING, false) && var4.player.getItemBySlot(EquipmentSlot.CHEST).getItem() == Items.ELYTRA) {
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player != null) {
+         if (this.getSetting(AUTO_SWAP_SETTING, false) && minecraft.player.getItemBySlot(EquipmentSlot.CHEST).getItem() == Items.ELYTRA) {
             this.restoreChestArmor();
          }
 
@@ -143,53 +138,51 @@ public class ElytraJump extends ModuleBase {
 
    @Override
    public void onTick() {
-      Minecraft var7 = Minecraft.getInstance();
-      if (var7.player != null && var7.level != null) {
-         if (!var7.player.getAbilities().flying
-            && var7.player.onGround()
-            && !var7.player.isInWater()
-            && !var7.player.isInLava()
-            && var7.player.getItemBySlot(EquipmentSlot.CHEST).getItem() == Items.ELYTRA
-            && !var7.options.keyJump.isDown()) {
-            var7.player.jumpFromGround();
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player != null && minecraft.level != null) {
+         LocalPlayer player = minecraft.player;
+         if (!player.getAbilities().flying
+            && player.onGround()
+            && !player.isInWater()
+            && !player.isInLava()
+            && player.getItemBySlot(EquipmentSlot.CHEST).getItem() == Items.ELYTRA
+            && !minecraft.options.keyJump.isDown()) {
+            player.jumpFromGround();
          }
 
-         if (!var7.player.getAbilities().flying
-            && !var7.player.onGround()
-            && !var7.player.isInWater()
-            && !var7.player.isFallFlying()
-            && var7.player.getItemBySlot(EquipmentSlot.CHEST).getItem() == Items.ELYTRA) {
-            var7.player.startFallFlying();
-            ClientPacketListener var10000 = var7.player.connection;
-            LocalPlayer var147 = var7.player;
-            Action var4 = Action.START_FALL_FLYING;
-            ServerboundPlayerCommandPacket var119 = new ServerboundPlayerCommandPacket(var147, var4);
-            var10000.send(var119);
+         if (!player.getAbilities().flying
+            && !player.onGround()
+            && !player.isInWater()
+            && !player.isFallFlying()
+            && player.getItemBySlot(EquipmentSlot.CHEST).getItem() == Items.ELYTRA) {
+            player.startFallFlying();
+            ClientPacketListener connection = player.connection;
+            Action action = Action.START_FALL_FLYING;
+            ServerboundPlayerCommandPacket startFallFlyingPacket = new ServerboundPlayerCommandPacket(player, action);
+            connection.send(startFallFlyingPacket);
          }
 
-         if (var7.player.onGround() || var7.player.isInWater() || var7.player.isInLava()) {
+         if (player.onGround() || player.isInWater() || player.isInLava()) {
             this.jumpAssistActive = false;
          }
 
-         if (var7.player.hurtTime > 0 && this.getSetting(AUTO_SWAP_SETTING, false) && var7.player.getItemBySlot(EquipmentSlot.CHEST).getItem() == Items.ELYTRA) {
+         if (player.hurtTime > 0 && this.getSetting(AUTO_SWAP_SETTING, false) && player.getItemBySlot(EquipmentSlot.CHEST).getItem() == Items.ELYTRA) {
             this.restoreChestArmor();
          } else {
-            if (var7.player.getInventory() != null && this.findContainerSlot(Items.ELYTRA) == 38 && var7.options.keyJump.isDown() && !var7.player.isFallFlying()) {
-               var7.options.keyJump.setDown(false);
+            if (player.getInventory() != null && this.findContainerSlot(Items.ELYTRA) == 38 && minecraft.options.keyJump.isDown() && !player.isFallFlying()) {
+               minecraft.options.keyJump.setDown(false);
             }
 
-            if (var7.player.getItemBySlot(EquipmentSlot.CHEST).getItem() == Items.ELYTRA) {
-               var7.player.setDeltaMovement(0.0, var7.player.getDeltaMovement().y, 0.0);
-               var7.options.keyJump.setDown(true);
-               if (var7.player.isFallFlying()) {
-                  float var170 = 0.06F + (float)(Math.random() * 0.001F);
-                  LocalPlayer var115 = var7.player;
-                  double var141 = var7.player.getDeltaMovement().x;
-                  double var158 = var7.player.getDeltaMovement().y;
-                  double var163 = var170;
-                  double var160 = var158 + var163;
-                  double var168 = var7.player.getDeltaMovement().z;
-                  var115.setDeltaMovement(var141, var160, var168);
+            if (player.getItemBySlot(EquipmentSlot.CHEST).getItem() == Items.ELYTRA) {
+               player.setDeltaMovement(0.0, player.getDeltaMovement().y, 0.0);
+               minecraft.options.keyJump.setDown(true);
+               if (player.isFallFlying()) {
+                  float verticalAcceleration = 0.06F + (float)(Math.random() * 0.001F);
+                  double currentVelocityX = player.getDeltaMovement().x;
+                  double currentVelocityY = player.getDeltaMovement().y;
+                  double updatedVelocityY = currentVelocityY + verticalAcceleration;
+                  double currentVelocityZ = player.getDeltaMovement().z;
+                  player.setDeltaMovement(currentVelocityX, updatedVelocityY, currentVelocityZ);
                }
             } else if (this.getSetting(AUTO_SWAP_SETTING, false)) {
                this.swapElytraIntoChestSlot();
