@@ -13,93 +13,93 @@ public final class ChamsApi {
    }
 
    public static boolean isEnabled() {
-      IChams var1 = c();
-      boolean var5;
-      if (var1 != null && var1.isEnabled()) {
-         var5 = true;
+      IChams chams = c();
+      boolean enabled;
+      if (chams != null && chams.isEnabled()) {
+         enabled = true;
       } else {
-         var5 = false;
+         enabled = false;
       }
 
-      return var5;
+      return enabled;
    }
 
    public static boolean isNormal() {
-      IChams var1 = c();
-      boolean var5;
-      if (var1 != null && var1.isNormal()) {
-         var5 = true;
+      IChams chams = c();
+      boolean normalMode;
+      if (chams != null && chams.isNormal()) {
+         normalMode = true;
       } else {
-         var5 = false;
+         normalMode = false;
       }
 
-      return var5;
+      return normalMode;
    }
 
    public static boolean isThroughWalls() {
-      IChams var1 = c();
-      boolean var5;
-      if (var1 != null && var1.isThroughWalls()) {
-         var5 = true;
+      IChams chams = c();
+      boolean throughWalls;
+      if (chams != null && chams.isThroughWalls()) {
+         throughWalls = true;
       } else {
-         var5 = false;
+         throughWalls = false;
       }
 
-      return var5;
+      return throughWalls;
    }
 
    public static boolean isHideSelf() {
-      IChams var1 = c();
-      boolean var5;
-      if (var1 != null && var1.isHideSelf()) {
-         var5 = true;
+      IChams chams = c();
+      boolean hideSelf;
+      if (chams != null && chams.isHideSelf()) {
+         hideSelf = true;
       } else {
-         var5 = false;
+         hideSelf = false;
       }
 
-      return var5;
+      return hideSelf;
    }
 
    public static boolean isRenderArmour() {
-      IChams var1 = c();
-      boolean var5;
-      if (var1 != null && var1.isRenderArmour()) {
-         var5 = true;
+      IChams chams = c();
+      boolean renderArmour;
+      if (chams != null && chams.isRenderArmour()) {
+         renderArmour = true;
       } else {
-         var5 = false;
+         renderArmour = false;
       }
 
-      return var5;
+      return renderArmour;
    }
 
    public static boolean isArmourThroughWalls() {
-      IChams var1 = c();
-      boolean var5;
-      if (var1 != null && var1.isArmourThroughWalls()) {
-         var5 = true;
+      IChams chams = c();
+      boolean armourThroughWalls;
+      if (chams != null && chams.isArmourThroughWalls()) {
+         armourThroughWalls = true;
       } else {
-         var5 = false;
+         armourThroughWalls = false;
       }
 
-      return var5;
+      return armourThroughWalls;
    }
 
-   public static void updateState(Avatar var0, AvatarRenderState var1) {
-      IChams var5 = c();
-      if (var5 != null) {
-         var5.updateState(var0, var1);
+   public static void updateState(Avatar avatar, AvatarRenderState renderState) {
+      IChams chams = c();
+      if (chams != null) {
+         chams.updateState(avatar, renderState);
       }
    }
 
-   public static Integer getStateTint(LivingEntityRenderState var0) {
-      IChams var3 = c();
-      Integer var5;
-      if (var3 != null) {
-         var5 = var3.getStateTint(var0);
+   public static Integer getStateTint(LivingEntityRenderState renderState) {
+      IChams chams = c();
+      Integer stateTint;
+      if (chams != null) {
+         stateTint = chams.getStateTint(renderState);
       } else {
-         var5 = null;
+         stateTint = null;
       }
 
-      return var5;
+      return stateTint;
    }
 }
