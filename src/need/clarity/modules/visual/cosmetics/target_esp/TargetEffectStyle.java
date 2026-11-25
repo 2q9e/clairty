@@ -11,7 +11,12 @@ public enum TargetEffectStyle {
    SPINNING_RING("Spinning Ring", need.clarity.modules.visual.cosmetics.target_esp.SpinningRingRenderer::new),
    LIGHT_PILLAR("Light Pillar", need.clarity.modules.visual.cosmetics.target_esp.LightPillarRenderer::new),
    HOLOGRAM_SCAN("Hologram Scan", need.clarity.modules.visual.cosmetics.target_esp.HologramScanRenderer::new),
-   SOUL_FLAME("Soul Flame", need.clarity.modules.visual.cosmetics.target_esp.SoulFlameRenderer::new, 11860223, 2788607);
+   SOUL_FLAME(
+      "Soul Flame",
+      need.clarity.modules.visual.cosmetics.target_esp.SoulFlameRenderer::new,
+      need.clarity.modules.visual.cosmetics.target_esp.SoulFlameRenderer.SOUL_FLAME_DEFAULT_PRIMARY_COLOR,
+      need.clarity.modules.visual.cosmetics.target_esp.SoulFlameRenderer.SOUL_FLAME_DEFAULT_SECONDARY_COLOR
+   );
 
    public final String displayName;
    public final int defaultPrimaryColor;

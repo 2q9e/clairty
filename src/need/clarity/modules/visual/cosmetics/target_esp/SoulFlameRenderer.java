@@ -3,9 +3,9 @@ package need.clarity.modules.visual.cosmetics.target_esp;
 import java.util.function.DoubleUnaryOperator;
 
 public final class SoulFlameRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
-   public static final int a = 11860223;
-   public static final int b = 2788607;
-   public static final int c = 420;
+   public static final int SOUL_FLAME_DEFAULT_PRIMARY_COLOR = 11860223;
+   public static final int SOUL_FLAME_DEFAULT_SECONDARY_COLOR = 2788607;
+   public static final int UNUSED_VALUE_420 = 420;
    private static final int OUTER_TONGUE_COUNT = 8;
    private static final int INNER_TONGUE_COUNT = 8;
    private static final int RISING_FLARE_COUNT = 4;
