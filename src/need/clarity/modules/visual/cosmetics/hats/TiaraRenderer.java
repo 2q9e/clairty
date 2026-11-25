@@ -64,20 +64,20 @@ public final class TiaraRenderer implements need.clarity.modules.visual.cosmetic
             a(segmentEndAngle, 0.0, 0.0),
             a(segmentEndAngle, segmentEndHeight, 0.0),
             a(segmentStartAngle, segmentStartHeight, 0.0),
-            HatMeshPrimitives.a(primaryColor, segmentStart, 0.25, animationTime, 0.1),
-            HatMeshPrimitives.a(primaryColor, segmentEnd, 0.25, animationTime, 0.1),
-            HatMeshPrimitives.a(primaryColor, segmentEnd, 0.85, animationTime, 0.1),
-            HatMeshPrimitives.a(primaryColor, segmentStart, 0.85, animationTime, 0.1)
+            HatMeshPrimitives.waveHighlightColor(primaryColor, segmentStart, 0.25, animationTime, 0.1),
+            HatMeshPrimitives.waveHighlightColor(primaryColor, segmentEnd, 0.25, animationTime, 0.1),
+            HatMeshPrimitives.waveHighlightColor(primaryColor, segmentEnd, 0.85, animationTime, 0.1),
+            HatMeshPrimitives.waveHighlightColor(primaryColor, segmentStart, 0.85, animationTime, 0.1)
          );
          context.drawQuad(
             a(segmentStartAngle, 0.0, 0.003),
             a(segmentEndAngle, 0.0, 0.003),
             a(segmentEndAngle, 0.013, 0.003),
             a(segmentStartAngle, 0.013, 0.003),
-            HatMeshPrimitives.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.2), segmentStart, 0.8, animationTime, 0.1),
-            HatMeshPrimitives.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.2), segmentEnd, 0.8, animationTime, 0.1),
-            HatMeshPrimitives.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.2), segmentEnd, 1.0, animationTime, 0.1),
-            HatMeshPrimitives.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.2), segmentStart, 1.0, animationTime, 0.1)
+            HatMeshPrimitives.waveHighlightColor(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.2), segmentStart, 0.8, animationTime, 0.1),
+            HatMeshPrimitives.waveHighlightColor(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.2), segmentEnd, 0.8, animationTime, 0.1),
+            HatMeshPrimitives.waveHighlightColor(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.2), segmentEnd, 1.0, animationTime, 0.1),
+            HatMeshPrimitives.waveHighlightColor(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.2), segmentStart, 1.0, animationTime, 0.1)
          );
       }
 
@@ -146,9 +146,9 @@ public final class TiaraRenderer implements need.clarity.modules.visual.cosmetic
          double segmentStartProgress = (double)profileSegmentIndex / (profilePoints.length - 1);
          double segmentEndProgress = (double)(profileSegmentIndex + 1) / (profilePoints.length - 1);
          double[] nextProfileVertex = secondProfileVertex;
-         int centerRimColor = HatMeshPrimitives.a(primaryColor, 0.5, 0.35, animationTime, 0.1);
-         int firstProfileColor = HatMeshPrimitives.a(primaryColor, segmentStartProgress, 0.4 + 0.5 * profilePoints[profileSegmentIndex][1] / 0.186, animationTime, 0.1);
-         int secondProfileColor = HatMeshPrimitives.a(primaryColor, segmentEndProgress, 0.4 + 0.5 * profilePoints[profileSegmentIndex + 1][1] / 0.186, animationTime, 0.1);
+         int centerRimColor = HatMeshPrimitives.waveHighlightColor(primaryColor, 0.5, 0.35, animationTime, 0.1);
+         int firstProfileColor = HatMeshPrimitives.waveHighlightColor(primaryColor, segmentStartProgress, 0.4 + 0.5 * profilePoints[profileSegmentIndex][1] / 0.186, animationTime, 0.1);
+         int secondProfileColor = HatMeshPrimitives.waveHighlightColor(primaryColor, segmentEndProgress, 0.4 + 0.5 * profilePoints[profileSegmentIndex + 1][1] / 0.186, animationTime, 0.1);
          context.drawTriangle(rimPoint, firstProfileVertex, nextProfileVertex, centerRimColor, firstProfileColor, secondProfileColor);
       }
 
@@ -196,9 +196,9 @@ public final class TiaraRenderer implements need.clarity.modules.visual.cosmetic
             double gemGradientPosition = 0.5 + 0.5 * gemArcPosition / b;
             double gemRadius = 0.0135;
             double gemColorPosition = gemGradientPosition;
-            need.clarity.modules.visual.cosmetics.CosmeticColorSampler gemColorSampler = (unusedPosition, shade) -> HatMeshPrimitives.a(primaryColor, gemColorPosition, 0.4 + 0.5 * shade, animationTime, 0.1);
+            need.clarity.modules.visual.cosmetics.CosmeticColorSampler gemColorSampler = (unusedPosition, shade) -> HatMeshPrimitives.waveHighlightColor(primaryColor, gemColorPosition, 0.4 + 0.5 * shade, animationTime, 0.1);
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, gemBasePosition, gemOffsetPosition, gemRadius, 4, gemColorSampler);
-            HatMeshPrimitives.a(context, gemOffsetPosition[0], gemOffsetPosition[1] + 0.007, gemOffsetPosition[2], 0.0125, secondaryColor);
+            HatMeshPrimitives.drawFacetedOrb(context, gemOffsetPosition[0], gemOffsetPosition[1] + 0.007, gemOffsetPosition[2], 0.0125, secondaryColor);
          }
       }
 
@@ -214,7 +214,7 @@ public final class TiaraRenderer implements need.clarity.modules.visual.cosmetic
          }
 
          DoubleUnaryOperator curlRadiusFunction = ignoredProgress -> 0.0048;
-         need.clarity.modules.visual.cosmetics.CosmeticColorSampler curlColorSampler = (pointAlongCurl, unusedColorArgument) -> HatMeshPrimitives.a(
+         need.clarity.modules.visual.cosmetics.CosmeticColorSampler curlColorSampler = (pointAlongCurl, unusedColorArgument) -> HatMeshPrimitives.waveHighlightColor(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.1), 0.5 + 0.1 * curlColorSide, 0.6 + 0.3 * Math.cos(pointAlongCurl * (Math.PI * 2)), animationTime, 0.1
          );
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, curlPoints, curlRadiusFunction, 3, curlColorSampler, false, false);
@@ -236,15 +236,15 @@ public final class TiaraRenderer implements need.clarity.modules.visual.cosmetic
       double animationTime,
       boolean centerOrnament
    ) {
-      HatMeshPrimitives.a(context, 0.267, (Math.PI / 2) - rotationAngle, verticalOffset);
+      HatMeshPrimitives.pushRadialTransform(context, 0.267, (Math.PI / 2) - rotationAngle, verticalOffset);
       if (!centerOrnament) {
          double outerRadius = ornamentRadius * 0.98;
          double outerHeight = ornamentRadius * 1.36;
-         need.clarity.modules.visual.cosmetics.CosmeticColorSampler decorationColorSampler = (positionAlongDecoration, unusedColorArgument) -> HatMeshPrimitives.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.25), positionAlongDecoration, 0.9, animationTime, 0.1);
+         need.clarity.modules.visual.cosmetics.CosmeticColorSampler decorationColorSampler = (positionAlongDecoration, unusedColorArgument) -> HatMeshPrimitives.waveHighlightColor(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.25), positionAlongDecoration, 0.9, animationTime, 0.1);
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.004, outerRadius, outerHeight, 8, decorationColorSampler);
       }
 
-      HatMeshPrimitives.a(context, ornamentRadius, ornamentWidth, ornamentCenterY, ornamentHeight, 6, shadowColor, highlightColor, decorationPhase);
+      HatMeshPrimitives.drawEllipticalDoubleCone(context, ornamentRadius, ornamentWidth, ornamentCenterY, ornamentHeight, 6, shadowColor, highlightColor, decorationPhase);
       double[] ornamentPosition = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, ornamentCenterY, 0.0);
       double ornamentScale;
       if (centerOrnament) {
@@ -262,8 +262,8 @@ public final class TiaraRenderer implements need.clarity.modules.visual.cosmetic
       }
 
       double ornamentAnimationPhase = decorationPhase * 0.3;
-      double derivedScale = HatMeshPrimitives.a(context, geometryScale, ornamentAnimationPhase);
-      HatMeshPrimitives.a(context, ornamentPosition, ornamentScale, ornamentColor, derivedScale);
+      double derivedScale = HatMeshPrimitives.animationPulse(context, geometryScale, ornamentAnimationPhase);
+      HatMeshPrimitives.drawBillboardSpike(context, ornamentPosition, ornamentScale, ornamentColor, derivedScale);
       context.popTransform();
    }
 }

@@ -4,12 +4,12 @@ import java.util.Arrays;
 import java.util.function.DoubleUnaryOperator;
 
 final class HatVertex {
-   private static final double[] a;
+   private static final double[] DEFAULT_REFERENCE_AXIS;
 
    private HatVertex() {
    }
 
-   static void a(
+   static void drawHollowPathMesh(
       need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext,
       double[][] path,
       DoubleUnaryOperator outerRadiusAt,
@@ -21,13 +21,13 @@ final class HatVertex {
       double innerRadiusScale,
       double pathLengthFraction
    ) {
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, path, a, outerRadiusAt, innerRadiusAt, radialSegments, outerColors);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, path, DEFAULT_REFERENCE_AXIS, outerRadiusAt, innerRadiusAt, radialSegments, outerColors);
       int maxPathSegmentIndex = (int)Math.round(pathLengthFraction * (path.length - 1));
       int truncatedPathLength = Math.min(path.length, Math.max(2, maxPathSegmentIndex) + 1);
       double[][] shortenedPath = Arrays.copyOf(path, truncatedPathLength);
       double pathProgressScale = (double)(truncatedPathLength - 1) / (path.length - 1);
       DoubleUnaryOperator curveProfile = progress -> Math.sqrt(Math.max(0.0, 1.0 - progress * progress * progress));
-      double[] referenceUp = a;
+      double[] referenceUp = DEFAULT_REFERENCE_AXIS;
       DoubleUnaryOperator radialRadiusAt = progress -> outerRadiusAt.applyAsDouble(progress * pathProgressScale)
          * outerRadiusScale * curveProfile.applyAsDouble(progress);
       DoubleUnaryOperator secondaryRadiusAt = progress -> innerRadiusAt.applyAsDouble(progress * pathProgressScale)
@@ -49,6 +49,6 @@ final class HatVertex {
       referenceUp[1] = referenceY;
       double referenceZ = 0.0;
       referenceUp[2] = referenceZ;
-      a = referenceUp;
+      DEFAULT_REFERENCE_AXIS = referenceUp;
    }
 }

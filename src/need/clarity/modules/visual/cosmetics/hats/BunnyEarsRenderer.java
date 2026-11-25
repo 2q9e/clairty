@@ -45,7 +45,7 @@ public final class BunnyEarsRenderer implements need.clarity.modules.visual.cosm
       int secondaryColor = renderContext.secondaryColor;
       double animatedEarBend;
       if (renderContext.animate) {
-         animatedEarBend = need.clarity.modules.visual.cosmetics.hats.HatGeometryUtils.a(animationTime, 6.1, earIndex * 0.5 + 0.2, 0.2);
+         animatedEarBend = need.clarity.modules.visual.cosmetics.hats.HatGeometryUtils.pulseEnvelope(animationTime, 6.1, earIndex * 0.5 + 0.2, 0.2);
       } else {
          animatedEarBend = 0.0;
       }
@@ -86,7 +86,7 @@ public final class BunnyEarsRenderer implements need.clarity.modules.visual.cosm
       double outerWidthScale = 0.7;
       double innerWidthScale = 0.5;
       double renderedEarLength = 0.86;
-      HatVertex.a(renderContext, earCenterline, outerWidthAt, innerWidthAt, 8, outerEarColorSampler, innerEarColorSampler,
+      HatVertex.drawHollowPathMesh(renderContext, earCenterline, outerWidthAt, innerWidthAt, 8, outerEarColorSampler, innerEarColorSampler,
          outerWidthScale, innerWidthScale, renderedEarLength);
       renderContext.popTransform();
    }

@@ -51,9 +51,9 @@ public final class RoyalCrownRenderer implements need.clarity.modules.visual.cos
 
       double translateZ = 0.0;
       renderContext.translate(translateX, translateY, translateZ);
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler crownBodyColor = (colorPosition, shade) -> HatMeshPrimitives.a(primaryColor, colorPosition, 0.3 + 0.45 * shade, animationTime, 0.12);
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler crownBodyColor = (colorPosition, shade) -> HatMeshPrimitives.waveHighlightColor(primaryColor, colorPosition, 0.3 + 0.45 * shade, animationTime, 0.12);
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.0, 0.125, 0.255, 0.298, 24, crownBodyColor, false, false);
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler accentRingColor = (colorPosition, shade) -> HatMeshPrimitives.a(
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler accentRingColor = (colorPosition, shade) -> HatMeshPrimitives.waveHighlightColor(
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.18), colorPosition, 0.75 + 0.25 * shade, animationTime, 0.12
       );
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.0, 0.026, 0.259, a(0.026) + 0.004, 24, accentRingColor, false, false);
@@ -70,7 +70,7 @@ public final class RoyalCrownRenderer implements need.clarity.modules.visual.cos
 
          double crownBaseRadius = 0.064;
          double crownBaseArcRadius = a(crownBaseRadius) + 0.002;
-         HatMeshPrimitives.a(renderContext, crownBaseArcRadius, crownAngle, crownBaseRadius);
+         HatMeshPrimitives.pushRadialTransform(renderContext, crownBaseArcRadius, crownAngle, crownBaseRadius);
          double decorationHeight = 0.004;
          double outerOrnamentWidth;
          if (isPrimaryOrnament) {
@@ -90,7 +90,7 @@ public final class RoyalCrownRenderer implements need.clarity.modules.visual.cos
 
          double ornamentDepthScale = 1.32;
          double ornamentDepth = outerOrnamentDepth * ornamentDepthScale;
-         need.clarity.modules.visual.cosmetics.CosmeticColorSampler ornamentBandColor = (colorPosition, shade) -> HatMeshPrimitives.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.25), colorPosition, 0.9, animationTime, 0.12);
+         need.clarity.modules.visual.cosmetics.CosmeticColorSampler ornamentBandColor = (colorPosition, shade) -> HatMeshPrimitives.waveHighlightColor(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.25), colorPosition, 0.9, animationTime, 0.12);
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, decorationHeight, ornamentWidth, ornamentDepth, 8, ornamentBandColor);
          double crownOrnamentWidth;
          if (isPrimaryOrnament) {
@@ -114,7 +114,7 @@ public final class RoyalCrownRenderer implements need.clarity.modules.visual.cos
          }
 
          double ornamentRotation = ornamentIndex * 1.7;
-         HatMeshPrimitives.a(renderContext, crownOrnamentWidth, ornamentHeight, ornamentRadius, 6, secondaryColor, primaryShade, ornamentRotation);
+         HatMeshPrimitives.drawDoubleCone(renderContext, crownOrnamentWidth, ornamentHeight, ornamentRadius, 6, secondaryColor, primaryShade, ornamentRotation);
          double ornamentX = 0.0;
          double ornamentY;
          if (isPrimaryOrnament) {
@@ -133,8 +133,8 @@ public final class RoyalCrownRenderer implements need.clarity.modules.visual.cos
          }
 
          int ornamentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.6);
-         double ornamentTime = HatMeshPrimitives.a(renderContext, 2.9, ornamentIndex * 0.27);
-         HatMeshPrimitives.a(renderContext, ornamentCenter, ornamentSize, ornamentColor, ornamentTime);
+         double ornamentTime = HatMeshPrimitives.animationPulse(renderContext, 2.9, ornamentIndex * 0.27);
+         HatMeshPrimitives.drawBillboardSpike(renderContext, ornamentCenter, ornamentSize, ornamentColor, ornamentTime);
          renderContext.popTransform();
          double orbCenterRadius = 0.29;
          double[] orbStart = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(orbCenterRadius * Math.cos(crownAngle), 0.121, orbCenterRadius * Math.sin(crownAngle));
@@ -142,9 +142,9 @@ public final class RoyalCrownRenderer implements need.clarity.modules.visual.cos
          double crownQuarterProgress = ornamentIndex / 4.0;
          double orbTubeRadius = 0.03;
          double orbProgress = crownQuarterProgress;
-         need.clarity.modules.visual.cosmetics.CosmeticColorSampler orbColor = (position, shade) -> HatMeshPrimitives.a(primaryColor, orbProgress + position * 0.1, 0.4 + 0.55 * shade, animationTime, 0.12);
+         need.clarity.modules.visual.cosmetics.CosmeticColorSampler orbColor = (position, shade) -> HatMeshPrimitives.waveHighlightColor(primaryColor, orbProgress + position * 0.1, 0.4 + 0.55 * shade, animationTime, 0.12);
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, orbStart, orbEnd, orbTubeRadius, 4, orbColor);
-         HatMeshPrimitives.a(renderContext, orbEnd[0], orbEnd[1] + 0.008, orbEnd[2], 0.015, secondaryColor);
+         HatMeshPrimitives.drawFacetedOrb(renderContext, orbEnd[0], orbEnd[1] + 0.008, orbEnd[2], 0.015, secondaryColor);
       }
 
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler crownBandColor = (crownBandPosition, bandProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(
@@ -172,21 +172,21 @@ public final class RoyalCrownRenderer implements need.clarity.modules.visual.cos
          byte crownSectionIndex = crownIndex;
          double[][] sampledCrownPath = crownPath;
          DoubleUnaryOperator crownRadius = radiusProgress -> 0.0135 * (1.0 + 0.28 * Math.cos(radiusProgress * (Math.PI * 2) * 4.0));
-         need.clarity.modules.visual.cosmetics.CosmeticColorSampler crownColor = (aroundFraction, segmentProgress) -> HatMeshPrimitives.a(
+         need.clarity.modules.visual.cosmetics.CosmeticColorSampler crownColor = (aroundFraction, segmentProgress) -> HatMeshPrimitives.waveHighlightColor(
             primaryColor, (crownSectionIndex + segmentProgress) / 4.0, 0.55 + 0.4 * Math.cos(aroundFraction * (Math.PI * 2)), animationTime, 0.12
          );
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, sampledCrownPath, crownRadius, 5, crownColor, false, false);
       }
 
       double crownTopHeight = 0.31499999999999995;
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler baseColorSampler = (colorPosition, shade) -> HatMeshPrimitives.a(primaryColor, colorPosition, 0.4 + 0.6 * shade, animationTime, 0.12);
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler baseColorSampler = (colorPosition, shade) -> HatMeshPrimitives.waveHighlightColor(primaryColor, colorPosition, 0.4 + 0.6 * shade, animationTime, 0.12);
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.0, crownTopHeight, 0.0, 0.036, 8, 4, baseColorSampler);
-      HatMeshPrimitives.a(
+      HatMeshPrimitives.drawBillboardSpike(
          renderContext,
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.012, crownTopHeight + 0.022, 0.028),
          0.07,
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.7),
-         HatMeshPrimitives.a(renderContext, 3.3, 0.5)
+         HatMeshPrimitives.animationPulse(renderContext, 3.3, 0.5)
       );
       double baseHeight = crownTopHeight + 0.032;
       int bandColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.15);

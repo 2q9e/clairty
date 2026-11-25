@@ -41,7 +41,7 @@ public final class FoxEarsRenderer implements need.clarity.modules.visual.cosmet
       int secondaryColor = renderContext.secondaryColor;
       double animatedEarBend;
       if (renderContext.animate) {
-         animatedEarBend = need.clarity.modules.visual.cosmetics.hats.HatGeometryUtils.a(animationTime, 5.3 + earIndex * 1.1, earIndex * 0.55, 0.14);
+         animatedEarBend = need.clarity.modules.visual.cosmetics.hats.HatGeometryUtils.pulseEnvelope(animationTime, 5.3 + earIndex * 1.1, earIndex * 0.55, 0.14);
       } else {
          animatedEarBend = 0.0;
       }
@@ -82,7 +82,7 @@ public final class FoxEarsRenderer implements need.clarity.modules.visual.cosmet
       double outerWidthScale = 0.68;
       double innerWidthScale = 0.5;
       double renderedEarLength = 0.66;
-      HatVertex.a(renderContext, earCenterline, outerWidthAt, innerWidthAt, 8, outerEarColorSampler, innerEarColorSampler,
+      HatVertex.drawHollowPathMesh(renderContext, earCenterline, outerWidthAt, innerWidthAt, 8, outerEarColorSampler, innerEarColorSampler,
          outerWidthScale, innerWidthScale, renderedEarLength);
 
       for (int detailSegment = 0; detailSegment < 3; detailSegment++) {

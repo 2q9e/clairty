@@ -69,7 +69,7 @@ public final class UnicornHornRenderer implements need.clarity.modules.visual.co
       double sparkleRotation = animationTime * this.e.h() * 4.0;
 
       for (int sparkleIndex = 0; sparkleIndex < 3; sparkleIndex++) {
-         double sparkleProgress = need.clarity.modules.visual.cosmetics.hats.HatGeometryUtils.a(elapsedAnimationTime * 0.33 + sparkleIndex / 3.0);
+         double sparkleProgress = need.clarity.modules.visual.cosmetics.hats.HatGeometryUtils.wrapUnitInterval(elapsedAnimationTime * 0.33 + sparkleIndex / 3.0);
          double sparkleHeight = 0.06 + sparkleProgress * 0.4600000000000001;
          double sparkleRadius = 0.1 + 0.03 * Math.sin(sparkleProgress * (Math.PI * 2) * 2.0 + sparkleIndex);
          double sparkleAngle = sparkleRotation * (Math.PI * 2) + sparkleIndex * 2.1 + sparkleProgress * 3.0;

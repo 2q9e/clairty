@@ -235,9 +235,9 @@ public final class LaurelWreathRenderer implements need.clarity.modules.visual.c
                );
                double[] leafTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(leafBase, normalizedLeafNormal[0] * scaledLeafLength, normalizedLeafNormal[1] * scaledLeafLength, normalizedLeafNormal[2] * scaledLeafLength);
                double colorProgress = (sideIndex + leafFraction) / 2.0 + leafPartIndex * 0.03;
-               int baseColor = HatMeshPrimitives.a(primaryColor, colorProgress, 0.05, phase, 0.1);
-               int middleColor = HatMeshPrimitives.a(primaryColor, colorProgress, 0.5, phase, 0.1);
-               int tipColor = HatMeshPrimitives.a(primaryColor, colorProgress, 0.95, phase, 0.1);
+               int baseColor = HatMeshPrimitives.waveHighlightColor(primaryColor, colorProgress, 0.05, phase, 0.1);
+               int middleColor = HatMeshPrimitives.waveHighlightColor(primaryColor, colorProgress, 0.5, phase, 0.1);
+               int tipColor = HatMeshPrimitives.waveHighlightColor(primaryColor, colorProgress, 0.95, phase, 0.1);
                double[] frontLeafVertex = frontLeafFace;
                int middleShade = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(middleColor, 0.86);
                int middleHighlight = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(middleColor, 1.12);

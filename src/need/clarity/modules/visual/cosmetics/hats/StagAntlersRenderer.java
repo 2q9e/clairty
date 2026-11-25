@@ -66,7 +66,7 @@ public final class StagAntlersRenderer implements need.clarity.modules.visual.co
          animationTime = 0.0;
       }
 
-      double animationPulse = need.clarity.modules.visual.cosmetics.hats.HatGeometryUtils.a(animationTime * 0.3) * 1.4 - 0.2;
+      double animationPulse = need.clarity.modules.visual.cosmetics.hats.HatGeometryUtils.wrapUnitInterval(animationTime * 0.3) * 1.4 - 0.2;
       int primaryColor = renderContext.primaryColor;
       int secondaryColor = renderContext.secondaryColor;
       double pulseStrength = animationPulse;
@@ -82,7 +82,7 @@ public final class StagAntlersRenderer implements need.clarity.modules.visual.co
          }
 
          return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(antlerColor, 0.45 * need.clarity.modules.visual.cosmetics.hats.HatGeometryUtils.a(antlerProgress, pulseStrength, 0.12)),
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(antlerColor, 0.45 * need.clarity.modules.visual.cosmetics.hats.HatGeometryUtils.gaussianEnvelope(antlerProgress, pulseStrength, 0.12)),
             0.86 + 0.14 * Math.cos(surfaceProgress * (Math.PI * 2))
          );
       };

@@ -40,7 +40,7 @@ public final class CatEarsRenderer implements need.clarity.modules.visual.cosmet
       int secondaryColor = renderContext.secondaryColor;
       double animatedEarBend;
       if (renderContext.animate) {
-         animatedEarBend = need.clarity.modules.visual.cosmetics.hats.HatGeometryUtils.a(animationTime, 4.3, earIndex * 0.37 + 0.1, 0.09);
+         animatedEarBend = need.clarity.modules.visual.cosmetics.hats.HatGeometryUtils.pulseEnvelope(animationTime, 4.3, earIndex * 0.37 + 0.1, 0.09);
       } else {
          animatedEarBend = 0.0;
       }
@@ -80,7 +80,7 @@ public final class CatEarsRenderer implements need.clarity.modules.visual.cosmet
       double outerWidthScale = 0.7;
       double innerWidthScale = 0.5;
       double renderedEarLength = 0.8;
-      HatVertex.a(renderContext, earCenterline, outerWidthAt, innerWidthAt, 8, outerEarColorSampler, innerEarColorSampler,
+      HatVertex.drawHollowPathMesh(renderContext, earCenterline, outerWidthAt, innerWidthAt, 8, outerEarColorSampler, innerEarColorSampler,
          outerWidthScale, innerWidthScale, renderedEarLength);
       int shadedSecondaryColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.7);
 

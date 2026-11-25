@@ -92,7 +92,7 @@ public final class DemonHornsRenderer implements need.clarity.modules.visual.cos
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, featureOriginX, featureOriginY, featureOriginZ, featureRadius, 8, 4, hornTipSampler);
 
       for (int thornIndex = 0; thornIndex < 3; thornIndex++) {
-         double thornProgress = need.clarity.modules.visual.cosmetics.hats.HatGeometryUtils.a(animationTime * 0.55 + thornIndex / 3.0 + hornSideIndex * 0.17);
+         double thornProgress = need.clarity.modules.visual.cosmetics.hats.HatGeometryUtils.wrapUnitInterval(animationTime * 0.55 + thornIndex / 3.0 + hornSideIndex * 0.17);
          double thornAngle = thornProgress * 5.0 + thornIndex * 2.0;
          double thornOpacity = (1.0 - thornProgress) * Math.min(1.0, thornProgress * 6.0) * 0.9;
          featureOriginX = tipPosition[0] + 0.02 * Math.sin(thornAngle);

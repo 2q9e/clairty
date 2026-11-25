@@ -38,7 +38,7 @@ public final class HatRenderContext implements need.clarity.modules.visual.cosme
       int secondaryColor = renderContext.secondaryColor;
       double animatedCrownTilt;
       if (renderContext.animate) {
-         animatedCrownTilt = need.clarity.modules.visual.cosmetics.hats.HatGeometryUtils.a(animationTime, 4.7, sideIndex * 0.45, 0.1);
+         animatedCrownTilt = need.clarity.modules.visual.cosmetics.hats.HatGeometryUtils.pulseEnvelope(animationTime, 4.7, sideIndex * 0.45, 0.1);
       } else {
          animatedCrownTilt = 0.0;
       }

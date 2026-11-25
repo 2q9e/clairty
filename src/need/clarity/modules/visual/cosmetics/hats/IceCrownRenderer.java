@@ -59,8 +59,8 @@ public final class IceCrownRenderer implements need.clarity.modules.visual.cosme
          double beadRadius = 0.289;
          double beadCenterAngle = beadAngle;
          double beadHeight = 0.064;
-         double[] beadPosition = HatMeshPrimitives.a(beadRadius, beadCenterAngle, beadHeight);
-         HatMeshPrimitives.a(context, beadPosition[0], beadPosition[1], beadPosition[2], 0.013 + 0.004 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(beadIndex + 5), baseColor);
+         double[] beadPosition = HatMeshPrimitives.pointOnRing(beadRadius, beadCenterAngle, beadHeight);
+         HatMeshPrimitives.drawFacetedOrb(context, beadPosition[0], beadPosition[1], beadPosition[2], 0.013 + 0.004 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(beadIndex + 5), baseColor);
       }
 
       for (byte spikeIndex = 0; spikeIndex < 6; spikeIndex += 1) {
@@ -77,7 +77,7 @@ public final class IceCrownRenderer implements need.clarity.modules.visual.cosme
             spikeTiltAngle = 0.16 + 0.34 * (1.0 - spikeLength / 0.3);
          }
 
-         double[] spikeBase = HatMeshPrimitives.a(0.27199999999999996, spikeAngle, 0.054);
+         double[] spikeBase = HatMeshPrimitives.pointOnRing(0.27199999999999996, spikeAngle, 0.054);
          double[] spikeDirection = new double[3];
          double directionX = cosSpikeAngle * Math.sin(spikeTiltAngle);
          spikeDirection[0] = directionX;
@@ -87,7 +87,7 @@ public final class IceCrownRenderer implements need.clarity.modules.visual.cosme
          spikeDirection[2] = directionZ;
          a(context, spikeBase, spikeDirection, spikeLength * animationScale, 0.034 + 0.05 * spikeLength, highlightColor, accentColor, spikeIndex / 6.0, time, spikeIndex);
          double branchAngle = spikeAngle + 0.27;
-         double[] branchBase = HatMeshPrimitives.a(0.27399999999999997, branchAngle, 0.054);
+         double[] branchBase = HatMeshPrimitives.pointOnRing(0.27399999999999997, branchAngle, 0.054);
          double[] branchDirection = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(Math.cos(branchAngle) * 0.55 + negativeSinSpikeAngle * 0.3, 0.82, Math.sin(branchAngle) * 0.55 + cosSpikeAngle * 0.3)
          );
@@ -107,8 +107,8 @@ public final class IceCrownRenderer implements need.clarity.modules.visual.cosme
          }
 
          int gemColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.85);
-         double gemPulse = HatMeshPrimitives.a(context, 3.3, spikeIndex * 0.23);
-         HatMeshPrimitives.a(context, spikeTip, gemRadius, gemColor, gemPulse);
+         double gemPulse = HatMeshPrimitives.animationPulse(context, 3.3, spikeIndex * 0.23);
+         HatMeshPrimitives.drawBillboardSpike(context, spikeTip, gemRadius, gemColor, gemPulse);
       }
 
       for (byte particleIndex = 0; particleIndex < 8; particleIndex += 1) {
@@ -131,10 +131,10 @@ public final class IceCrownRenderer implements need.clarity.modules.visual.cosme
          double particleHeight = 0.36 - particleProgress * 0.4;
          double particleFade = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleProgress * 6.0) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((1.0 - particleProgress) * 6.0);
          double particleCenterHeight = particleHeight;
-         double[] particlePosition = HatMeshPrimitives.a(particleRadius, particleAngle, particleCenterHeight);
+         double[] particlePosition = HatMeshPrimitives.pointOnRing(particleRadius, particleAngle, particleCenterHeight);
          double particleThickness = 0.01;
          int particleColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.9), 0.85 * particleFade);
-         HatMeshPrimitives.a(context, particlePosition, particleThickness, particleColor);
+         HatMeshPrimitives.drawBead(context, particlePosition, particleThickness, particleColor);
       }
 
       context.popTransform();

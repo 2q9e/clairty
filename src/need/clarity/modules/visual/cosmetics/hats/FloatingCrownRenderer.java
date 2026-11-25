@@ -95,9 +95,9 @@ public final class FloatingCrownRenderer implements need.clarity.modules.visual.
       context.rotateX(0.045 * animatedScale * Math.sin(animationTime * 1.3));
       context.rotateZ(0.045 * animatedScale * Math.cos(animationTime * 1.1));
       context.rotateY(animationTime * this.j.h() * (Math.PI * 2));
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler outerCrownBandColor = (position, shade) -> HatMeshPrimitives.a(primaryColor, position, 0.3 + 0.45 * shade, animationTime, 0.12);
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler outerCrownBandColor = (position, shade) -> HatMeshPrimitives.waveHighlightColor(primaryColor, position, 0.3 + 0.45 * shade, animationTime, 0.12);
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.0, 0.05, 0.24, 0.262, 28, outerCrownBandColor, false, false);
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler innerCrownBandColor = (position, shade) -> HatMeshPrimitives.a(
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler innerCrownBandColor = (position, shade) -> HatMeshPrimitives.waveHighlightColor(
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.2), position, 0.85 + 0.15 * shade, animationTime, 0.12
       );
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.0, 0.011, 0.243, 0.251, 28, innerCrownBandColor, false, false);
@@ -132,33 +132,33 @@ public final class FloatingCrownRenderer implements need.clarity.modules.visual.
          DoubleUnaryOperator crownTipRadiusFunction = radiusProgress -> 0.0085 * Math.pow(1.0 - radiusProgress, 0.6) + 0.001;
          byte crownPeakIndexForColor = crownPeakIndex;
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler crownPeakColor = (pathProgress, radiusProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(
-            HatMeshPrimitives.a(primaryColor, (crownPeakIndexForColor + radiusProgress) / 6.0, 0.35 + 0.5 * (0.5 + 0.5 * Math.cos(pathProgress * (Math.PI * 2))), animationTime, 0.12),
+            HatMeshPrimitives.waveHighlightColor(primaryColor, (crownPeakIndexForColor + radiusProgress) / 6.0, 0.35 + 0.5 * (0.5 + 0.5 * Math.cos(pathProgress * (Math.PI * 2))), animationTime, 0.12),
             0.25 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((radiusProgress - 0.6) / 0.4)
          );
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, sampledCrownPeak, crownPeakTangent, crownPeakRadiusFunction, crownTipRadiusFunction, 4, crownPeakColor);
-         HatMeshPrimitives.a(context, 0.264, crownPeakAngle, 0.026);
+         HatMeshPrimitives.pushRadialTransform(context, 0.264, crownPeakAngle, 0.026);
          double crownPeakRotation = crownPeakIndex * 1.9;
-         HatMeshPrimitives.a(context, 0.021, 0.015, 0.008, 4, secondaryColor, primaryShade, crownPeakRotation);
+         HatMeshPrimitives.drawDoubleCone(context, 0.021, 0.015, 0.008, 4, secondaryColor, primaryShade, crownPeakRotation);
          context.popTransform();
          if (crownPeakIndex % 2 == 0) {
             double[] floatingOrnamentPosition = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(sampledCrownPeak[6], 0.0, 0.006, 0.0);
             double floatingOrnamentSize = 0.07;
-            double floatingOrnamentAnimation = HatMeshPrimitives.a(context, 3.4, crownPeakIndex * 0.17);
-            HatMeshPrimitives.a(context, floatingOrnamentPosition, floatingOrnamentSize, secondaryShade, floatingOrnamentAnimation);
+            double floatingOrnamentAnimation = HatMeshPrimitives.animationPulse(context, 3.4, crownPeakIndex * 0.17);
+            HatMeshPrimitives.drawBillboardSpike(context, floatingOrnamentPosition, floatingOrnamentSize, secondaryShade, floatingOrnamentAnimation);
          }
       }
 
       for (byte ornamentIndex = 0; ornamentIndex < 6; ornamentIndex += 1) {
          double ornamentAngle = (Math.PI / 2) + (ornamentIndex + 0.5) * (Math.PI * 2) / 6.0;
          double ornamentHeight = 0.175 + 0.018 * Math.sin(animationTime * 1.9 + ornamentIndex * 1.3);
-         double[] ornamentPosition = HatMeshPrimitives.a(0.31, ornamentAngle, ornamentHeight);
+         double[] ornamentPosition = HatMeshPrimitives.pointOnRing(0.31, ornamentAngle, ornamentHeight);
          context.pushTransform();
          context.translate(ornamentPosition[0], ornamentPosition[1], ornamentPosition[2]);
          context.rotateY(animationTime * 1.5 + ornamentIndex);
          double ornamentAnimation = ornamentIndex * 2.3;
-         HatMeshPrimitives.a(context, 0.024, 0.05, 0.04, 4, secondaryColor, primaryShade, ornamentAnimation);
+         HatMeshPrimitives.drawDoubleCone(context, 0.024, 0.05, 0.04, 4, secondaryColor, primaryShade, ornamentAnimation);
          context.popTransform();
-         HatMeshPrimitives.a(context, ornamentPosition, 0.055, secondaryShade, HatMeshPrimitives.a(context, 2.7, ornamentIndex * 0.21 + 0.4));
+         HatMeshPrimitives.drawBillboardSpike(context, ornamentPosition, 0.055, secondaryShade, HatMeshPrimitives.animationPulse(context, 2.7, ornamentIndex * 0.21 + 0.4));
       }
 
       double crownCenterHeight = 0.2;
@@ -176,20 +176,20 @@ public final class FloatingCrownRenderer implements need.clarity.modules.visual.
       context.translate(0.0, floatingHeight, 0.0);
       context.rotateY(-animationTime * 0.9);
       double centerpieceRotation = 9.0;
-      HatMeshPrimitives.a(context, 0.052, 0.072, 0.062, 6, secondaryColor, primaryShade, centerpieceRotation);
+      HatMeshPrimitives.drawDoubleCone(context, 0.052, 0.072, 0.062, 6, secondaryColor, primaryShade, centerpieceRotation);
       context.popTransform();
-      HatMeshPrimitives.a(
+      HatMeshPrimitives.drawBillboardSpike(
          context,
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.02, floatingHeight + 0.03, 0.03),
          0.11,
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.7),
-         HatMeshPrimitives.a(context, 2.9, 0.05)
+         HatMeshPrimitives.animationPulse(context, 2.9, 0.05)
       );
       context.pushTransform();
       context.translate(0.0, floatingHeight, 0.0);
       context.rotateX(0.9);
       context.rotateY(animationTime * 0.8);
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler centerpieceBandColor = (position, shade) -> HatMeshPrimitives.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.15), position, 0.9, animationTime, 0.12);
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler centerpieceBandColor = (position, shade) -> HatMeshPrimitives.waveHighlightColor(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.15), position, 0.9, animationTime, 0.12);
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.0, 0.088, 0.097, 20, centerpieceBandColor);
       context.popTransform();
       context.popTransform();

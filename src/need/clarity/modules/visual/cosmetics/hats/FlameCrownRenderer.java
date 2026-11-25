@@ -70,7 +70,7 @@ public final class FlameCrownRenderer implements need.clarity.modules.visual.cos
       for (byte spikeIndex = 0; spikeIndex < 7; spikeIndex += 1) {
          double spikeAngle = (Math.PI / 2) + (spikeIndex + 0.5) * (Math.PI * 2) / 7.0;
          double spikePulse = 0.85 + 0.15 * Math.sin(animationTime * 7.3 + spikeIndex * 2.3);
-         double[] spikeBase = HatMeshPrimitives.a(0.27299999999999996, spikeAngle, 0.071);
+         double[] spikeBase = HatMeshPrimitives.pointOnRing(0.27299999999999996, spikeAngle, 0.071);
          double spikeWobble = 0.014 * Math.sin(animationTime * 3.1 + spikeIndex * 1.7);
          double[] spikeTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
             spikeBase, 0.028 * Math.cos(spikeAngle) - spikeWobble * Math.sin(spikeAngle), 0.095 * spikePulse, 0.028 * Math.sin(spikeAngle) + spikeWobble * Math.cos(spikeAngle)
@@ -104,9 +104,9 @@ public final class FlameCrownRenderer implements need.clarity.modules.visual.cos
          double sparkVisibility = sparkBrightness;
          int sparkColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(sparkBaseColor, sparkVisibility);
          double sparkRadiusForMesh = sparkRadius;
-         double[] sparkPosition = HatMeshPrimitives.a(sparkLength, sparkAngle, sparkRadiusForMesh);
+         double[] sparkPosition = HatMeshPrimitives.pointOnRing(sparkLength, sparkAngle, sparkRadiusForMesh);
          double sparkMarkerRadius = 0.011 * (1.0 - 0.55 * sparkFlicker);
-         HatMeshPrimitives.a(context, sparkPosition, sparkMarkerRadius, sparkColor);
+         HatMeshPrimitives.drawBead(context, sparkPosition, sparkMarkerRadius, sparkColor);
       }
 
       context.popTransform();
@@ -127,7 +127,7 @@ public final class FlameCrownRenderer implements need.clarity.modules.visual.cos
       double angleCosine = Math.cos(flameAngle);
       double angleSine = Math.sin(flameAngle);
       double negativeSine = -angleSine;
-      double[] flameBase = HatMeshPrimitives.a(0.26499999999999996, flameAngle, 0.071);
+      double[] flameBase = HatMeshPrimitives.pointOnRing(0.26499999999999996, flameAngle, 0.071);
       double[][] controlPoints = new double[4][];
       controlPoints[0] = flameBase;
       double[] lowerControlPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
