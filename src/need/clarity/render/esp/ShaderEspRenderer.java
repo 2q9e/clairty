@@ -107,7 +107,7 @@ public final class ShaderEspRenderer {
    }
 
    private static boolean espOn() {
-      return ShaderESP.a() || ItemESP.a();
+      return ShaderESP.isActive() || ItemESP.a();
    }
 
    private static boolean anyOn() {
@@ -116,8 +116,8 @@ public final class ShaderEspRenderer {
 
    public static void tagState(Entity entity, EntityRenderState renderState) {
       int outlineColor = -1;
-      if (entity instanceof Player player && ShaderESP.a() && ShaderESP.a(player)) {
-         outlineColor = ShaderESP.b(player) & 16777215;
+      if (entity instanceof Player player && ShaderESP.isActive() && ShaderESP.shouldRenderPlayer(player)) {
+         outlineColor = ShaderESP.getPlayerRgb(player) & 16777215;
       } else if (entity instanceof ItemEntity && ItemESP.a() && ItemESP.a(entity)) {
          outlineColor = ItemESP.b() & 16777215;
       }
@@ -460,14 +460,14 @@ public final class ShaderEspRenderer {
       int width = mainTarget.width;
       int height = mainTarget.height;
       float pixelScale = height / 1080.0F;
-      boolean useShaderEsp = ShaderESP.a();
-      String mode = useShaderEsp ? ShaderESP.b() : "Glow";
+      boolean useShaderEsp = ShaderESP.isActive();
+      String mode = useShaderEsp ? ShaderESP.getMode() : "Glow";
       boolean blurMode = "Blur".equals(mode);
       GlStateManager._disableBlend();
       GlStateManager._disableDepthTest();
       GlStateManager._disableScissorTest();
       GlStateManager._disableCull();
-      float configuredStrength = useShaderEsp ? ShaderESP.e() : ItemESP.c();
+      float configuredStrength = useShaderEsp ? ShaderESP.getGlowRadius() : ItemESP.c();
       float effectStrength = blurMode ? Math.min(configuredStrength, 8.0F) : configuredStrength;
       float blurRadius = Math.max(0.5F, effectStrength * pixelScale / 1.6F);
       int downsampleFactor = blurRadius <= 6.0F ? 2 : 4;
@@ -486,7 +486,7 @@ public final class ShaderEspRenderer {
          blur(glowTarget, glowScratchTarget, blurRadius / downsampleFactor);
          ShaderEspRenderer$Target blurredSceneTarget = null;
          if (blurMode) {
-            float sceneBlurStrength = ShaderESP.i() * pixelScale;
+            float sceneBlurStrength = ShaderESP.getBlurAmount() * pixelScale;
             int sceneDownsampleFactor = sceneBlurStrength <= 8.0F ? 2 : 4;
             blurredSceneTarget = sceneDownsampleFactor == 2 ? s2a : s4a;
             ShaderEspRenderer$Target sceneScratchTarget = sceneDownsampleFactor == 2 ? s2b : s4b;
@@ -532,12 +532,12 @@ public final class ShaderEspRenderer {
             effectShader.setUniform2f("texel", 1.0F / width, 1.0F / height);
             effectShader.setUniform1f("pxScale", pixelScale);
             effectShader.setUniform1f("time", animationTime);
-            effectShader.setUniform1i("chroma", useShaderEsp && ShaderESP.d() ? 1 : 0);
-            effectShader.setUniform1f("outline", useShaderEsp && !ShaderESP.h() ? 0.0F : 1.0F);
-            effectShader.setUniform1f("intensity", useShaderEsp ? ShaderESP.f() : 1.0F);
-            effectShader.setUniform1f("fill", useShaderEsp ? ShaderESP.g() : 0.3F);
+            effectShader.setUniform1i("chroma", useShaderEsp && ShaderESP.isChromaEnabled() ? 1 : 0);
+            effectShader.setUniform1f("outline", useShaderEsp && !ShaderESP.isOutlineEnabled() ? 0.0F : 1.0F);
+            effectShader.setUniform1f("intensity", useShaderEsp ? ShaderESP.getIntensity() : 1.0F);
+            effectShader.setUniform1f("fill", useShaderEsp ? ShaderESP.getFillOpacity() : 0.3F);
             effectShader.setUniform3f("uSkip", 0.99607843F, 0.0F, 0.99607843F);
-            effectShader.setUniform1f("tintAmount", ShaderESP.j());
+            effectShader.setUniform1f("tintAmount", ShaderESP.getTintAmount());
             effectShader.setUniform1f("aspect", (float)width / height);
             if (effectShader == prismShader) {
                float[][] skyAccentColors = SkyShaders.j();
@@ -574,7 +574,7 @@ public final class ShaderEspRenderer {
       long currentNanos = System.nanoTime();
       double deltaSeconds = lastNanos == 0L ? 0.0 : Math.min(0.1, (currentNanos - lastNanos) / 1.0E9);
       lastNanos = currentNanos;
-      animTime = animTime + deltaSeconds * (ShaderESP.a() ? ShaderESP.k() : 1.0F);
+      animTime = animTime + deltaSeconds * (ShaderESP.isActive() ? ShaderESP.getSpeed() : 1.0F);
    }
 
    private static boolean ensureInit() {

@@ -9,231 +9,231 @@ import net.minecraft.world.scores.PlayerTeam;
 import need.clarity.util.OpaqueControlFlow;
 
 public class ShaderESP extends ModuleBase {
-   public static final String[] a;
-   private static ShaderESP b;
+   public static final String[] MODES;
+   private static ShaderESP INSTANCE;
 
    public ShaderESP() {
       super("Shader ESP", "Visual");
-      b = this;
+      INSTANCE = this;
    }
 
-   public static boolean a() {
-      ShaderESP var1 = b;
-      boolean var5;
-      if (var1 != null && var1.isEnabled()) {
-         var5 = true;
+   public static boolean isActive() {
+      ShaderESP shaderEspModule = INSTANCE;
+      boolean enabled;
+      if (shaderEspModule != null && shaderEspModule.isEnabled()) {
+         enabled = true;
       } else {
-         var5 = false;
+         enabled = false;
       }
 
-      return var5;
+      return enabled;
    }
 
-   public static String b() {
-      String var2 = a("Mode", "Glow");
+   public static String getMode() {
+      String configuredMode = getSettingValue("Mode", "Glow");
 
-      for (String var6 : a) {
-         if (var6.equals(var2)) {
-            return var6;
+      for (String modeName : MODES) {
+         if (modeName.equals(configuredMode)) {
+            return modeName;
          }
       }
 
       return "Glow";
    }
 
-   public static String c() {
-      return a("Color Mode", "Custom");
+   public static String getColorMode() {
+      return getSettingValue("Color Mode", "Custom");
    }
 
-   public static boolean d() {
-      return "Chroma".equals(c());
+   public static boolean isChromaEnabled() {
+      return "Chroma".equals(getColorMode());
    }
 
-   public static float e() {
-      return a(a("Glow Radius", 12.0F), 1.0F, 60.0F);
+   public static float getGlowRadius() {
+      return clamp(getSettingValue("Glow Radius", 12.0F), 1.0F, 60.0F);
    }
 
-   public static float f() {
-      return a(a("Intensity", 1.0F), 0.0F, 3.0F);
+   public static float getIntensity() {
+      return clamp(getSettingValue("Intensity", 1.0F), 0.0F, 3.0F);
    }
 
-   public static float g() {
-      return a(a("Fill Opacity", 0.15F), 0.0F, 1.0F);
+   public static float getFillOpacity() {
+      return clamp(getSettingValue("Fill Opacity", 0.15F), 0.0F, 1.0F);
    }
 
-   public static boolean h() {
-      return a("Outline", true);
+   public static boolean isOutlineEnabled() {
+      return getSettingValue("Outline", true);
    }
 
-   public static float i() {
-      return a(a("Blur", 10.0F), 0.0F, 40.0F);
+   public static float getBlurAmount() {
+      return clamp(getSettingValue("Blur", 10.0F), 0.0F, 40.0F);
    }
 
-   public static float j() {
-      return a(a("Tint Amount", 0.35F), 0.0F, 1.0F);
+   public static float getTintAmount() {
+      return clamp(getSettingValue("Tint Amount", 0.35F), 0.0F, 1.0F);
    }
 
-   public static float k() {
-      return a(a("Speed", 1.0F), 0.0F, 5.0F);
+   public static float getSpeed() {
+      return clamp(getSettingValue("Speed", 1.0F), 0.0F, 5.0F);
    }
 
-   public static boolean l() {
-      boolean var5;
-      if (!a("Self", false)) {
-         var5 = true;
+   public static boolean shouldHideSelf() {
+      boolean shouldHideSelf;
+      if (!getSettingValue("Self", false)) {
+         shouldHideSelf = true;
       } else {
-         var5 = false;
+         shouldHideSelf = false;
       }
 
-      return var5;
+      return shouldHideSelf;
    }
 
-   public static boolean m() {
-      return a("Hide Teammates", false);
+   public static boolean shouldHideTeammates() {
+      return getSettingValue("Hide Teammates", false);
    }
 
-   public static boolean n() {
-      return a("Show Invisible", true);
+   public static boolean shouldShowInvisible() {
+      return getSettingValue("Show Invisible", true);
    }
 
-   public static float o() {
-      return Math.max(0.0F, a("Max Distance", 0.0F));
+   public static float getMaxDistance() {
+      return Math.max(0.0F, getSettingValue("Max Distance", 0.0F));
    }
 
-   public static int p() {
-      return b == null ? 9075967 : ThemeColors.resolveRgb(b.getSetting("Color", null), 9075967, false);
+   public static int getCustomRgb() {
+      return INSTANCE == null ? 9075967 : ThemeColors.resolveRgb(INSTANCE.getSetting("Color", null), 9075967, false);
    }
 
-   public static boolean a(Player var0) {
-      Minecraft var3 = Minecraft.getInstance();
-      if (var3 != null && var3.player != null && var0 != null) {
-         LocalPlayer var4 = var3.player;
-         if (var0 == var4 && l()) {
+   public static boolean shouldRenderPlayer(Player player) {
+      Minecraft minecraftClient = Minecraft.getInstance();
+      if (minecraftClient != null && minecraftClient.player != null && player != null) {
+         LocalPlayer localPlayer = minecraftClient.player;
+         if (player == localPlayer && shouldHideSelf()) {
             return false;
-         } else if (!var0.isAlive() || var0.isSpectator()) {
+         } else if (!player.isAlive() || player.isSpectator()) {
             return false;
-         } else if (var0.isInvisible() && !n()) {
+         } else if (player.isInvisible() && !shouldShowInvisible()) {
             return false;
-         } else if (var0 != var4 && m() && a(var0, var4)) {
+         } else if (player != localPlayer && shouldHideTeammates() && sharesTeam(player, localPlayer)) {
             return false;
          } else {
-            float var5 = o();
-            boolean var33;
-            if (!(var5 <= 0.5F) && !(var4.distanceTo(var0) <= var5)) {
-               var33 = false;
+            float maximumDistance = getMaxDistance();
+            boolean withinDistance;
+            if (!(maximumDistance <= 0.5F) && !(localPlayer.distanceTo(player) <= maximumDistance)) {
+               withinDistance = false;
             } else {
-               var33 = true;
+               withinDistance = true;
             }
 
-            return var33;
+            return withinDistance;
          }
       } else {
          return false;
       }
    }
 
-   public static int b(Player var0) {
-      String var6 = c();
-      byte var7 = -1;
-      int var71 = var6.hashCode() ^ 2100074571;
-      switch (OpaqueControlFlow.transformSwitchKey(var71)) {
+   public static int getPlayerRgb(Player player) {
+      String colorMode = getColorMode();
+      byte colorModeVariant = -1;
+      int transformedColorModeHash = colorMode.hashCode() ^ 2100074571;
+      switch (OpaqueControlFlow.transformSwitchKey(transformedColorModeHash)) {
          case 1710504:
-            if (var6.equals("Health")) {
-               var7 = 1;
+            if (colorMode.equals("Health")) {
+               colorModeVariant = 1;
             }
             break;
          case 38130819:
-            if (var6.equals("Team")) {
-               var7 = 0;
+            if (colorMode.equals("Team")) {
+               colorModeVariant = 0;
             }
       }
 
-      var71 = var7 ^ 1168798995;
+      transformedColorModeHash = colorModeVariant ^ 1168798995;
 
-      return switch (OpaqueControlFlow.transformSwitchKey(var71)) {
+      return switch (OpaqueControlFlow.transformSwitchKey(transformedColorModeHash)) {
          case 117049208 -> {
-            float var27;
-            if (var0.getMaxHealth() > 0.0F) {
-               var27 = a(var0.getHealth() / var0.getMaxHealth(), 0.0F, 1.0F);
+            float healthRatio;
+            if (player.getMaxHealth() > 0.0F) {
+               healthRatio = clamp(player.getHealth() / player.getMaxHealth(), 0.0F, 1.0F);
             } else {
-               var27 = 1.0F;
+               healthRatio = 1.0F;
             }
 
-            int var10000 = Math.round(255.0F * Math.min(1.0F, 2.0F - 2.0F * var27));
-            int var10 = Math.round(255.0F * Math.min(1.0F, 2.0F * var27));
-            yield var10000 << 16 | var10 << 8 | 48;
+            int redComponent = Math.round(255.0F * Math.min(1.0F, 2.0F - 2.0F * healthRatio));
+            int greenComponent = Math.round(255.0F * Math.min(1.0F, 2.0F * healthRatio));
+            yield redComponent << 16 | greenComponent << 8 | 48;
          }
          case 117049214 -> {
-            int var8 = var0.getTeamColor() & 16777215;
-            if (var8 == 16777215 && var0.getTeam() == null) {
-               yield p();
+            int teamColor = player.getTeamColor() & 16777215;
+            if (teamColor == 16777215 && player.getTeam() == null) {
+               yield getCustomRgb();
             } else {
-               yield var8;
+               yield teamColor;
             }
          }
-         default -> p();
+         default -> getCustomRgb();
       };
    }
 
-   private static <T> T a(String var0, T var1) {
-      ShaderESP var5 = b;
-      if (var5 == null) {
-         return (T)var1;
+   private static <T> T getSettingValue(String settingName, T defaultValue) {
+      ShaderESP shaderEspModule = INSTANCE;
+      if (shaderEspModule == null) {
+         return (T)defaultValue;
       } else {
-         Object var6 = var5.getSetting(var0, var1);
-         if (var1 instanceof Float && var6 instanceof Number) {
-            return (T)Float.valueOf(((Number)var6).floatValue());
-         } else if (var1 instanceof Boolean && !(var6 instanceof Boolean)) {
-            return (T)var1;
+         Object settingValue = shaderEspModule.getSetting(settingName, defaultValue);
+         if (defaultValue instanceof Float && settingValue instanceof Number) {
+            return (T)Float.valueOf(((Number)settingValue).floatValue());
+         } else if (defaultValue instanceof Boolean && !(settingValue instanceof Boolean)) {
+            return (T)defaultValue;
          } else {
-            return (T)(var1 instanceof String && !(var6 instanceof String) ? var1 : var6);
+            return (T)(defaultValue instanceof String && !(settingValue instanceof String) ? defaultValue : settingValue);
          }
       }
    }
 
-   private static float a(float var0, float var1, float var2) {
-      float var8;
-      if (Float.isNaN(var0)) {
-         var8 = var1;
+   private static float clamp(float value, float minimum, float maximum) {
+      float clampedValue;
+      if (Float.isNaN(value)) {
+         clampedValue = minimum;
       } else {
-         var8 = Math.max(var1, Math.min(var2, var0));
+         clampedValue = Math.max(minimum, Math.min(maximum, value));
       }
 
-      return var8;
+      return clampedValue;
    }
 
-   private static boolean a(Player var0, Player var1) {
-      PlayerTeam var4 = var0.getTeam();
-      PlayerTeam var5 = var1.getTeam();
-      if (var4 != null && var5 != null) {
-         String var6 = var4.getName();
-         boolean var18;
-         if (var6 != null && var6.equals(var5.getName())) {
-            var18 = true;
+   private static boolean sharesTeam(Player candidate, Player localPlayer) {
+      PlayerTeam candidateTeam = candidate.getTeam();
+      PlayerTeam localTeam = localPlayer.getTeam();
+      if (candidateTeam != null && localTeam != null) {
+         String candidateTeamName = candidateTeam.getName();
+         boolean sameTeam;
+         if (candidateTeamName != null && candidateTeamName.equals(localTeam.getName())) {
+            sameTeam = true;
          } else {
-            var18 = false;
+            sameTeam = false;
          }
 
-         return var18;
+         return sameTeam;
       } else {
          return false;
       }
    }
 
    static {
-      String[] var3 = new String[6];
-      String var2 = "Glow";
-      var3[0] = var2;
-      String var9 = "Blur";
-      var3[1] = var9;
-      String var10 = "Galaxy";
-      var3[2] = var10;
-      String var11 = "Prism";
-      var3[3] = var11;
-      String var12 = "Neon";
-      var3[4] = var12;
-      String var13 = "Scan";
-      var3[5] = var13;
-      a = var3;
+      String[] modeNames = new String[6];
+      String glowMode = "Glow";
+      modeNames[0] = glowMode;
+      String blurMode = "Blur";
+      modeNames[1] = blurMode;
+      String galaxyMode = "Galaxy";
+      modeNames[2] = galaxyMode;
+      String prismMode = "Prism";
+      modeNames[3] = prismMode;
+      String neonMode = "Neon";
+      modeNames[4] = neonMode;
+      String scanMode = "Scan";
+      modeNames[5] = scanMode;
+      MODES = modeNames;
    }
 }
