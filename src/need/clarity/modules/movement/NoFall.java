@@ -20,52 +20,50 @@ public class NoFall extends ModuleBase {
 
    @Override
    public void onTick() {
-      Minecraft var4 = Minecraft.getInstance();
-      if (var4.player != null && var4.level != null) {
-         if (!var4.player.getAbilities().invulnerable) {
-            String var10000 = this.getSetting("Mode", "Normal");
-            String var17 = "Grim";
-            String var22 = var10000;
-            if (var17.equals(var22)) {
-               this.handleGrimMode(var4);
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player != null && minecraft.level != null) {
+         if (!minecraft.player.getAbilities().invulnerable) {
+            String mode = this.getSetting("Mode", "Normal");
+            if ("Grim".equals(mode)) {
+               this.handleGrimMode(minecraft);
             } else {
-               this.handleNormalMode(var4);
+               this.handleNormalMode(minecraft);
             }
 
-            this.wasOnGround = var4.player.onGround();
+            this.wasOnGround = minecraft.player.onGround();
          }
       }
    }
 
-   private void handleNormalMode(Minecraft var1) {
-      float var7 = (float)var1.player.fallDistance;
-      if (!(var7 <= 0.0F)) {
-         if (!this.getSetting("Only Lethal", true) || !(var7 - 3.0F < var1.player.getHealth())) {
-            ClientPacketListener var10000 = var1.player.connection;
-            boolean var36 = var1.player.horizontalCollision;
-            StatusOnly var33 = new StatusOnly(true, var36);
-            var10000.send(var33);
+   private void handleNormalMode(Minecraft minecraft) {
+      float fallDistance = (float)minecraft.player.fallDistance;
+      if (!(fallDistance <= 0.0F)) {
+         if (!this.getSetting("Only Lethal", true) || !(fallDistance - 3.0F < minecraft.player.getHealth())) {
+            ClientPacketListener connection = minecraft.player.connection;
+            boolean horizontalCollision = minecraft.player.horizontalCollision;
+            StatusOnly groundStatusPacket = new StatusOnly(true, horizontalCollision);
+            connection.send(groundStatusPacket);
          }
       }
    }
 
-   private void handleGrimMode(Minecraft var1) {
-      boolean var13 = var1.player.onGround();
-      float var14 = (float)var1.player.fallDistance;
-      if (!this.wasOnGround && var13 && var14 > 0.0F) {
-         if (this.getSetting("Only Lethal", true) && var14 - 3.0F < var1.player.getHealth()) {
+   private void handleGrimMode(Minecraft minecraft) {
+      boolean onGround = minecraft.player.onGround();
+      float fallDistance = (float)minecraft.player.fallDistance;
+      if (!this.wasOnGround && onGround && fallDistance > 0.0F) {
+         if (this.getSetting("Only Lethal", true) && fallDistance - 3.0F < minecraft.player.getHealth()) {
             return;
          }
 
-         double var74 = var1.player.getX();
-         double var10000 = var1.player.getY();
-         double var19 = var1.player.getZ();
-         ClientPacketListener var56 = var1.player.connection;
-         double var68 = var10000 + 1.0E-7;
-         boolean var73 = var1.player.horizontalCollision;
-         Pos var64 = new Pos(var74, var68, var19, false, var73);
-         var56.send(var64);
-         var1.player.fallDistance = 0.0;
+         double playerX = minecraft.player.getX();
+         double playerY = minecraft.player.getY();
+         double playerZ = minecraft.player.getZ();
+         ClientPacketListener connection = minecraft.player.connection;
+         double groundedPacketY = playerY + 1.0E-7;
+         boolean horizontalCollision = minecraft.player.horizontalCollision;
+         Pos groundedPositionPacket = new Pos(playerX, groundedPacketY, playerZ, false, horizontalCollision);
+         connection.send(groundedPositionPacket);
+         minecraft.player.fallDistance = 0.0;
       }
    }
 }
