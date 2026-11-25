@@ -223,8 +223,8 @@ public class Aura extends ModuleBase {
          batch, primaryColor, secondaryColor, opacity, this.rotationDegrees, animate
       );
       Vec3 cameraPosition = ClarityRenderUtils.getCameraPos();
-      renderContext.f = new double[]{cameraPosition.x, cameraPosition.y, cameraPosition.z};
-      renderContext.a(transform, scale);
+      renderContext.cameraPosition = new double[]{cameraPosition.x, cameraPosition.y, cameraPosition.z};
+      renderContext.setTransform(transform, scale);
       if (orbiting) {
          orbitStyle.a(orbitSettings).a(renderContext);
       } else if (energySphere) {

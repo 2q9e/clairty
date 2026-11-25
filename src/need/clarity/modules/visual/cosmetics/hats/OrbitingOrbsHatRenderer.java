@@ -15,128 +15,128 @@ public final class OrbitingOrbsHatRenderer implements need.clarity.modules.visua
       this(HatRenderSettings.a());
    }
 
-   public OrbitingOrbsHatRenderer(HatRenderSettings var1) {
-      this.i = var1;
+   public OrbitingOrbsHatRenderer(HatRenderSettings renderSettings) {
+      this.i = renderSettings;
    }
 
-   private static double a(int var0, double var1) {
-      return 0.045 * Math.sin(var1 * 1.7 + var0 * 1.26);
+   private static double a(int orbitIndex, double animationTime) {
+      return 0.045 * Math.sin(animationTime * 1.7 + orbitIndex * 1.26);
    }
 
    @Override
-   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext var1) {
-      double var141;
-      if (var1.d) {
-         var141 = var1.c;
+   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
+      double animationTime;
+      if (renderContext.animate) {
+         animationTime = renderContext.animationTime;
       } else {
-         var141 = 0.0;
+         animationTime = 0.0;
       }
 
-      double var20 = var141;
-      double var143;
-      if (this.i.j() && var1.d) {
-         var143 = Math.sin(var141 * 1.8) * 0.014;
+      double elapsedTime = animationTime;
+      double verticalBob;
+      if (this.i.j() && renderContext.animate) {
+         verticalBob = Math.sin(animationTime * 1.8) * 0.014;
       } else {
-         var143 = 0.0;
+         verticalBob = 0.0;
       }
 
-      double var24 = (Math.PI * 2) * this.i.h() * 2.5;
-      double var63;
+      double orbitAngularSpeed = (Math.PI * 2) * this.i.h() * 2.5;
+      double orbitDirectionSign;
       if (this.i.h() < 0.0) {
-         var63 = -1.0;
+         orbitDirectionSign = -1.0;
       } else {
-         var63 = 1.0;
+         orbitDirectionSign = 1.0;
       }
 
-      double var26 = var63;
-      int var28 = var1.a;
-      int var29 = var1.b;
-      var1.b();
-      var1.a(0.0, 0.3 + var143, 0.0);
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler var310 = (var2, var4) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(var28, var29, 1.0 - Math.abs(2.0 * var2 - 1.0)), 0.2 * (1.0 - Math.abs(2.0 * var4 - 1.0))
+      double directionSign = orbitDirectionSign;
+      int primaryColor = renderContext.primaryColor;
+      int secondaryColor = renderContext.secondaryColor;
+      renderContext.pushTransform();
+      renderContext.translate(0.0, 0.3 + verticalBob, 0.0);
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler haloColorSampler = (angleProgress, widthProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(primaryColor, secondaryColor, 1.0 - Math.abs(2.0 * angleProgress - 1.0)), 0.2 * (1.0 - Math.abs(2.0 * widthProgress - 1.0))
       );
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1, 0.0, 0.322, 0.338, 36, var310);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.0, 0.322, 0.338, 36, haloColorSampler);
 
-      for (int var30 = 0; var30 < 5; var30++) {
-         int var80;
-         if (var30 % 2 == 0) {
-            var80 = var28;
+      for (int orbitIndex = 0; orbitIndex < 5; orbitIndex++) {
+         int orbitColor;
+         if (orbitIndex % 2 == 0) {
+            orbitColor = primaryColor;
          } else {
-            var80 = var29;
+            orbitColor = secondaryColor;
          }
 
-         int var31 = var80;
-         int var83;
-         if (var30 % 2 == 0) {
-            var83 = var29;
+         int firstOrbColor = orbitColor;
+         int alternateOrbColor;
+         if (orbitIndex % 2 == 0) {
+            alternateOrbColor = secondaryColor;
          } else {
-            var83 = var28;
+            alternateOrbColor = primaryColor;
          }
 
-         int var32 = var83;
-         double var89 = var30 * (Math.PI * 2) / 5.0;
-         double var180;
-         if (var1.d) {
-            var180 = var20 * var24;
+         int secondOrbColor = alternateOrbColor;
+         double baseOrbitAngle = orbitIndex * (Math.PI * 2) / 5.0;
+         double animatedOrbitOffset;
+         if (renderContext.animate) {
+            animatedOrbitOffset = elapsedTime * orbitAngularSpeed;
          } else {
-            var180 = 0.0;
+            animatedOrbitOffset = 0.0;
          }
 
-         double var33 = var89 + var180;
-         double[][] var35 = new double[9][];
+         double orbitAngle = baseOrbitAngle + animatedOrbitOffset;
+         double[][] orbitPath = new double[9][];
 
-         for (int var36 = 0; var36 <= 8; var36++) {
-            double var338 = var36 / 8.0;
-            double var340 = var33 - var26 * 0.85 * var338;
-            var35[var36] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.33 * Math.cos(var340), a(var30, var20 - 0.5 * var338), 0.33 * Math.sin(var340));
+         for (int pathSampleIndex = 0; pathSampleIndex <= 8; pathSampleIndex++) {
+            double pathProgress = pathSampleIndex / 8.0;
+            double pathAngle = orbitAngle - directionSign * 0.85 * pathProgress;
+            orbitPath[pathSampleIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.33 * Math.cos(pathAngle), a(orbitIndex, elapsedTime - 0.5 * pathProgress), 0.33 * Math.sin(pathAngle));
          }
 
-         for (byte var335 = 0; var335 < 8; var335 += 1) {
-            byte var337 = var335;
-            double var10000 = 0.022000000000000002 * (1.0 - var335 / 8.0) + 0.003;
-            double var42 = 0.022000000000000002 * (1.0 - (var335 + 1) / 8.0) + 0.003;
-            need.clarity.modules.visual.cosmetics.CosmeticColorSampler var44 = (var3, var5) -> {
-               double var15 = (var337 + var5) / 8.0;
+         for (byte segmentIndex = 0; segmentIndex < 8; segmentIndex += 1) {
+            byte capturedSegmentIndex = segmentIndex;
+            double segmentStartRadius = 0.022000000000000002 * (1.0 - segmentIndex / 8.0) + 0.003;
+            double segmentEndRadius = 0.022000000000000002 * (1.0 - (segmentIndex + 1) / 8.0) + 0.003;
+            need.clarity.modules.visual.cosmetics.CosmeticColorSampler segmentColorSampler = (angleProgress, widthProgress) -> {
+               double segmentProgress = (capturedSegmentIndex + widthProgress) / 8.0;
                return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-                  need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(var31, var32, var15), 0.25),
-                  0.75 * Math.pow(1.0 - var15, 1.4)
+                  need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(firstOrbColor, secondOrbColor, segmentProgress), 0.25),
+                  0.75 * Math.pow(1.0 - segmentProgress, 1.4)
                );
             };
-            double[] var163 = var35[var335];
-            double[] var205 = var35[var335 + 1];
-            double var235 = var10000;
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1, var163, var205, var235, var42, 4, var44, false);
+            double[] segmentStartPoint = orbitPath[segmentIndex];
+            double[] segmentEndPoint = orbitPath[segmentIndex + 1];
+            double capturedSegmentStartRadius = segmentStartRadius;
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, segmentStartPoint, segmentEndPoint, capturedSegmentStartRadius, segmentEndRadius, 4, segmentColorSampler, false);
          }
 
-         double[] var336 = var35[0];
-         double var101 = 0.04;
-         double var188;
-         if (var1.d) {
-            var188 = 1.0 + 0.1 * Math.sin(var20 * 3.0 + var30 * 1.3);
+         double[] firstOrbitPoint = orbitPath[0];
+         double baseOrbRadius = 0.04;
+         double orbPulseScale;
+         if (renderContext.animate) {
+            orbPulseScale = 1.0 + 0.1 * Math.sin(elapsedTime * 3.0 + orbitIndex * 1.3);
          } else {
-            var188 = 1.0;
+            orbPulseScale = 1.0;
          }
 
-         double var37 = var101 * var188;
-         int var342 = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(var31, 0.35);
-         double var156 = var336[0];
-         double var228 = var336[1];
-         double var271 = var336[2];
-         need.clarity.modules.visual.cosmetics.CosmeticColorSampler var332 = (var1x, var3) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(var342, 0.35), need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(var342, 0.65), var3
+         double orbRadius = baseOrbRadius * orbPulseScale;
+         int orbColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(firstOrbColor, 0.35);
+         double orbX = firstOrbitPoint[0];
+         double orbY = firstOrbitPoint[1];
+         double orbZ = firstOrbitPoint[2];
+         need.clarity.modules.visual.cosmetics.CosmeticColorSampler orbColorSampler = (angleProgress, widthProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(orbColor, 0.35), need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(orbColor, 0.65), widthProgress
          );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1, var156, var228, var271, var37, 8, 4, var332);
-         double var10001 = var336[0];
-         double var10002 = var336[1];
-         double var10003 = var336[2];
-         double var10004 = var37 * 2.0;
-         need.clarity.modules.visual.cosmetics.CosmeticColorSampler var334 = (var1x, var3) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(var31, 0.3), 0.2
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, orbX, orbY, orbZ, orbRadius, 8, 4, orbColorSampler);
+         double haloX = firstOrbitPoint[0];
+         double haloY = firstOrbitPoint[1];
+         double haloZ = firstOrbitPoint[2];
+         double haloRadius = orbRadius * 2.0;
+         need.clarity.modules.visual.cosmetics.CosmeticColorSampler orbHaloSampler = (angleProgress, widthProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(firstOrbColor, 0.3), 0.2
          );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1, var10001, var10002, var10003, var10004, 8, 4, var334);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, haloX, haloY, haloZ, haloRadius, 8, 4, orbHaloSampler);
       }
 
-      var1.c();
+      renderContext.popTransform();
    }
 }

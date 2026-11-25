@@ -10,135 +10,135 @@ public final class AuraIcosphereRenderer implements need.clarity.modules.visual.
       this(AuraIcosphereSettings.a());
    }
 
-   public AuraIcosphereRenderer(AuraIcosphereSettings var1) {
-      this.d = var1;
+   public AuraIcosphereRenderer(AuraIcosphereSettings settings) {
+      this.d = settings;
    }
 
-   public static int a(int var0) {
-      return IcosphereTopology.a(var0).a();
+   public static int a(int subdivisionLevel) {
+      return IcosphereTopology.a(subdivisionLevel).a();
    }
 
-   public static int[] b(int var0) {
-      IcosphereTopology var5 = IcosphereTopology.a(var0);
-      int[] var6 = new int[var5.f.length];
-      int var7 = 99;
-      int var8 = 0;
+   public static int[] b(int subdivisionLevel) {
+      IcosphereTopology topology = IcosphereTopology.a(subdivisionLevel);
+      int[] faceIncidenceCounts = new int[topology.f.length];
+      int minimumFacesPerVertex = 99;
+      int maximumFacesPerVertex = 0;
 
-      for (int[] var91 : var5.d) {
-         var7 = Math.min(var7, var91.length);
-         var8 = Math.max(var8, var91.length);
+      for (int[] adjacentFaces : topology.d) {
+         minimumFacesPerVertex = Math.min(minimumFacesPerVertex, adjacentFaces.length);
+         maximumFacesPerVertex = Math.max(maximumFacesPerVertex, adjacentFaces.length);
 
-         for (int var65 : var91) {
-            int var73 = var6[var65] + 1;
-            var6[var65] = var73;
+         for (int adjacentFaceIndex : adjacentFaces) {
+            int updatedIncidenceCount = faceIncidenceCounts[adjacentFaceIndex] + 1;
+            faceIncidenceCounts[adjacentFaceIndex] = updatedIncidenceCount;
          }
       }
 
-      int var88 = 0;
-      int[] var89 = var6;
-      int var90 = var6.length;
+      int nonTriangularFaceCount = 0;
+      int[] faceCounts = faceIncidenceCounts;
+      int faceCount = faceIncidenceCounts.length;
 
-      for (int var12 = 0; var12 < var90; var12++) {
-         if (var89[var12] != 3) {
-            var88++;
+      for (int index = 0; index < faceCount; index++) {
+         if (faceCounts[index] != 3) {
+            nonTriangularFaceCount++;
          }
       }
 
-      int[] var40 = new int[7];
-      int var75 = var5.c.length;
-      var40[0] = var75;
-      int var78 = var5.f.length;
-      var40[1] = var78;
-      int var81 = var5.g.length;
-      var40[2] = var81;
-      int var83 = var5.b();
-      var40[3] = var83;
-      var40[4] = var7;
-      var40[5] = var8;
-      var40[6] = var88;
-      return var40;
+      int[] meshStatistics = new int[7];
+      int vertexCount = topology.c.length;
+      meshStatistics[0] = vertexCount;
+      int triangleCount = topology.f.length;
+      meshStatistics[1] = triangleCount;
+      int edgeCount = topology.g.length;
+      meshStatistics[2] = edgeCount;
+      int estimatedDrawCount = topology.b();
+      meshStatistics[3] = estimatedDrawCount;
+      meshStatistics[4] = minimumFacesPerVertex;
+      meshStatistics[5] = maximumFacesPerVertex;
+      meshStatistics[6] = nonTriangularFaceCount;
+      return meshStatistics;
    }
 
    @Override
-   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext var1) {
-      IcosphereTopology var12 = IcosphereTopology.a(this.d.e());
-      AuraIcosphereSettings var196 = this.d;
-      AuraIcosphereState var35 = new AuraIcosphereState(var1, var196);
-      AuraIcosphereState var13 = var35;
-      AuraIcosphereVertex[] var14 = new AuraIcosphereVertex[var12.f.length];
+   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
+      IcosphereTopology topology = IcosphereTopology.a(this.d.e());
+      AuraIcosphereSettings settings = this.d;
+      AuraIcosphereState createdState = new AuraIcosphereState(renderContext, settings);
+      AuraIcosphereState renderState = createdState;
+      AuraIcosphereVertex[] faceCenterVertices = new AuraIcosphereVertex[topology.f.length];
 
-      for (int var15 = 0; var15 < var14.length; var15++) {
-         var14[var15] = var13.a(var12.f[var15], 1.004);
+      for (int faceCenterIndex = 0; faceCenterIndex < faceCenterVertices.length; faceCenterIndex++) {
+         faceCenterVertices[faceCenterIndex] = renderState.a(topology.f[faceCenterIndex], 1.004);
       }
 
-      for (int[] var397 : var12.g) {
-         AuraIcosphereVertex var398 = var14[var397[0]];
-         AuraIcosphereVertex var21 = var14[var397[1]];
-         double[] var91 = new double[3];
-         double var216 = var12.f[var397[0]][0] + var12.f[var397[1]][0];
-         var91[0] = var216;
-         double var223 = var12.f[var397[0]][1] + var12.f[var397[1]][1];
-         var91[1] = var223;
-         double var230 = var12.f[var397[0]][2] + var12.f[var397[1]][2];
-         var91[2] = var230;
-         double[] var401 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var91), need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var21.a, var398.a)
+      for (int[] adjacentFaceIndices : topology.g) {
+         AuraIcosphereVertex firstFaceCenter = faceCenterVertices[adjacentFaceIndices[0]];
+         AuraIcosphereVertex secondFaceCenter = faceCenterVertices[adjacentFaceIndices[1]];
+         double[] directionSum = new double[3];
+         double directionSumX = topology.f[adjacentFaceIndices[0]][0] + topology.f[adjacentFaceIndices[1]][0];
+         directionSum[0] = directionSumX;
+         double directionSumY = topology.f[adjacentFaceIndices[0]][1] + topology.f[adjacentFaceIndices[1]][1];
+         directionSum[1] = directionSumY;
+         double directionSumZ = topology.f[adjacentFaceIndices[0]][2] + topology.f[adjacentFaceIndices[1]][2];
+         directionSum[2] = directionSumZ;
+         double[] edgeTangent = need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(directionSum), need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(secondFaceCenter.a, firstFaceCenter.a)
          );
-         double var402 = Math.sqrt(need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(var401, var401));
-         if (!(var402 < 1.0E-9)) {
-            double var405 = 0.013 / var402;
-            double[] var111 = new double[3];
-            double var235 = var401[0] * var405;
-            var111[0] = var235;
-            double var240 = var401[1] * var405;
-            var111[1] = var240;
-            double var245 = var401[2] * var405;
-            var111[2] = var245;
-            int var30 = var13.a(var398);
-            int var31 = var13.a(var21);
-            var1.a(
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var398.a, var111[0], var111[1], var111[2]),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var398.a, -var111[0], -var111[1], -var111[2]),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var21.a, -var111[0], -var111[1], -var111[2]),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var21.a, var111[0], var111[1], var111[2]),
-               var30,
-               var30,
-               var31,
-               var31
+         double edgeTangentLength = Math.sqrt(need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(edgeTangent, edgeTangent));
+         if (!(edgeTangentLength < 1.0E-9)) {
+            double edgeOffsetScale = 0.013 / edgeTangentLength;
+            double[] edgeOffset = new double[3];
+            double edgeOffsetX = edgeTangent[0] * edgeOffsetScale;
+            edgeOffset[0] = edgeOffsetX;
+            double edgeOffsetY = edgeTangent[1] * edgeOffsetScale;
+            edgeOffset[1] = edgeOffsetY;
+            double edgeOffsetZ = edgeTangent[2] * edgeOffsetScale;
+            edgeOffset[2] = edgeOffsetZ;
+            int firstFaceColor = renderState.a(firstFaceCenter);
+            int secondFaceColor = renderState.a(secondFaceCenter);
+            renderContext.drawQuad(
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(firstFaceCenter.a, edgeOffset[0], edgeOffset[1], edgeOffset[2]),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(firstFaceCenter.a, -edgeOffset[0], -edgeOffset[1], -edgeOffset[2]),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(secondFaceCenter.a, -edgeOffset[0], -edgeOffset[1], -edgeOffset[2]),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(secondFaceCenter.a, edgeOffset[0], edgeOffset[1], edgeOffset[2]),
+               firstFaceColor,
+               firstFaceColor,
+               secondFaceColor,
+               secondFaceColor
             );
          }
       }
 
-      for (byte var394 = 0; var394 < var12.c.length; var394 += 1) {
-         int var396 = var12.d[var394].length;
-         boolean var83;
-         if (var396 == 5) {
-            var83 = true;
+      for (byte vertexIndex = 0; vertexIndex < topology.c.length; vertexIndex += 1) {
+         int adjacentFaceCount = topology.d[vertexIndex].length;
+         boolean isPentagon;
+         if (adjacentFaceCount == 5) {
+            isPentagon = true;
          } else {
-            var83 = false;
+            isPentagon = false;
          }
 
-         boolean var18 = var83;
-         double var19 = var13.a(var394, var83);
-         AuraIcosphereVertex var22 = var13.a(var12.c[var394], 0.998);
-         int var23 = var13.a(var22, var19, var83);
-         AuraIcosphereVertex[] var24 = new AuraIcosphereVertex[var396];
-         int[] var25 = new int[var396];
+         boolean usePentagonHighlight = isPentagon;
+         double brightness = renderState.a(vertexIndex, isPentagon);
+         AuraIcosphereVertex centerVertex = renderState.a(topology.c[vertexIndex], 0.998);
+         int centerColor = renderState.a(centerVertex, brightness, isPentagon);
+         AuraIcosphereVertex[] ringVertices = new AuraIcosphereVertex[adjacentFaceCount];
+         int[] ringColors = new int[adjacentFaceCount];
 
-         for (int var26 = 0; var26 < var396; var26++) {
-            var24[var26] = var13.a(var12.e[var394][var26], 0.998);
-            var25[var26] = var13.a(var24[var26], var19, var18);
+         for (int ringVertexIndex = 0; ringVertexIndex < adjacentFaceCount; ringVertexIndex++) {
+            ringVertices[ringVertexIndex] = renderState.a(topology.e[vertexIndex][ringVertexIndex], 0.998);
+            ringColors[ringVertexIndex] = renderState.a(ringVertices[ringVertexIndex], brightness, usePentagonHighlight);
          }
 
-         byte var404;
-         for (var404 = 0; var404 + 2 <= var396; var404 += 2) {
-            int var27 = (var404 + 1) % var396;
-            int var28 = (var404 + 2) % var396;
-            var1.a(var22.a, var24[var404].a, var24[var27].a, var24[var28].a, var23, var25[var404], var25[var27], var25[var28]);
+         byte triangleVertexIndex;
+         for (triangleVertexIndex = 0; triangleVertexIndex + 2 <= adjacentFaceCount; triangleVertexIndex += 2) {
+            int nextVertexIndex = (triangleVertexIndex + 1) % adjacentFaceCount;
+            int nextNextVertexIndex = (triangleVertexIndex + 2) % adjacentFaceCount;
+            renderContext.drawQuad(centerVertex.a, ringVertices[triangleVertexIndex].a, ringVertices[nextVertexIndex].a, ringVertices[nextNextVertexIndex].a, centerColor, ringColors[triangleVertexIndex], ringColors[nextVertexIndex], ringColors[nextNextVertexIndex]);
          }
 
-         if (var404 < var396) {
-            var1.a(var22.a, var24[var404].a, var24[0].a, var23, var25[var404], var25[0]);
+         if (triangleVertexIndex < adjacentFaceCount) {
+            renderContext.drawTriangle(centerVertex.a, ringVertices[triangleVertexIndex].a, ringVertices[0].a, centerColor, ringColors[triangleVertexIndex], ringColors[0]);
          }
       }
    }

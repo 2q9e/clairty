@@ -146,16 +146,16 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
          KillEffectGroundFunction groundFunction = this.settings.m();
          double groundLevel = groundFunction.at(0.0, 0.0);
          double renderScale;
-         if (renderContext.a() > 1.0E-6) {
-            renderScale = renderContext.a();
+         if (renderContext.getRenderScale() > 1.0E-6) {
+            renderScale = renderContext.getRenderScale();
          } else {
             renderScale = 1.0;
          }
 
-         double[] referencePosition = renderContext.d();
-         int shadowColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(renderContext.b, 0.8);
-         int secondaryColor = renderContext.b;
-         int primaryColor = renderContext.a;
+         double[] referencePosition = renderContext.getCameraPositionInLocalSpace();
+         int shadowColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(renderContext.secondaryColor, 0.8);
+         int secondaryColor = renderContext.secondaryColor;
+         int primaryColor = renderContext.primaryColor;
          double revealProgress = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(ageProgress / 0.04);
          drawGroundEffects(renderContext, groundFunction, effectHeight, ageProgress, shadowColor, secondaryColor, primaryColor);
          if (!(revealProgress < 0.01)) {
@@ -242,19 +242,19 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
             double contextVisibility = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(referencePosition, bodyPosition[0], bodyPosition[1], bodyPosition[2], renderScale);
             drawGroundHalo(renderContext, bodyPosition, bodyScale, groundLevel, ageProgress, shadowColor, primaryColor, contextVisibility);
             drawFlameRing(renderContext, bodyPosition, bodyScale, groundLevel, groundFacingDirection, ageProgress, detailOpacity * contextVisibility, shadowColor, primaryColor);
-            renderContext.b();
+            renderContext.pushTransform();
             double positionX = bodyPosition[0];
             double positionY = bodyPosition[1];
             double verticalOffset = verticalBob;
             double adjustedPositionY = positionY + verticalOffset;
             double positionZ = bodyPosition[2];
-            renderContext.a(positionX, adjustedPositionY, positionZ).b(orientationAngles[0]).c(orientationAngles[1]).d(orientationAngles[2]);
-            double[] renderDirection = renderContext.d();
+            renderContext.translate(positionX, adjustedPositionY, positionZ).rotateY(orientationAngles[0]).rotateX(orientationAngles[1]).rotateZ(orientationAngles[2]);
+            double[] renderDirection = renderContext.getCameraPositionInLocalSpace();
             drawPhoenixBody(renderContext, bodyScale, detailOpacity * contextVisibility, shadowColor, secondaryColor, primaryColor, renderDirection, renderScale);
             drawTailFeathers(renderContext, bodyScale, headProgress, elapsedAge, revealProgress * contextVisibility, wingSpread, shadowColor, secondaryColor, primaryColor, renderDirection, renderScale);
             drawWings(renderContext, 1.0, bodyScale, movementBlend, bodyBob, angularVelocity, elapsedAge, revealProgress * contextVisibility, wingSpread, shadowColor, secondaryColor, primaryColor, renderDirection, renderScale);
             drawWings(renderContext, -1.0, bodyScale, movementBlend, bodyBob, angularVelocity, elapsedAge, revealProgress * contextVisibility, wingSpread, shadowColor, secondaryColor, primaryColor, renderDirection, renderScale);
-            renderContext.c();
+            renderContext.popTransform();
             drawEmbers(renderContext, referencePosition, groundFunction, effectHeight, groundLevel, elapsedAge, ageProgress, shadowColor, primaryColor, renderScale);
          }
       }
@@ -328,7 +328,7 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
             }
 
             for (byte segmentIndex = 0; segmentIndex < segmentCount; segmentIndex += 1) {
-               renderContext.a(
+               renderContext.drawQuad(
                   leftEdgePoints[segmentIndex], rightEdgePoints[segmentIndex], rightEdgePoints[segmentIndex + 1], leftEdgePoints[segmentIndex + 1], segmentColors[segmentIndex], segmentColors[segmentIndex], segmentColors[segmentIndex + 1], segmentColors[segmentIndex + 1]
                );
             }
@@ -503,7 +503,7 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
             }
 
             for (byte segmentIndex = 0; segmentIndex < pointCount - 1; segmentIndex += 1) {
-               renderContext.a(leftEdgePoints[segmentIndex], rightEdgePoints[segmentIndex], rightEdgePoints[segmentIndex + 1], leftEdgePoints[segmentIndex + 1], colors[segmentIndex], colors[segmentIndex], colors[segmentIndex + 1], colors[segmentIndex + 1]);
+               renderContext.drawQuad(leftEdgePoints[segmentIndex], rightEdgePoints[segmentIndex], rightEdgePoints[segmentIndex + 1], leftEdgePoints[segmentIndex + 1], colors[segmentIndex], colors[segmentIndex], colors[segmentIndex + 1], colors[segmentIndex + 1]);
             }
          }
       }
@@ -664,13 +664,13 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
       if (!(opacity < 0.01)) {
          double surfaceY = Math.max(position[1] - 0.3 * effectScale, groundLevel + 0.03 + 0.02);
          double glowRadius = 0.85 * effectScale;
-         renderContext.b();
-         renderContext.a(position[0], 0.0, position[2]);
+         renderContext.pushTransform();
+         renderContext.translate(position[0], 0.0, position[2]);
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler glowColorSampler = (angle, radialProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(startColor, endColor, Math.pow(radialProgress, 0.7)), opacity * Math.pow(1.0 - radialProgress, 1.3)
          );
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, surfaceY, glowRadius, 14, glowColorSampler);
-         renderContext.c();
+         renderContext.popTransform();
       }
    }
 
@@ -702,7 +702,7 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
             int transparentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(outerColor, 0.0);
 
             for (int segmentIndex = 0; segmentIndex < 14; segmentIndex++) {
-               renderContext.a(ringCenter, ringPoints[segmentIndex], ringPoints[segmentIndex + 1], ringColor, transparentColor, transparentColor);
+               renderContext.drawTriangle(ringCenter, ringPoints[segmentIndex], ringPoints[segmentIndex + 1], ringColor, transparentColor, transparentColor);
             }
          }
       }
@@ -759,14 +759,14 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
                double particleWidth = particleBaseSize * (0.6 + 0.8 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(particleSeed + 7)) * (1.0 - 0.5 * particleProgress);
                double particleHeight = particleWidth * 1.7;
                int particleColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(startColor, endColor, particleProgress), particleOpacity);
-               renderContext.a(
+               renderContext.drawQuad(
                   need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleX - particleWidth, particleY, particleZ),
                   need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleX, particleY - particleHeight, particleZ),
                   need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleX + particleWidth, particleY, particleZ),
                   need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleX, particleY + particleHeight, particleZ),
                   particleColor
                );
-               renderContext.a(
+               renderContext.drawQuad(
                   need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleX, particleY, particleZ - particleWidth),
                   need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleX, particleY - particleHeight, particleZ),
                   need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleX, particleY, particleZ + particleWidth),
@@ -814,7 +814,7 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
                double[] sparkVertex3 = offsetVector(need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(sparkX, sparkY, sparkZ), sparkDirection, sparkLength);
                double[] sparkVertex4 = offsetVector(need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(sparkX, sparkY, sparkZ), sparkSide, -sparkWidth);
                int sparkVertexColor = sparkAccentColor;
-               renderContext.a(sparkVertex1, sparkVertex2, sparkVertex3, sparkVertex4, sparkColor, sparkColor, sparkVertexColor, sparkColor);
+               renderContext.drawQuad(sparkVertex1, sparkVertex2, sparkVertex3, sparkVertex4, sparkColor, sparkColor, sparkVertexColor, sparkColor);
             }
          }
       }

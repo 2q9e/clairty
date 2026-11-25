@@ -105,13 +105,13 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
          double spread = this.settings.c();
          KillEffectGroundFunction groundFunction = this.settings.m();
          double timeScale;
-         if (context.a() > 1.0E-6) {
-            timeScale = context.a();
+         if (context.getRenderScale() > 1.0E-6) {
+            timeScale = context.getRenderScale();
          } else {
             timeScale = 1.0;
          }
 
-         double[] surfaceOrigin = context.d();
+         double[] surfaceOrigin = context.getCameraPositionInLocalSpace();
          double scale = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(Math.pow(maximumHeight / 1.8, 0.5), 0.6, 2.2);
          double pulseDuration = Math.min(0.42, 0.45 * effectScale);
          double pulse = a(strikeProgress, pulseDuration);
@@ -122,10 +122,10 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
          int secondarySeedBase = this.settings.l() * 13;
          int segmentSeedOffset = segmentIndex * 1013;
          int seed = secondarySeedBase + segmentSeedOffset + 77;
-         int primaryColor = context.a;
-         int highlightColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(context.a, context.b, 0.55);
-         int secondaryColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(context.b, 0.7);
-         int outerColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(context.b, 0.85);
+         int primaryColor = context.primaryColor;
+         int highlightColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(context.primaryColor, context.secondaryColor, 0.55);
+         int secondaryColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(context.secondaryColor, 0.7);
+         int outerColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(context.secondaryColor, 0.85);
          double configuredStrikeHeight = 13.0 + 4.0 * spread;
          double strikeAngle = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(this.settings.l() * 61 + 1) * (Math.PI * 2);
          double strikeRadius = 1.6 + 1.6 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(this.settings.l() * 61 + 2);
@@ -225,7 +225,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
    private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, KillEffectGroundFunction groundFunction, double scale, double age, double effectProgress) {
       double opacity = 0.38 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(age / 0.06) * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((effectProgress - 0.3) / 0.7));
       if (!(opacity < 0.01)) {
-         int glowColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(context.a, 0.9);
+         int glowColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(context.primaryColor, 0.9);
          double innerRadius = 0.03;
          double outerRadius = 0.75 + 0.5 * scale;
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler colorSampler = (samplePosition, distanceAlongRing) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
@@ -238,8 +238,8 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
    private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double[] opacitySamples, double timeScale, double maximumHeight, double scale, double pulse) {
       double opacity = 0.32 * pulse * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(opacitySamples, 0.0, 0.5 * maximumHeight, 0.0, timeScale);
       if (!(opacity < 0.01)) {
-         int secondaryColor = context.b;
-         int primaryColor = context.a;
+         int secondaryColor = context.secondaryColor;
+         int primaryColor = context.primaryColor;
          double innerRadius = 0.03;
          double height = 1.4 * maximumHeight + 0.5;
          double horizontalRadius = 0.45 * scale;
@@ -257,7 +257,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
       if (!(opacity < 0.01)) {
          double flareHeight = 0.3 + (2.6 * scale - 0.3) * (1.0 - Math.pow(1.0 - normalizedAge, 2.2));
          double flareWidth = 0.09 * scale + 0.05 * (1.0 - normalizedAge);
-         int baseColor = context.a;
+         int baseColor = context.primaryColor;
          double thickness = 0.04;
          double innerRadius = Math.max(0.0, flareHeight - flareWidth);
          double outerRadius = flareHeight + flareWidth * 0.4;
@@ -279,7 +279,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
          * opacity;
       if (!(arcOpacity < 0.01)) {
          double arcExpansion = 1.0 - Math.pow(1.0 - Math.min(1.0, age / 0.1), 2.0);
-         int primaryColor = context.a;
+         int primaryColor = context.primaryColor;
 
          for (int arcIndex = 0; arcIndex < 9; arcIndex++) {
             int arcSeed = this.settings.l() * 29 + arcIndex * 13;
@@ -323,7 +323,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
    private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, KillEffectGroundFunction groundFunction, double scale, double age, int color) {
       if (!(age >= 0.22)) {
          double opacity = 0.85 * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(age / 0.22)) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(age / 0.01);
-         int highlightColor = context.a;
+         int highlightColor = context.primaryColor;
          double radius = 0.9 + 0.6 * scale;
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler colorSampler = (samplePosition, distanceAlongRing) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(color, highlightColor, distanceAlongRing), opacity * Math.pow(1.0 - distanceAlongRing, 1.2)
@@ -363,14 +363,14 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
             if (!(sparkOpacity < 0.04)) {
                double sparkSize = 0.035 * scale * (1.0 - 0.5 * sparkProgress);
                int sparkColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(innerColor, outerColor, sparkProgress), sparkOpacity);
-               context.a(
+               context.drawQuad(
                   need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(sparkX - sparkSize, sparkHeight, sparkZ),
                   need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(sparkX, sparkHeight - sparkSize * 1.6, sparkZ),
                   need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(sparkX + sparkSize, sparkHeight, sparkZ),
                   need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(sparkX, sparkHeight + sparkSize * 1.6, sparkZ),
                   sparkColor
                );
-               context.a(
+               context.drawQuad(
                   need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(sparkX, sparkHeight, sparkZ - sparkSize),
                   need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(sparkX, sparkHeight - sparkSize * 1.6, sparkZ),
                   need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(sparkX, sparkHeight, sparkZ + sparkSize),

@@ -11,179 +11,176 @@ public final class ReindeerAntlersRenderer implements need.clarity.modules.visua
       this(HatRenderSettings.a());
    }
 
-   public ReindeerAntlersRenderer(HatRenderSettings var1) {
-      this.b = var1;
+   public ReindeerAntlersRenderer(HatRenderSettings renderSettings) {
+      this.b = renderSettings;
    }
 
    @Override
-   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext var1) {
-      double var109;
-      if (var1.d) {
-         var109 = var1.c;
+   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
+      double animationTime;
+      if (renderContext.animate) {
+         animationTime = renderContext.animationTime;
       } else {
-         var109 = 0.0;
+         animationTime = 0.0;
       }
 
-      double var22 = var109;
-      int var24 = var1.a;
-      int var25 = var1.b;
-      need.clarity.modules.visual.cosmetics.CosmeticMeshState var44 = new need.clarity.modules.visual.cosmetics.CosmeticMeshState();
-      need.clarity.modules.visual.cosmetics.CosmeticMeshState var26 = var44;
-      var44.a = 1;
-      var44.b = 3;
-      var44.c = 9;
-      var44.d = 4;
-      var44.e = 5;
-      var44.l = 0.32;
-      var44.g = 0.38;
-      var44.h = 0.88;
-      var44.i = 0.7;
-      var44.j = 0.36;
-      var44.k = 0.8;
-      var44.m = 1.7;
-      double[] var131 = new double[3];
-      double var4 = 0.0;
-      var131[0] = var4;
-      double var220 = 0.1;
-      var131[1] = var220;
-      double var222 = 1.0;
-      var131[2] = var222;
-      var44.p = var131;
-      double[] var133 = new double[3];
-      double var224 = 0.0;
-      var133[0] = var224;
-      double var226 = 0.0;
-      var133[1] = var226;
-      double var228 = 1.0;
-      var133[2] = var228;
-      var44.q = var133;
-      double[] var135 = new double[3];
-      double var230 = 0.0;
-      var135[0] = var230;
-      double var232 = 0.35;
-      var135[1] = var232;
-      double var234 = -0.35;
-      var135[2] = var234;
-      var44.r = var135;
-      var44.o = 0.2;
-      var44.f = 3;
-      ArrayList var62 = new ArrayList();
-      ArrayList var27 = var62;
-      var44.t = (var1x, var2) -> var62.add(var1x);
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler3D var28 = (var1x, var2, var4x) -> {
-         double var10000 = (var1x + var4x) / 2.0;
-         int var29x = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(var24, 0.55);
-         int var34x = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(var24, 0.15);
-         double var47 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var10000 * 1.3);
+      int primaryColor = renderContext.primaryColor;
+      int secondaryColor = renderContext.secondaryColor;
+      need.clarity.modules.visual.cosmetics.CosmeticMeshState meshState = new need.clarity.modules.visual.cosmetics.CosmeticMeshState();
+      meshState.a = 1;
+      meshState.b = 3;
+      meshState.c = 9;
+      meshState.d = 4;
+      meshState.e = 5;
+      meshState.l = 0.32;
+      meshState.g = 0.38;
+      meshState.h = 0.88;
+      meshState.i = 0.7;
+      meshState.j = 0.36;
+      meshState.k = 0.8;
+      meshState.m = 1.7;
+      double[] firstDirection = new double[3];
+      double zeroCoordinate = 0.0;
+      firstDirection[0] = zeroCoordinate;
+      double upDirectionY = 0.1;
+      firstDirection[1] = upDirectionY;
+      double upDirectionZ = 1.0;
+      firstDirection[2] = upDirectionZ;
+      meshState.p = firstDirection;
+      double[] secondDirection = new double[3];
+      double zeroDirectionX = 0.0;
+      secondDirection[0] = zeroDirectionX;
+      double zeroDirectionY = 0.0;
+      secondDirection[1] = zeroDirectionY;
+      double forwardDirectionZ = 1.0;
+      secondDirection[2] = forwardDirectionZ;
+      meshState.q = secondDirection;
+      double[] thirdDirection = new double[3];
+      double zeroThirdX = 0.0;
+      thirdDirection[0] = zeroThirdX;
+      double thirdDirectionY = 0.35;
+      thirdDirection[1] = thirdDirectionY;
+      double thirdDirectionZ = -0.35;
+      thirdDirection[2] = thirdDirectionZ;
+      meshState.r = thirdDirection;
+      meshState.o = 0.2;
+      meshState.f = 3;
+      ArrayList generatedAntlerPoints = new ArrayList();
+      meshState.t = (firstCoordinate, secondCoordinate) -> generatedAntlerPoints.add(firstCoordinate);
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler3D bodyColorSampler = (firstCoordinate, secondCoordinate, thirdCoordinate) -> {
+         double averageCoordinate = (firstCoordinate + thirdCoordinate) / 2.0;
+         int baseShadeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(primaryColor, 0.55);
+         int darkShadeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.15);
+         double bandGradient = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(averageCoordinate * 1.3);
          return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(var29x, var34x, var47), 0.86 + 0.14 * Math.cos(var2 * (Math.PI * 2))
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(baseShadeColor, darkShadeColor, bandGradient), 0.86 + 0.14 * Math.cos(secondCoordinate * (Math.PI * 2))
          );
       };
 
-      for (int var29 = 0; var29 < 2; var29++) {
-         boolean var143;
-         if (var29 == 1) {
-            var143 = true;
+      for (int antlerSideIndex = 0; antlerSideIndex < 2; antlerSideIndex++) {
+         boolean rightAntler;
+         if (antlerSideIndex == 1) {
+            rightAntler = true;
          } else {
-            var143 = false;
+            rightAntler = false;
          }
 
-         var1.a(var143);
-         var27.clear();
-         double[] var10002 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.12, -0.02, -0.03);
-         double[] var196 = new double[3];
-         double var292 = 0.4;
-         var196[0] = var292;
-         double var294 = 0.85;
-         var196[1] = var294;
-         double var296 = -0.5;
-         var196[2] = var296;
-         double var238 = 0.62;
-         double var298 = 0.036;
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1, var26, var10002, var196, var238, var298, var28);
-         double[][] var146 = new double[3][];
-         double[] var242 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.115, -0.01, 0.05);
-         var146[0] = var242;
-         double[] var245 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.13, 0.04, 0.16);
-         var146[1] = var245;
-         double[] var248 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.13, 0.1, 0.24);
-         var146[2] = var248;
-         double[][] var30 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(6, var146);
-         double[] var176 = new double[3];
-         double var270 = 0.0;
-         var176[0] = var270;
-         double var272 = 1.0;
-         var176[1] = var272;
-         double var274 = 0.0;
-         var176[2] = var274;
-         DoubleUnaryOperator var200 = var0 -> 0.017 + 0.032 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var0 * 1.5);
-         DoubleUnaryOperator var252 = var0 -> 0.009;
-         need.clarity.modules.visual.cosmetics.CosmeticColorSampler var307 = (var1x, var3) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(
+         renderContext.setMirrorX(rightAntler);
+         generatedAntlerPoints.clear();
+         double[] antlerBase = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.12, -0.02, -0.03);
+         double[] antlerDirection = new double[3];
+         double directionX = 0.4;
+         antlerDirection[0] = directionX;
+         double directionY = 0.85;
+         antlerDirection[1] = directionY;
+         double directionZ = -0.5;
+         antlerDirection[2] = directionZ;
+         double antlerLength = 0.62;
+         double antlerRadius = 0.036;
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, meshState, antlerBase, antlerDirection, antlerLength, antlerRadius, bodyColorSampler);
+         double[][] antlerControlPoints = new double[3][];
+         double[] firstControlPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.115, -0.01, 0.05);
+         antlerControlPoints[0] = firstControlPoint;
+         double[] secondControlPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.13, 0.04, 0.16);
+         antlerControlPoints[1] = secondControlPoint;
+         double[] thirdControlPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.13, 0.1, 0.24);
+         antlerControlPoints[2] = thirdControlPoint;
+         double[][] antlerCurvePoints = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(6, antlerControlPoints);
+         double[] tubeNormal = new double[3];
+         double normalX = 0.0;
+         tubeNormal[0] = normalX;
+         double normalY = 1.0;
+         tubeNormal[1] = normalY;
+         double normalZ = 0.0;
+         tubeNormal[2] = normalZ;
+         DoubleUnaryOperator antlerRadiusFunction = curveProgress -> 0.017 + 0.032 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(curveProgress * 1.5);
+         DoubleUnaryOperator antlerTipRadiusFunction = curveProgress -> 0.009;
+         need.clarity.modules.visual.cosmetics.CosmeticColorSampler antlerColorSampler = (firstCoordinate, colorProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
-               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(var24, 0.45),
-               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(var24, 0.1),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var3 * 1.2)
+               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(primaryColor, 0.45),
+               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.1),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(colorProgress * 1.2)
             ),
-            0.85 + 0.15 * Math.cos(var1x * (Math.PI * 2))
+            0.85 + 0.15 * Math.cos(firstCoordinate * (Math.PI * 2))
          );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1, var30, var176, var200, var252, 6, var307);
-         double[] var31 = var30[6];
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, antlerCurvePoints, tubeNormal, antlerRadiusFunction, antlerTipRadiusFunction, 6, antlerColorSampler);
+         double[] antlerTip = antlerCurvePoints[6];
 
-         for (int var32 = -1; var32 <= 1; var32++) {
-            double[] var342 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var31, 0.0, var32 * 0.032, -0.01);
-            double var167 = 0.006 * var32;
-            double var214 = 0.04;
-            double var290;
-            if (var32 == 0) {
-               var290 = 0.016;
+         for (int branchSide = -1; branchSide <= 1; branchSide++) {
+            double[] branchBase = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(antlerTip, 0.0, branchSide * 0.032, -0.01);
+            double branchVerticalOffset = 0.006 * branchSide;
+            double baseBranchLength = 0.04;
+            double centerBranchExtension;
+            if (branchSide == 0) {
+               centerBranchExtension = 0.016;
             } else {
-               var290 = 0.0;
+               centerBranchExtension = 0.0;
             }
 
-            double var216 = var214 + var290;
-            double var287 = 0.052;
-            double[] var343 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var342, var167, var216, var287);
-            need.clarity.modules.visual.cosmetics.CosmeticColorSampler var324 = (var1x, var3) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
-               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(var24, 0.45), need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(var24, 0.35), var3
+            double branchLength = baseBranchLength + centerBranchExtension;
+            double branchRadius = 0.052;
+            double[] branchTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(branchBase, branchVerticalOffset, branchLength, branchRadius);
+            need.clarity.modules.visual.cosmetics.CosmeticColorSampler branchColorSampler = (firstCoordinate, colorProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
+               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(primaryColor, 0.45), need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.35), colorProgress
             );
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1, var342, var343, 0.011, 4, var324);
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, branchBase, branchTip, 0.011, 4, branchColorSampler);
          }
 
-         for (byte var341 = 0; var341 < var27.size(); var341 += 1) {
-            double[] var33 = (double[])var27.get(var341);
-            double var89;
-            if (var1.d) {
-               var89 = 0.5 + 0.5 * Math.sin(var22 * 3.0 + var341 * 1.7 + var29 * 0.9);
+         for (byte antlerPointIndex = 0; antlerPointIndex < generatedAntlerPoints.size(); antlerPointIndex += 1) {
+            double[] antlerPoint = (double[])generatedAntlerPoints.get(antlerPointIndex);
+            double antlerPulse;
+            if (renderContext.animate) {
+               antlerPulse = 0.5 + 0.5 * Math.sin(animationTime * 3.0 + antlerPointIndex * 1.7 + antlerSideIndex * 0.9);
             } else {
-               var89 = 1.0;
+               antlerPulse = 1.0;
             }
 
-            double var34 = var89;
-            int var108;
-            if (var341 % 2 == 0) {
-               var108 = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(var25, 0.25);
+            double pulseIntensity = antlerPulse;
+            int pointColor;
+            if (antlerPointIndex % 2 == 0) {
+               pointColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(secondaryColor, 0.25);
             } else {
-               double var161 = 0.2;
-               var108 = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(-7512, var161);
+               double alternatePointOpacity = 0.2;
+               pointColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(-7512, alternatePointOpacity);
             }
 
-            double var10001 = 0.02 * (0.85 + 0.3 * var34);
-            double var159 = var33[0];
-            double var204 = var33[1];
-            double var280 = var33[2];
-            double var325 = var10001;
-            need.clarity.modules.visual.cosmetics.CosmeticColorSampler var339 = (var3, var5) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(var108, 0.35 * var34), 0.65 + 0.35 * var34
+            double pointRadius = 0.02 * (0.85 + 0.3 * pulseIntensity);
+            double pointX = antlerPoint[0];
+            double pointY = antlerPoint[1];
+            double pointZ = antlerPoint[2];
+            double pointTubeRadius = pointRadius;
+            need.clarity.modules.visual.cosmetics.CosmeticColorSampler pointColorSampler = (colorProgress, radialProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
+               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(pointColor, 0.35 * pulseIntensity), 0.65 + 0.35 * pulseIntensity
             );
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1, var159, var204, var280, var325, 5, 3, var339);
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, pointX, pointY, pointZ, pointTubeRadius, 5, 3, pointColorSampler);
          }
 
-         need.clarity.modules.visual.cosmetics.CosmeticColorSampler var340 = (var1x, var3) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(var24, 0.45), 0.8 + 0.3 * var3
+         need.clarity.modules.visual.cosmetics.CosmeticColorSampler earColorSampler = (firstCoordinate, colorProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(primaryColor, 0.45), 0.8 + 0.3 * colorProgress
          );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1, 0.12, -0.005, -0.03, 0.05, 0.034, 0.05, 6, 3, var340);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.12, -0.005, -0.03, 0.05, 0.034, 0.05, 6, 3, earColorSampler);
       }
 
-      var1.a(false);
+      renderContext.setMirrorX(false);
    }
 }

@@ -14,256 +14,256 @@ public final class TiaraRenderer implements need.clarity.modules.visual.cosmetic
       this(HatRenderSettings.a());
    }
 
-   public TiaraRenderer(HatRenderSettings var1) {
-      this.f = var1;
+   public TiaraRenderer(HatRenderSettings renderSettings) {
+      this.f = renderSettings;
    }
 
-   private static double a(double var0) {
-      return 0.03 + 0.056 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(1.0 - Math.abs(var0) / 1.5);
+   private static double a(double arcProgress) {
+      return 0.03 + 0.056 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(1.0 - Math.abs(arcProgress) / 1.5);
    }
 
-   private static double[] a(double var0, double var2, double var4) {
-      double var14 = 0.262 + var4;
-      return need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var14 * Math.sin(var0), var2, var14 * Math.cos(var0));
+   private static double[] a(double angleRadians, double verticalPosition, double radialOffset) {
+      double radius = 0.262 + radialOffset;
+      return need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(radius * Math.sin(angleRadians), verticalPosition, radius * Math.cos(angleRadians));
    }
 
    @Override
-   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext var1) {
-      double var192;
-      if (var1.d) {
-         var192 = var1.c;
+   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
+      double animationTimeValue;
+      if (context.animate) {
+         animationTimeValue = context.animationTime;
       } else {
-         var192 = 0.0;
+         animationTimeValue = 0.0;
       }
 
-      double var31 = var192;
-      int var33 = var1.a;
-      int var34 = var1.b;
-      int var35 = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(var33, 0.55);
-      var1.b();
-      double var194 = 0.0;
-      double var344;
+      double animationTime = animationTimeValue;
+      int primaryColor = context.primaryColor;
+      int secondaryColor = context.secondaryColor;
+      int accentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.55);
+      context.pushTransform();
+      double translateX = 0.0;
+      double translateY;
       if (this.f.i()) {
-         var344 = 0.05;
+         translateY = 0.05;
       } else {
-         var344 = 0.0;
+         translateY = 0.0;
       }
 
-      double var7 = 0.0;
-      var1.a(var194, var344, var7);
+      double translateZ = 0.0;
+      context.translate(translateX, translateY, translateZ);
 
-      for (int var36 = 0; var36 < 34; var36++) {
-         double var37 = var36 / 34.0;
-         double var781 = (var36 + 1) / 34.0;
-         double var786 = -b + 2.0 * b * var37;
-         double var793 = -b + 2.0 * b * var781;
-         double var798 = a(var786);
-         double var803 = a(var793);
-         var1.a(
-            a(var786, 0.0, 0.0),
-            a(var793, 0.0, 0.0),
-            a(var793, var803, 0.0),
-            a(var786, var798, 0.0),
-            HatMeshPrimitives.a(var33, var37, 0.25, var31, 0.1),
-            HatMeshPrimitives.a(var33, var781, 0.25, var31, 0.1),
-            HatMeshPrimitives.a(var33, var781, 0.85, var31, 0.1),
-            HatMeshPrimitives.a(var33, var37, 0.85, var31, 0.1)
+      for (int bandSegmentIndex = 0; bandSegmentIndex < 34; bandSegmentIndex++) {
+         double segmentStart = bandSegmentIndex / 34.0;
+         double segmentEnd = (bandSegmentIndex + 1) / 34.0;
+         double segmentStartAngle = -b + 2.0 * b * segmentStart;
+         double segmentEndAngle = -b + 2.0 * b * segmentEnd;
+         double segmentStartHeight = a(segmentStartAngle);
+         double segmentEndHeight = a(segmentEndAngle);
+         context.drawQuad(
+            a(segmentStartAngle, 0.0, 0.0),
+            a(segmentEndAngle, 0.0, 0.0),
+            a(segmentEndAngle, segmentEndHeight, 0.0),
+            a(segmentStartAngle, segmentStartHeight, 0.0),
+            HatMeshPrimitives.a(primaryColor, segmentStart, 0.25, animationTime, 0.1),
+            HatMeshPrimitives.a(primaryColor, segmentEnd, 0.25, animationTime, 0.1),
+            HatMeshPrimitives.a(primaryColor, segmentEnd, 0.85, animationTime, 0.1),
+            HatMeshPrimitives.a(primaryColor, segmentStart, 0.85, animationTime, 0.1)
          );
-         var1.a(
-            a(var786, 0.0, 0.003),
-            a(var793, 0.0, 0.003),
-            a(var793, 0.013, 0.003),
-            a(var786, 0.013, 0.003),
-            HatMeshPrimitives.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(var33, 0.2), var37, 0.8, var31, 0.1),
-            HatMeshPrimitives.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(var33, 0.2), var781, 0.8, var31, 0.1),
-            HatMeshPrimitives.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(var33, 0.2), var781, 1.0, var31, 0.1),
-            HatMeshPrimitives.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(var33, 0.2), var37, 1.0, var31, 0.1)
+         context.drawQuad(
+            a(segmentStartAngle, 0.0, 0.003),
+            a(segmentEndAngle, 0.0, 0.003),
+            a(segmentEndAngle, 0.013, 0.003),
+            a(segmentStartAngle, 0.013, 0.003),
+            HatMeshPrimitives.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.2), segmentStart, 0.8, animationTime, 0.1),
+            HatMeshPrimitives.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.2), segmentEnd, 0.8, animationTime, 0.1),
+            HatMeshPrimitives.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.2), segmentEnd, 1.0, animationTime, 0.1),
+            HatMeshPrimitives.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.2), segmentStart, 1.0, animationTime, 0.1)
          );
       }
 
-      double var779 = a(0.0);
-      double[][] var74 = new double[9][];
-      double[] var347 = new double[2];
-      double var9 = -0.068;
-      var347[0] = var9;
-      double var537 = 0.0;
-      var347[1] = var537;
-      var74[0] = var347;
-      double[] var349 = new double[2];
-      double var539 = -0.06;
-      var349[0] = var539;
-      double var541 = 0.05;
-      var349[1] = var541;
-      var74[1] = var349;
-      double[] var351 = new double[2];
-      double var543 = -0.04;
-      var351[0] = var543;
-      double var545 = 0.102;
-      var351[1] = var545;
-      var74[2] = var351;
-      double[] var353 = new double[2];
-      double var547 = -0.016;
-      var353[0] = var547;
-      double var549 = 0.152;
-      var353[1] = var549;
-      var74[3] = var353;
-      double[] var355 = new double[2];
-      double var551 = 0.0;
-      var355[0] = var551;
-      double var553 = 0.186;
-      var355[1] = var553;
-      var74[4] = var355;
-      double[] var357 = new double[2];
-      double var555 = 0.016;
-      var357[0] = var555;
-      double var557 = 0.152;
-      var357[1] = var557;
-      var74[5] = var357;
-      double[] var359 = new double[2];
-      double var559 = 0.04;
-      var359[0] = var559;
-      double var561 = 0.102;
-      var359[1] = var561;
-      var74[6] = var359;
-      double[] var361 = new double[2];
-      double var563 = 0.06;
-      var361[0] = var563;
-      double var565 = 0.05;
-      var361[1] = var565;
-      var74[7] = var361;
-      double[] var363 = new double[2];
-      double var567 = 0.068;
-      var363[0] = var567;
-      double var569 = 0.0;
-      var363[1] = var569;
-      var74[8] = var363;
-      double[][] var39 = var74;
-      double[] var40 = a(0.0, var779 - 0.012, 0.004);
+      double centerlineHeight = a(0.0);
+      double[][] crownProfilePoints = new double[9][];
+      double[] profilePoint0 = new double[2];
+      double profilePoint0X = -0.068;
+      profilePoint0[0] = profilePoint0X;
+      double profilePoint0Y = 0.0;
+      profilePoint0[1] = profilePoint0Y;
+      crownProfilePoints[0] = profilePoint0;
+      double[] profilePoint1 = new double[2];
+      double profilePoint1X = -0.06;
+      profilePoint1[0] = profilePoint1X;
+      double profilePoint1Y = 0.05;
+      profilePoint1[1] = profilePoint1Y;
+      crownProfilePoints[1] = profilePoint1;
+      double[] profilePoint2 = new double[2];
+      double profilePoint2X = -0.04;
+      profilePoint2[0] = profilePoint2X;
+      double profilePoint2Y = 0.102;
+      profilePoint2[1] = profilePoint2Y;
+      crownProfilePoints[2] = profilePoint2;
+      double[] profilePoint3 = new double[2];
+      double profilePoint3X = -0.016;
+      profilePoint3[0] = profilePoint3X;
+      double profilePoint3Y = 0.152;
+      profilePoint3[1] = profilePoint3Y;
+      crownProfilePoints[3] = profilePoint3;
+      double[] profilePoint4 = new double[2];
+      double profilePoint4X = 0.0;
+      profilePoint4[0] = profilePoint4X;
+      double profilePoint4Y = 0.186;
+      profilePoint4[1] = profilePoint4Y;
+      crownProfilePoints[4] = profilePoint4;
+      double[] profilePoint5 = new double[2];
+      double profilePoint5X = 0.016;
+      profilePoint5[0] = profilePoint5X;
+      double profilePoint5Y = 0.152;
+      profilePoint5[1] = profilePoint5Y;
+      crownProfilePoints[5] = profilePoint5;
+      double[] profilePoint6 = new double[2];
+      double profilePoint6X = 0.04;
+      profilePoint6[0] = profilePoint6X;
+      double profilePoint6Y = 0.102;
+      profilePoint6[1] = profilePoint6Y;
+      crownProfilePoints[6] = profilePoint6;
+      double[] profilePoint7 = new double[2];
+      double profilePoint7X = 0.06;
+      profilePoint7[0] = profilePoint7X;
+      double profilePoint7Y = 0.05;
+      profilePoint7[1] = profilePoint7Y;
+      crownProfilePoints[7] = profilePoint7;
+      double[] profilePoint8 = new double[2];
+      double profilePoint8X = 0.068;
+      profilePoint8[0] = profilePoint8X;
+      double profilePoint8Y = 0.0;
+      profilePoint8[1] = profilePoint8Y;
+      crownProfilePoints[8] = profilePoint8;
+      double[][] profilePoints = crownProfilePoints;
+      double[] rimPoint = a(0.0, centerlineHeight - 0.012, 0.004);
 
-      for (int var41 = 0; var41 < var39.length - 1; var41++) {
-         double[] var785 = a(var39[var41][0] / 0.262, var779 + var39[var41][1], 0.004);
-         double[] var10000 = a(var39[var41 + 1][0] / 0.262, var779 + var39[var41 + 1][1], 0.004);
-         double var791 = (double)var41 / (var39.length - 1);
-         double var796 = (double)(var41 + 1) / (var39.length - 1);
-         double[] var402 = var10000;
-         int var460 = HatMeshPrimitives.a(var33, 0.5, 0.35, var31, 0.1);
-         int var523 = HatMeshPrimitives.a(var33, var791, 0.4 + 0.5 * var39[var41][1] / 0.186, var31, 0.1);
-         int var593 = HatMeshPrimitives.a(var33, var796, 0.4 + 0.5 * var39[var41 + 1][1] / 0.186, var31, 0.1);
-         var1.a(var40, var785, var402, var460, var523, var593);
+      for (int profileSegmentIndex = 0; profileSegmentIndex < profilePoints.length - 1; profileSegmentIndex++) {
+         double[] firstProfileVertex = a(profilePoints[profileSegmentIndex][0] / 0.262, centerlineHeight + profilePoints[profileSegmentIndex][1], 0.004);
+         double[] secondProfileVertex = a(profilePoints[profileSegmentIndex + 1][0] / 0.262, centerlineHeight + profilePoints[profileSegmentIndex + 1][1], 0.004);
+         double segmentStartProgress = (double)profileSegmentIndex / (profilePoints.length - 1);
+         double segmentEndProgress = (double)(profileSegmentIndex + 1) / (profilePoints.length - 1);
+         double[] nextProfileVertex = secondProfileVertex;
+         int centerRimColor = HatMeshPrimitives.a(primaryColor, 0.5, 0.35, animationTime, 0.1);
+         int firstProfileColor = HatMeshPrimitives.a(primaryColor, segmentStartProgress, 0.4 + 0.5 * profilePoints[profileSegmentIndex][1] / 0.186, animationTime, 0.1);
+         int secondProfileColor = HatMeshPrimitives.a(primaryColor, segmentEndProgress, 0.4 + 0.5 * profilePoints[profileSegmentIndex + 1][1] / 0.186, animationTime, 0.1);
+         context.drawTriangle(rimPoint, firstProfileVertex, nextProfileVertex, centerRimColor, firstProfileColor, secondProfileColor);
       }
 
-      a(var1, 0.0, var779 + 0.066, 0.026, 0.05, 0.028, 0.01, 0.0, var34, var35, var33, var31, true);
+      a(context, 0.0, centerlineHeight + 0.066, 0.026, 0.05, 0.028, 0.01, 0.0, secondaryColor, accentColor, primaryColor, animationTime, true);
 
-      for (byte var783 = -1; var783 <= 1; var783 += 2) {
-         double var222 = 0.55 * var783;
-         double var398 = 0.038;
-         double var513 = 0.019;
-         double var621 = 0.019;
-         double var674 = 0.013;
-         double var706 = 0.006;
-         double var742;
-         if (var783 > 0) {
-            var742 = 1.4;
+      for (byte sideSign = -1; sideSign <= 1; sideSign += 2) {
+         double sideAngle = 0.55 * sideSign;
+         double sideBandWidth = 0.038;
+         double sideBandHeight = 0.019;
+         double sideBandDepth = 0.019;
+         double sideJewelRadius = 0.013;
+         double sideJewelHeight = 0.006;
+         double sideDecorationScale;
+         if (sideSign > 0) {
+            sideDecorationScale = 1.4;
          } else {
-            var742 = 0.6;
+            sideDecorationScale = 0.6;
          }
 
-         a(var1, var222, var398, var513, var621, var674, var706, var742, var34, var35, var33, var31, false);
+         a(context, sideAngle, sideBandWidth, sideBandHeight, sideBandDepth, sideJewelRadius, sideJewelHeight, sideDecorationScale, secondaryColor, accentColor, primaryColor, animationTime, false);
       }
 
-      double[] var84 = new double[3];
-      double var368 = 0.62;
-      var84[0] = var368;
-      double var370 = 1.0;
-      var84[1] = var370;
-      double var372 = 1.38;
-      var84[2] = var372;
-      double[] var784 = var84;
-      double[] var86 = new double[3];
-      double var374 = 0.052;
-      var86[0] = var374;
-      double var376 = 0.042;
-      var86[1] = var376;
-      double var378 = 0.032;
-      var86[2] = var378;
-      double[] var42 = var86;
+      double[] gemArcPositions = new double[3];
+      double gemPosition0 = 0.62;
+      gemArcPositions[0] = gemPosition0;
+      double gemPosition1 = 1.0;
+      gemArcPositions[1] = gemPosition1;
+      double gemPosition2 = 1.38;
+      gemArcPositions[2] = gemPosition2;
+      double[] gemPositions = gemArcPositions;
+      double[] gemSizes = new double[3];
+      double gemSize0 = 0.052;
+      gemSizes[0] = gemSize0;
+      double gemSize1 = 0.042;
+      gemSizes[1] = gemSize1;
+      double gemSize2 = 0.032;
+      gemSizes[2] = gemSize2;
+      double[] gemSizeValues = gemSizes;
 
-      for (int var43 = 0; var43 < var784.length; var43++) {
-         for (byte var44 = -1; var44 <= 1; var44 += 2) {
-            double var45 = var784[var43] * var44;
-            double[] var48 = a(var45, a(var45) - 0.004, 0.0);
-            double[] var49 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var48, 0.006 * Math.sin(var45), var42[var43], 0.006 * Math.cos(var45));
-            double var805 = 0.5 + 0.5 * var45 / b;
-            double var387 = 0.0135;
-            double var617 = var805;
-            need.clarity.modules.visual.cosmetics.CosmeticColorSampler var572 = (var5, var7x) -> HatMeshPrimitives.a(var33, var617, 0.4 + 0.5 * var7x, var31, 0.1);
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1, var48, var49, var387, 4, var572);
-            HatMeshPrimitives.a(var1, var49[0], var49[1] + 0.007, var49[2], 0.0125, var34);
+      for (int gemIndex = 0; gemIndex < gemPositions.length; gemIndex++) {
+         for (byte gemSideSign = -1; gemSideSign <= 1; gemSideSign += 2) {
+            double gemArcPosition = gemPositions[gemIndex] * gemSideSign;
+            double[] gemBasePosition = a(gemArcPosition, a(gemArcPosition) - 0.004, 0.0);
+            double[] gemOffsetPosition = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(gemBasePosition, 0.006 * Math.sin(gemArcPosition), gemSizeValues[gemIndex], 0.006 * Math.cos(gemArcPosition));
+            double gemGradientPosition = 0.5 + 0.5 * gemArcPosition / b;
+            double gemRadius = 0.0135;
+            double gemColorPosition = gemGradientPosition;
+            need.clarity.modules.visual.cosmetics.CosmeticColorSampler gemColorSampler = (unusedPosition, shade) -> HatMeshPrimitives.a(primaryColor, gemColorPosition, 0.4 + 0.5 * shade, animationTime, 0.1);
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, gemBasePosition, gemOffsetPosition, gemRadius, 4, gemColorSampler);
+            HatMeshPrimitives.a(context, gemOffsetPosition[0], gemOffsetPosition[1] + 0.007, gemOffsetPosition[2], 0.0125, secondaryColor);
          }
       }
 
-      for (byte var788 = -1; var788 <= 1; var788 += 2) {
-         byte var790 = var788;
-         double[][] var47 = new double[15][];
+      for (byte curlSideSign = -1; curlSideSign <= 1; curlSideSign += 2) {
+         byte curlColorSide = curlSideSign;
+         double[][] curlPoints = new double[15][];
 
-         for (byte var800 = 0; var800 <= 14; var800 += 1) {
-            double var801 = (double)var800 / 14;
-            double var52 = 0.026 * (1.0 - 0.8 * var801);
-            double var54 = Math.PI - var801 * (Math.PI * 2) * 1.9;
-            var47[var800] = a(var788 * (0.088 + var52 * Math.cos(var54)) / 0.262, 0.046 + var52 * Math.sin(var54), 0.005);
+         for (byte curlPointIndex = 0; curlPointIndex <= 14; curlPointIndex += 1) {
+            double curlProgress = (double)curlPointIndex / 14;
+            double curlRadius = 0.026 * (1.0 - 0.8 * curlProgress);
+            double curlAngle = Math.PI - curlProgress * (Math.PI * 2) * 1.9;
+            curlPoints[curlPointIndex] = a(curlSideSign * (0.088 + curlRadius * Math.cos(curlAngle)) / 0.262, 0.046 + curlRadius * Math.sin(curlAngle), 0.005);
          }
 
-         DoubleUnaryOperator var10002 = var0 -> 0.0048;
-         need.clarity.modules.visual.cosmetics.CosmeticColorSampler var446 = (var4, var6) -> HatMeshPrimitives.a(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(var33, 0.1), 0.5 + 0.1 * var790, 0.6 + 0.3 * Math.cos(var4 * (Math.PI * 2)), var31, 0.1
+         DoubleUnaryOperator curlRadiusFunction = ignoredProgress -> 0.0048;
+         need.clarity.modules.visual.cosmetics.CosmeticColorSampler curlColorSampler = (pointAlongCurl, unusedColorArgument) -> HatMeshPrimitives.a(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.1), 0.5 + 0.1 * curlColorSide, 0.6 + 0.3 * Math.cos(pointAlongCurl * (Math.PI * 2)), animationTime, 0.1
          );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1, var47, var10002, 3, var446, false, false);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, curlPoints, curlRadiusFunction, 3, curlColorSampler, false, false);
       }
    }
 
    private static void a(
-      need.clarity.modules.visual.cosmetics.CosmeticRenderContext var0,
-      double var1,
-      double var3,
-      double var5,
-      double var7,
-      double var9,
-      double var11,
-      double var13,
-      int var15,
-      int var16,
-      int var17,
-      double var18,
-      boolean var20
+      need.clarity.modules.visual.cosmetics.CosmeticRenderContext context,
+      double rotationAngle,
+      double verticalOffset,
+      double ornamentRadius,
+      double ornamentWidth,
+      double ornamentCenterY,
+      double ornamentHeight,
+      double decorationPhase,
+      int shadowColor,
+      int highlightColor,
+      int primaryColor,
+      double animationTime,
+      boolean centerOrnament
    ) {
-      HatMeshPrimitives.a(var0, 0.267, (Math.PI / 2) - var1, var3);
-      if (!var20) {
-         double var10002 = var5 * 0.98;
-         double var10003 = var5 * 1.36;
-         need.clarity.modules.visual.cosmetics.CosmeticColorSampler var88 = (var3x, var5x) -> HatMeshPrimitives.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(var17, 0.25), var3x, 0.9, var18, 0.1);
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var0, 0.004, var10002, var10003, 8, var88);
+      HatMeshPrimitives.a(context, 0.267, (Math.PI / 2) - rotationAngle, verticalOffset);
+      if (!centerOrnament) {
+         double outerRadius = ornamentRadius * 0.98;
+         double outerHeight = ornamentRadius * 1.36;
+         need.clarity.modules.visual.cosmetics.CosmeticColorSampler decorationColorSampler = (positionAlongDecoration, unusedColorArgument) -> HatMeshPrimitives.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.25), positionAlongDecoration, 0.9, animationTime, 0.1);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.004, outerRadius, outerHeight, 8, decorationColorSampler);
       }
 
-      HatMeshPrimitives.a(var0, var5, var7, var9, var11, 6, var15, var16, var13);
-      double[] var52 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, var9, 0.0);
-      double var53;
-      if (var20) {
-         var53 = 0.1;
+      HatMeshPrimitives.a(context, ornamentRadius, ornamentWidth, ornamentCenterY, ornamentHeight, 6, shadowColor, highlightColor, decorationPhase);
+      double[] ornamentPosition = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, ornamentCenterY, 0.0);
+      double ornamentScale;
+      if (centerOrnament) {
+         ornamentScale = 0.1;
       } else {
-         var53 = 0.055;
+         ornamentScale = 0.055;
       }
 
-      int var65 = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(var15, 0.6);
-      double var83;
-      if (var20) {
-         var83 = 2.6;
+      int ornamentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(shadowColor, 0.6);
+      double geometryScale;
+      if (centerOrnament) {
+         geometryScale = 2.6;
       } else {
-         var83 = 3.4;
+         geometryScale = 3.4;
       }
 
-      double var91 = var13 * 0.3;
-      double var81 = HatMeshPrimitives.a(var0, var83, var91);
-      HatMeshPrimitives.a(var0, var52, var53, var65, var81);
-      var0.c();
+      double ornamentAnimationPhase = decorationPhase * 0.3;
+      double derivedScale = HatMeshPrimitives.a(context, geometryScale, ornamentAnimationPhase);
+      HatMeshPrimitives.a(context, ornamentPosition, ornamentScale, ornamentColor, derivedScale);
+      context.popTransform();
    }
 }

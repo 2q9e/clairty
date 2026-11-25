@@ -19,8 +19,8 @@ public final class DemonHornsRenderer implements need.clarity.modules.visual.cos
    @Override
    public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
       double animationTime;
-      if (renderContext.d) {
-         animationTime = renderContext.c;
+      if (renderContext.animate) {
+         animationTime = renderContext.animationTime;
       } else {
          animationTime = 0.0;
       }
@@ -36,16 +36,16 @@ public final class DemonHornsRenderer implements need.clarity.modules.visual.cos
             mirrorSide = false;
          }
 
-         renderContext.a(mirrorSide);
+         renderContext.setMirrorX(mirrorSide);
          this.a(renderContext, elapsedAnimationTime, pulseStrength, hornSideIndex);
       }
 
-      renderContext.a(false);
+      renderContext.setMirrorX(false);
    }
 
    private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double animationTime, double pulseStrength, int hornSideIndex) {
-      int primaryColor = renderContext.a;
-      int secondaryColor = renderContext.b;
+      int primaryColor = renderContext.primaryColor;
+      int secondaryColor = renderContext.secondaryColor;
       double[][] hornPathPoints = new double[4][];
       double[] lowerHornPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.13, -0.03, 0.03);
       hornPathPoints[0] = lowerHornPoint;

@@ -13,170 +13,170 @@ public final class HexShieldRenderer implements need.clarity.modules.visual.cosm
       this(TargetEffectSettings.a());
    }
 
-   public HexShieldRenderer(TargetEffectSettings var1) {
-      this.g = var1;
+   public HexShieldRenderer(TargetEffectSettings effectSettings) {
+      this.g = effectSettings;
    }
 
-   static TargetEffectGrid a(double var0, double var2) {
-      double var16 = (Math.PI * 2) * var0;
-      double var18 = Math.max(0.26, Math.sqrt(var16 * var2 / 79.672));
+   static TargetEffectGrid a(double outerRadius, double shieldHeight) {
+      double circumference = (Math.PI * 2) * outerRadius;
+      double candidateArcLength = Math.max(0.26, Math.sqrt(circumference * shieldHeight / 79.672));
 
-      for (int var20 = 0; var20 < 60; var20++) {
-         int var83 = (int)Math.round(var16 / var18 / 2.0);
-         int var56 = 2 * var83;
-         int var21 = Math.max(8, var56);
-         double var22 = var16 / var21;
-         double var10000 = var22 / b;
-         double var92 = 1.5;
-         double var12 = var10000;
-         double var94 = var92 * var12;
-         int var63 = (int)Math.ceil(var2 / var94);
-         int var26 = Math.max(3, var63);
-         if (var21 * var26 <= 96) {
-            return new TargetEffectGrid(var21, var26, var22);
+      for (int iteration = 0; iteration < 60; iteration++) {
+         int halfSegmentCount = (int)Math.round(circumference / candidateArcLength / 2.0);
+         int segmentCount = 2 * halfSegmentCount;
+         int columnCount = Math.max(8, segmentCount);
+         double angularStep = circumference / columnCount;
+         double hexRadius = angularStep / b;
+         double rowSpacingMultiplier = 1.5;
+         double hexRadiusForRows = hexRadius;
+         double rowStep = rowSpacingMultiplier * hexRadiusForRows;
+         int calculatedRowCount = (int)Math.ceil(shieldHeight / rowStep);
+         int rowCount = Math.max(3, calculatedRowCount);
+         if (columnCount * rowCount <= 96) {
+            return new TargetEffectGrid(columnCount, rowCount, angularStep);
          }
 
-         var18 *= 1.06;
+         candidateArcLength *= 1.06;
       }
 
-      double var101 = var16 / 8.0;
-      return new TargetEffectGrid(8, 3, var101);
+      double fallbackAngularStep = circumference / 8.0;
+      return new TargetEffectGrid(8, 3, fallbackAngularStep);
    }
 
-   private static double a(double var0) {
-      double var8 = Math.min(1.0, Math.abs(var0));
-      return 1.0 - 0.3 * var8 * var8 * var8;
+   private static double a(double value) {
+      double absoluteValue = Math.min(1.0, Math.abs(value));
+      return 1.0 - 0.3 * absoluteValue * absoluteValue * absoluteValue;
    }
 
    @Override
-   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext var1) {
-      if (!var1.d) {
-         double var10000 = 0.0;
+   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
+      if (!context.animate) {
+         double unusedAnimationValue = 0.0;
       }
 
-      double var21 = this.g.e();
-      double var23 = this.g.b() + 0.3;
-      double var25 = this.g.c() + 0.15;
-      TargetEffectGrid var27 = a(var23, var25 * 2.0);
-      int var28 = var27.d();
-      int var29 = var27.e();
-      double var30 = var27.f();
-      double var32 = var30 / b;
-      double var34 = 2.0 * var25 / var29;
-      double var36 = var34 / (1.5 * var32);
-      TargetEffectContext var96 = new TargetEffectContext(var1, var23, var25, var21);
-      TargetEffectContext var38 = var96;
-      var1.b();
-      var1.a(0.78 + 0.22 * var21);
-      var1.b((Math.PI * 2) * this.g.k() * 0.35);
-      double[] var39 = new double[6];
-      double[] var40 = new double[6];
+      double ageProgress = this.g.e();
+      double outerRadius = this.g.b() + 0.3;
+      double shieldHalfHeight = this.g.c() + 0.15;
+      TargetEffectGrid grid = a(outerRadius, shieldHalfHeight * 2.0);
+      int columnCount = grid.d();
+      int rowCount = grid.e();
+      double angularStep = grid.f();
+      double hexRadius = angularStep / b;
+      double rowStep = 2.0 * shieldHalfHeight / rowCount;
+      double rowStaggerScale = rowStep / (1.5 * hexRadius);
+      TargetEffectContext effectContext = new TargetEffectContext(context, outerRadius, shieldHalfHeight, ageProgress);
+      TargetEffectContext gridContext = effectContext;
+      context.pushTransform();
+      context.scaleTransform(0.78 + 0.22 * ageProgress);
+      context.rotateY((Math.PI * 2) * this.g.k() * 0.35);
+      double[] hexVertexOffsetX = new double[6];
+      double[] hexVertexOffsetZ = new double[6];
 
-      for (int var41 = 0; var41 < 6; var41++) {
-         double var447 = (Math.PI / 2) + var41 * Math.PI / 3.0;
-         var39[var41] = var32 * Math.cos(var447);
-         var40[var41] = var32 * Math.sin(var447) * var36;
+      for (int vertexIndex = 0; vertexIndex < 6; vertexIndex++) {
+         double vertexAngle = (Math.PI / 2) + vertexIndex * Math.PI / 3.0;
+         hexVertexOffsetX[vertexIndex] = hexRadius * Math.cos(vertexAngle);
+         hexVertexOffsetZ[vertexIndex] = hexRadius * Math.sin(vertexAngle) * rowStaggerScale;
       }
 
-      for (byte var446 = 0; var446 < var29; var446 += 1) {
-         double var42 = -var25 + (var446 + 0.5) * var34;
+      for (byte rowIndex = 0; rowIndex < rowCount; rowIndex += 1) {
+         double rowCenterY = -shieldHalfHeight + (rowIndex + 0.5) * rowStep;
 
-         for (int var44 = 0; var44 < var28; var44++) {
-            double var45 = (var44 + 0.5 * (var446 & 1)) * var30;
-            int var47 = var446 * var28 + var44;
-            double[][] var48 = new double[6][];
-            double[][] var49 = new double[6][];
+         for (int columnIndex = 0; columnIndex < columnCount; columnIndex++) {
+            double columnCenterX = (columnIndex + 0.5 * (rowIndex & 1)) * angularStep;
+            int tileIndex = rowIndex * columnCount + columnIndex;
+            double[][] outerHexVertices = new double[6][];
+            double[][] innerHexVertices = new double[6][];
 
-            for (int var50 = 0; var50 < 6; var50++) {
-               var48[var50] = a(var38, var45 + var39[var50], var42 + var40[var50], var23, var25, 1.004);
-               var49[var50] = a(var38, var45 + var39[var50] * 0.88, var42 + var40[var50] * 0.88, var23, var25, 1.0);
+            for (int vertexIndex = 0; vertexIndex < 6; vertexIndex++) {
+               outerHexVertices[vertexIndex] = a(gridContext, columnCenterX + hexVertexOffsetX[vertexIndex], rowCenterY + hexVertexOffsetZ[vertexIndex], outerRadius, shieldHalfHeight, 1.004);
+               innerHexVertices[vertexIndex] = a(gridContext, columnCenterX + hexVertexOffsetX[vertexIndex] * 0.88, rowCenterY + hexVertexOffsetZ[vertexIndex] * 0.88, outerRadius, shieldHalfHeight, 1.0);
             }
 
-            double[] var449 = a(var38, var45, var42, var23, var25, 1.0);
-            TargetEffectVertex var51 = var38.a(var449, var47);
-            int[] var52 = new int[6];
+            double[] tileCenter = a(gridContext, columnCenterX, rowCenterY, outerRadius, shieldHalfHeight, 1.0);
+            TargetEffectVertex centerVertex = gridContext.a(tileCenter, tileIndex);
+            int[] vertexIndices = new int[6];
 
-            for (int var53 = 0; var53 < 6; var53++) {
-               var52[var53] = var38.a(var38.a(var49[var53], var47), var51);
+            for (int vertexIndex = 0; vertexIndex < 6; vertexIndex++) {
+               vertexIndices[vertexIndex] = gridContext.a(gridContext.a(innerHexVertices[vertexIndex], tileIndex), centerVertex);
             }
 
-            var1.a(var49[0], var49[1], var49[2], var49[3], var52[0], var52[1], var52[2], var52[3]);
-            var1.a(var49[3], var49[4], var49[5], var49[0], var52[3], var52[4], var52[5], var52[0]);
-            this.a(var1, var38, var48[0], var48[1]);
-            this.a(var1, var38, var48[5], var48[0]);
-            this.a(var1, var38, var48[4], var48[5]);
-            if (var446 == 0) {
-               this.a(var1, var38, var48[2], var48[3]);
-               this.a(var1, var38, var48[3], var48[4]);
+            context.drawQuad(innerHexVertices[0], innerHexVertices[1], innerHexVertices[2], innerHexVertices[3], vertexIndices[0], vertexIndices[1], vertexIndices[2], vertexIndices[3]);
+            context.drawQuad(innerHexVertices[3], innerHexVertices[4], innerHexVertices[5], innerHexVertices[0], vertexIndices[3], vertexIndices[4], vertexIndices[5], vertexIndices[0]);
+            this.a(context, gridContext, outerHexVertices[0], outerHexVertices[1]);
+            this.a(context, gridContext, outerHexVertices[5], outerHexVertices[0]);
+            this.a(context, gridContext, outerHexVertices[4], outerHexVertices[5]);
+            if (rowIndex == 0) {
+               this.a(context, gridContext, outerHexVertices[2], outerHexVertices[3]);
+               this.a(context, gridContext, outerHexVertices[3], outerHexVertices[4]);
             }
          }
       }
 
-      this.a(var1, var38, var25, var23);
-      this.a(var1, var38, -var25, var23);
-      var1.c();
+      this.a(context, gridContext, shieldHalfHeight, outerRadius);
+      this.a(context, gridContext, -shieldHalfHeight, outerRadius);
+      context.popTransform();
    }
 
-   private static double[] a(TargetEffectContext var0, double var1, double var3, double var5, double var7, double var9) {
-      double var19 = Math.max(-var7, Math.min(var7, var3));
-      double var21 = var1 / var5;
-      double var23 = var5 * a(var19 / var7) * var9;
-      return need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var23 * Math.cos(var21), var19, var23 * Math.sin(var21));
+   private static double[] a(TargetEffectContext effectContext, double angleDistance, double height, double radius, double heightLimit, double radiusScale) {
+      double clampedHeight = Math.max(-heightLimit, Math.min(heightLimit, height));
+      double angle = angleDistance / radius;
+      double scaledRadius = radius * a(clampedHeight / heightLimit) * radiusScale;
+      return need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(scaledRadius * Math.cos(angle), clampedHeight, scaledRadius * Math.sin(angle));
    }
 
-   private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext var1, TargetEffectContext var2, double[] var3, double[] var4) {
-      double[] var10000 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((var3[0] + var4[0]) * 0.5, 0.0, (var3[2] + var4[2]) * 0.5);
-      double[] var17 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var4, var3);
-      double[] var18 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var10000), var17);
-      double var19 = Math.sqrt(need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(var18, var18));
-      if (!(var19 < 1.0E-9)) {
-         double var21 = 0.011 / var19;
-         double[] var53 = new double[3];
-         double var95 = var18[0] * var21;
-         var53[0] = var95;
-         double var100 = var18[1] * var21;
-         var53[1] = var100;
-         double var105 = var18[2] * var21;
-         var53[2] = var105;
-         TargetEffectVertex var107 = var2.a(var3, -1);
-         TargetEffectVertex var25 = var2.a(var4, -1);
-         TargetEffectVertex var68 = var107;
-         int var26 = var2.a(var68);
-         int var27 = var2.a(var25);
-         var1.a(
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var3, var53[0], var53[1], var53[2]),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var3, -var53[0], -var53[1], -var53[2]),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var4, -var53[0], -var53[1], -var53[2]),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var4, var53[0], var53[1], var53[2]),
-            var26,
-            var26,
-            var27,
-            var27
+   private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, TargetEffectContext effectContext, double[] outerPoint, double[] innerPoint) {
+      double[] edgeMidpoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((outerPoint[0] + innerPoint[0]) * 0.5, 0.0, (outerPoint[2] + innerPoint[2]) * 0.5);
+      double[] edgeVector = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(innerPoint, outerPoint);
+      double[] edgeNormal = need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(edgeMidpoint), edgeVector);
+      double normalLength = Math.sqrt(need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(edgeNormal, edgeNormal));
+      if (!(normalLength < 1.0E-9)) {
+         double normalOffsetScale = 0.011 / normalLength;
+         double[] normalOffset = new double[3];
+         double offsetX = edgeNormal[0] * normalOffsetScale;
+         normalOffset[0] = offsetX;
+         double offsetY = edgeNormal[1] * normalOffsetScale;
+         normalOffset[1] = offsetY;
+         double offsetZ = edgeNormal[2] * normalOffsetScale;
+         normalOffset[2] = offsetZ;
+         TargetEffectVertex outerVertex = effectContext.a(outerPoint, -1);
+         TargetEffectVertex innerVertex = effectContext.a(innerPoint, -1);
+         TargetEffectVertex outerVertexForIndex = outerVertex;
+         int outerVertexIndex = effectContext.a(outerVertexForIndex);
+         int innerVertexIndex = effectContext.a(innerVertex);
+         renderContext.drawQuad(
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(outerPoint, normalOffset[0], normalOffset[1], normalOffset[2]),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(outerPoint, -normalOffset[0], -normalOffset[1], -normalOffset[2]),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(innerPoint, -normalOffset[0], -normalOffset[1], -normalOffset[2]),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(innerPoint, normalOffset[0], normalOffset[1], normalOffset[2]),
+            outerVertexIndex,
+            outerVertexIndex,
+            innerVertexIndex,
+            innerVertexIndex
          );
       }
    }
 
-   private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext var1, TargetEffectContext var2, double var3, double var5) {
-      double var23 = var5 * a(1.0) * 1.004;
-      double[] var25 = null;
-      TargetEffectVertex var65 = var2.a(need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, var3, 0.0), -1);
-      int var27 = var2.a(var65, true);
+   private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, TargetEffectContext effectContext, double height, double radius) {
+      double outerRadius = radius * a(1.0) * 1.004;
+      double[] previousPoint = null;
+      TargetEffectVertex centerVertex = effectContext.a(need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, height, 0.0), -1);
+      int centerVertexIndex = effectContext.a(centerVertex, true);
 
-      for (int var28 = 0; var28 <= 12; var28++) {
-         double var29 = (Math.PI * 2) * var28 / 12.0;
-         double[] var31 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var23 * Math.cos(var29), var3, var23 * Math.sin(var29));
-         if (var25 != null) {
-            TargetEffectVertex var10000 = var2.a(var31, -1);
-            TargetEffectVertex var33 = var2.a(var25, -1);
-            double[] var71 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, var3, 0.0);
-            int var105 = var2.a(var33, false);
-            TargetEffectVertex var111 = var10000;
-            int var110 = var2.a(var111, false);
-            var1.a(var71, var25, var31, var27, var105, var110);
-            this.a(var1, var2, var25, var31);
+      for (int segmentIndex = 0; segmentIndex <= 12; segmentIndex++) {
+         double angle = (Math.PI * 2) * segmentIndex / 12.0;
+         double[] currentPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(outerRadius * Math.cos(angle), height, outerRadius * Math.sin(angle));
+         if (previousPoint != null) {
+            TargetEffectVertex currentPointVertex = effectContext.a(currentPoint, -1);
+            TargetEffectVertex previousPointVertex = effectContext.a(previousPoint, -1);
+            double[] triangleCenter = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, height, 0.0);
+            int previousVertexIndex = effectContext.a(previousPointVertex, false);
+            TargetEffectVertex currentPointVertexForIndex = currentPointVertex;
+            int currentVertexIndex = effectContext.a(currentPointVertexForIndex, false);
+            renderContext.drawTriangle(triangleCenter, previousPoint, currentPoint, centerVertexIndex, previousVertexIndex, currentVertexIndex);
+            this.a(renderContext, effectContext, previousPoint, currentPoint);
          }
 
-         var25 = var31;
+         previousPoint = currentPoint;
       }
    }
 }

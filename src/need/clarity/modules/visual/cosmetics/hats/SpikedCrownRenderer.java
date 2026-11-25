@@ -15,184 +15,184 @@ public final class SpikedCrownRenderer implements need.clarity.modules.visual.co
       this(HatRenderSettings.a());
    }
 
-   public SpikedCrownRenderer(HatRenderSettings var1) {
-      this.i = var1;
+   public SpikedCrownRenderer(HatRenderSettings renderSettings) {
+      this.i = renderSettings;
    }
 
-   private static double a(double var0) {
-      return 0.262 + 0.025999999999999968 * var0 / 0.095;
+   private static double a(double height) {
+      return 0.262 + 0.025999999999999968 * height / 0.095;
    }
 
    @Override
-   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext var1) {
-      double var160;
-      if (var1.d) {
-         var160 = var1.c;
+   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
+      double animationTime;
+      if (context.animate) {
+         animationTime = context.animationTime;
       } else {
-         var160 = 0.0;
+         animationTime = 0.0;
       }
 
-      double var22 = var160;
-      int var24 = var1.a;
-      int var25 = var1.b;
-      int var26 = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(var24, 0.22);
-      int var27 = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(var24, 0.5);
-      var1.b();
-      double var164 = 0.0;
-      double var267;
+      double frameTime = animationTime;
+      int primaryColor = context.primaryColor;
+      int secondaryColor = context.secondaryColor;
+      int primaryHighlight = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(primaryColor, 0.22);
+      int primaryShade = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.5);
+      context.pushTransform();
+      double translateX = 0.0;
+      double translateY;
       if (this.i.i()) {
-         var267 = 0.06;
+         translateY = 0.06;
       } else {
-         var267 = 0.0;
+         translateY = 0.0;
       }
 
-      double var9 = 0.0;
-      var1.a(var164, var267, var9);
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler var486 = (var3, var5) -> HatMeshPrimitives.a(var26, var3, 0.25 + 0.6 * var5, var22, 0.1);
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1, 0.0, 0.095, 0.262, 0.288, 24, var486, false, false);
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler var28 = (var3, var5) -> HatMeshPrimitives.a(var24, var3, 0.7 + 0.3 * var5, var22, 0.1);
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1, 0.0, 0.018, 0.266, a(0.018) + 0.004, 24, var28, false, false);
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1, 0.077, 0.095, a(0.077) + 0.004, 0.292, 24, var28, false, false);
+      double translateZ = 0.0;
+      context.translate(translateX, translateY, translateZ);
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler highlightBandColorSampler = (position, shade) -> HatMeshPrimitives.a(primaryHighlight, position, 0.25 + 0.6 * shade, frameTime, 0.1);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.0, 0.095, 0.262, 0.288, 24, highlightBandColorSampler, false, false);
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler crownColorSampler = (position, shade) -> HatMeshPrimitives.a(primaryColor, position, 0.7 + 0.3 * shade, frameTime, 0.1);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.0, 0.018, 0.266, a(0.018) + 0.004, 24, crownColorSampler, false, false);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.077, 0.095, a(0.077) + 0.004, 0.292, 24, crownColorSampler, false, false);
 
-      for (int var29 = 0; var29 < 18; var29++) {
-         double var509 = var29 * (Math.PI * 2) / 18.0;
-         if (!b(var509)) {
-            double var514 = 0.048;
-            double var517 = a(var514) + 0.002;
-            double[] var40 = HatMeshPrimitives.a(var517, var509, var514);
-            double[] var10000 = HatMeshPrimitives.a(var517 + 0.012, var509, var514);
-            double var521 = var29 / 18.0;
-            double[] var264 = var10000;
-            double var322 = 0.0105;
-            need.clarity.modules.visual.cosmetics.CosmeticColorSampler var431 = (var5, var7) -> HatMeshPrimitives.a(var24, var521, 0.55 + 0.4 * var7, var22, 0.1);
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1, var40, var264, var322, 4, var431);
+      for (int spikeIndex = 0; spikeIndex < 18; spikeIndex++) {
+         double spikeAngle = spikeIndex * (Math.PI * 2) / 18.0;
+         if (!b(spikeAngle)) {
+            double spikeBaseRadius = 0.048;
+            double spikeRingRadius = a(spikeBaseRadius) + 0.002;
+            double[] spikeBase = HatMeshPrimitives.a(spikeRingRadius, spikeAngle, spikeBaseRadius);
+            double[] spikeEnd = HatMeshPrimitives.a(spikeRingRadius + 0.012, spikeAngle, spikeBaseRadius);
+            double spikeProgress = spikeIndex / 18.0;
+            double[] spikeEndPoint = spikeEnd;
+            double spikeRadius = 0.0105;
+            need.clarity.modules.visual.cosmetics.CosmeticColorSampler spikeColorSampler = (unusedPosition, shade) -> HatMeshPrimitives.a(primaryColor, spikeProgress, 0.55 + 0.4 * shade, frameTime, 0.1);
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, spikeBase, spikeEndPoint, spikeRadius, 4, spikeColorSampler);
          }
       }
 
-      double[] var68 = new double[3];
-      double var275 = Math.PI / 2;
-      var68[0] = var275;
-      double var279 = (Math.PI / 2) + Math.toRadians(40.0);
-      var68[1] = var279;
-      double var283 = (Math.PI / 2) - Math.toRadians(40.0);
-      var68[2] = var283;
-      double[] var506 = var68;
+      double[] primaryOrnamentAngles = new double[3];
+      double centerAngle = Math.PI / 2;
+      primaryOrnamentAngles[0] = centerAngle;
+      double firstOrnamentAngle = (Math.PI / 2) + Math.toRadians(40.0);
+      primaryOrnamentAngles[1] = firstOrnamentAngle;
+      double secondOrnamentAngle = (Math.PI / 2) - Math.toRadians(40.0);
+      primaryOrnamentAngles[2] = secondOrnamentAngle;
+      double[] ornamentAngles = primaryOrnamentAngles;
 
-      for (int var30 = 0; var30 < 3; var30++) {
-         boolean var126;
-         if (var30 == 0) {
-            var126 = true;
+      for (int ornamentIndex = 0; ornamentIndex < 3; ornamentIndex++) {
+         boolean primaryOrnament;
+         if (ornamentIndex == 0) {
+            primaryOrnament = true;
          } else {
-            var126 = false;
+            primaryOrnament = false;
          }
 
-         double var118;
-         if (var126) {
-            var118 = 0.038;
+         double ornamentRadius;
+         if (primaryOrnament) {
+            ornamentRadius = 0.038;
          } else {
-            var118 = 0.024;
+            ornamentRadius = 0.024;
          }
 
-         HatMeshPrimitives.a(var1, a(0.048) + 0.002, var506[var30], 0.048);
-         double var10002 = var118 * 0.98;
-         double var10003 = var118 * 1.34;
-         need.clarity.modules.visual.cosmetics.CosmeticColorSampler var470 = (var3, var5) -> HatMeshPrimitives.a(var24, var3, 0.85, var22, 0.1);
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1, 0.004, var10002, var10003, 8, var470);
-         double var320;
-         if (var126) {
-            var320 = 0.026;
+         HatMeshPrimitives.a(context, a(0.048) + 0.002, ornamentAngles[ornamentIndex], 0.048);
+         double ornamentWidth = ornamentRadius * 0.98;
+         double ornamentDepth = ornamentRadius * 1.34;
+         need.clarity.modules.visual.cosmetics.CosmeticColorSampler ornamentColorSampler = (position, shade) -> HatMeshPrimitives.a(primaryColor, position, 0.85, frameTime, 0.1);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.004, ornamentWidth, ornamentDepth, 8, ornamentColorSampler);
+         double ornamentHeight;
+         if (primaryOrnament) {
+            ornamentHeight = 0.026;
          } else {
-            var320 = 0.017;
+            ornamentHeight = 0.017;
          }
 
-         double var405;
-         if (var126) {
-            var405 = 0.012;
+         double ornamentTipRadius;
+         if (primaryOrnament) {
+            ornamentTipRadius = 0.012;
          } else {
-            var405 = 0.008;
+            ornamentTipRadius = 0.008;
          }
 
-         double var495 = var30 * 2.3;
-         HatMeshPrimitives.a(var1, var118, var320, var405, 6, var25, var27, var495);
-         double var205 = 0.0;
-         double var318;
-         if (var126) {
-            var318 = 0.026;
+         double ornamentRotation = ornamentIndex * 2.3;
+         HatMeshPrimitives.a(context, ornamentRadius, ornamentHeight, ornamentTipRadius, 6, secondaryColor, primaryShade, ornamentRotation);
+         double ornamentCenterX = 0.0;
+         double ornamentCenterY;
+         if (primaryOrnament) {
+            ornamentCenterY = 0.026;
          } else {
-            var318 = 0.017;
+            ornamentCenterY = 0.017;
          }
 
-         double var407 = 0.0;
-         double[] var207 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var205, var318, var407);
-         double var248;
-         if (var126) {
-            var248 = 0.07;
+         double ornamentCenterZ = 0.0;
+         double[] ornamentCenter = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(ornamentCenterX, ornamentCenterY, ornamentCenterZ);
+         double ornamentSize;
+         if (primaryOrnament) {
+            ornamentSize = 0.07;
          } else {
-            var248 = 0.05;
+            ornamentSize = 0.05;
          }
 
-         int var352 = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(var25, 0.6);
-         double var412 = HatMeshPrimitives.a(var1, 3.1, var30 * 0.31);
-         HatMeshPrimitives.a(var1, var207, var248, var352, var412);
-         var1.c();
+         int ornamentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(secondaryColor, 0.6);
+         double ornamentMotion = HatMeshPrimitives.a(context, 3.1, ornamentIndex * 0.31);
+         HatMeshPrimitives.a(context, ornamentCenter, ornamentSize, ornamentColor, ornamentMotion);
+         context.popTransform();
       }
 
-      for (byte var507 = 0; var507 < 9; var507 += 1) {
-         double var31 = (Math.PI / 2) + var507 * (Math.PI * 2) / 9.0;
-         double var35 = g[var507];
-         double var523 = 0.5 + 0.5 * Math.sin(var22 * 2.4 + var507 * 0.8);
-         double var178 = 0.15;
-         double var285 = 0.3;
-         double var375 = var523;
-         double var287 = var285 * var375;
-         double var180 = var178 + var287;
-         int var524 = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(var25, var180);
-         double[] var42 = HatMeshPrimitives.a(0.27799999999999997, var31, 0.089);
-         double var43 = 0.03 + 0.04 * var35;
-         double[] var45 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var42, var43 * Math.cos(var31), var35, var43 * Math.sin(var31));
-         double var297 = 0.026 + 0.05 * var35;
-         byte var448 = var507;
-         int var489 = var524;
-         need.clarity.modules.visual.cosmetics.CosmeticColorSampler var421 = (var5, var7) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
-            HatMeshPrimitives.a(var24, var448 / 9.0, 0.35 + 0.4 * (1.0 - var7), var22, 0.1), var489, need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((var7 - 0.55) / 0.45)
+      for (byte spikeTipIndex = 0; spikeTipIndex < 9; spikeTipIndex += 1) {
+         double spikeTipAngle = (Math.PI / 2) + spikeTipIndex * (Math.PI * 2) / 9.0;
+         double spikeHeight = g[spikeTipIndex];
+         double spikePulse = 0.5 + 0.5 * Math.sin(frameTime * 2.4 + spikeTipIndex * 0.8);
+         double baseIntensity = 0.15;
+         double pulseAmplitude = 0.3;
+         double pulseValue = spikePulse;
+         double animatedIntensity = pulseAmplitude * pulseValue;
+         double spikeIntensity = baseIntensity + animatedIntensity;
+         int spikeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(secondaryColor, spikeIntensity);
+         double[] spikeBasePoint = HatMeshPrimitives.a(0.27799999999999997, spikeTipAngle, 0.089);
+         double spikeLength = 0.03 + 0.04 * spikeHeight;
+         double[] spikeTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(spikeBasePoint, spikeLength * Math.cos(spikeTipAngle), spikeHeight, spikeLength * Math.sin(spikeTipAngle));
+         double spikeThickness = 0.026 + 0.05 * spikeHeight;
+         byte spikeSectionIndex = spikeTipIndex;
+         int spikeSectionColor = spikeColor;
+         need.clarity.modules.visual.cosmetics.CosmeticColorSampler spikeBodyColorSampler = (unusedPosition, shade) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
+            HatMeshPrimitives.a(primaryColor, spikeSectionIndex / 9.0, 0.35 + 0.4 * (1.0 - shade), frameTime, 0.1), spikeSectionColor, need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((shade - 0.55) / 0.45)
          );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1, var42, var45, var297, 4, var421);
-         if (var35 > 0.2) {
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, spikeBasePoint, spikeTip, spikeThickness, 4, spikeBodyColorSampler);
+         if (spikeHeight > 0.2) {
             HatMeshPrimitives.a(
-               var1,
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var45, 0.0, 0.008, 0.0),
+               context,
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(spikeTip, 0.0, 0.008, 0.0),
                0.07,
-               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(var25, 0.7),
-               HatMeshPrimitives.a(var1, 3.7, var507 * 0.19)
+               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(secondaryColor, 0.7),
+               HatMeshPrimitives.a(context, 3.7, spikeTipIndex * 0.19)
             );
          }
       }
 
-      for (byte var508 = 0; var508 < 9; var508 += 1) {
-         double var511 = (Math.PI / 2) + (var508 + 0.5) * (Math.PI * 2) / 9.0;
-         double[] var516 = HatMeshPrimitives.a(0.27999999999999997, var511, 0.089);
-         double[] var37 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var516, 0.012 * Math.cos(var511), 0.062, 0.012 * Math.sin(var511));
-         double var305 = 0.022;
-         byte var453 = var508;
-         need.clarity.modules.visual.cosmetics.CosmeticColorSampler var427 = (var4, var6) -> HatMeshPrimitives.a(var24, (var453 + 0.5) / 9.0, 0.4 + 0.5 * (1.0 - var6), var22, 0.1);
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1, var516, var37, var305, 4, var427);
+      for (byte crownPointIndex = 0; crownPointIndex < 9; crownPointIndex += 1) {
+         double crownPointAngle = (Math.PI / 2) + (crownPointIndex + 0.5) * (Math.PI * 2) / 9.0;
+         double[] crownPointBase = HatMeshPrimitives.a(0.27999999999999997, crownPointAngle, 0.089);
+         double[] crownPointTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(crownPointBase, 0.012 * Math.cos(crownPointAngle), 0.062, 0.012 * Math.sin(crownPointAngle));
+         double crownPointRadius = 0.022;
+         byte crownPointSectionIndex = crownPointIndex;
+         need.clarity.modules.visual.cosmetics.CosmeticColorSampler crownPointColorSampler = (unusedPosition, shade) -> HatMeshPrimitives.a(primaryColor, (crownPointSectionIndex + 0.5) / 9.0, 0.4 + 0.5 * (1.0 - shade), frameTime, 0.1);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, crownPointBase, crownPointTip, crownPointRadius, 4, crownPointColorSampler);
       }
 
-      var1.c();
+      context.popTransform();
    }
 
-   private static boolean b(double var0) {
-      double var9 = Math.toRadians(12.0);
-      double[] var21 = new double[3];
-      double var5 = Math.PI / 2;
-      var21[0] = var5;
-      double var70 = (Math.PI / 2) + Math.toRadians(40.0);
-      var21[1] = var70;
-      double var74 = (Math.PI / 2) - Math.toRadians(40.0);
-      var21[2] = var74;
+   private static boolean b(double angle) {
+      double exclusionAngle = Math.toRadians(12.0);
+      double[] ornamentAngles = new double[3];
+      double centerAngle = Math.PI / 2;
+      ornamentAngles[0] = centerAngle;
+      double firstOrnamentAngle = (Math.PI / 2) + Math.toRadians(40.0);
+      ornamentAngles[1] = firstOrnamentAngle;
+      double secondOrnamentAngle = (Math.PI / 2) - Math.toRadians(40.0);
+      ornamentAngles[2] = secondOrnamentAngle;
 
-      for (double var54 : var21) {
-         if (Math.abs(((var0 - var54) % (Math.PI * 2) + (Math.PI * 2) + Math.PI) % (Math.PI * 2) - Math.PI) < var9) {
+      for (double ornamentAngle : ornamentAngles) {
+         if (Math.abs(((angle - ornamentAngle) % (Math.PI * 2) + (Math.PI * 2) + Math.PI) % (Math.PI * 2) - Math.PI) < exclusionAngle) {
             return true;
          }
       }
@@ -201,25 +201,25 @@ public final class SpikedCrownRenderer implements need.clarity.modules.visual.co
    }
 
    static {
-      double[] var4 = new double[9];
-      double var2 = 0.27;
-      var4[0] = var2;
-      double var13 = 0.17;
-      var4[1] = var13;
-      double var15 = 0.21;
-      var4[2] = var15;
-      double var17 = 0.15;
-      var4[3] = var17;
-      double var19 = 0.19;
-      var4[4] = var19;
-      double var21 = 0.19;
-      var4[5] = var21;
-      double var23 = 0.15;
-      var4[6] = var23;
-      double var25 = 0.21;
-      var4[7] = var25;
-      double var27 = 0.17;
-      var4[8] = var27;
-      g = var4;
+      double[] spikeHeights = new double[9];
+      double firstSpikeHeight = 0.27;
+      spikeHeights[0] = firstSpikeHeight;
+      double secondSpikeHeight = 0.17;
+      spikeHeights[1] = secondSpikeHeight;
+      double thirdSpikeHeight = 0.21;
+      spikeHeights[2] = thirdSpikeHeight;
+      double fourthSpikeHeight = 0.15;
+      spikeHeights[3] = fourthSpikeHeight;
+      double fifthSpikeHeight = 0.19;
+      spikeHeights[4] = fifthSpikeHeight;
+      double sixthSpikeHeight = 0.19;
+      spikeHeights[5] = sixthSpikeHeight;
+      double seventhSpikeHeight = 0.15;
+      spikeHeights[6] = seventhSpikeHeight;
+      double eighthSpikeHeight = 0.21;
+      spikeHeights[7] = eighthSpikeHeight;
+      double ninthSpikeHeight = 0.17;
+      spikeHeights[8] = ninthSpikeHeight;
+      g = spikeHeights;
    }
 }

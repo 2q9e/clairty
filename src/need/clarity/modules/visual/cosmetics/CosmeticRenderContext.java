@@ -4,32 +4,32 @@ import java.util.ArrayDeque;
 import java.util.function.Predicate;
 
 public class CosmeticRenderContext {
-   public final int a;
-   public final int b;
-   public final double c;
-   public final boolean d;
-   public double e;
-   public double[] f;
-   public Predicate<double[][]> g;
-   protected final CosmeticSink h;
-   protected final double i;
-   private CosmeticTransform j = CosmeticTransform.a();
-   private double k = 1.0;
-   private boolean l = false;
-   private double[] m = e();
-   private final ArrayDeque<double[]> n;
+   public final int primaryColor;
+   public final int secondaryColor;
+   public final double animationTime;
+   public final boolean animate;
+   public double zLayerOffset;
+   public double[] cameraPosition;
+   public Predicate<double[][]> quadVisibilityPredicate;
+   protected final CosmeticSink sink;
+   protected final double opacity;
+   private CosmeticTransform worldTransform = CosmeticTransform.a();
+   private double renderScale = 1.0;
+   private boolean mirrorX = false;
+   private double[] localTransformMatrix = identityMatrix();
+   private final ArrayDeque<double[]> transformStack;
 
    public CosmeticRenderContext(CosmeticSink sink, int primaryColor, int secondaryColor, double opacity, double animationTime, boolean animate) {
-      this.n = new ArrayDeque<>();
-      this.h = sink;
-      this.a = primaryColor | 0xFF000000;
-      this.b = secondaryColor | 0xFF000000;
-      this.i = opacity;
-      this.c = animationTime;
-      this.d = animate;
+      this.transformStack = new ArrayDeque<>();
+      this.sink = sink;
+      this.primaryColor = primaryColor | 0xFF000000;
+      this.secondaryColor = secondaryColor | 0xFF000000;
+      this.opacity = opacity;
+      this.animationTime = animationTime;
+      this.animate = animate;
    }
 
-   private static double[] e() {
+   private static double[] identityMatrix() {
       double[] identityTransform = new double[12];
       identityTransform[0] = 1.0;
       identityTransform[1] = 0.0;
@@ -46,53 +46,53 @@ public class CosmeticRenderContext {
       return identityTransform;
    }
 
-   public void a(CosmeticTransform transform, double scale) {
-      this.j = transform;
-      this.k = scale;
-      this.m = e();
-      this.n.clear();
-      this.l = false;
+   public void setTransform(CosmeticTransform transform, double scale) {
+      this.worldTransform = transform;
+      this.renderScale = scale;
+      this.localTransformMatrix = identityMatrix();
+      this.transformStack.clear();
+      this.mirrorX = false;
    }
 
-   public double a() {
-      return this.k;
+   public double getRenderScale() {
+      return this.renderScale;
    }
 
-   public CosmeticRenderContext a(boolean mirrorX) {
-      this.l = mirrorX;
+   public CosmeticRenderContext setMirrorX(boolean mirrorX) {
+      this.mirrorX = mirrorX;
       return this;
    }
 
-   public CosmeticRenderContext b() {
-      this.n.push((double[])this.m.clone());
+   public CosmeticRenderContext pushTransform() {
+      this.transformStack.push((double[])this.localTransformMatrix.clone());
       return this;
    }
 
-   public CosmeticRenderContext c() {
-      this.m = this.n.pop();
+   public CosmeticRenderContext popTransform() {
+      this.localTransformMatrix = this.transformStack.pop();
       return this;
    }
 
-   public CosmeticRenderContext a(double x, double y, double z) {
-      double[] transform = this.m;
-      double translatedX = transform[9] + (this.m[0] * x + this.m[1] * y + this.m[2] * z);
+   public CosmeticRenderContext translate(double x, double y, double z) {
+      double[] transform = this.localTransformMatrix;
+      double translatedX = transform[9] + (this.localTransformMatrix[0] * x + this.localTransformMatrix[1] * y + this.localTransformMatrix[2] * z);
       transform[9] = translatedX;
-      double translatedY = transform[10] + (this.m[3] * x + this.m[4] * y + this.m[5] * z);
+      double translatedY = transform[10] + (this.localTransformMatrix[3] * x + this.localTransformMatrix[4] * y + this.localTransformMatrix[5] * z);
       transform[10] = translatedY;
-      double translatedZ = transform[11] + (this.m[6] * x + this.m[7] * y + this.m[8] * z);
+      double translatedZ = transform[11] + (this.localTransformMatrix[6] * x + this.localTransformMatrix[7] * y + this.localTransformMatrix[8] * z);
       transform[11] = translatedZ;
       return this;
    }
 
-   public CosmeticRenderContext a(double scale) {
+   public CosmeticRenderContext scaleTransform(double scale) {
       for (int index = 0; index < 9; index++) {
-         this.m[index] *= scale;
+         this.localTransformMatrix[index] *= scale;
       }
 
       return this;
    }
 
-   public CosmeticRenderContext b(double angle) {
+   public CosmeticRenderContext rotateY(double angle) {
       double cosine = Math.cos(angle);
       double sine = Math.sin(angle);
       double[] rotationY = new double[9];
@@ -105,10 +105,10 @@ public class CosmeticRenderContext {
       rotationY[6] = -sine;
       rotationY[7] = 0.0;
       rotationY[8] = cosine;
-      return this.b(rotationY);
+      return this.composeRotation(rotationY);
    }
 
-   public CosmeticRenderContext c(double angle) {
+   public CosmeticRenderContext rotateX(double angle) {
       double cosine = Math.cos(angle);
       double sine = Math.sin(angle);
       double[] rotationX = new double[9];
@@ -121,10 +121,10 @@ public class CosmeticRenderContext {
       rotationX[6] = 0.0;
       rotationX[7] = sine;
       rotationX[8] = cosine;
-      return this.b(rotationX);
+      return this.composeRotation(rotationX);
    }
 
-   public CosmeticRenderContext d(double angle) {
+   public CosmeticRenderContext rotateZ(double angle) {
       double cosine = Math.cos(angle);
       double sine = Math.sin(angle);
       double[] rotationZ = new double[9];
@@ -137,52 +137,52 @@ public class CosmeticRenderContext {
       rotationZ[6] = 0.0;
       rotationZ[7] = 0.0;
       rotationZ[8] = 1.0;
-      return this.b(rotationZ);
+      return this.composeRotation(rotationZ);
    }
 
-   private CosmeticRenderContext b(double... rotationMatrix) {
+   private CosmeticRenderContext composeRotation(double... rotationMatrix) {
       double[] composedTransform = new double[12];
 
       for (int row = 0; row < 3; row++) {
          for (int column = 0; column < 3; column++) {
-            composedTransform[row * 3 + column] = this.m[row * 3] * rotationMatrix[column]
-               + this.m[row * 3 + 1] * rotationMatrix[3 + column]
-               + this.m[row * 3 + 2] * rotationMatrix[6 + column];
+            composedTransform[row * 3 + column] = this.localTransformMatrix[row * 3] * rotationMatrix[column]
+               + this.localTransformMatrix[row * 3 + 1] * rotationMatrix[3 + column]
+               + this.localTransformMatrix[row * 3 + 2] * rotationMatrix[6 + column];
          }
       }
 
-      composedTransform[9] = this.m[9];
-      composedTransform[10] = this.m[10];
-      composedTransform[11] = this.m[11];
-      this.m = composedTransform;
+      composedTransform[9] = this.localTransformMatrix[9];
+      composedTransform[10] = this.localTransformMatrix[10];
+      composedTransform[11] = this.localTransformMatrix[11];
+      this.localTransformMatrix = composedTransform;
       return this;
    }
 
-   public double[] d() {
-      if (this.f != null && this.k != 0.0) {
-         double worldOffsetX = this.f[0] - this.j.a;
-         double worldOffsetY = this.f[1] - this.j.b;
-         double worldOffsetZ = this.f[2] - this.j.c;
-         double inverseScale = 1.0 / this.k;
-         double localCameraX = (this.j.d * worldOffsetX + this.j.e * worldOffsetY + this.j.f * worldOffsetZ) * inverseScale;
-         double localCameraY = (this.j.g * worldOffsetX + this.j.h * worldOffsetY + this.j.i * worldOffsetZ) * inverseScale;
-         double localCameraZ = (this.j.j * worldOffsetX + this.j.k * worldOffsetY + this.j.l * worldOffsetZ) * inverseScale;
-         if (this.l) {
+   public double[] getCameraPositionInLocalSpace() {
+      if (this.cameraPosition != null && this.renderScale != 0.0) {
+         double worldOffsetX = this.cameraPosition[0] - this.worldTransform.a;
+         double worldOffsetY = this.cameraPosition[1] - this.worldTransform.b;
+         double worldOffsetZ = this.cameraPosition[2] - this.worldTransform.c;
+         double inverseScale = 1.0 / this.renderScale;
+         double localCameraX = (this.worldTransform.d * worldOffsetX + this.worldTransform.e * worldOffsetY + this.worldTransform.f * worldOffsetZ) * inverseScale;
+         double localCameraY = (this.worldTransform.g * worldOffsetX + this.worldTransform.h * worldOffsetY + this.worldTransform.i * worldOffsetZ) * inverseScale;
+         double localCameraZ = (this.worldTransform.j * worldOffsetX + this.worldTransform.k * worldOffsetY + this.worldTransform.l * worldOffsetZ) * inverseScale;
+         if (this.mirrorX) {
             localCameraX = -localCameraX;
          }
 
-         double cameraDeltaX = localCameraX - this.m[9];
-         double cameraDeltaY = localCameraY - this.m[10];
-         double cameraDeltaZ = localCameraZ - this.m[11];
-         double matrix00 = this.m[0];
-         double matrix01 = this.m[1];
-         double matrix02 = this.m[2];
-         double matrix10 = this.m[3];
-         double matrix11 = this.m[4];
-         double matrix12 = this.m[5];
-         double matrix20 = this.m[6];
-         double matrix21 = this.m[7];
-         double matrix22 = this.m[8];
+         double cameraDeltaX = localCameraX - this.localTransformMatrix[9];
+         double cameraDeltaY = localCameraY - this.localTransformMatrix[10];
+         double cameraDeltaZ = localCameraZ - this.localTransformMatrix[11];
+         double matrix00 = this.localTransformMatrix[0];
+         double matrix01 = this.localTransformMatrix[1];
+         double matrix02 = this.localTransformMatrix[2];
+         double matrix10 = this.localTransformMatrix[3];
+         double matrix11 = this.localTransformMatrix[4];
+         double matrix12 = this.localTransformMatrix[5];
+         double matrix20 = this.localTransformMatrix[6];
+         double matrix21 = this.localTransformMatrix[7];
+         double matrix22 = this.localTransformMatrix[8];
          double determinant = matrix00 * (matrix11 * matrix22 - matrix12 * matrix21)
             - matrix01 * (matrix10 * matrix22 - matrix12 * matrix20)
             + matrix02 * (matrix10 * matrix21 - matrix11 * matrix20);
@@ -213,8 +213,8 @@ public class CosmeticRenderContext {
       }
    }
 
-   public double a(double[] referencePosition, double[] direction) {
-      double[] cameraOffset = this.d();
+   public double getCameraAlignment(double[] referencePosition, double[] direction) {
+      double[] cameraOffset = this.getCameraPositionInLocalSpace();
       if (cameraOffset == null) {
          return 0.5;
       } else {
@@ -229,26 +229,26 @@ public class CosmeticRenderContext {
       }
    }
 
-   public double[] a(double[] position) {
-      double x = this.m[0] * position[0] + this.m[1] * position[1] + this.m[2] * position[2] + this.m[9];
-      double y = this.m[3] * position[0] + this.m[4] * position[1] + this.m[5] * position[2] + this.m[10];
-      double z = this.m[6] * position[0] + this.m[7] * position[1] + this.m[8] * position[2] + this.m[11];
-      if (this.l) {
+   public double[] transformPosition(double[] position) {
+      double x = this.localTransformMatrix[0] * position[0] + this.localTransformMatrix[1] * position[1] + this.localTransformMatrix[2] * position[2] + this.localTransformMatrix[9];
+      double y = this.localTransformMatrix[3] * position[0] + this.localTransformMatrix[4] * position[1] + this.localTransformMatrix[5] * position[2] + this.localTransformMatrix[10];
+      double z = this.localTransformMatrix[6] * position[0] + this.localTransformMatrix[7] * position[1] + this.localTransformMatrix[8] * position[2] + this.localTransformMatrix[11];
+      if (this.mirrorX) {
          x = -x;
       }
 
-      return this.j.a(x * this.k, y * this.k, z * this.k);
+      return this.worldTransform.a(x * this.renderScale, y * this.renderScale, z * this.renderScale);
    }
 
-   protected final int a(int argbColor) {
-      if (this.i >= 0.999) {
+   protected final int applyOpacity(int argbColor) {
+      if (this.opacity >= 0.999) {
          return argbColor;
       }
 
-      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(argbColor, this.i);
+      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(argbColor, this.opacity);
    }
 
-   public void a(
+   public void drawQuad(
       double[] firstVertex,
       double[] secondVertex,
       double[] thirdVertex,
@@ -258,44 +258,44 @@ public class CosmeticRenderContext {
       int thirdColor,
       int fourthColor
    ) {
-      double[] transformedFirstVertex = this.a(firstVertex);
-      double[] transformedSecondVertex = this.a(secondVertex);
-      double[] transformedThirdVertex = this.a(thirdVertex);
-      double[] transformedFourthVertex = this.a(fourthVertex);
-      if (this.g != null) {
+      double[] transformedFirstVertex = this.transformPosition(firstVertex);
+      double[] transformedSecondVertex = this.transformPosition(secondVertex);
+      double[] transformedThirdVertex = this.transformPosition(thirdVertex);
+      double[] transformedFourthVertex = this.transformPosition(fourthVertex);
+      if (this.quadVisibilityPredicate != null) {
          double[][] transformedVertices = new double[][]{
             transformedFirstVertex, transformedSecondVertex, transformedThirdVertex, transformedFourthVertex
          };
-         if (!this.g.test(transformedVertices)) {
+         if (!this.quadVisibilityPredicate.test(transformedVertices)) {
             return;
          }
       }
 
-      this.h.quad(
+      this.sink.quad(
          transformedFirstVertex,
          transformedSecondVertex,
          transformedThirdVertex,
          transformedFourthVertex,
-         this.a(firstColor),
-         this.a(secondColor),
-         this.a(thirdColor),
-         this.a(fourthColor)
+         this.applyOpacity(firstColor),
+         this.applyOpacity(secondColor),
+         this.applyOpacity(thirdColor),
+         this.applyOpacity(fourthColor)
       );
    }
 
-   public void a(double[] firstVertex, double[] secondVertex, double[] thirdVertex, double[] fourthVertex, int color) {
-      this.a(firstVertex, secondVertex, thirdVertex, fourthVertex, color, color, color, color);
+   public void drawQuad(double[] firstVertex, double[] secondVertex, double[] thirdVertex, double[] fourthVertex, int color) {
+      this.drawQuad(firstVertex, secondVertex, thirdVertex, fourthVertex, color, color, color, color);
    }
 
-   public void a(double[] firstVertex, double[] secondVertex, double[] thirdVertex, int firstColor, int secondColor, int thirdColor) {
-      this.a(firstVertex, secondVertex, thirdVertex, thirdVertex, firstColor, secondColor, thirdColor, thirdColor);
+   public void drawTriangle(double[] firstVertex, double[] secondVertex, double[] thirdVertex, int firstColor, int secondColor, int thirdColor) {
+      this.drawQuad(firstVertex, secondVertex, thirdVertex, thirdVertex, firstColor, secondColor, thirdColor, thirdColor);
    }
 
-   public void a(double[] firstVertex, double[] secondVertex, double[] thirdVertex, int color) {
-      this.a(firstVertex, secondVertex, thirdVertex, color, color, color);
+   public void drawTriangle(double[] firstVertex, double[] secondVertex, double[] thirdVertex, int color) {
+      this.drawTriangle(firstVertex, secondVertex, thirdVertex, color, color, color);
    }
 
-   public void a(double[] start, double[] end, double startWidth, double endWidth, int startColor, int endColor) {
+   public void drawLine(double[] start, double[] end, double startWidth, double endWidth, int startColor, int endColor) {
       double deltaX = end[0] - start[0];
       double deltaY = end[1] - start[1];
       double segmentLength = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
@@ -304,8 +304,8 @@ public class CosmeticRenderContext {
          double perpendicularY = deltaX / segmentLength;
 
          for (byte depthSide = -1; depthSide <= 1; depthSide += 2) {
-            double layerZ = this.e + 0.005 * depthSide;
-            this.a(
+            double layerZ = this.zLayerOffset + 0.005 * depthSide;
+            this.drawQuad(
                need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
                   start[0] + perpendicularX * startWidth * 0.5, start[1] + perpendicularY * startWidth * 0.5, start[2] + layerZ
                ),

@@ -13,162 +13,162 @@ public final class SpinningRingRenderer implements need.clarity.modules.visual.c
       this(TargetEffectSettings.a());
    }
 
-   public SpinningRingRenderer(TargetEffectSettings var1) {
-      this.e = var1;
+   public SpinningRingRenderer(TargetEffectSettings settings) {
+      this.e = settings;
    }
 
    @Override
-   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext var1) {
-      double var96;
-      if (var1.d) {
-         var96 = var1.c;
+   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
+      double animationTime;
+      if (context.animate) {
+         animationTime = context.animationTime;
       } else {
-         var96 = 0.0;
+         animationTime = 0.0;
       }
 
-      double var26 = this.e.e();
-      double var28 = this.e.f();
-      double var30 = 1.0 - var26;
-      double var32 = (Math.PI * 2) * this.e.k();
-      double var34 = this.e.d();
-      double var98;
-      if (var1.d) {
-         var98 = 0.1 * this.e.c() * Math.sin(var96 * 0.8);
+      double effectProgress = this.e.e();
+      double heightScale = this.e.f();
+      double remainingProgress = 1.0 - effectProgress;
+      double phaseAngle = (Math.PI * 2) * this.e.k();
+      double rotationDirection = this.e.d();
+      double firstRingVerticalOffset;
+      if (context.animate) {
+         firstRingVerticalOffset = 0.1 * this.e.c() * Math.sin(animationTime * 0.8);
       } else {
-         var98 = 0.0;
+         firstRingVerticalOffset = 0.0;
       }
 
-      double var38 = Math.max(this.e.b() * 1.1 / Math.cos(0.83), this.e.b() + 0.12 * var28);
-      double var10000 = Math.max(this.e.b() + 0.3 * var28, var38 + 0.16 * var28);
-      double var42 = 1.0 + var30 * 0.8;
-      double var159 = var10000 * var42;
-      double var171 = 0.026 * var28;
-      double var179 = 0.42;
-      double var12 = 0.06;
-      double var248;
-      if (var1.d) {
-         var248 = Math.sin(var96 * 0.9);
+      double innerRadius = Math.max(this.e.b() * 1.1 / Math.cos(0.83), this.e.b() + 0.12 * heightScale);
+      double outerRadius = Math.max(this.e.b() + 0.3 * heightScale, innerRadius + 0.16 * heightScale);
+      double radiusScale = 1.0 + remainingProgress * 0.8;
+      double outerRingRadius = outerRadius * radiusScale;
+      double outerRingWidth = 0.026 * heightScale;
+      double firstRingBaseHeight = 0.42;
+      double firstRingPulseAmplitude = 0.06;
+      double firstRingPulse;
+      if (context.animate) {
+         firstRingPulse = Math.sin(animationTime * 0.9);
       } else {
-         var248 = 0.0;
+         firstRingPulse = 0.0;
       }
 
-      double var193 = var12 * var248;
-      double var183 = var179 + var193 + var30 * 1.1;
-      double var201 = var32 * 0.12;
-      int var264 = var1.b;
-      int var267 = var1.a;
-      this.a(var1, var98, var159, var171, var183, var201, var32, var34, var264, var267, true, 32, 4, var26);
-      double var143 = -var98;
-      double var163 = var38 * var42;
-      double var177 = 0.023 * var28;
-      double var187 = 0.78;
-      double var203 = 0.05;
-      double var234;
-      if (var1.d) {
-         var234 = Math.sin(var96 * 1.3 + 1.0);
+      double firstRingPulseOffset = firstRingPulseAmplitude * firstRingPulse;
+      double firstRingHeight = firstRingBaseHeight + firstRingPulseOffset + remainingProgress * 1.1;
+      double firstRingPhaseOffset = phaseAngle * 0.12;
+      int firstRingSecondaryColor = context.secondaryColor;
+      int firstRingPrimaryColor = context.primaryColor;
+      this.a(context, firstRingVerticalOffset, outerRingRadius, outerRingWidth, firstRingHeight, firstRingPhaseOffset, phaseAngle, rotationDirection, firstRingSecondaryColor, firstRingPrimaryColor, true, 32, 4, effectProgress);
+      double secondRingVerticalOffset = -firstRingVerticalOffset;
+      double innerRingRadius = innerRadius * radiusScale;
+      double innerRingWidth = 0.023 * heightScale;
+      double secondRingBaseHeight = 0.78;
+      double secondRingPulseAmplitude = 0.05;
+      double secondRingPulse;
+      if (context.animate) {
+         secondRingPulse = Math.sin(animationTime * 1.3 + 1.0);
       } else {
-         var234 = 0.0;
+         secondRingPulse = 0.0;
       }
 
-      double var205 = var203 * var234;
-      double var191 = var187 + var205 + var30 * 1.1;
-      double var213 = 1.2 - var32 * 0.2;
-      double var246 = -var32 * 1.35;
-      double var262 = -var34;
-      int var266 = var1.a;
-      int var269 = var1.b;
-      this.a(var1, var143, var163, var177, var191, var213, var246, var262, var266, var269, false, 0, 3, var26);
+      double secondRingPulseOffset = secondRingPulseAmplitude * secondRingPulse;
+      double secondRingHeight = secondRingBaseHeight + secondRingPulseOffset + remainingProgress * 1.1;
+      double secondRingRotation = 1.2 - phaseAngle * 0.2;
+      double secondRingCounterRotation = -phaseAngle * 1.35;
+      double secondRingDirection = -rotationDirection;
+      int secondRingPrimaryColor = context.primaryColor;
+      int secondRingSecondaryColor = context.secondaryColor;
+      this.a(context, secondRingVerticalOffset, innerRingRadius, innerRingWidth, secondRingHeight, secondRingRotation, secondRingCounterRotation, secondRingDirection, secondRingPrimaryColor, secondRingSecondaryColor, false, 0, 3, effectProgress);
    }
 
    private void a(
-      need.clarity.modules.visual.cosmetics.CosmeticRenderContext var1,
-      double var2,
-      double var4,
-      double var6,
-      double var8,
-      double var10,
-      double var12,
-      double var14,
-      int var16,
-      int var17,
-      boolean var18,
-      int var19,
-      int var20,
-      double var21
+      need.clarity.modules.visual.cosmetics.CosmeticRenderContext context,
+      double verticalOffset,
+      double ringRadius,
+      double ringWidth,
+      double rotationX,
+      double rotationY,
+      double spinAngle,
+      double phaseDirection,
+      int primaryColor,
+      int secondaryColor,
+      boolean drawAccents,
+      int accentSegments,
+      int radialSegments,
+      double fadeAmount
    ) {
-      var1.b();
-      var1.a(0.0, var2, 0.0);
-      var1.b(var10);
-      var1.c(var8);
-      var1.b(var12);
-      double[] direction = var1.d();
-      double var10001 = var1.a();
-      double var47 = this.e.f();
-      DoubleUnaryOperator var49 = var2x -> {
-         double var33;
-         if (var14 > 0.0) {
-            var33 = var2x;
+      context.pushTransform();
+      context.translate(0.0, verticalOffset, 0.0);
+      context.rotateY(rotationY);
+      context.rotateX(rotationX);
+      context.rotateY(spinAngle);
+      double[] direction = context.getCameraPositionInLocalSpace();
+      double renderScale = context.getRenderScale();
+      double heightScale = this.e.f();
+      DoubleUnaryOperator edgeFadeOperator = progress -> {
+         double normalizedProgress;
+         if (phaseDirection > 0.0) {
+            normalizedProgress = progress;
          } else {
-            var33 = 1.0 - var2x;
+            normalizedProgress = 1.0 - progress;
          }
 
-         double var10000x = Math.exp(-4.5 * var33) + 0.55 * Math.exp(-4.5 * TargetEffectMath.a(var33 + 0.5));
-         double var27 = 1.0;
-         double var41 = var10000x;
-         return Math.min(var27, var41);
+         double edgeFade = Math.exp(-4.5 * normalizedProgress) + 0.55 * Math.exp(-4.5 * TargetEffectMath.a(normalizedProgress + 0.5));
+         double maximumFade = 1.0;
+         double boundedEdgeFade = edgeFade;
+         return Math.min(maximumFade, boundedEdgeFade);
       };
-      double var192 = var10001;
-      DoubleUnaryOperator var50 = var5 -> {
-         double var19x = (Math.PI * 2) * var5;
-         return TargetEffectMath.a(direction, var4 * Math.cos(var19x), 0.0, var4 * Math.sin(var19x), var192);
+      double scale = renderScale;
+      DoubleUnaryOperator positionOpacityOperator = ringProgress -> {
+         double ringAngle = (Math.PI * 2) * ringProgress;
+         return TargetEffectMath.a(direction, ringRadius * Math.cos(ringAngle), 0.0, ringRadius * Math.sin(ringAngle), scale);
       };
-      double var147 = 0.0;
-      byte var243;
-      if (var18) {
-         var243 = 40;
+      double ringStartAngle = 0.0;
+      byte ringSegments;
+      if (drawAccents) {
+         ringSegments = 40;
       } else {
-         var243 = 32;
+         ringSegments = 32;
       }
 
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler var252 = (var6x, var8x) -> {
-         double var23 = var49.applyAsDouble(var6x);
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler ringColorSampler = (progress, angularProgress) -> {
+         double edgeFade = edgeFadeOperator.applyAsDouble(progress);
          return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(
-               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(var16, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(var17, 0.45), var23),
-               0.72 + 0.28 * Math.cos((var8x - 0.25) * (Math.PI * 2))
+               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(primaryColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(secondaryColor, 0.45), edgeFade),
+               0.72 + 0.28 * Math.cos((angularProgress - 0.25) * (Math.PI * 2))
             ),
-            (0.34 + 0.62 * var23) * var50.applyAsDouble(var6x) * var21
+            (0.34 + 0.62 * edgeFade) * positionOpacityOperator.applyAsDouble(progress) * fadeAmount
          );
       };
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1, var147, var4, var6, var243, var20, var252);
-      if (var18) {
-         double var10003 = var6 * 3.0;
-         need.clarity.modules.visual.cosmetics.CosmeticColorSampler var254 = (var6x, var8x) -> {
-            double var21x = var49.applyAsDouble(var6x);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, ringStartAngle, ringRadius, ringWidth, ringSegments, radialSegments, ringColorSampler);
+      if (drawAccents) {
+         double accentWidth = ringWidth * 3.0;
+         need.clarity.modules.visual.cosmetics.CosmeticColorSampler accentColorSampler = (progress, angularProgress) -> {
+            double progressFade = edgeFadeOperator.applyAsDouble(progress);
             return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(var16, var17, var21x), (0.05 + 0.13 * var21x) * var50.applyAsDouble(var6x) * var21
+               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(primaryColor, secondaryColor, progressFade), (0.05 + 0.13 * progressFade) * positionOpacityOperator.applyAsDouble(progress) * fadeAmount
             );
          };
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1, 0.0, var4, var10003, var19, 3, var254);
-         double var51 = 0.075 * var47;
-         double var53 = var6 * 0.95;
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.0, ringRadius, accentWidth, accentSegments, 3, accentColorSampler);
+         double spokeLength = 0.075 * heightScale;
+         double spokeWidth = ringWidth * 0.95;
 
-         for (int var55 = 0; var55 < 12; var55++) {
-            double var56 = var55 / 12.0;
-            double var58 = (Math.PI * 2) * var56;
-            double var60 = var49.applyAsDouble(var56);
-            double var62 = var50.applyAsDouble(var56);
-            double[] var10000 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((var4 + var6 * 0.8) * Math.cos(var58), 0.0, (var4 + var6 * 0.8) * Math.sin(var58));
-            double[] var65 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((var4 + var6 + var51) * Math.cos(var58), 0.0, (var4 + var6 + var51) * Math.sin(var58));
-            int var66 = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(var16, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(var17, 0.5), 0.4 + 0.6 * var60);
-            double[] var158 = var10000;
-            need.clarity.modules.visual.cosmetics.CosmeticColorSampler var242 = (var5, var7) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-               var66, (0.75 - 0.35 * var7) * var62 * var21
+         for (int spokeIndex = 0; spokeIndex < 12; spokeIndex++) {
+            double spokeProgress = spokeIndex / 12.0;
+            double spokeAngle = (Math.PI * 2) * spokeProgress;
+            double spokeEdgeFade = edgeFadeOperator.applyAsDouble(spokeProgress);
+            double spokeOpacity = positionOpacityOperator.applyAsDouble(spokeProgress);
+            double[] innerSpokePoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((ringRadius + ringWidth * 0.8) * Math.cos(spokeAngle), 0.0, (ringRadius + ringWidth * 0.8) * Math.sin(spokeAngle));
+            double[] outerSpokePoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((ringRadius + ringWidth + spokeLength) * Math.cos(spokeAngle), 0.0, (ringRadius + ringWidth + spokeLength) * Math.sin(spokeAngle));
+            int spokeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(primaryColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(secondaryColor, 0.5), 0.4 + 0.6 * spokeEdgeFade);
+            double[] innerPoint = innerSpokePoint;
+            need.clarity.modules.visual.cosmetics.CosmeticColorSampler spokeColorSampler = (ringProgress, shade) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
+               spokeColor, (0.75 - 0.35 * shade) * spokeOpacity * fadeAmount
             );
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1, var158, var65, var53, 3, var242);
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, innerPoint, outerSpokePoint, spokeWidth, 3, spokeColorSampler);
          }
       }
 
-      var1.c();
+      context.popTransform();
    }
 }

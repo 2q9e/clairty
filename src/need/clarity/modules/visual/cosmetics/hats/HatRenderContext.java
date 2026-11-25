@@ -15,8 +15,8 @@ public final class HatRenderContext implements need.clarity.modules.visual.cosme
    @Override
    public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
       double animationTime;
-      if (renderContext.d) {
-         animationTime = renderContext.c;
+      if (renderContext.animate) {
+         animationTime = renderContext.animationTime;
       } else {
          animationTime = 0.0;
       }
@@ -26,27 +26,27 @@ public final class HatRenderContext implements need.clarity.modules.visual.cosme
       for (int sideIndex = 0; sideIndex < 2; sideIndex++) {
          boolean mirrorSide = sideIndex == 1;
 
-         renderContext.a(mirrorSide);
+         renderContext.setMirrorX(mirrorSide);
          this.a(renderContext, activeAnimationTime, sideIndex);
       }
 
-      renderContext.a(false);
+      renderContext.setMirrorX(false);
    }
 
    private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double animationTime, int sideIndex) {
-      int primaryColor = renderContext.a;
-      int secondaryColor = renderContext.b;
+      int primaryColor = renderContext.primaryColor;
+      int secondaryColor = renderContext.secondaryColor;
       double animatedCrownTilt;
-      if (renderContext.d) {
+      if (renderContext.animate) {
          animatedCrownTilt = need.clarity.modules.visual.cosmetics.hats.HatGeometryUtils.a(animationTime, 4.7, sideIndex * 0.45, 0.1);
       } else {
          animatedCrownTilt = 0.0;
       }
 
-      renderContext.b();
-      renderContext.a(0.18, -0.01, -0.005);
-      renderContext.d(-0.35 + 0.22 * animatedCrownTilt);
-      renderContext.a(1.0 + 0.06 * animatedCrownTilt);
+      renderContext.pushTransform();
+      renderContext.translate(0.18, -0.01, -0.005);
+      renderContext.rotateZ(-0.35 + 0.22 * animatedCrownTilt);
+      renderContext.scaleTransform(1.0 + 0.06 * animatedCrownTilt);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler crownColorSampler = (angularProgress, verticalProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(
          primaryColor, 0.72 + 0.32 * verticalProgress + 0.06 * Math.cos(angularProgress * (Math.PI * 2))
       );
@@ -56,6 +56,6 @@ public final class HatRenderContext implements need.clarity.modules.visual.cosme
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(secondaryColor, 0.3), verticalProgress
       );
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.0, 0.02, 0.032, 0.076, 0.076, 0.046, 8, 4, bandColorSampler);
-      renderContext.c();
+      renderContext.popTransform();
    }
 }

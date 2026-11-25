@@ -17,14 +17,14 @@ public final class VikingHornsRenderer implements need.clarity.modules.visual.co
    @Override
    public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
       double animationTime;
-      if (context.d) {
-         animationTime = context.c;
+      if (context.animate) {
+         animationTime = context.animationTime;
       } else {
          animationTime = 0.0;
       }
 
-      int primaryColor = context.a;
-      int secondaryColor = context.b;
+      int primaryColor = context.primaryColor;
+      int secondaryColor = context.secondaryColor;
       int secondaryDarkTone = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(secondaryColor, 0.45);
       int secondaryLightTone = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(secondaryColor, 0.2);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler helmetColors = (circumferenceU, surfaceV) -> {
@@ -81,7 +81,7 @@ public final class VikingHornsRenderer implements need.clarity.modules.visual.co
             mirrorX = false;
          }
 
-         context.a(mirrorX);
+         context.setMirrorX(mirrorX);
          double[] hornBaseStart = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.236, -0.065, 0.0);
          double[] hornBaseEnd = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.3, -0.065, 0.0);
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler hornBaseColors = (circumferenceU, surfaceV) ->
@@ -128,6 +128,6 @@ public final class VikingHornsRenderer implements need.clarity.modules.visual.co
          );
       }
 
-      context.a(false);
+      context.setMirrorX(false);
    }
 }

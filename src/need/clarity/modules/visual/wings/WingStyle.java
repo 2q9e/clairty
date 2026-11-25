@@ -35,28 +35,28 @@ public enum WingStyle {
    public void render(WingRenderSink sink) {
       switch (OpaqueControlFlow.transformSwitchKey(this.ordinal() ^ 1946538353)) {
          case 13316553:
-            need.clarity.modules.visual.wings.WingMeshBuilder.d(sink);
+            need.clarity.modules.visual.wings.WingMeshBuilder.buildPhoenixWings(sink);
             break;
          case 13316555:
-            need.clarity.modules.visual.wings.WingMeshBuilder.c(sink);
+            need.clarity.modules.visual.wings.WingMeshBuilder.buildButterflyWings(sink);
             break;
          case 13316556:
-            need.clarity.modules.visual.wings.WingMeshBuilder.b(sink);
+            need.clarity.modules.visual.wings.WingMeshBuilder.buildDragonWings(sink);
             break;
          case 13316559:
-            need.clarity.modules.visual.wings.WingMeshBuilder.a(sink);
+            need.clarity.modules.visual.wings.WingMeshBuilder.buildAngelWings(sink);
             break;
          case 13316561:
-            need.clarity.modules.visual.wings.WingMeshBuilder.h(sink);
+            need.clarity.modules.visual.wings.WingMeshBuilder.buildClassicWings(sink);
             break;
          case 13316563:
-            need.clarity.modules.visual.wings.WingMeshBuilder.g(sink);
+            need.clarity.modules.visual.wings.WingMeshBuilder.buildFairyWings(sink);
             break;
          case 13316565:
-            need.clarity.modules.visual.wings.WingMeshBuilder.f(sink);
+            need.clarity.modules.visual.wings.WingMeshBuilder.buildCyberWings(sink);
             break;
          case 13316567:
-            need.clarity.modules.visual.wings.WingMeshBuilder.e(sink);
+            need.clarity.modules.visual.wings.WingMeshBuilder.buildCrystalWings(sink);
       }
    }
 

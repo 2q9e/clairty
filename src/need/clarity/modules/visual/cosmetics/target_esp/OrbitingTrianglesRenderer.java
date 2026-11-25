@@ -11,150 +11,150 @@ public final class OrbitingTrianglesRenderer implements need.clarity.modules.vis
       this(TargetEffectSettings.a());
    }
 
-   public OrbitingTrianglesRenderer(TargetEffectSettings var1) {
-      this.e = var1;
+   public OrbitingTrianglesRenderer(TargetEffectSettings settings) {
+      this.e = settings;
    }
 
    @Override
-   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext var1) {
-      double var65;
-      if (var1.d) {
-         var65 = var1.c;
+   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
+      double animationClock;
+      if (renderContext.animate) {
+         animationClock = renderContext.animationTime;
       } else {
-         var65 = 0.0;
+         animationClock = 0.0;
       }
 
-      double var22 = var65;
-      double var24 = this.e.e();
-      double var26 = this.e.f();
-      double var28 = 1.0 - var24;
-      double var30 = this.e.d();
-      double var32 = (Math.PI * 2) * this.e.k() * 0.6 - var28 * 2.4 * var30;
-      double var34 = TargetEffectMath.a(0.42 * var26, 0.22, 1.4);
-      double var36 = this.e.b() + 0.26 * var26 + var28 * 1.2 * var26;
-      double var38 = this.e.c() * 0.82;
-      double[] var40 = var1.d();
-      double var41 = var1.a();
+      double animationTime = animationClock;
+      double ageProgress = this.e.e();
+      double motionScale = this.e.f();
+      double fadeProgress = 1.0 - ageProgress;
+      double orbitSpeed = this.e.d();
+      double orbitPhase = (Math.PI * 2) * this.e.k() * 0.6 - fadeProgress * 2.4 * orbitSpeed;
+      double triangleScale = TargetEffectMath.a(0.42 * motionScale, 0.22, 1.4);
+      double baseOrbitRadius = this.e.b() + 0.26 * motionScale + fadeProgress * 1.2 * motionScale;
+      double verticalSpread = this.e.c() * 0.82;
+      double[] cameraPosition = renderContext.getCameraPositionInLocalSpace();
+      double cameraScale = renderContext.getRenderScale();
 
-      for (int var43 = 0; var43 < 5; var43++) {
-         double var44 = (var43 + 0.5) / 5.0;
-         double var131 = (var44 - 0.5) * 2.0 * var38;
-         double var299;
-         if (var1.d) {
-            var299 = 0.05 * var26 * Math.sin(var22 * 1.5 + var43 * 1.7);
+      for (int layerIndex = 0; layerIndex < 5; layerIndex++) {
+         double layerProgress = (layerIndex + 0.5) / 5.0;
+         double layerBaseY = (layerProgress - 0.5) * 2.0 * verticalSpread;
+         double verticalBob;
+         if (renderContext.animate) {
+            verticalBob = 0.05 * motionScale * Math.sin(animationTime * 1.5 + layerIndex * 1.7);
          } else {
-            var299 = 0.0;
+            verticalBob = 0.0;
          }
 
-         double var46 = var131 + var299;
-         double var297;
-         if (var1.d) {
-            var297 = 0.04 * var26 * Math.sin(var22 * 1.1 + var43 * 2.3);
+         double layerY = layerBaseY + verticalBob;
+         double radiusBob;
+         if (renderContext.animate) {
+            radiusBob = 0.04 * motionScale * Math.sin(animationTime * 1.1 + layerIndex * 2.3);
          } else {
-            var297 = 0.0;
+            radiusBob = 0.0;
          }
 
-         double var48 = var36 + var297;
-         double var50 = var32 + (Math.PI * 2) * var43 / 5.0;
-         double var52 = (Math.PI * 2) * this.e.k() * 1.8 + var43 * 1.3;
-         int var54 = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(var1.a, var1.b, var44);
+         double orbitRadius = baseOrbitRadius + radiusBob;
+         double triangleOrbitAngle = orbitPhase + (Math.PI * 2) * layerIndex / 5.0;
+         double triangleRotation = (Math.PI * 2) * this.e.k() * 1.8 + layerIndex * 1.3;
+         int layerColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(renderContext.primaryColor, renderContext.secondaryColor, layerProgress);
 
-         for (byte var55 = 6; var55 >= 0; var55 += -1) {
-            double var56 = var50 - var55 * 0.13 * var30;
-            double var58 = var48 * Math.cos(var56);
-            double var60 = var48 * Math.sin(var56);
-            double var62 = var24 * TargetEffectMath.a(var40, var58, var46, var60, var41);
-            if (!(var62 < 0.01)) {
-               var1.b();
-               var1.a(var58, var46, var60);
-               var1.b((Math.PI / 2) - var56 + var52);
-               var1.c(0.42);
-               if (var55 == 0) {
-                  this.a(var1, var34, var54, var44, var62, var43);
+         for (byte triangleIndex = 6; triangleIndex >= 0; triangleIndex += -1) {
+            double triangleAngle = triangleOrbitAngle - triangleIndex * 0.13 * orbitSpeed;
+            double centerX = orbitRadius * Math.cos(triangleAngle);
+            double centerZ = orbitRadius * Math.sin(triangleAngle);
+            double visibility = ageProgress * TargetEffectMath.a(cameraPosition, centerX, layerY, centerZ, cameraScale);
+            if (!(visibility < 0.01)) {
+               renderContext.pushTransform();
+               renderContext.translate(centerX, layerY, centerZ);
+               renderContext.rotateY((Math.PI / 2) - triangleAngle + triangleRotation);
+               renderContext.rotateX(0.42);
+               if (triangleIndex == 0) {
+                  this.a(renderContext, triangleScale, layerColor, layerProgress, visibility, layerIndex);
                } else {
-                  a(var1, var34 * (1.0 - 0.09 * var55), var54, 0.3 * (1.0 - var55 / 7.0) * var62);
+                  a(renderContext, triangleScale * (1.0 - 0.09 * triangleIndex), layerColor, 0.3 * (1.0 - triangleIndex / 7.0) * visibility);
                }
 
-               var1.c();
+               renderContext.popTransform();
             }
          }
       }
    }
 
-   private static double[][] a(double var0, double var2) {
-      double var16 = var0 / d;
-      double var18 = var0 / (2.0 * d);
-      double[][] var27 = new double[3][];
-      double[] var35 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, var2 * var16, 0.0);
-      var27[0] = var35;
-      double[] var40 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(-0.5 * var0, -var2 * var18, 0.0);
-      var27[1] = var40;
-      double[] var45 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.5 * var0, -var2 * var18, 0.0);
-      var27[2] = var45;
-      return var27;
+   private static double[][] a(double triangleSize, double verticalDirection) {
+      double vertexHeight = triangleSize / d;
+      double halfVertexHeight = triangleSize / (2.0 * d);
+      double[][] vertices = new double[3][];
+      double[] topVertex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, verticalDirection * vertexHeight, 0.0);
+      vertices[0] = topVertex;
+      double[] leftBottomVertex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(-0.5 * triangleSize, -verticalDirection * halfVertexHeight, 0.0);
+      vertices[1] = leftBottomVertex;
+      double[] rightBottomVertex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.5 * triangleSize, -verticalDirection * halfVertexHeight, 0.0);
+      vertices[2] = rightBottomVertex;
+      return vertices;
    }
 
-   private static void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext var0, double var1, int var3, double var4) {
-      double[][] var18 = a(var1, 1.0);
-      double[] var19 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.0, 0.0);
-      int var20 = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(var3, var4);
-      int var21 = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(var3, var4 * 0.2);
+   private static void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double triangleSize, int baseColor, double opacity) {
+      double[][] triangleVertices = a(triangleSize, 1.0);
+      double[] center = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.0, 0.0);
+      int faceColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(baseColor, opacity);
+      int edgeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(baseColor, opacity * 0.2);
 
-      for (int var22 = 0; var22 < 3; var22++) {
-         var0.a(var19, var18[var22], var18[(var22 + 1) % 3], var21, var20, var20);
+      for (int edgeIndex = 0; edgeIndex < 3; edgeIndex++) {
+         renderContext.drawTriangle(center, triangleVertices[edgeIndex], triangleVertices[(edgeIndex + 1) % 3], edgeColor, faceColor, faceColor);
       }
    }
 
-   private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext var1, double var2, int var4, double var5, double var7, int var9) {
-      double[][] var24 = a(var2, 1.0);
-      double[] var25 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.0, 0.0);
-      double[] var137 = new double[3];
-      double var17 = 0.0;
-      var137[0] = var17;
-      double var221 = 0.0;
-      var137[1] = var221;
-      double var223 = 1.0;
-      var137[2] = var223;
-      double var26 = Math.pow(var1.a(var25, var137), 3.0);
-      double var28 = 0.75 + 0.25 * TargetEffectMath.a(var1, 2.4, var9 * 1.9) + 0.35 * var26;
-      int var30 = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(var4, 0.35 * var26), Math.min(1.0, 0.4 * var28) * var7);
-      int var31 = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(var4, 0.04 * var7);
+   private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double triangleSize, int baseColor, double layerProgress, double opacity, int orbitIndex) {
+      double[][] triangleVertices = a(triangleSize, 1.0);
+      double[] center = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.0, 0.0);
+      double[] surfaceNormal = new double[3];
+      double normalX = 0.0;
+      surfaceNormal[0] = normalX;
+      double normalY = 0.0;
+      surfaceNormal[1] = normalY;
+      double normalZ = 1.0;
+      surfaceNormal[2] = normalZ;
+      double surfaceFacing = Math.pow(renderContext.getCameraAlignment(center, surfaceNormal), 3.0);
+      double lightIntensity = 0.75 + 0.25 * TargetEffectMath.a(renderContext, 2.4, orbitIndex * 1.9) + 0.35 * surfaceFacing;
+      int faceColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(baseColor, 0.35 * surfaceFacing), Math.min(1.0, 0.4 * lightIntensity) * opacity);
+      int shadowColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(baseColor, 0.04 * opacity);
 
-      for (int var32 = 0; var32 < 3; var32++) {
-         var1.a(var25, var24[var32], var24[(var32 + 1) % 3], var31, var30, var30);
+      for (int faceIndex = 0; faceIndex < 3; faceIndex++) {
+         renderContext.drawTriangle(center, triangleVertices[faceIndex], triangleVertices[(faceIndex + 1) % 3], shadowColor, faceColor, faceColor);
       }
 
-      double var256 = 0.0105 * this.e.f();
-      int var33 = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(var4, 0.3 + 0.45 * var26), Math.min(1.0, 0.92 * var28) * var7
+      double outlineWidth = 0.0105 * this.e.f();
+      int primaryEdgeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(baseColor, 0.3 + 0.45 * surfaceFacing), Math.min(1.0, 0.92 * lightIntensity) * opacity
       );
-      int var34 = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(var4, var1.b, 0.35), Math.min(1.0, 0.78 * var28) * var7);
+      int secondaryEdgeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(baseColor, renderContext.secondaryColor, 0.35), Math.min(1.0, 0.78 * lightIntensity) * opacity);
 
-      for (int var35 = 0; var35 < 3; var35++) {
-         int var259 = (var35 + 1) % 3;
-         double[] var132 = var24[var35];
-         double[] var163 = var24[var259];
-         int var243;
-         if (var35 == 0) {
-            var243 = var33;
+      for (int edgeIndex = 0; edgeIndex < 3; edgeIndex++) {
+         int nextEdgeIndex = (edgeIndex + 1) % 3;
+         double[] edgeStart = triangleVertices[edgeIndex];
+         double[] edgeEnd = triangleVertices[nextEdgeIndex];
+         int edgeStartColor;
+         if (edgeIndex == 0) {
+            edgeStartColor = primaryEdgeColor;
          } else {
-            var243 = var34;
+            edgeStartColor = secondaryEdgeColor;
          }
 
-         int var248;
-         if (var259 == 0) {
-            var248 = var33;
+         int edgeEndColor;
+         if (nextEdgeIndex == 0) {
+            edgeEndColor = primaryEdgeColor;
          } else {
-            var248 = var34;
+            edgeEndColor = secondaryEdgeColor;
          }
 
-         TargetEffectMath.a(var1, var132, var163, var256, var243, var248, false);
+         TargetEffectMath.a(renderContext, edgeStart, edgeEnd, outlineWidth, edgeStartColor, edgeEndColor, false);
       }
 
-      double[][] var258 = a(var2 * 0.44, -1.0);
-      int var36 = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(var4, 0.65), Math.min(1.0, 0.85 * var28) * var7);
-      var1.a(
-         var258[0], var258[1], var258[2], var36, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(var36, 0.8), need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(var36, 0.8)
+      double[][] innerTriangle = a(triangleSize * 0.44, -1.0);
+      int innerTriangleColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(baseColor, 0.65), Math.min(1.0, 0.85 * lightIntensity) * opacity);
+      renderContext.drawTriangle(
+         innerTriangle[0], innerTriangle[1], innerTriangle[2], innerTriangleColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(innerTriangleColor, 0.8), need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(innerTriangleColor, 0.8)
       );
    }
 }

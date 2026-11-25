@@ -26,10 +26,10 @@ public final class SoulFlameRenderer implements need.clarity.modules.visual.cosm
 
    @Override
    public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
-      double animationTime = context.d ? context.c : 0.0;
+      double animationTime = context.animate ? context.animationTime : 0.0;
       double ageProgress = this.settings.e();
       double heightScale = this.settings.f();
-      double contextScale = context.a() > 1.0E-6 ? context.a() : 1.0;
+      double contextScale = context.getRenderScale() > 1.0E-6 ? context.getRenderScale() : 1.0;
       double phaseAngle = (Math.PI * 2) * this.settings.k();
       double travelDirection = this.settings.d();
       double targetHeight = this.settings.j();
@@ -38,10 +38,10 @@ public final class SoulFlameRenderer implements need.clarity.modules.visual.cosm
       double baseRadius = this.settings.b() + 0.08 * heightScale;
       double ageEnvelope = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(ageProgress);
       double radiusEnvelope = 0.15 + 0.85 * ageEnvelope;
-      double opacity = (0.4 + 0.6 * ageProgress) * (context.d ? 0.92 + 0.08 * Math.sin(animationTime * 2.2) : 1.0);
-      double[] targetAnchor = context.d();
-      int primaryFlameColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(context.a, 0.35);
-      int secondaryFlameColor = context.b;
+      double opacity = (0.4 + 0.6 * ageProgress) * (context.animate ? 0.92 + 0.08 * Math.sin(animationTime * 2.2) : 1.0);
+      double[] targetAnchor = context.getCameraPositionInLocalSpace();
+      int primaryFlameColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(context.primaryColor, 0.35);
+      int secondaryFlameColor = context.secondaryColor;
 
       this.drawCentralFlame(
          context,
@@ -161,7 +161,7 @@ public final class SoulFlameRenderer implements need.clarity.modules.visual.cosm
       double animationTime
    ) {
       double flameY = baseY + FLAME_Y_OFFSET;
-      double pulseOpacity = context.d ? 0.85 + 0.15 * Math.sin(animationTime * 2.6) : 1.0;
+      double pulseOpacity = context.animate ? 0.85 + 0.15 * Math.sin(animationTime * 2.6) : 1.0;
       double glowRadius = baseRadius * 1.1;
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler flameGlowColors = (u, v) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(primaryFlameColor, secondaryFlameColor, v),
@@ -175,7 +175,7 @@ public final class SoulFlameRenderer implements need.clarity.modules.visual.cosm
          flameGlowColors
       );
 
-      double ringProgress = context.d ? TargetEffectMath.a(animationTime / 1.9) : 0.35;
+      double ringProgress = context.animate ? TargetEffectMath.a(animationTime / 1.9) : 0.35;
       double ringRadius = baseRadius * (0.95 + 0.55 * ringProgress);
       double ringThickness = 0.05 * heightScale * (1.0 - 0.5 * ringProgress);
       double ringOpacity = 0.55
@@ -238,7 +238,7 @@ public final class SoulFlameRenderer implements need.clarity.modules.visual.cosm
       double radialZ = z / horizontalRadius;
       double sideX = -radialZ;
       double sideZ = radialX;
-      double heightVariation = context.d
+      double heightVariation = context.animate
          ? 0.84 + 0.1 * Math.sin(animationTime * 7.3 + seed * 2.1) + 0.06 * Math.sin(animationTime * 12.1 + seed * 0.9)
          : 0.9;
       double actualHeight = tongueHeight * heightVariation;
@@ -255,7 +255,7 @@ public final class SoulFlameRenderer implements need.clarity.modules.visual.cosm
          double risingOffset = -0.22 * actualHeight * Math.pow(progress, 1.4);
          double lateralWave = 0.0;
          double radialWave = 0.0;
-         if (context.d) {
+         if (context.animate) {
             lateralWave = 0.06 * progress * Math.sin(animationTime * 3.0 + seed * 1.7 - progress * 2.4);
             radialWave = 0.05
                * progress
@@ -336,7 +336,7 @@ public final class SoulFlameRenderer implements need.clarity.modules.visual.cosm
          int endColor = sampleRibbonColor(primaryFlameColor, secondaryFlameColor, endProgress, targetVisibility, opacity);
          int startEdgeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(startColor, 0.22);
          int endEdgeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(endColor, 0.22);
-         context.a(
+         context.drawQuad(
             positiveEdges[segmentIndex],
             centerline[segmentIndex],
             centerline[segmentIndex + 1],
@@ -346,7 +346,7 @@ public final class SoulFlameRenderer implements need.clarity.modules.visual.cosm
             endColor,
             endEdgeColor
          );
-         context.a(
+         context.drawQuad(
             centerline[segmentIndex],
             negativeEdges[segmentIndex],
             negativeEdges[segmentIndex + 1],
@@ -386,7 +386,7 @@ public final class SoulFlameRenderer implements need.clarity.modules.visual.cosm
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(brightCoreColor, shadedCoreColor, endProgress),
             0.92 * (1.0 - Math.pow(endProgress, 1.4)) * targetVisibility * opacity
          );
-         context.a(
+         context.drawQuad(
             positiveEdges[segmentIndex],
             negativeEdges[segmentIndex],
             negativeEdges[segmentIndex + 1],
@@ -463,7 +463,7 @@ public final class SoulFlameRenderer implements need.clarity.modules.visual.cosm
       int secondaryFlameColor
    ) {
       double progressSpeed = 0.17 + 0.07 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(flareIndex * 19 + 2);
-      double flareProgress = context.d
+      double flareProgress = context.animate
          ? TargetEffectMath.a(animationTime * progressSpeed + need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(flareIndex * 19 + 1))
          : 0.35 + 0.5 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(flareIndex * 19 + 1);
       if (flareProgress < 0.07) {
@@ -486,7 +486,7 @@ public final class SoulFlameRenderer implements need.clarity.modules.visual.cosm
          double angle = flareAngle
             + travelDirection * trailProgress * 1.25 * (Math.PI * 2)
             + phaseAngle * 0.55;
-         double radiusVariation = 1.16 + 0.1 * Math.sin(trailProgress * 5.0 + flareIndex * 1.7 + (context.d ? animationTime * 0.9 : 0.0));
+         double radiusVariation = 1.16 + 0.1 * Math.sin(trailProgress * 5.0 + flareIndex * 1.7 + (context.animate ? animationTime * 0.9 : 0.0));
          double radius = baseRadius * radiusVariation;
          trailPoints[pointIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
             radius * Math.cos(angle),
@@ -524,14 +524,14 @@ public final class SoulFlameRenderer implements need.clarity.modules.visual.cosm
          brightFlareColor,
          0.95 * flareVisibility * targetVisibility * opacity
       );
-      context.a(
+      context.drawQuad(
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(tipX - sparkleSize, tipY, tipZ),
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(tipX, tipY - sparkleSize * 1.5, tipZ),
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(tipX + sparkleSize, tipY, tipZ),
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(tipX, tipY + sparkleSize * 1.5, tipZ),
          sparkleColor
       );
-      context.a(
+      context.drawQuad(
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(tipX, tipY, tipZ - sparkleSize),
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(tipX, tipY - sparkleSize * 1.5, tipZ),
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(tipX, tipY, tipZ + sparkleSize),
@@ -556,7 +556,7 @@ public final class SoulFlameRenderer implements need.clarity.modules.visual.cosm
    ) {
       for (int emberIndex = 0; emberIndex < EMBER_COUNT; emberIndex++) {
          double emberRiseSpeed = 2.2 + 2.0 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(emberIndex * 11 + 1);
-         double emberProgress = context.d
+         double emberProgress = context.animate
             ? TargetEffectMath.a(animationTime / emberRiseSpeed + need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(emberIndex * 11 + 2))
             : need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(emberIndex * 11 + 2);
          double emberAngle = (Math.PI * 2) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(emberIndex * 11 + 3)
@@ -589,14 +589,14 @@ public final class SoulFlameRenderer implements need.clarity.modules.visual.cosm
             ),
             emberOpacity
          );
-         context.a(
+         context.drawQuad(
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(emberX - emberSize, emberY, emberZ),
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(emberX, emberY - emberSize * 1.6, emberZ),
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(emberX + emberSize, emberY, emberZ),
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(emberX, emberY + emberSize * 1.6, emberZ),
             emberColor
          );
-         context.a(
+         context.drawQuad(
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(emberX, emberY, emberZ - emberSize),
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(emberX, emberY - emberSize * 1.6, emberZ),
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(emberX, emberY, emberZ + emberSize),

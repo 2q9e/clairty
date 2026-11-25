@@ -84,18 +84,18 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
          double entityHeight = this.m.g();
          KillEffectGroundFunction groundFunction = this.m.m();
          double scaleFactor;
-         if (context.a() > 1.0E-6) {
-            scaleFactor = context.a();
+         if (context.getRenderScale() > 1.0E-6) {
+            scaleFactor = context.getRenderScale();
          } else {
             scaleFactor = 1.0;
          }
 
          double normalizedScale = scaleFactor;
-         double[] transform = context.d();
+         double[] transform = context.getCameraPositionInLocalSpace();
          double effectRadius = a(entityWidth, entityHeight);
          double groundY = groundFunction.at(0.0, 0.0);
-         int secondaryColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(context.b, 0.55);
-         int primaryColor = context.a;
+         int secondaryColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(context.secondaryColor, 0.55);
+         int primaryColor = context.primaryColor;
          this.a(context, groundFunction, effectRadius, ageProgress, secondaryColor, primaryColor);
          double plumeTopY = groundY;
 
@@ -122,11 +122,11 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
                   * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(stageProgress / 0.5);
                double ringRotation = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(seed + 6) * (Math.PI * 2)
                   + (1.5 + need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(seed + 7)) * (Math.PI * 2) * ageProgress;
-               context.b();
-               need.clarity.modules.visual.cosmetics.CosmeticRenderContext transformedContext = context.a(
+               context.pushTransform();
+               need.clarity.modules.visual.cosmetics.CosmeticRenderContext transformedContext = context.translate(
                   stageGeometry[2], stageGeometry[0], stageGeometry[3]
-               ).b(this.d(stageIndex, ageProgress));
-               transformedContext.d(tilt);
+               ).rotateY(this.d(stageIndex, ageProgress));
+               transformedContext.rotateZ(tilt);
                this.a(
                   context,
                   stageGeometry[1],
@@ -137,7 +137,7 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
                   secondaryColor,
                   primaryColor
                );
-               context.c();
+               context.popTransform();
             }
          }
 
@@ -199,7 +199,7 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
       int secondaryColor,
       int primaryColor
    ) {
-      double[] transform = context.d();
+      double[] transform = context.getCameraPositionInLocalSpace();
       double plumeBaseWidth = 0.05 * radius + 0.01;
       double plumeHeight = 0.22 * radius + 0.03;
       double innerRingWidth = 0.7 * plumeBaseWidth + 0.012;
@@ -255,7 +255,7 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
          context, innerRingOffset, innerRingWidth, spokeRadius, spokeRadius, 24, spokeColorSampler, false, false
       );
       double surfaceOrientationFade = 1.0
-         - context.a(
+         - context.getCameraAlignment(
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.0, 0.0),
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 1.0, 0.0)
          );
@@ -283,7 +283,7 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
          double[] origin = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.0, 0.0);
 
          for (int segmentIndex = 0; segmentIndex < 14; segmentIndex++) {
-            context.a(origin, contourVertices[segmentIndex], contourVertices[segmentIndex + 1], contourColor, transparentColor, transparentColor);
+            context.drawTriangle(origin, contourVertices[segmentIndex], contourVertices[segmentIndex + 1], contourColor, transparentColor, transparentColor);
          }
       }
    }
@@ -421,25 +421,25 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
                double particleHeight = particleWidth * 1.7;
                int particleColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
                   need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
-                     secondaryColor, context.a, 0.25 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(seed + 10)
+                     secondaryColor, context.primaryColor, 0.25 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(seed + 10)
                   ),
                   particleOpacity
                );
-               context.a(
+               context.drawQuad(
                   need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleX - particleWidth, particleY, particleZ),
                   need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleX, particleY - particleHeight, particleZ),
                   need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleX + particleWidth, particleY, particleZ),
                   need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleX, particleY + particleHeight, particleZ),
                   particleColor
                );
-               context.a(
+               context.drawQuad(
                   need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleX, particleY, particleZ - particleWidth),
                   need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleX, particleY - particleHeight, particleZ),
                   need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleX, particleY, particleZ + particleWidth),
                   need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleX, particleY + particleHeight, particleZ),
                   particleColor
                );
-               context.a(
+               context.drawQuad(
                   need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleX - particleHeight, particleY, particleZ),
                   need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleX, particleY, particleZ - particleWidth),
                   need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleX + particleHeight, particleY, particleZ),

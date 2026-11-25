@@ -38,14 +38,14 @@ public final class AuraParticleOrbitRenderer implements CosmeticRenderer {
    public void a(CosmeticRenderContext context) {
       int particleCount = this.settings.c();
       int qualityTier = this.settings.b();
-      double[] cameraPosition = context.d();
+      double[] cameraPosition = context.getCameraPositionInLocalSpace();
       double animationRate = Math.max(2.0, Math.min(60.0, this.settings.h()));
 
       for (int particleIndex = 0; particleIndex < particleCount; particleIndex++) {
          int particleSeed;
          double phase;
-         if (context.d) {
-            double cyclePosition = context.c * animationRate + particleIndex * 0.377;
+         if (context.animate) {
+            double cyclePosition = context.animationTime * animationRate + particleIndex * 0.377;
             double completedCycles = Math.floor(cyclePosition);
             particleSeed = (int)(completedCycles % 1.0E9);
             phase = cyclePosition - completedCycles;
@@ -55,7 +55,7 @@ public final class AuraParticleOrbitRenderer implements CosmeticRenderer {
          }
 
          int renderSeed = particleSeed * 7919 + particleIndex * 104729 + 17;
-         double opacity = particleOpacity(phase, renderSeed, context.d);
+         double opacity = particleOpacity(phase, renderSeed, context.animate);
          if (opacity >= 0.04) {
             this.renderParticle(context, cameraPosition, qualityTier, renderSeed, opacity);
          }
@@ -248,7 +248,7 @@ public final class AuraParticleOrbitRenderer implements CosmeticRenderer {
          this.drawRibbon(context, cameraPosition, branchMesh, branchProgress, branchOpacity, branchWidthScale, particleOpacity * 0.8);
       }
 
-      this.drawSpark(context, cameraPosition, endpoint, particleOpacity, CosmeticColorUtils.a(context.a, context.b, 1.0));
+      this.drawSpark(context, cameraPosition, endpoint, particleOpacity, CosmeticColorUtils.a(context.primaryColor, context.secondaryColor, 1.0));
    }
 
    private static double[][] disturbPath(double[][] path, double amplitude, int seed) {
@@ -343,7 +343,7 @@ public final class AuraParticleOrbitRenderer implements CosmeticRenderer {
       double[][] innerNegativeEdge = new double[pointCount][];
       int[] outerColors = new int[pointCount];
       int[] innerColors = new int[pointCount];
-      double cameraDistanceScale = context.a();
+      double cameraDistanceScale = context.getRenderScale();
 
       for (int pointIndex = 0; pointIndex < pointCount; pointIndex++) {
          double[] pathPoint = mesh.a[pointIndex];
@@ -372,7 +372,7 @@ public final class AuraParticleOrbitRenderer implements CosmeticRenderer {
             pathPoint[2] + viewOffset[2] - sideVector[2] * innerWidth
          );
          double distanceFade = AuraGeometryUtils.a(cameraPosition, pathPoint[0], pathPoint[1], pathPoint[2], cameraDistanceScale);
-         int pointColor = CosmeticColorUtils.a(context.a, context.b, progress[pointIndex]);
+         int pointColor = CosmeticColorUtils.a(context.primaryColor, context.secondaryColor, progress[pointIndex]);
          outerColors[pointIndex] = CosmeticColorUtils.b(
             CosmeticColorUtils.d(pointColor, 0.05), Math.min(0.9, 0.55 * opacity * opacityByPoint[pointIndex] * distanceFade)
          );
@@ -382,11 +382,11 @@ public final class AuraParticleOrbitRenderer implements CosmeticRenderer {
       }
 
       for (int pointIndex = 0; pointIndex < pointCount - 1; pointIndex++) {
-         context.a(
+         context.drawQuad(
             outerPositiveEdge[pointIndex], outerNegativeEdge[pointIndex], outerNegativeEdge[pointIndex + 1], outerPositiveEdge[pointIndex + 1],
             outerColors[pointIndex], outerColors[pointIndex], outerColors[pointIndex + 1], outerColors[pointIndex + 1]
          );
-         context.a(
+         context.drawQuad(
             innerPositiveEdge[pointIndex], innerNegativeEdge[pointIndex], innerNegativeEdge[pointIndex + 1], innerPositiveEdge[pointIndex + 1],
             innerColors[pointIndex], innerColors[pointIndex], innerColors[pointIndex + 1], innerColors[pointIndex + 1]
          );
@@ -405,7 +405,7 @@ public final class AuraParticleOrbitRenderer implements CosmeticRenderer {
       }
 
       double[] verticalAxis = CosmeticGeometry.c(viewDirection, horizontalAxis);
-      double cameraDistanceFade = AuraGeometryUtils.a(cameraPosition, point[0], point[1], point[2], context.a());
+      double cameraDistanceFade = AuraGeometryUtils.a(cameraPosition, point[0], point[1], point[2], context.getRenderScale());
       double outerSize = 0.11 * (0.5 + 0.5 * opacity);
       double innerSize = outerSize * 0.22;
       double[] sparkCenter = CosmeticGeometry.a(
@@ -413,7 +413,7 @@ public final class AuraParticleOrbitRenderer implements CosmeticRenderer {
          point[1] + viewDirection[1] * CAMERA_OFFSET * 2.0,
          point[2] + viewDirection[2] * CAMERA_OFFSET * 2.0
       );
-      int coreColor = CosmeticColorUtils.d(CosmeticColorUtils.a(context.a, context.b, 0.6), 0.9);
+      int coreColor = CosmeticColorUtils.d(CosmeticColorUtils.a(context.primaryColor, context.secondaryColor, 0.6), 0.9);
       double coreOpacity = Math.min(1.0, 0.95 * opacity * cameraDistanceFade);
       int visibleCoreColor = CosmeticColorUtils.b(coreColor, coreOpacity);
       int transparentEdgeColor = CosmeticColorUtils.b(CosmeticColorUtils.d(edgeColor, 0.3), 0.0);
@@ -445,8 +445,8 @@ public final class AuraParticleOrbitRenderer implements CosmeticRenderer {
             sparkCenter[1] - secondAxis[1] * innerSize,
             sparkCenter[2] - secondAxis[2] * innerSize
          );
-         context.a(left, upper, lower, transparentEdgeColor, visibleCoreColor, visibleCoreColor);
-         context.a(right, upper, lower, transparentEdgeColor, visibleCoreColor, visibleCoreColor);
+         context.drawTriangle(left, upper, lower, transparentEdgeColor, visibleCoreColor, visibleCoreColor);
+         context.drawTriangle(right, upper, lower, transparentEdgeColor, visibleCoreColor, visibleCoreColor);
       }
    }
 }

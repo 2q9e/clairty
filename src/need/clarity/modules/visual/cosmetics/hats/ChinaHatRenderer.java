@@ -50,8 +50,8 @@ public final class ChinaHatRenderer implements need.clarity.modules.visual.cosme
       }
 
       double rotationAngle;
-      if (renderContext.d) {
-         rotationAngle = Math.toRadians(renderContext.c * this.j.g() * 360.0);
+      if (renderContext.animate) {
+         rotationAngle = Math.toRadians(renderContext.animationTime * this.j.g() * 360.0);
       } else {
          rotationAngle = 0.0;
       }
@@ -59,10 +59,10 @@ public final class ChinaHatRenderer implements need.clarity.modules.visual.cosme
       int[] paletteColors = this.j.d();
       double primaryColorValue = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(this.j.f());
       double secondaryColorValue = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(this.j.e());
-      renderContext.b();
-      renderContext.a(0.9375);
-      renderContext.a(0.0, hatHeight - 0.3, 0.0);
-      renderContext.b(rotationAngle);
+      renderContext.pushTransform();
+      renderContext.scaleTransform(0.9375);
+      renderContext.translate(0.0, hatHeight - 0.3, 0.0);
+      renderContext.rotateY(rotationAngle);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler topSurfaceColorSampler = (angularProgress, heightProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
          a(a(angularProgress), paletteColors), primaryColorValue + (secondaryColorValue - primaryColorValue) * heightProgress
       );
@@ -82,6 +82,6 @@ public final class ChinaHatRenderer implements need.clarity.modules.visual.cosme
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.0, 0.65, 0.012, 40, 4, brimColorSampler);
       }
 
-      renderContext.c();
+      renderContext.popTransform();
    }
 }

@@ -18,19 +18,19 @@ public final class UnicornHornRenderer implements need.clarity.modules.visual.co
    @Override
    public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
       double animationTime;
-      if (renderContext.d) {
-         animationTime = renderContext.c;
+      if (renderContext.animate) {
+         animationTime = renderContext.animationTime;
       } else {
          animationTime = 0.0;
       }
 
       double elapsedAnimationTime = animationTime;
-      int primaryColor = renderContext.a;
-      int secondaryColor = renderContext.b;
+      int primaryColor = renderContext.primaryColor;
+      int secondaryColor = renderContext.secondaryColor;
       double animationPulse = 0.5 + 0.5 * Math.sin(animationTime * 2.0);
-      renderContext.b();
-      renderContext.a(0.0, -0.03, 0.17);
-      renderContext.c(0.32);
+      renderContext.pushTransform();
+      renderContext.translate(0.0, -0.03, 0.17);
+      renderContext.rotateX(0.32);
       double hornLength = 2.2;
       double hornWidth = 0.16;
       int accentColor = -1592772;
@@ -87,16 +87,16 @@ public final class UnicornHornRenderer implements need.clarity.modules.visual.co
             double sparklePhase = elapsedAnimationTime * 1.4 + sparkleIndex;
 
             for (int sparkleLayer = 0; sparkleLayer < 2; sparkleLayer++) {
-               renderContext.b().a(sparkleRadius * Math.cos(sparkleAngle), sparkleHeight, sparkleRadius * Math.sin(sparkleAngle)).b(sparklePhase + sparkleLayer * Math.PI / 2.0).c(Math.PI / 2);
+               renderContext.pushTransform().translate(sparkleRadius * Math.cos(sparkleAngle), sparkleHeight, sparkleRadius * Math.sin(sparkleAngle)).rotateY(sparklePhase + sparkleLayer * Math.PI / 2.0).rotateX(Math.PI / 2);
                double sparkleTubeRadius = sparkleWidth * 0.22;
                double sparkleTubeAngle = Math.PI / 4;
                need.clarity.modules.visual.cosmetics.CosmeticColorSampler sparkleSampler = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(sparkleColor);
                need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.0, 4, sparkleWidth, sparkleTubeRadius, sparkleTubeAngle, sparkleSampler);
-               renderContext.c();
+               renderContext.popTransform();
             }
          }
       }
 
-      renderContext.c();
+      renderContext.popTransform();
    }
 }

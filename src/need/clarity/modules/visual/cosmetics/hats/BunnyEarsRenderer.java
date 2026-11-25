@@ -22,8 +22,8 @@ public final class BunnyEarsRenderer implements need.clarity.modules.visual.cosm
    @Override
    public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
       double animationTime;
-      if (renderContext.d) {
-         animationTime = renderContext.c;
+      if (renderContext.animate) {
+         animationTime = renderContext.animationTime;
       } else {
          animationTime = 0.0;
       }
@@ -33,33 +33,33 @@ public final class BunnyEarsRenderer implements need.clarity.modules.visual.cosm
       for (int earIndex = 0; earIndex < 2; earIndex++) {
          boolean mirrorEar = earIndex == 1;
 
-         renderContext.a(mirrorEar);
+         renderContext.setMirrorX(mirrorEar);
          this.a(renderContext, activeAnimationTime, earIndex);
       }
 
-      renderContext.a(false);
+      renderContext.setMirrorX(false);
    }
 
    private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double animationTime, int earIndex) {
-      int primaryColor = renderContext.a;
-      int secondaryColor = renderContext.b;
+      int primaryColor = renderContext.primaryColor;
+      int secondaryColor = renderContext.secondaryColor;
       double animatedEarBend;
-      if (renderContext.d) {
+      if (renderContext.animate) {
          animatedEarBend = need.clarity.modules.visual.cosmetics.hats.HatGeometryUtils.a(animationTime, 6.1, earIndex * 0.5 + 0.2, 0.2);
       } else {
          animatedEarBend = 0.0;
       }
 
       double earSway;
-      if (renderContext.d) {
+      if (renderContext.animate) {
          earSway = Math.sin(animationTime * 1.2 + earIndex * 1.9) * 0.012;
       } else {
          earSway = 0.0;
       }
 
-      renderContext.b();
-      renderContext.a(0.075, -0.012, -0.01);
-      renderContext.d(-0.1);
+      renderContext.pushTransform();
+      renderContext.translate(0.075, -0.012, -0.01);
+      renderContext.rotateZ(-0.1);
       double[][] earControlPoints = new double[4][];
       earControlPoints[0] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.0, 0.0);
       earControlPoints[1] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.012 + earSway, 0.2, -0.03);
@@ -88,6 +88,6 @@ public final class BunnyEarsRenderer implements need.clarity.modules.visual.cosm
       double renderedEarLength = 0.86;
       HatVertex.a(renderContext, earCenterline, outerWidthAt, innerWidthAt, 8, outerEarColorSampler, innerEarColorSampler,
          outerWidthScale, innerWidthScale, renderedEarLength);
-      renderContext.c();
+      renderContext.popTransform();
    }
 }

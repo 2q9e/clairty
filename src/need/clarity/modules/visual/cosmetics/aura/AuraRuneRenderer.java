@@ -21,8 +21,8 @@ public final class AuraRuneRenderer implements need.clarity.modules.visual.cosme
       int runeCount = this.f.a(12);
       int detailLevel = this.f.b(runeCount);
       double animationTime;
-      if (context.d) {
-         animationTime = context.c;
+      if (context.animate) {
+         animationTime = context.animationTime;
       } else {
          animationTime = 0.0;
       }
@@ -40,33 +40,33 @@ public final class AuraRuneRenderer implements need.clarity.modules.visual.cosme
 
          double animationOffset = 0.03 * Math.sin(animationTime * 1.4 + runeIndex * 1.3);
          double verticalOffset = alternatingOffset + animationOffset;
-         context.b();
+         context.pushTransform();
          double x = effectRadius * Math.sin(runeAngle);
          double y = verticalOffset;
          double z = effectRadius * Math.cos(runeAngle);
-         context.a(x, y, z);
-         context.b(runeAngle);
-         context.c(-0.1);
+         context.translate(x, y, z);
+         context.rotateY(runeAngle);
+         context.rotateX(-0.1);
          double visibility = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(context);
          if (visibility > 0.02) {
             a(context, runeIndex, detailLevel, visibility, need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(context, 2.2, runeIndex * 1.3));
          }
 
-         context.c();
+         context.popTransform();
       }
    }
 
    private static void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, int runeIndex, int detailLevel, double visibility, double animationPulse) {
-      int primaryColor = context.a;
-      int secondaryColor = context.b;
+      int primaryColor = context.primaryColor;
+      int secondaryColor = context.secondaryColor;
       int runeBaseColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(primaryColor, secondaryColor, 0.2), 0.45);
       double coreBlend = 0.2 + 0.25 * animationPulse;
       int brightAccentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(secondaryColor, -1, coreBlend);
       int darkAccentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(secondaryColor, 0.3);
       double edgeBlend = 0.15 + 0.45 * animationPulse;
       int edgeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(darkAccentColor, -1, edgeBlend);
-      context.b();
-      context.c(Math.PI / 2);
+      context.pushTransform();
+      context.rotateX(Math.PI / 2);
       double ringStartAngle = 0.0;
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler innerRingColors = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
          (u, v) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(runeBaseColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(runeBaseColor, 0.2), v), visibility
@@ -80,7 +80,7 @@ public final class AuraRuneRenderer implements need.clarity.modules.visual.cosme
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, -0.022, 0.12, 0.1425, 6, outerRingColors);
       }
 
-      context.c();
+      context.popTransform();
       double[][] runeSegments = e[runeIndex % e.length];
       int firstStrokeColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(secondaryColor, primaryColor, 0.35), visibility);
       int secondStrokeColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(edgeColor, visibility);
@@ -116,7 +116,7 @@ public final class AuraRuneRenderer implements need.clarity.modules.visual.cosme
       if (!(segmentLength < 1.0E-9)) {
          double perpendicularX = -deltaY / segmentLength * 0.017;
          double perpendicularY = deltaX / segmentLength * 0.017;
-         context.a(
+         context.drawQuad(
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(startX + perpendicularX, startY + perpendicularY, depth),
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(startX - perpendicularX, startY - perpendicularY, depth),
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(endX - perpendicularX, endY - perpendicularY, depth),
@@ -135,7 +135,7 @@ public final class AuraRuneRenderer implements need.clarity.modules.visual.cosme
       for (int segmentIndex = 0; segmentIndex < 6; segmentIndex++) {
          double startAngle = segmentIndex * Math.PI / 3.0;
          double endAngle = (segmentIndex + 1) * Math.PI / 3.0;
-         context.a(
+      context.drawTriangle(
             center,
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(radius * Math.cos(startAngle), radius * Math.sin(startAngle), depth),
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(radius * Math.cos(endAngle), radius * Math.sin(endAngle), depth),

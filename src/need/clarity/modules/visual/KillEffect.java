@@ -231,8 +231,8 @@ public class KillEffect extends ModuleBase {
             settings.h(),
             true
          );
-         renderContext.f = new double[]{cameraPosition.x, cameraPosition.y, cameraPosition.z};
-         renderContext.a(transform, scale);
+         renderContext.cameraPosition = new double[]{cameraPosition.x, cameraPosition.y, cameraPosition.z};
+         renderContext.setTransform(transform, scale);
          style.a(settings).a(renderContext);
       }
 

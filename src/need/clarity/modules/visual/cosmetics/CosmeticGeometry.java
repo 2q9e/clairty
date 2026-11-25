@@ -115,7 +115,7 @@ public final class CosmeticGeometry {
          double startSin = Math.sin(startAngle);
          double endCos = Math.cos(endAngle);
          double endSin = Math.sin(endAngle);
-         context.a(
+         context.drawQuad(
             a(innerRadius * startCos, y, innerRadius * startSin),
             a(outerRadius * startCos, y, outerRadius * startSin),
             a(outerRadius * endCos, y, outerRadius * endSin),
@@ -134,7 +134,7 @@ public final class CosmeticGeometry {
       for (int segment = 0; segment < segmentCount; segment++) {
          double startU = (double)segment / segmentCount;
          double endU = (double)(segment + 1) / segmentCount;
-         context.a(
+         context.drawTriangle(
             center,
             a(radius * Math.cos(startU * (Math.PI * 2)), y, radius * Math.sin(startU * (Math.PI * 2))),
             a(radius * Math.cos(endU * (Math.PI * 2)), y, radius * Math.sin(endU * (Math.PI * 2))),
@@ -154,7 +154,7 @@ public final class CosmeticGeometry {
          double endTheta = startAngle + Math.PI * (triangle + 1) / segmentCount;
          double startRadius = triangle % 2 == 0 ? firstRadius : secondRadius;
          double endRadius = (triangle + 1) % 2 == 0 ? firstRadius : secondRadius;
-         context.a(
+         context.drawTriangle(
             center,
             a(startRadius * Math.cos(startTheta), y, startRadius * Math.sin(startTheta)),
             a(endRadius * Math.cos(endTheta), y, endRadius * Math.sin(endTheta)),
@@ -176,9 +176,9 @@ public final class CosmeticGeometry {
          double middleU = (startU + endU) * 0.5;
          double[] start = a(radius * Math.cos(startU * (Math.PI * 2)), baseY, radius * Math.sin(startU * (Math.PI * 2)));
          double[] end = a(radius * Math.cos(endU * (Math.PI * 2)), baseY, radius * Math.sin(endU * (Math.PI * 2)));
-         context.a(start, end, tip, colors.at(startU, 0.0), colors.at(endU, 0.0), colors.at(middleU, 1.0));
+         context.drawTriangle(start, end, tip, colors.at(startU, 0.0), colors.at(endU, 0.0), colors.at(middleU, 1.0));
          if (closeBase) {
-            context.a(baseCenter, end, start, colors.at(middleU, 0.0), colors.at(endU, 0.0), colors.at(startU, 0.0));
+            context.drawTriangle(baseCenter, end, start, colors.at(middleU, 0.0), colors.at(endU, 0.0), colors.at(startU, 0.0));
          }
       }
    }
@@ -202,7 +202,7 @@ public final class CosmeticGeometry {
          double startSin = Math.sin(startU * (Math.PI * 2));
          double endCos = Math.cos(endU * (Math.PI * 2));
          double endSin = Math.sin(endU * (Math.PI * 2));
-         context.a(
+         context.drawQuad(
             a(bottomRadius * startCos, bottomY, bottomRadius * startSin),
             a(bottomRadius * endCos, bottomY, bottomRadius * endSin),
             a(topRadius * endCos, topY, topRadius * endSin),
@@ -213,7 +213,7 @@ public final class CosmeticGeometry {
             colors.at(startU, 1.0)
          );
          if (capBottom && bottomRadius > 1.0E-9) {
-            context.a(
+            context.drawTriangle(
                a(0.0, bottomY, 0.0),
                a(bottomRadius * endCos, bottomY, bottomRadius * endSin),
                a(bottomRadius * startCos, bottomY, bottomRadius * startSin),
@@ -224,7 +224,7 @@ public final class CosmeticGeometry {
          }
 
          if (capTop && topRadius > 1.0E-9) {
-            context.a(
+            context.drawTriangle(
                a(0.0, topY, 0.0),
                a(topRadius * startCos, topY, topRadius * startSin),
                a(topRadius * endCos, topY, topRadius * endSin),
@@ -252,7 +252,7 @@ public final class CosmeticGeometry {
             double startY = centerY + tubeRadius * Math.sin(startV * (Math.PI * 2));
             double endRadius = majorRadius + tubeRadius * Math.cos(endV * (Math.PI * 2));
             double endY = centerY + tubeRadius * Math.sin(endV * (Math.PI * 2));
-            context.a(
+            context.drawQuad(
                a(startRadius * startCos, startY, startRadius * startSin),
                a(startRadius * endCos, startY, startRadius * endSin),
                a(endRadius * endCos, endY, endRadius * endSin),
@@ -290,7 +290,7 @@ public final class CosmeticGeometry {
             double startLongitudeSin = Math.sin(startU * (Math.PI * 2));
             double endLongitudeCos = Math.cos(endU * (Math.PI * 2));
             double endLongitudeSin = Math.sin(endU * (Math.PI * 2));
-            context.a(
+            context.drawQuad(
                a(centerX + radiusX * startLatitudeCos * startLongitudeCos, centerY + radiusY * startLatitudeSin, centerZ + radiusZ * startLatitudeCos * startLongitudeSin),
                a(centerX + radiusX * startLatitudeCos * endLongitudeCos, centerY + radiusY * startLatitudeSin, centerZ + radiusZ * startLatitudeCos * endLongitudeSin),
                a(centerX + radiusX * endLatitudeCos * endLongitudeCos, centerY + radiusY * endLatitudeSin, centerZ + radiusZ * endLatitudeCos * endLongitudeSin),
@@ -317,7 +317,7 @@ public final class CosmeticGeometry {
          double startSin = Math.sin(startAngleRadians);
          double endCos = Math.cos(endAngleRadians);
          double endSin = Math.sin(endAngleRadians);
-         context.a(
+         context.drawQuad(
             a(radius * startCos, bottomY, radius * startSin),
             a(radius * endCos, bottomY, radius * endSin),
             a(radius * endCos, topY, radius * endSin),
@@ -328,7 +328,7 @@ public final class CosmeticGeometry {
             CosmeticColorUtils.c(colors.at(middleU, 1.0), seamShade)
          );
          if (capEnds) {
-            context.a(
+            context.drawTriangle(
                a(0.0, bottomY, 0.0),
                a(radius * endCos, bottomY, radius * endSin),
                a(radius * startCos, bottomY, radius * startSin),
@@ -336,7 +336,7 @@ public final class CosmeticGeometry {
                CosmeticColorUtils.c(colors.at(middleU, 0.0), 0.7),
                CosmeticColorUtils.c(colors.at(middleU, 0.0), 0.7)
             );
-            context.a(
+            context.drawTriangle(
                a(0.0, topY, 0.0),
                a(radius * startCos, topY, radius * startSin),
                a(radius * endCos, topY, radius * endSin),
@@ -361,7 +361,7 @@ public final class CosmeticGeometry {
          int[] cornerIndices = faceCorners[face];
          int firstFaceColor = CosmeticColorUtils.c(firstColor, faceShade[face]);
          int secondFaceColor = CosmeticColorUtils.c(secondColor, faceShade[face]);
-         context.a(
+         context.drawQuad(
             corners[cornerIndices[0]], corners[cornerIndices[1]], corners[cornerIndices[2]], corners[cornerIndices[3]],
             firstFaceColor, firstFaceColor, secondFaceColor, secondFaceColor
          );
@@ -369,8 +369,8 @@ public final class CosmeticGeometry {
 
       int topColor = CosmeticColorUtils.c(secondColor, 1.1);
       int bottomColor = CosmeticColorUtils.c(firstColor, 0.6);
-      context.a(corners[3], corners[2], corners[6], corners[7], topColor);
-      context.a(corners[0], corners[4], corners[5], corners[1], bottomColor);
+      context.drawQuad(corners[3], corners[2], corners[6], corners[7], topColor);
+      context.drawQuad(corners[0], corners[4], corners[5], corners[1], bottomColor);
    }
 
    public static void a(CosmeticRenderContext context, double[] start, double[] end, double startRadius, double endRadius,
@@ -389,14 +389,14 @@ public final class CosmeticGeometry {
          double[] startSecondEdge = addScaledVectors(start, basis[0], startRadius * endCos, basis[1], startRadius * endSin);
          double[] endFirstEdge = addScaledVectors(end, basis[0], endRadius * startCos, basis[1], endRadius * startSin);
          double[] endSecondEdge = addScaledVectors(end, basis[0], endRadius * endCos, basis[1], endRadius * endSin);
-         context.a(startFirstEdge, startSecondEdge, endSecondEdge, endFirstEdge,
+         context.drawQuad(startFirstEdge, startSecondEdge, endSecondEdge, endFirstEdge,
             colors.at(startU, 0.0), colors.at(endU, 0.0), colors.at(endU, 1.0), colors.at(startU, 1.0));
          if (capEnds && startRadius > 1.0E-9) {
-            context.a(start, startSecondEdge, startFirstEdge, colors.at(middleU, 0.0), colors.at(endU, 0.0), colors.at(startU, 0.0));
+            context.drawTriangle(start, startSecondEdge, startFirstEdge, colors.at(middleU, 0.0), colors.at(endU, 0.0), colors.at(startU, 0.0));
          }
 
          if (capEnds && endRadius > 1.0E-9) {
-            context.a(end, endFirstEdge, endSecondEdge, colors.at(middleU, 1.0), colors.at(startU, 1.0), colors.at(endU, 1.0));
+            context.drawTriangle(end, endFirstEdge, endSecondEdge, colors.at(middleU, 1.0), colors.at(startU, 1.0), colors.at(endU, 1.0));
          }
       }
    }
@@ -414,7 +414,7 @@ public final class CosmeticGeometry {
          int firstColor = CosmeticColorUtils.c(colors.at(middleU, 0.0), seamShade);
          int repeatedFirstColor = CosmeticColorUtils.c(colors.at(middleU, 0.0), seamShade);
          int endColor = CosmeticColorUtils.c(colors.at(middleU, 1.0), seamShade);
-         context.a(firstRingPoint, secondRingPoint, end, firstColor, repeatedFirstColor, endColor);
+         context.drawTriangle(firstRingPoint, secondRingPoint, end, firstColor, repeatedFirstColor, endColor);
       }
    }
 
@@ -448,7 +448,7 @@ public final class CosmeticGeometry {
          for (int segment = 0; segment < pointCount - 1; segment++) {
             double startV = segment / (pointCount - 1.0);
             double endV = (segment + 1) / (pointCount - 1.0);
-            context.a(
+            context.drawQuad(
                leftEdges[segment],
                rightEdges[segment],
                rightEdges[segment + 1],
@@ -529,7 +529,7 @@ public final class CosmeticGeometry {
                double startSin = Math.sin(startU * (Math.PI * 2));
                double endCos = Math.cos(endU * (Math.PI * 2));
                double endSin = Math.sin(endU * (Math.PI * 2));
-               context.a(
+               context.drawQuad(
                   addScaledVectors(path[pathSegment], normals[pathSegment], startRadius * startCos, binormals[pathSegment], startRadius * startSin),
                   addScaledVectors(path[pathSegment], normals[pathSegment], startRadius * endCos, binormals[pathSegment], startRadius * endSin),
                   addScaledVectors(path[pathSegment + 1], normals[pathSegment + 1], endRadius * endCos, binormals[pathSegment + 1], endRadius * endSin),
@@ -560,7 +560,7 @@ public final class CosmeticGeometry {
          for (int segment = 0; segment < segmentCount; segment++) {
             double startU = (double)segment / segmentCount;
             double endU = (double)(segment + 1) / segmentCount;
-            context.a(
+         context.drawTriangle(
                center,
                addScaledVectors(center, normal, radius * Math.cos(startU * (Math.PI * 2)), binormal, radius * Math.sin(startU * (Math.PI * 2))),
                addScaledVectors(center, normal, radius * Math.cos(endU * (Math.PI * 2)), binormal, radius * Math.sin(endU * (Math.PI * 2))),
@@ -623,7 +623,7 @@ public final class CosmeticGeometry {
                double endSin = Math.sin(endU * (Math.PI * 2));
                double[] startCenter = addScaledVectors(path[pathSegment], binormals[pathSegment], startCenterOffset, binormals[pathSegment], 0.0);
                double[] endCenter = addScaledVectors(path[pathSegment + 1], binormals[pathSegment + 1], endCenterOffset, binormals[pathSegment + 1], 0.0);
-               context.a(
+               context.drawQuad(
                   addScaledVectors(startCenter, normals[pathSegment], startRadialRadius * startCos, binormals[pathSegment], startSecondaryRadius * startSin),
                   addScaledVectors(startCenter, normals[pathSegment], startRadialRadius * endCos, binormals[pathSegment], startSecondaryRadius * endSin),
                   addScaledVectors(endCenter, normals[pathSegment + 1], endRadialRadius * endCos, binormals[pathSegment + 1], endSecondaryRadius * endSin),
@@ -652,7 +652,7 @@ public final class CosmeticGeometry {
          for (int radialSegment = 0; radialSegment < radialSegments; radialSegment++) {
             double startU = (double)radialSegment / radialSegments;
             double endU = (double)(radialSegment + 1) / radialSegments;
-            context.a(
+            context.drawQuad(
                spiralPoint(centerY, baseRadius, verticalHeight, twistCount, twistPhase, waveAmplitude, startU, startV),
                spiralPoint(centerY, baseRadius, verticalHeight, twistCount, twistPhase, waveAmplitude, endU, startV),
                spiralPoint(centerY, baseRadius, verticalHeight, twistCount, twistPhase, waveAmplitude, endU, endV),

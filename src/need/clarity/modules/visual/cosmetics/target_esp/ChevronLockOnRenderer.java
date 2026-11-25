@@ -11,164 +11,163 @@ public final class ChevronLockOnRenderer implements need.clarity.modules.visual.
       this(TargetEffectSettings.a());
    }
 
-   public ChevronLockOnRenderer(TargetEffectSettings var1) {
-      this.e = var1;
+   public ChevronLockOnRenderer(TargetEffectSettings effectSettings) {
+      this.e = effectSettings;
    }
 
    @Override
-   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext var1) {
-      double var96;
-      if (var1.d) {
-         var96 = var1.c;
+   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
+      double animationTime;
+      if (context.animate) {
+         animationTime = context.animationTime;
       } else {
-         var96 = 0.0;
+         animationTime = 0.0;
       }
 
-      double var21 = this.e.e();
-      double var23 = this.e.f();
-      double var25 = 1.0 - var21;
-      double var27 = (Math.PI * 2) * this.e.k() * 0.25 - var25 * 1.4 * this.e.d();
-      double var120;
-      if (var1.d) {
-         var120 = 0.03 * var23 * Math.sin(var96 * 1.6);
+      double ageProgress = this.e.e();
+      double heightScale = this.e.f();
+      double fadeProgress = 1.0 - ageProgress;
+      double rotationPhase = (Math.PI * 2) * this.e.k() * 0.25 - fadeProgress * 1.4 * this.e.d();
+      double verticalBob;
+      if (context.animate) {
+         verticalBob = 0.03 * heightScale * Math.sin(animationTime * 1.6);
       } else {
-         var120 = 0.0;
+         verticalBob = 0.0;
       }
 
-      double var29 = var120;
-      double var31 = 0.2 * var23 + 0.17 * Math.min(this.e.i(), 1.0);
-      double var33 = TargetEffectMath.a(0.24 * this.e.j(), 0.14, 0.7) * var23;
-      double var35 = 0.15 * var23;
-      double var37 = this.e.b() + 0.16 * var23;
-      double var39 = 0.017 * var23;
-      double var41 = 0.03 * var23;
-      double var43 = Math.sin(0.62);
-      double var45 = Math.cos(0.62);
-      double[] var47 = var1.d();
-      double var48 = var1.a();
-      double var285;
-      if (var1.d) {
-         var285 = TargetEffectMath.a(var96 / 0.7);
+      double verticalOffset = verticalBob;
+      double chevronRadius = 0.2 * heightScale + 0.17 * Math.min(this.e.i(), 1.0);
+      double chevronThickness = TargetEffectMath.a(0.24 * this.e.j(), 0.14, 0.7) * heightScale;
+      double layerSpacing = 0.15 * heightScale;
+      double baseRadius = this.e.b() + 0.16 * heightScale;
+      double outlineWidth = 0.017 * heightScale;
+      double highlightWidth = 0.03 * heightScale;
+      double chevronSin = Math.sin(0.62);
+      double chevronCos = Math.cos(0.62);
+      double[] cameraPosition = context.getCameraPositionInLocalSpace();
+      double cameraScale = context.getRenderScale();
+      double activationProgress;
+      if (context.animate) {
+         activationProgress = TargetEffectMath.a(animationTime / 0.7);
       } else {
-         var285 = 0.0;
+         activationProgress = 0.0;
       }
 
-      double var50 = var285;
+      double activationPulse = activationProgress;
 
-      for (int var52 = 0; var52 < 4; var52++) {
-         double var53 = var27 + (Math.PI * 2) * var52 / 4.0;
-         double[] var180 = new double[3];
-         double var465 = Math.cos(var53);
-         var180[0] = var465;
-         double var467 = 0.0;
-         var180[1] = var467;
-         double var471 = Math.sin(var53);
-         var180[2] = var471;
-         double[] var55 = var180;
-         double[] var182 = new double[3];
-         double var477 = -Math.sin(var53);
-         var182[0] = var477;
-         double var479 = 0.0;
-         var182[1] = var479;
-         double var483 = Math.cos(var53);
-         var182[2] = var483;
-         double[] var56 = var182;
+      for (int armIndex = 0; armIndex < 4; armIndex++) {
+         double armAngle = rotationPhase + (Math.PI * 2) * armIndex / 4.0;
+         double[] radialDirection = new double[3];
+         double directionX = Math.cos(armAngle);
+         radialDirection[0] = directionX;
+         double directionY = 0.0;
+         radialDirection[1] = directionY;
+         double directionZ = Math.sin(armAngle);
+         radialDirection[2] = directionZ;
+         double[] direction = radialDirection;
+         double[] tangentComponents = new double[3];
+         double tangentX = -Math.sin(armAngle);
+         tangentComponents[0] = tangentX;
+         double tangentY = 0.0;
+         tangentComponents[1] = tangentY;
+         double tangentZ = Math.cos(armAngle);
+         tangentComponents[2] = tangentZ;
+         double[] tangent = tangentComponents;
 
-         for (int var57 = 0; var57 < 3; var57++) {
-            double var382 = (2 - var57) / 3.0;
-            double var60 = TargetEffectMath.a(var50 - var382);
-            double var287;
-            if (var1.d) {
-               var287 = Math.exp(-5.0 * var60);
-            } else if (var57 == 0) {
-               var287 = 1.0;
+         for (int layerIndex = 0; layerIndex < 3; layerIndex++) {
+            double layerProgress = (2 - layerIndex) / 3.0;
+            double layerActivation = TargetEffectMath.a(activationPulse - layerProgress);
+            double layerIntensity;
+            if (context.animate) {
+               layerIntensity = Math.exp(-5.0 * layerActivation);
+            } else if (layerIndex == 0) {
+               layerIntensity = 1.0;
             } else {
-               var287 = 0.3;
+               layerIntensity = 0.3;
             }
 
-            double var64 = var37 + var57 * var35 - 0.05 * var23 * var287 + var25 * 1.6 * var23;
-            double var68 = var31 * var43;
-            double var70 = var31 * var45;
-            double[] var219 = new double[3];
-            double var488 = var55[0] * var64;
-            var219[0] = var488;
-            var219[1] = var29;
-            double var495 = var55[2] * var64;
-            var219[2] = var495;
-            double[] var72 = var219;
-            double[] var221 = new double[3];
-            double var502 = var55[0] * (var64 + var68) + var56[0] * var70;
-            var221[0] = var502;
-            var221[1] = var29;
-            double var511 = var55[2] * (var64 + var68) + var56[2] * var70;
-            var221[2] = var511;
-            double[] var223 = new double[3];
-            double var518 = var55[0] * (var64 + var68) - var56[0] * var70;
-            var223[0] = var518;
-            var223[1] = var29;
-            double var527 = var55[2] * (var64 + var68) - var56[2] * var70;
-            var223[2] = var527;
-            double var75 = var21 * TargetEffectMath.a(var47, var219[0], var219[1], var219[2], var48) * (1.0 - 0.14 * var57);
-            if (!(var75 < 0.01)) {
-               double var10000 = var57 / 2.0;
-               int var239 = var1.a;
-               int var292 = var1.b;
-               double var425 = 0.85;
-               double var655 = var10000;
-               double var427 = var425 * var655;
-               int var79 = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(var239, var292, var427);
-               int var81 = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-                  need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(var79, 0.25 + 0.55 * var287), Math.min(1.0, 0.7 + 0.3 * var287) * var75
+            double layerRadius = baseRadius + layerIndex * layerSpacing - 0.05 * heightScale * layerIntensity + fadeProgress * 1.6 * heightScale;
+            double tangentOffset = chevronRadius * chevronSin;
+            double radialOffset = chevronRadius * chevronCos;
+            double[] layerCenter = new double[3];
+            double centerX = direction[0] * layerRadius;
+            layerCenter[0] = centerX;
+            layerCenter[1] = verticalOffset;
+            double centerZ = direction[2] * layerRadius;
+            layerCenter[2] = centerZ;
+            double[] layerCenterPoint = layerCenter;
+            double[] firstChevronTip = new double[3];
+            double firstTipX = direction[0] * (layerRadius + tangentOffset) + tangent[0] * radialOffset;
+            firstChevronTip[0] = firstTipX;
+            firstChevronTip[1] = verticalOffset;
+            double firstTipZ = direction[2] * (layerRadius + tangentOffset) + tangent[2] * radialOffset;
+            firstChevronTip[2] = firstTipZ;
+            double[] secondChevronTip = new double[3];
+            double secondTipX = direction[0] * (layerRadius + tangentOffset) - tangent[0] * radialOffset;
+            secondChevronTip[0] = secondTipX;
+            secondChevronTip[1] = verticalOffset;
+            double secondTipZ = direction[2] * (layerRadius + tangentOffset) - tangent[2] * radialOffset;
+            secondChevronTip[2] = secondTipZ;
+            double cameraFade = ageProgress * TargetEffectMath.a(cameraPosition, layerCenter[0], layerCenter[1], layerCenter[2], cameraScale) * (1.0 - 0.14 * layerIndex);
+            if (!(cameraFade < 0.01)) {
+               double colorProgress = layerIndex / 2.0;
+               int primaryColor = context.primaryColor;
+               int secondaryColor = context.secondaryColor;
+               double colorStrength = 0.85;
+               double accentStrength = colorStrength * colorProgress;
+               int baseColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(primaryColor, secondaryColor, accentStrength);
+               int edgeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
+                  need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(baseColor, 0.25 + 0.55 * layerIntensity), Math.min(1.0, 0.7 + 0.3 * layerIntensity) * cameraFade
                );
-               int var82 = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-                  need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(var79, var1.b, 0.5), (0.62 + 0.25 * var287) * var75
+               int highlightColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
+                  need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(baseColor, context.secondaryColor, 0.5), (0.62 + 0.25 * layerIntensity) * cameraFade
                );
-               int var83 = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(var79, (0.42 + 0.36 * var287) * var75);
-               int var84 = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(var79, 0.16 * var75);
-               double var85 = var33 * 0.5;
-               double[][] var257 = new double[][]{var221, var223};
+               int faceColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(baseColor, (0.42 + 0.36 * layerIntensity) * cameraFade);
+               int outlineColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(baseColor, 0.16 * cameraFade);
+               double halfThickness = chevronThickness * 0.5;
+               double[][] chevronTips = new double[][]{firstChevronTip, secondChevronTip};
 
-               for (double[] var90 : var257) {
-                  double[] var266 = new double[3];
-                  double var567 = var72[0];
-                  var266[0] = var567;
-                  double var572 = var72[1] - var85;
-                  var266[1] = var572;
-                  double var575 = var72[2];
-                  var266[2] = var575;
-                  double[] var268 = new double[3];
-                  double var578 = var72[0];
-                  var268[0] = var578;
-                  double var583 = var72[1] + var85;
-                  var268[1] = var583;
-                  double var586 = var72[2];
-                  var268[2] = var586;
-                  double[] var270 = new double[3];
-                  double var589 = var90[0];
-                  var270[0] = var589;
-                  double var594 = var90[1] - var85;
-                  var270[1] = var594;
-                  double var597 = var90[2];
-                  var270[2] = var597;
-                  double[] var272 = new double[3];
-                  double var600 = var90[0];
-                  var272[0] = var600;
-                  double var605 = var90[1] + var85;
-                  var272[1] = var605;
-                  double var608 = var90[2];
-                  var272[2] = var608;
-                  var1.a(var266, var270, var272, var268, var83, var84, var84, var83);
-                  TargetEffectMath.a(var1, var266, var270, var39, var81, var82, false);
-                  TargetEffectMath.a(var1, var268, var272, var39, var81, var82, false);
+               for (double[] tip : chevronTips) {
+                  double[] centerNearVertex = new double[3];
+                  double centerNearX = layerCenterPoint[0];
+                  centerNearVertex[0] = centerNearX;
+                  double centerNearY = layerCenterPoint[1] - halfThickness;
+                  centerNearVertex[1] = centerNearY;
+                  double centerNearZ = layerCenterPoint[2];
+                  centerNearVertex[2] = centerNearZ;
+                  double[] centerFarVertex = new double[3];
+                  double centerFarX = layerCenterPoint[0];
+                  centerFarVertex[0] = centerFarX;
+                  double centerFarY = layerCenterPoint[1] + halfThickness;
+                  centerFarVertex[1] = centerFarY;
+                  double centerFarZ = layerCenterPoint[2];
+                  centerFarVertex[2] = centerFarZ;
+                  double[] tipNearVertex = new double[3];
+                  double tipNearX = tip[0];
+                  tipNearVertex[0] = tipNearX;
+                  double tipNearY = tip[1] - halfThickness;
+                  tipNearVertex[1] = tipNearY;
+                  double tipNearZ = tip[2];
+                  tipNearVertex[2] = tipNearZ;
+                  double[] tipFarVertex = new double[3];
+                  double tipFarX = tip[0];
+                  tipFarVertex[0] = tipFarX;
+                  double tipFarY = tip[1] + halfThickness;
+                  tipFarVertex[1] = tipFarY;
+                  double tipFarZ = tip[2];
+                  tipFarVertex[2] = tipFarZ;
+                  context.drawQuad(centerNearVertex, tipNearVertex, tipFarVertex, centerFarVertex, faceColor, outlineColor, outlineColor, faceColor);
+                  TargetEffectMath.a(context, centerNearVertex, tipNearVertex, outlineWidth, edgeColor, highlightColor, false);
+                  TargetEffectMath.a(context, centerFarVertex, tipFarVertex, outlineWidth, edgeColor, highlightColor, false);
                }
 
                TargetEffectMath.a(
-                  var1,
-                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var72[0], var72[1] - var85, var72[2]),
-                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var72[0], var72[1] + var85, var72[2]),
-                  var41,
-                  need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(var81, 0.9),
-                  need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(var81, 0.25),
+                  context,
+                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(layerCenterPoint[0], layerCenterPoint[1] - halfThickness, layerCenterPoint[2]),
+                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(layerCenterPoint[0], layerCenterPoint[1] + halfThickness, layerCenterPoint[2]),
+                  highlightWidth,
+                  need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(edgeColor, 0.9),
+                  need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(edgeColor, 0.25),
                   true
                );
             }

@@ -13,252 +13,252 @@ public final class LaurelWreathRenderer implements need.clarity.modules.visual.c
       this(HatRenderSettings.a());
    }
 
-   public LaurelWreathRenderer(HatRenderSettings var1) {
-      this.e = var1;
+   public LaurelWreathRenderer(HatRenderSettings renderSettings) {
+      this.e = renderSettings;
    }
 
-   private static double[] a(double var0) {
-      double var10 = Math.toRadians(165.0 - 143.0 * var0);
-      double var10000 = 0.036 + 0.024 * Math.cos(var10) + 0.006 * Math.sin(var0 * (Math.PI * 2) * 3.0);
-      double var14 = 0.268 + 0.008 * Math.sin(var0 * (Math.PI * 2) * 2.5);
-      double var32 = var14 * Math.sin(var10);
-      double var53 = var10000;
-      double var77 = var14 * Math.cos(var10);
-      return need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var32, var53, var77);
+   private static double[] a(double progress) {
+      double leafAngle = Math.toRadians(165.0 - 143.0 * progress);
+      double verticalOffset = 0.036 + 0.024 * Math.cos(leafAngle) + 0.006 * Math.sin(progress * (Math.PI * 2) * 3.0);
+      double wreathRadius = 0.268 + 0.008 * Math.sin(progress * (Math.PI * 2) * 2.5);
+      double pointX = wreathRadius * Math.sin(leafAngle);
+      double pointY = verticalOffset;
+      double pointZ = wreathRadius * Math.cos(leafAngle);
+      return need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(pointX, pointY, pointZ);
    }
 
    @Override
-   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext var1) {
-      double var30;
-      if (var1.d) {
-         var30 = var1.c;
+   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
+      double animationTimeForCurrentFrame;
+      if (context.animate) {
+         animationTimeForCurrentFrame = context.animationTime;
       } else {
-         var30 = 0.0;
+         animationTimeForCurrentFrame = 0.0;
       }
 
-      double var18 = var30;
-      int var20 = var1.a;
-      int var21 = var1.b;
-      var1.b();
-      double var3 = 0.0;
-      double var90;
+      double animationTime = animationTimeForCurrentFrame;
+      int primaryColor = context.primaryColor;
+      int secondaryColor = context.secondaryColor;
+      context.pushTransform();
+      double translateX = 0.0;
+      double translateY;
       if (this.e.i()) {
-         var90 = 0.05;
+         translateY = 0.05;
       } else {
-         var90 = 0.0;
+         translateY = 0.0;
       }
 
-      double var8 = 0.0;
-      var1.a(var3, var90, var8);
+      double translateZ = 0.0;
+      context.translate(translateX, translateY, translateZ);
 
-      for (int var22 = 0; var22 < 2; var22++) {
-         boolean var68;
-         if (var22 == 1) {
-            var68 = true;
+      for (int sideIndex = 0; sideIndex < 2; sideIndex++) {
+         boolean mirrorX;
+         if (sideIndex == 1) {
+            mirrorX = true;
          } else {
-            var68 = false;
+            mirrorX = false;
          }
 
-         var1.a(var68);
-         this.a(var1, var18, var20, var21, var22);
+         context.setMirrorX(mirrorX);
+         this.a(context, animationTime, primaryColor, secondaryColor, sideIndex);
       }
 
-      var1.a(false);
-      double var214 = 0.028;
-      double var23 = -0.272;
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler var213 = (var1x, var3x) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(var21, 0.75 + 0.35 * var3x);
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1, 0.0, var214, var23, 0.022, 5, 3, var213);
+      context.setMirrorX(false);
+      double ornamentY = 0.028;
+      double ornamentZ = -0.272;
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler pendantColor = (unusedPosition, shade) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(secondaryColor, 0.75 + 0.35 * shade);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.0, ornamentY, ornamentZ, 0.022, 5, 3, pendantColor);
 
-      for (byte var25 = -1; var25 <= 1; var25 += 2) {
-         double[][] var74 = new double[3][];
-         double[] var101 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.006 * var25, var214 - 0.005, var23 - 0.006);
-         var74[0] = var101;
-         double[] var106 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.03 * var25, var214 - 0.08, var23 - 0.012);
-         var74[1] = var106;
-         double[] var111 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.022 * var25, var214 - 0.2, var23 - 0.006);
-         var74[2] = var111;
-         double[][] var26 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(6, var74);
-         if (var1.d) {
-            for (int var27 = 1; var27 < var26.length; var27++) {
-               double[] var63 = var26[var27];
-               double var84 = var63[0] + var25 * 0.01 * (var27 / 6.0) * Math.sin(var18 * 1.7 + var27 * 0.6 + var25);
-               var63[0] = var84;
+      for (byte sideSign = -1; sideSign <= 1; sideSign += 2) {
+         double[][] branchPoints = new double[3][];
+         double[] branchBase = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.006 * sideSign, ornamentY - 0.005, ornamentZ - 0.006);
+         branchPoints[0] = branchBase;
+         double[] branchMiddle = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.03 * sideSign, ornamentY - 0.08, ornamentZ - 0.012);
+         branchPoints[1] = branchMiddle;
+         double[] branchTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.022 * sideSign, ornamentY - 0.2, ornamentZ - 0.006);
+         branchPoints[2] = branchTip;
+         double[][] laurelPoints = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(6, branchPoints);
+         if (context.animate) {
+            for (int pointIndex = 1; pointIndex < laurelPoints.length; pointIndex++) {
+               double[] point = laurelPoints[pointIndex];
+               double animatedPointX = point[0] + sideSign * 0.01 * (pointIndex / 6.0) * Math.sin(animationTime * 1.7 + pointIndex * 0.6 + sideSign);
+               point[0] = animatedPointX;
             }
          }
 
-         double[] var165 = new double[3];
-         double var199 = 1.0;
-         var165[0] = var199;
-         double var201 = 0.0;
-         var165[1] = var201;
-         double var203 = 0.0;
-         var165[2] = var203;
-         need.clarity.modules.visual.cosmetics.CosmeticColorSampler var167 = (var1x, var3x) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(var21, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(var21, 0.35), var3x),
-            0.82 + 0.3 * (1.0 - Math.abs(2.0 * var1x - 1.0))
+         double[] ornamentAxis = new double[3];
+         double axisX = 1.0;
+         ornamentAxis[0] = axisX;
+         double axisY = 0.0;
+         ornamentAxis[1] = axisY;
+         double axisZ = 0.0;
+         ornamentAxis[2] = axisZ;
+         need.clarity.modules.visual.cosmetics.CosmeticColorSampler ornamentColor = (positionAlongOrnament, shade) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(secondaryColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(secondaryColor, 0.35), shade),
+            0.82 + 0.3 * (1.0 - Math.abs(2.0 * positionAlongOrnament - 1.0))
          );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1, var26, 0.046, 0.034, var165, var167);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, laurelPoints, 0.046, 0.034, ornamentAxis, ornamentColor);
       }
 
-      var1.c();
+      context.popTransform();
    }
 
-   private static double[] a(double[] var0, double var1) {
-      double[] var12 = new double[3];
-      double var19 = var0[0] * Math.cos(var1) + var0[2] * Math.sin(var1);
-      var12[0] = var19;
-      double var22 = var0[1];
-      var12[1] = var22;
-      double var31 = -var0[0] * Math.sin(var1) + var0[2] * Math.cos(var1);
-      var12[2] = var31;
-      return var12;
+   private static double[] a(double[] point, double angleRadians) {
+      double[] rotatedPoint = new double[3];
+      double rotatedX = point[0] * Math.cos(angleRadians) + point[2] * Math.sin(angleRadians);
+      rotatedPoint[0] = rotatedX;
+      double rotatedY = point[1];
+      rotatedPoint[1] = rotatedY;
+      double rotatedZ = -point[0] * Math.sin(angleRadians) + point[2] * Math.cos(angleRadians);
+      rotatedPoint[2] = rotatedZ;
+      return rotatedPoint;
    }
 
-   private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext var1, double var2, int var4, int var5, int var6) {
-      double[][] var23 = new double[16][];
+   private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double phase, int primaryColor, int secondaryColor, int sideIndex) {
+      double[][] centerlinePoints = new double[16][];
 
-      for (int var24 = 0; var24 <= 15; var24++) {
-         var23[var24] = a(var24 / 15.0);
+      for (int pointIndex = 0; pointIndex <= 15; pointIndex++) {
+         centerlinePoints[pointIndex] = a(pointIndex / 15.0);
       }
 
-      int var691 = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(var4, 0.5);
-      DoubleUnaryOperator var10002 = var0 -> 0.0105 * (1.0 - 0.35 * var0);
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler var494 = (var1x, var3) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(
-         var691, 0.85 + 0.25 * Math.cos(var1x * (Math.PI * 2))
+      int baseLeafColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(primaryColor, 0.5);
+      DoubleUnaryOperator leafRadius = radiusProgress -> 0.0105 * (1.0 - 0.35 * radiusProgress);
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler leafColorSampler = (positionAlongLeaf, unusedColorParameter) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(
+         baseLeafColor, 0.85 + 0.25 * Math.cos(positionAlongLeaf * (Math.PI * 2))
       );
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1, var23, var10002, 3, var494, false, false);
-      double[] var78 = new double[3];
-      double var386 = 0.0;
-      var78[0] = var386;
-      double var388 = 1.0;
-      var78[1] = var388;
-      double var390 = 0.0;
-      var78[2] = var390;
-      double[] var25 = var78;
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, centerlinePoints, leafRadius, 3, leafColorSampler, false, false);
+      double[] leafAxisComponents = new double[3];
+      double axisX = 0.0;
+      leafAxisComponents[0] = axisX;
+      double axisY = 1.0;
+      leafAxisComponents[1] = axisY;
+      double axisZ = 0.0;
+      leafAxisComponents[2] = axisZ;
+      double[] leafAxis = leafAxisComponents;
 
-      for (int var26 = 0; var26 < 15; var26++) {
-         double var27 = (var26 + 0.5) / 15.0;
-         double[] var29 = a(var27);
-         double var30 = 0.03333333333333333;
-         double[] var32 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(a(Math.min(1.0, var27 + var30)), a(Math.max(0.0, var27 - var30)))
+      for (int leafIndex = 0; leafIndex < 15; leafIndex++) {
+         double leafFraction = (leafIndex + 0.5) / 15.0;
+         double[] leafCenter = a(leafFraction);
+         double tangentStep = 0.03333333333333333;
+         double[] leafTangent = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(a(Math.min(1.0, leafFraction + tangentStep)), a(Math.max(0.0, leafFraction - tangentStep)))
          );
-         double var33 = Math.toRadians(165.0 - 143.0 * var27);
-         double[] var107 = new double[3];
-         double var398 = Math.sin(var33);
-         var107[0] = var398;
-         double var400 = 0.0;
-         var107[1] = var400;
-         double var404 = Math.cos(var33);
-         var107[2] = var404;
-         double[] var35 = var107;
-         double var36 = 0.09 + 0.02 * Math.sin(Math.PI * var27);
-         double var38 = 0.043;
-         double var118;
-         if (var1.d) {
-            var118 = 0.07 * Math.sin(var2 * 1.5 + var26 * 0.9 + var6 * 1.3);
+         double leafAngle = Math.toRadians(165.0 - 143.0 * leafFraction);
+         double[] outwardDirection = new double[3];
+         double directionX = Math.sin(leafAngle);
+         outwardDirection[0] = directionX;
+         double directionY = 0.0;
+         outwardDirection[1] = directionY;
+         double directionZ = Math.cos(leafAngle);
+         outwardDirection[2] = directionZ;
+         double[] leafDirection = outwardDirection;
+         double leafLength = 0.09 + 0.02 * Math.sin(Math.PI * leafFraction);
+         double leafWidth = 0.043;
+         double leafWobble;
+         if (context.animate) {
+            leafWobble = 0.07 * Math.sin(phase * 1.5 + leafIndex * 0.9 + sideIndex * 1.3);
          } else {
-            var118 = 0.0;
+            leafWobble = 0.0;
          }
 
-         double var40 = var118;
-         double[] var42 = a(var32, Math.toRadians(36.0) + var118);
-         double[] var43 = a(var32, Math.toRadians(-36.0) + var118);
-         if (need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(var42, var107) < need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(var43, var107)) {
-            double[] var10000 = var42;
-            var42 = var43;
-            var43 = var10000;
+         double animationOffset = leafWobble;
+         double[] firstLeafSide = a(leafTangent, Math.toRadians(36.0) + leafWobble);
+         double[] secondLeafSide = a(leafTangent, Math.toRadians(-36.0) + leafWobble);
+         if (need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(firstLeafSide, outwardDirection) < need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(secondLeafSide, outwardDirection)) {
+            double[] swappedLeafSide = firstLeafSide;
+            firstLeafSide = secondLeafSide;
+            secondLeafSide = swappedLeafSide;
          }
 
-         for (byte var692 = 0; var692 < 3; var692 += 1) {
-            if (var692 != 2 || var26 % 2 != 1) {
-               double[] var220;
-               if (var692 == 0) {
-                  var220 = (double[])var42.clone();
-               } else if (var692 == 1) {
-                  var220 = (double[])var43.clone();
+         for (byte leafPartIndex = 0; leafPartIndex < 3; leafPartIndex += 1) {
+            if (leafPartIndex != 2 || leafIndex % 2 != 1) {
+               double[] leafNormalCandidate;
+               if (leafPartIndex == 0) {
+                  leafNormalCandidate = (double[])firstLeafSide.clone();
+               } else if (leafPartIndex == 1) {
+                  leafNormalCandidate = (double[])secondLeafSide.clone();
                } else {
-                  var220 = a(var32, var40 * 0.6);
+                  leafNormalCandidate = a(leafTangent, animationOffset * 0.6);
                }
 
-               double var350 = var220[1];
-               double var542;
-               if (var692 == 2) {
-                  var542 = 0.95;
+               double normalY = leafNormalCandidate[1];
+               double normalLift;
+               if (leafPartIndex == 2) {
+                  normalLift = 0.95;
                } else {
-                  var542 = 0.55;
+                  normalLift = 0.55;
                }
 
-               double var352 = var350 + var542;
-               var220[1] = var352;
-               double[] var695 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var220);
-               double var216;
-               if (var692 == 2) {
-                  var216 = 0.78;
+               double raisedNormalY = normalY + normalLift;
+               leafNormalCandidate[1] = raisedNormalY;
+               double[] normalizedLeafNormal = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(leafNormalCandidate);
+               double leafScale;
+               if (leafPartIndex == 2) {
+                  leafScale = 0.78;
                } else {
-                  var216 = 1.0;
+                  leafScale = 1.0;
                }
 
-               double[] var48 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(var695, var25));
-               double[] var49 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(var48, var695));
-               if (var49[1] < 0.0) {
-                  double[] var161 = new double[3];
-                  double var426 = -var49[0];
-                  var161[0] = var426;
-                  double var431 = -var49[1];
-                  var161[1] = var431;
-                  double var436 = -var49[2];
-                  var161[2] = var436;
-                  var49 = var161;
+               double[] leafWidthDirection = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(normalizedLeafNormal, leafAxis));
+               double[] leafNormal = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(leafWidthDirection, normalizedLeafNormal));
+               if (leafNormal[1] < 0.0) {
+                  double[] flippedNormal = new double[3];
+                  double flippedNormalX = -leafNormal[0];
+                  flippedNormal[0] = flippedNormalX;
+                  double flippedNormalY = -leafNormal[1];
+                  flippedNormal[1] = flippedNormalY;
+                  double flippedNormalZ = -leafNormal[2];
+                  flippedNormal[2] = flippedNormalZ;
+                  leafNormal = flippedNormal;
                }
 
-               double var210;
-               if (var692 == 0) {
-                  var210 = 0.004;
-               } else if (var692 == 1) {
-                  var210 = -0.004;
+               double sideOffset;
+               if (leafPartIndex == 0) {
+                  sideOffset = 0.004;
+               } else if (leafPartIndex == 1) {
+                  sideOffset = -0.004;
                } else {
-                  var210 = 0.0;
+                  sideOffset = 0.0;
                }
 
-               double[] var52 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var29, var35[0] * var210, 0.002, var35[2] * var210);
-               double var53 = var36 * var216;
-               double var55 = 0.42 * var53;
-               double var57 = var38 * var216 * 0.5;
-               double var59 = 0.26 * var38 * var216;
-               double[] var61 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var52, var695[0] * var55, var695[1] * var55, var695[2] * var55);
-               double[] var696 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
-                  var61, var48[0] * var57 + var49[0] * var59, var48[1] * var57 + var49[1] * var59, var48[2] * var57 + var49[2] * var59
+               double[] leafBase = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(leafCenter, leafDirection[0] * sideOffset, 0.002, leafDirection[2] * sideOffset);
+               double scaledLeafLength = leafLength * leafScale;
+               double leafHalfLength = 0.42 * scaledLeafLength;
+               double leafHalfWidth = leafWidth * leafScale * 0.5;
+               double leafCrossWidth = 0.26 * leafWidth * leafScale;
+               double[] leafCenterVertex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(leafBase, normalizedLeafNormal[0] * leafHalfLength, normalizedLeafNormal[1] * leafHalfLength, normalizedLeafNormal[2] * leafHalfLength);
+               double[] frontLeafFace = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+                  leafCenterVertex, leafWidthDirection[0] * leafHalfWidth + leafNormal[0] * leafCrossWidth, leafWidthDirection[1] * leafHalfWidth + leafNormal[1] * leafCrossWidth, leafWidthDirection[2] * leafHalfWidth + leafNormal[2] * leafCrossWidth
                );
-               double[] var63 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
-                  var61, -var48[0] * var57 + var49[0] * var59, -var48[1] * var57 + var49[1] * var59, -var48[2] * var57 + var49[2] * var59
+               double[] leafRearVertex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+                  leafCenterVertex, -leafWidthDirection[0] * leafHalfWidth + leafNormal[0] * leafCrossWidth, -leafWidthDirection[1] * leafHalfWidth + leafNormal[1] * leafCrossWidth, -leafWidthDirection[2] * leafHalfWidth + leafNormal[2] * leafCrossWidth
                );
-               double[] var64 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var52, var695[0] * var53, var695[1] * var53, var695[2] * var53);
-               double var65 = (var6 + var27) / 2.0 + var692 * 0.03;
-               int var67 = HatMeshPrimitives.a(var4, var65, 0.05, var2, 0.1);
-               int var68 = HatMeshPrimitives.a(var4, var65, 0.5, var2, 0.1);
-               int var69 = HatMeshPrimitives.a(var4, var65, 0.95, var2, 0.1);
-               double[] var385 = var696;
-               int var639 = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(var68, 0.86);
-               int var682 = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(var68, 1.12);
-               var1.a(var52, var385, var64, var63, var67, var639, var69, var682);
+               double[] leafTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(leafBase, normalizedLeafNormal[0] * scaledLeafLength, normalizedLeafNormal[1] * scaledLeafLength, normalizedLeafNormal[2] * scaledLeafLength);
+               double colorProgress = (sideIndex + leafFraction) / 2.0 + leafPartIndex * 0.03;
+               int baseColor = HatMeshPrimitives.a(primaryColor, colorProgress, 0.05, phase, 0.1);
+               int middleColor = HatMeshPrimitives.a(primaryColor, colorProgress, 0.5, phase, 0.1);
+               int tipColor = HatMeshPrimitives.a(primaryColor, colorProgress, 0.95, phase, 0.1);
+               double[] frontLeafVertex = frontLeafFace;
+               int middleShade = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(middleColor, 0.86);
+               int middleHighlight = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(middleColor, 1.12);
+               context.drawQuad(leafBase, frontLeafVertex, leafTip, leafRearVertex, baseColor, middleShade, tipColor, middleHighlight);
             }
          }
 
-         if (var26 % 4 == 3) {
-            double var218;
-            if (var1.d) {
-               var218 = 0.9 + 0.1 * Math.sin(var2 * 2.0 + var26 + var6);
+         if (leafIndex % 4 == 3) {
+            double glowIntensity;
+            if (context.animate) {
+               glowIntensity = 0.9 + 0.1 * Math.sin(phase * 2.0 + leafIndex + sideIndex);
             } else {
-               var218 = 1.0;
+               glowIntensity = 1.0;
             }
 
-            double var693 = var218;
-            double var10001 = var29[0] - var35[0] * 0.016;
-            double var697 = var29[1] + 0.01;
-            double var10003 = var29[2] - var35[2] * 0.016;
-            need.clarity.modules.visual.cosmetics.CosmeticColorSampler var690 = (var3, var5x) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(var5, var693 * (0.75 + 0.45 * var5x));
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1, var10001, var697, var10003, 0.0125, 5, 3, var690);
+            double currentGlowIntensity = glowIntensity;
+            double leafGlowX = leafCenter[0] - leafDirection[0] * 0.016;
+            double leafGlowY = leafCenter[1] + 0.01;
+            double leafGlowZ = leafCenter[2] - leafDirection[2] * 0.016;
+            need.clarity.modules.visual.cosmetics.CosmeticColorSampler glowColorSampler = (unusedColorParameter, shade) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(secondaryColor, currentGlowIntensity * (0.75 + 0.45 * shade));
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, leafGlowX, leafGlowY, leafGlowZ, 0.0125, 5, 3, glowColorSampler);
          }
       }
    }

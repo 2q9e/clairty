@@ -23,46 +23,46 @@ public final class ClassicHaloRenderer implements need.clarity.modules.visual.co
    @Override
    public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
       double animationTime;
-      if (context.d) {
-         animationTime = context.c;
+      if (context.animate) {
+         animationTime = context.animationTime;
       } else {
          animationTime = 0.0;
       }
 
       double bobOffset;
-      if (this.f.j() && context.d) {
+      if (this.f.j() && context.animate) {
          bobOffset = Math.sin(animationTime * 2.0) * 0.018;
       } else {
          bobOffset = 0.0;
       }
 
       double haloScale;
-      if (context.d) {
+      if (context.animate) {
          haloScale = 1.0 + 0.02 * Math.sin(animationTime * 1.6);
       } else {
          haloScale = 1.0;
       }
 
       double gradientPhase;
-      if (context.d) {
+      if (context.animate) {
          gradientPhase = animationTime * 0.1;
       } else {
          gradientPhase = 0.0;
       }
 
       double rotationAngle;
-      if (context.d) {
+      if (context.animate) {
          rotationAngle = animationTime * this.f.h() * Math.PI * 2.0;
       } else {
          rotationAngle = 0.0;
       }
 
-      int primaryColor = context.a;
-      int secondaryColor = context.b;
-      context.b();
-      context.a(0.0, 0.3 + bobOffset, 0.0);
-      context.b(rotationAngle);
-      context.a(haloScale);
+      int primaryColor = context.primaryColor;
+      int secondaryColor = context.secondaryColor;
+      context.pushTransform();
+      context.translate(0.0, 0.3 + bobOffset, 0.0);
+      context.rotateY(rotationAngle);
+      context.scaleTransform(haloScale);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler haloColors = (circumferenceU, tubeV) -> {
          double gradientPosition = a(circumferenceU + gradientPhase);
          int gradientColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
@@ -105,6 +105,6 @@ public final class ClassicHaloRenderer implements need.clarity.modules.visual.co
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler innerHaloColors = (circumferenceU, tubeV) ->
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(haloColors.at(circumferenceU, 0.25), 0.15);
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.0, 0.3, 0.0572, 28, 6, innerHaloColors);
-      context.c();
+      context.popTransform();
    }
 }

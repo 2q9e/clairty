@@ -3,84 +3,84 @@ package need.clarity.modules.visual.wings;
 import need.clarity.modules.visual.cosmetics.CosmeticGeometry;
 
 final class WingGeometry {
-   static final int a = -1;
+   static final int OPAQUE_WHITE = -1;
 
    private WingGeometry() {
    }
 
-   static int a(int color) {
+   static int alpha(int color) {
       return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(color);
    }
 
-   static int b(int color) {
+   static int red(int color) {
       return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(color);
    }
 
-   static int c(int color) {
+   static int green(int color) {
       return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(color);
    }
 
-   static int d(int color) {
+   static int blue(int color) {
       return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(color);
    }
 
-   static int a(int alpha, int red, int green, int blue) {
+   static int argb(int alpha, int red, int green, int blue) {
       return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(alpha, red, green, blue);
    }
 
-   static int e(int channel) {
+   static int clampColorChannel(int channel) {
       return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(channel);
    }
 
-   static double a(double value) {
+   static double clampUnit(double value) {
       return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(value);
    }
 
-   static int a(int startColor, int endColor, double blendAmount) {
+   static int blendArgb(int startColor, int endColor, double blendAmount) {
       return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(startColor, endColor, blendAmount);
    }
 
-   static int a(int color, double alphaScale) {
+   static int scaleAlpha(int color, double alphaScale) {
       return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(color, alphaScale);
    }
 
-   static int b(int color, double alpha) {
+   static int withAlpha(int color, double alpha) {
       return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(color, alpha);
    }
 
-   static int c(int color, double brightnessScale) {
+   static int scaleBrightness(int color, double brightnessScale) {
       return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(color, brightnessScale);
    }
 
-   static int d(int color, double blendAmount) {
+   static int blendTowardWhite(int color, double blendAmount) {
       return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(color, blendAmount);
    }
 
-   static int e(int color, double blendAmount) {
+   static int blendTowardBlack(int color, double blendAmount) {
       return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(color, blendAmount);
    }
 
-   static double[] a(double x, double y, double z) {
+   static double[] point(double x, double y, double z) {
       return CosmeticGeometry.a(x, y, z);
    }
 
-   static double[] a(double[] start, double[] end, double amount) {
+   static double[] lerpPoint(double[] start, double[] end, double amount) {
       return CosmeticGeometry.a(start, end, amount);
    }
 
-   static double[] a(double[] vector, double x, double y, double z) {
+   static double[] offsetPoint(double[] vector, double x, double y, double z) {
       return CosmeticGeometry.a(vector, x, y, z);
    }
 
-   static double[] a(double[] start, double[] control, double[] end, double amount) {
+   static double[] quadraticBezierPoint(double[] start, double[] control, double[] end, double amount) {
       return CosmeticGeometry.a(start, control, end, amount);
    }
 
-   static double b(double amount) {
+   static double smoothStep(double amount) {
       return CosmeticGeometry.a(amount);
    }
 
-   static double f(int seed) {
+   static double seededRandom(int seed) {
       return CosmeticGeometry.b(seed);
    }
 }

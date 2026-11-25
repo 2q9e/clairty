@@ -274,8 +274,8 @@ public class TargetESP extends ModuleBase {
          batch, primaryColor, secondaryColor, opacity, this.cosmeticRotationTime, animate
       );
       Vec3 cameraPosition = ClarityRenderUtils.getCameraPos();
-      renderContext.f = new double[]{cameraPosition.x, cameraPosition.y, cameraPosition.z};
-      renderContext.a(targetTransform, scale);
+      renderContext.cameraPosition = new double[]{cameraPosition.x, cameraPosition.y, cameraPosition.z};
+      renderContext.setTransform(targetTransform, scale);
       effectStyle.a(effectSettings).a(renderContext);
       batch.end();
    }

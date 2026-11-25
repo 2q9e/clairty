@@ -17,8 +17,8 @@ public final class CatEarsRenderer implements need.clarity.modules.visual.cosmet
    @Override
    public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
       double animationTime;
-      if (renderContext.d) {
-         animationTime = renderContext.c;
+      if (renderContext.animate) {
+         animationTime = renderContext.animationTime;
       } else {
          animationTime = 0.0;
       }
@@ -28,36 +28,36 @@ public final class CatEarsRenderer implements need.clarity.modules.visual.cosmet
       for (int earIndex = 0; earIndex < 2; earIndex++) {
          boolean mirrorEar = earIndex == 1;
 
-         renderContext.a(mirrorEar);
+         renderContext.setMirrorX(mirrorEar);
          this.a(renderContext, activeAnimationTime, earIndex);
       }
 
-      renderContext.a(false);
+      renderContext.setMirrorX(false);
    }
 
    private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double animationTime, int earIndex) {
-      int primaryColor = renderContext.a;
-      int secondaryColor = renderContext.b;
+      int primaryColor = renderContext.primaryColor;
+      int secondaryColor = renderContext.secondaryColor;
       double animatedEarBend;
-      if (renderContext.d) {
+      if (renderContext.animate) {
          animatedEarBend = need.clarity.modules.visual.cosmetics.hats.HatGeometryUtils.a(animationTime, 4.3, earIndex * 0.37 + 0.1, 0.09);
       } else {
          animatedEarBend = 0.0;
       }
 
       double earSway;
-      if (renderContext.d) {
+      if (renderContext.animate) {
          earSway = 0.03 * Math.sin(animationTime * 1.1 + earIndex * 1.7);
       } else {
          earSway = 0.0;
       }
 
-      renderContext.b();
-      renderContext.a(0.145, -0.012, 0.005);
+      renderContext.pushTransform();
+      renderContext.translate(0.145, -0.012, 0.005);
       double baseEarTilt = -0.16 + 0.3 * animatedEarBend;
       double earTilt = baseEarTilt + earSway;
-      renderContext.d(earTilt);
-      renderContext.c(0.06 * animatedEarBend);
+      renderContext.rotateZ(earTilt);
+      renderContext.rotateX(0.06 * animatedEarBend);
       double[][] earControlPoints = new double[3][];
       earControlPoints[0] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.0, 0.0);
       earControlPoints[1] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.022, 0.12, 0.005);
@@ -95,6 +95,6 @@ public final class CatEarsRenderer implements need.clarity.modules.visual.cosmet
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, ridgeStart, ridgeEnd, 0.008, 3, ridgeColorSampler);
       }
 
-      renderContext.c();
+      renderContext.popTransform();
    }
 }

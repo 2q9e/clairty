@@ -27,8 +27,8 @@ public final class AuraShardRenderer implements need.clarity.modules.visual.cosm
 
       byte shardSegmentCount = segmentCount;
       double animationTime;
-      if (renderContext.d) {
-         animationTime = renderContext.c;
+      if (renderContext.animate) {
+         animationTime = renderContext.animationTime;
       } else {
          animationTime = 0.0;
       }
@@ -42,20 +42,20 @@ public final class AuraShardRenderer implements need.clarity.modules.visual.cosm
          double verticalOffset = 0.11 * Math.sin(elapsedTime * 1.3 + shardIndex * 1.9) + (need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(shardIndex * 7 + 11) - 0.5) * 0.26;
          double shardRotation = elapsedTime * (1.2 + 0.4 * (shardIndex % 3)) + shardIndex;
          double pulseScale = 1.0 + 0.22 * Math.sin(elapsedTime * 3.1 + shardIndex * 1.7);
-         renderContext.b();
+         renderContext.pushTransform();
          double orbitX = orbitRadius * Math.sin(orbitAngle);
          double shardY = verticalOffset;
          double orbitZ = orbitRadius * Math.cos(orbitAngle);
-         renderContext.a(orbitX, shardY, orbitZ);
-         renderContext.b(orbitAngle);
-         renderContext.c(0.22);
-         renderContext.b(shardRotation);
+         renderContext.translate(orbitX, shardY, orbitZ);
+         renderContext.rotateY(orbitAngle);
+         renderContext.rotateX(0.22);
+         renderContext.rotateY(shardRotation);
          double cameraVisibility = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(renderContext);
          if (cameraVisibility > 0.02) {
             a(renderContext, shardScale, pulseScale, shardSegmentCount, cameraVisibility);
          }
 
-         renderContext.c();
+         renderContext.popTransform();
       }
    }
 
@@ -63,8 +63,8 @@ public final class AuraShardRenderer implements need.clarity.modules.visual.cosm
       double upperShardLength = 0.4 * shardScale;
       double lowerShardLength = 0.22 * shardScale;
       double shardWidth = 0.068 * shardScale;
-      int primaryColor = renderContext.a;
-      int secondaryColor = renderContext.b;
+      int primaryColor = renderContext.primaryColor;
+      int secondaryColor = renderContext.secondaryColor;
       int shardColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(primaryColor, secondaryColor, 0.3), 0.12), pulseScale
       );

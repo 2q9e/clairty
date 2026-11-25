@@ -52,7 +52,7 @@ public final class CosmeticFx {
       for (int sideIndex = 0; sideIndex < 2; sideIndex++) {
          double sideAxisX = sideIndex == 0 ? horizontalAxisX : -horizontalAxisX;
          double sideAxisZ = sideIndex == 0 ? horizontalAxisZ : -horizontalAxisZ;
-         MAPPER.a(wingAnchor, sideAxisX, sideAxisZ, forwardAxisX, forwardAxisZ, 1.0, flapAngle, foldAngle, sideIndex);
+         MAPPER.configureWingTransform(wingAnchor, sideAxisX, sideAxisZ, forwardAxisX, forwardAxisZ, 1.0, flapAngle, foldAngle, sideIndex);
 
          for (int gridRow = 0; gridRow <= 12; gridRow++) {
             for (int gridColumn = 0; gridColumn <= 12; gridColumn++) {
@@ -61,7 +61,7 @@ public final class CosmeticFx {
                double localX = u * wingScale;
                double localY = (v - 0.62) * wingScale;
                double localZ = wingScale * (0.22 * u * u + 0.04 * u * (v - 0.62));
-               double[] worldPosition = MAPPER.a(new double[]{localX, localY, localZ});
+               double[] worldPosition = MAPPER.transformPosition(new double[]{localX, localY, localZ});
                int vertexIndex = gridRow * 13 + gridColumn;
                gx[vertexIndex] = (float)(worldPosition[0] - cameraPosition.x);
                gy[vertexIndex] = (float)(worldPosition[1] - cameraPosition.y);

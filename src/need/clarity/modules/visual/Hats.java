@@ -58,150 +58,152 @@ public class Hats extends ModuleBase {
       }
    }
 
-   private void a(PoseStack var1, float var2) {
+   private void a(PoseStack poseStack, float partialTick) {
       if (this.isEnabled()) {
-         Minecraft var21 = Minecraft.getInstance();
-         if (var21 != null && var21.level != null && var21.player != null) {
-            boolean var68;
-            if (var21.options.getCameraType().isFirstPerson() && !Freecam.isActive()) {
-               var68 = true;
+         Minecraft minecraftClient = Minecraft.getInstance();
+         if (minecraftClient != null && minecraftClient.level != null && minecraftClient.player != null) {
+            boolean firstPersonWithoutFreecam;
+            if (minecraftClient.options.getCameraType().isFirstPerson() && !Freecam.isActive()) {
+               firstPersonWithoutFreecam = true;
             } else {
-               var68 = false;
+               firstPersonWithoutFreecam = false;
             }
 
-            if (!var68 || !this.getSetting("Hide In First Person", true)) {
-               LocalPlayer var23 = var21.player;
-               String var24 = this.getSetting("Hat", "China Hat");
-               int var25 = CosmeticFx.hatStyle(var24);
-               need.clarity.modules.visual.cosmetics.hats.HatStyle var26 = need.clarity.modules.visual.cosmetics.hats.HatStyle.b(var24);
-               float var27 = this.getSetting("Scale", 1.0F);
-               float var28 = a(this.getSetting("Opacity", 1.0F));
-               float var29 = this.getSetting("Height", 0.0F);
-               boolean var30 = this.getSetting("Animate", true);
-               boolean var31 = this.getSetting("Through Walls", false);
-               boolean var32 = this.getSetting("Follow Head Tilt", true);
-               boolean var33 = this.getSetting("Bob", true);
-               int var34 = ThemeColors.resolveRgb(this.getSetting("Color", ""), -8090, false) & 16777215;
-               int var35 = ThemeColors.resolveRgb(this.getSetting("Second Color", ""), -26052, true) & 16777215;
-               int[] var237 = this.c();
-               double var288 = a(this.getSetting("Center Alpha", 1.0F));
-               double var336 = a(this.getSetting("Edge Alpha", 0.4F));
-               double var356 = this.getSetting("Rotation Speed", -0.2F).floatValue();
-               double var375 = this.getSetting("Spin", 0.15F).floatValue();
-               boolean var397;
-               if (!var23.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {
-                  var397 = true;
+            if (!firstPersonWithoutFreecam || !this.getSetting("Hide In First Person", true)) {
+               LocalPlayer player = minecraftClient.player;
+               String hatName = this.getSetting("Hat", "China Hat");
+               int hatStyleIndex = CosmeticFx.hatStyle(hatName);
+               need.clarity.modules.visual.cosmetics.hats.HatStyle hatStyle = need.clarity.modules.visual.cosmetics.hats.HatStyle.b(hatName);
+               float renderScale = this.getSetting("Scale", 1.0F);
+               float opacity = a(this.getSetting("Opacity", 1.0F));
+               float heightOffset = this.getSetting("Height", 0.0F);
+               boolean animate = this.getSetting("Animate", true);
+               boolean renderThroughWalls = this.getSetting("Through Walls", false);
+               boolean followHeadTilt = this.getSetting("Follow Head Tilt", true);
+               boolean bobEnabled = this.getSetting("Bob", true);
+               int primaryColor = ThemeColors.resolveRgb(this.getSetting("Color", ""), -8090, false) & 16777215;
+               int secondaryColor = ThemeColors.resolveRgb(this.getSetting("Second Color", ""), -26052, true) & 16777215;
+               int[] configuredColors = this.c();
+               double centerAlpha = a(this.getSetting("Center Alpha", 1.0F));
+               double edgeAlpha = a(this.getSetting("Edge Alpha", 0.4F));
+               double rotationSpeed = this.getSetting("Rotation Speed", -0.2F).floatValue();
+               double configuredSpin = this.getSetting("Spin", 0.15F).floatValue();
+               boolean hasHeadEquipment;
+               if (!player.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {
+                  hasHeadEquipment = true;
                } else {
-                  var397 = false;
+                  hasHeadEquipment = false;
                }
 
-               need.clarity.modules.visual.cosmetics.hats.HatRenderSettings var120 = new need.clarity.modules.visual.cosmetics.hats.HatRenderSettings(
-                  var237, var288, var336, var356, var375, var397, var33
+               need.clarity.modules.visual.cosmetics.hats.HatRenderSettings renderSettings = new need.clarity.modules.visual.cosmetics.hats.HatRenderSettings(
+                  configuredColors, centerAlpha, edgeAlpha, rotationSpeed, configuredSpin, hasHeadEquipment, bobEnabled
                );
-               double var37 = var23.xOld + (var23.getX() - var23.xOld) * var2;
-               double var39 = var23.yOld + (var23.getY() - var23.yOld) * var2;
-               double var41 = var23.zOld + (var23.getZ() - var23.zOld) * var2;
-               float var43 = Mth.rotLerp(var2, var23.yBodyRotO, var23.yBodyRot);
-               float var44 = Mth.rotLerp(var2, var23.yHeadRotO, var23.yHeadRot);
-               float var184;
+               double interpolatedX = player.xOld + (player.getX() - player.xOld) * partialTick;
+               double interpolatedY = player.yOld + (player.getY() - player.yOld) * partialTick;
+               double interpolatedZ = player.zOld + (player.getZ() - player.zOld) * partialTick;
+               float bodyYaw = Mth.rotLerp(partialTick, player.yBodyRotO, player.yBodyRot);
+               float headYaw = Mth.rotLerp(partialTick, player.yHeadRotO, player.yHeadRot);
+               float interpolatedPitch;
                if (ServerRotations.shouldApply() && AimAssist.hasSilentRotation()) {
-                  var184 = ServerRotations.lerpPitch(var2);
+                  interpolatedPitch = ServerRotations.lerpPitch(partialTick);
                } else {
-                  var184 = Mth.lerp(var2, var23.xRotO, var23.getXRot());
+                  interpolatedPitch = Mth.lerp(partialTick, player.xRotO, player.getXRot());
                }
 
-               Pose var46 = var23.getPose();
-               double var362 = var43;
-               double var383 = var44;
-               double var400 = var184;
-               double var403 = var23.getBbHeight();
-               boolean var405;
-               if (var46 == Pose.CROUCHING) {
-                  var405 = true;
+               Pose entityPose = player.getPose();
+               double bodyYawDegrees = bodyYaw;
+               double headYawDegrees = headYaw;
+               double pitchDegrees = interpolatedPitch;
+               double entityHeight = player.getBbHeight();
+               boolean crouching;
+               if (entityPose == Pose.CROUCHING) {
+                  crouching = true;
                } else {
-                  var405 = false;
+                  crouching = false;
                }
 
-               boolean var407;
-               if (var46 == Pose.SWIMMING) {
-                  var407 = true;
+               boolean swimming;
+               if (entityPose == Pose.SWIMMING) {
+                  swimming = true;
                } else {
-                  var407 = false;
+                  swimming = false;
                }
 
-               boolean var409;
-               if (var46 == Pose.FALL_FLYING) {
-                  var409 = true;
+               boolean fallFlying;
+               if (entityPose == Pose.FALL_FLYING) {
+                  fallFlying = true;
                } else {
-                  var409 = false;
+                  fallFlying = false;
                }
 
-               double var411;
-               if (var32) {
-                  var411 = 1.0;
+               double headTiltFollowFactor;
+               if (followHeadTilt) {
+                  headTiltFollowFactor = 1.0;
                } else {
-                  var411 = 0.0;
+                  headTiltFollowFactor = 0.0;
                }
 
-               CosmeticEntityPose var145 = new CosmeticEntityPose(
-                  var37, var39, var41, var362, var383, var400, var403, var405, var407, var409, var411
+               CosmeticEntityPose entityRenderPose = new CosmeticEntityPose(
+                  interpolatedX, interpolatedY, interpolatedZ, bodyYawDegrees, headYawDegrees, pitchDegrees, entityHeight, crouching, swimming, fallFlying, headTiltFollowFactor
                );
-               CosmeticAnchor var146 = CosmeticAnchor.a;
-               CosmeticTransform var48 = var146.a(var145).b(0.0, 0.234 + var29, 0.0);
-               if (var25 >= 0) {
-                  double var49 = (System.nanoTime() - this.d) / 1.0E9;
-                  double var271 = var27;
-                  float[] var319 = CosmeticFx.rgb(var34);
-                  float[] var344 = CosmeticFx.rgb(var35);
-                  double var368;
-                  if (var30) {
-                     var368 = var49 % 3600.0;
+               CosmeticAnchor cosmeticAnchor = CosmeticAnchor.a;
+               CosmeticTransform cosmeticTransform = cosmeticAnchor.a(entityRenderPose).b(0.0, 0.234 + heightOffset, 0.0);
+               if (hatStyleIndex >= 0) {
+                  double animationElapsedSeconds = (System.nanoTime() - this.d) / 1.0E9;
+                  double hatScale = renderScale;
+                  float[] primaryColorComponents = CosmeticFx.rgb(primaryColor);
+                  float[] secondaryColorComponents = CosmeticFx.rgb(secondaryColor);
+                  double animationRotation;
+                  if (animate) {
+                     animationRotation = animationElapsedSeconds % 3600.0;
                   } else {
-                     var368 = 0.0;
+                     animationRotation = 0.0;
                   }
 
-                  float var367 = (float)var368;
-                  float var380 = this.getSetting("Spin", 0.15F);
-                  boolean var390;
-                  if (var33 && var30) {
-                     var390 = true;
+                  float animationRotationDegrees = (float)animationRotation;
+                  float spinAmount = this.getSetting("Spin", 0.15F);
+                  boolean animateBob;
+                  if (bobEnabled && animate) {
+                     animateBob = true;
                   } else {
-                     var390 = false;
+                     animateBob = false;
                   }
 
-                  CosmeticFx.hat(var25, var48, var271, var319, var344, var28, var31, var367, var380, var390);
+                  CosmeticFx.hat(hatStyleIndex, cosmeticTransform, hatScale, primaryColorComponents, secondaryColorComponents, opacity, renderThroughWalls, animationRotationDegrees, spinAmount, animateBob);
                } else {
-                  byte var413;
+                  byte visibilityMode;
                   if (Chams.instance != null && Chams.instance.isEnabled() && Chams.throughWalls() && !Chams.hideSelf()) {
-                     var413 = 2;
+                     visibilityMode = 2;
                   } else {
-                     byte var185;
-                     if (var31) {
-                        var185 = 1;
+                     byte defaultVisibilityMode;
+                     if (renderThroughWalls) {
+                        defaultVisibilityMode = 1;
                      } else {
-                        var185 = 0;
+                        defaultVisibilityMode = 0;
                      }
 
-                     var413 = var185;
+                     visibilityMode = defaultVisibilityMode;
                   }
 
-                  double var10000 = (System.nanoTime() - this.d) / 1.0E9;
-                  ClarityRenderUtils$CosmeticBatch var53 = ClarityRenderUtils.beginCosmetics(var1, var413);
-                  double var346 = var28;
-                  double var359 = var10000;
-                  need.clarity.modules.visual.cosmetics.CosmeticRenderContext var175 = new need.clarity.modules.visual.cosmetics.CosmeticRenderContext(var53, var34, var35, var346, var359, var30);
-                  Vec3 var55 = ClarityRenderUtils.getCameraPos();
-                  double[] var210 = new double[3];
-                  double var322 = var55.x;
-                  var210[0] = var322;
-                  double var325 = var55.y;
-                  var210[1] = var325;
-                  double var328 = var55.z;
-                  var210[2] = var328;
-                  var175.f = var210;
-                  var175.a(var48, var27);
-                  var26.a(var120).a(var175);
-                  var53.end();
+                  double animationElapsedSeconds = (System.nanoTime() - this.d) / 1.0E9;
+                  ClarityRenderUtils$CosmeticBatch cosmeticBatch = ClarityRenderUtils.beginCosmetics(poseStack, visibilityMode);
+                  double contextOpacity = opacity;
+                  double contextAnimationTime = animationElapsedSeconds;
+                  need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext = new need.clarity.modules.visual.cosmetics.CosmeticRenderContext(
+                     cosmeticBatch, primaryColor, secondaryColor, contextOpacity, contextAnimationTime, animate
+                  );
+                  Vec3 cameraPosition = ClarityRenderUtils.getCameraPos();
+                  double[] cameraPositionComponents = new double[3];
+                  double cameraX = cameraPosition.x;
+                  cameraPositionComponents[0] = cameraX;
+                  double cameraY = cameraPosition.y;
+                  cameraPositionComponents[1] = cameraY;
+                  double cameraZ = cameraPosition.z;
+                  cameraPositionComponents[2] = cameraZ;
+                  renderContext.cameraPosition = cameraPositionComponents;
+                  renderContext.setTransform(cosmeticTransform, renderScale);
+                  hatStyle.a(renderSettings).a(renderContext);
+                  cosmeticBatch.end();
                }
             }
          }
@@ -210,85 +212,85 @@ public class Hats extends ModuleBase {
 
    private int[] c() {
       if (!"Custom".equals(this.getSetting("Color Mode", "Sync"))) {
-         int[] var33 = new int[1];
-         int var72 = ThemeColors.resolveArgb("", -16714844, false);
-         var33[0] = var72;
-         return var33;
+         int[] colors = new int[1];
+         int defaultColor = ThemeColors.resolveArgb("", -16714844, false);
+         colors[0] = defaultColor;
+         return colors;
       } else {
-         String var8 = this.getSetting("Color Count", "Quartet");
-         byte var9 = -1;
-         int var106 = var8.hashCode() ^ 1897650355;
-         switch (OpaqueControlFlow.transformSwitchKey(var106)) {
+         String colorCount = this.getSetting("Color Count", "Quartet");
+         byte colorCountVariant = -1;
+         int transformedColorCountHash = colorCount.hashCode() ^ 1897650355;
+         switch (OpaqueControlFlow.transformSwitchKey(transformedColorCountHash)) {
             case 186879129:
-               if (var8.equals("Duo")) {
-                  var9 = 1;
+               if (colorCount.equals("Duo")) {
+                  colorCountVariant = 1;
                }
                break;
             case 190581592:
-               if (var8.equals("Triple")) {
-                  var9 = 2;
+               if (colorCount.equals("Triple")) {
+                  colorCountVariant = 2;
                }
                break;
             case 191227055:
-               if (var8.equals("Solo")) {
-                  var9 = 0;
+               if (colorCount.equals("Solo")) {
+                  colorCountVariant = 0;
                }
          }
 
-         var106 = var9 ^ 1361317637;
-         int[] var22;
-         switch (OpaqueControlFlow.transformSwitchKey(var106)) {
+         int transformedColorCountVariant = colorCountVariant ^ 1361317637;
+         int[] colors;
+         switch (OpaqueControlFlow.transformSwitchKey(transformedColorCountVariant)) {
             case 221613107:
-               var22 = new int[2];
-               int var54 = this.a("Color 1", "#FFE96B", false);
-               var22[0] = var54;
-               int var56 = this.a("Color 2", "#3B5B30", true);
-               var22[1] = var56;
+               colors = new int[2];
+               int firstDuoColor = this.a("Color 1", "#FFE96B", false);
+               colors[0] = firstDuoColor;
+               int secondDuoColor = this.a("Color 2", "#3B5B30", true);
+               colors[1] = secondDuoColor;
                break;
             case 221613113:
-               var22 = new int[3];
-               int var66 = this.a("Color 1", "#FFE96B", false);
-               var22[0] = var66;
-               int var68 = this.a("Color 2", "#3B5B30", true);
-               var22[1] = var68;
-               int var70 = this.a("Color 3", "#9A4676", false);
-               var22[2] = var70;
+               colors = new int[3];
+               int firstTripleColor = this.a("Color 1", "#FFE96B", false);
+               colors[0] = firstTripleColor;
+               int secondTripleColor = this.a("Color 2", "#3B5B30", true);
+               colors[1] = secondTripleColor;
+               int thirdTripleColor = this.a("Color 3", "#9A4676", false);
+               colors[2] = thirdTripleColor;
                break;
             case 221613117:
-               var22 = new int[1];
-               int var52 = this.a("Color 1", "#FFE96B", false);
-               var22[0] = var52;
+               colors = new int[1];
+               int onlyColor = this.a("Color 1", "#FFE96B", false);
+               colors[0] = onlyColor;
                break;
             default:
-               var22 = new int[4];
-               int var58 = this.a("Color 1", "#FFE96B", false);
-               var22[0] = var58;
-               int var60 = this.a("Color 2", "#3B5B30", true);
-               var22[1] = var60;
-               int var62 = this.a("Color 3", "#9A4676", false);
-               var22[2] = var62;
-               int var64 = this.a("Color 4", "#F9B9EB", true);
-               var22[3] = var64;
+               colors = new int[4];
+               int firstQuartetColor = this.a("Color 1", "#FFE96B", false);
+               colors[0] = firstQuartetColor;
+               int secondQuartetColor = this.a("Color 2", "#3B5B30", true);
+               colors[1] = secondQuartetColor;
+               int thirdQuartetColor = this.a("Color 3", "#9A4676", false);
+               colors[2] = thirdQuartetColor;
+               int fourthQuartetColor = this.a("Color 4", "#F9B9EB", true);
+               colors[3] = fourthQuartetColor;
          }
 
-         return var22;
+         return colors;
       }
    }
 
-   private int a(String var1, String var2, boolean var3) {
-      return ThemeColors.resolveArgb(this.getSetting(var1, var2), -16714844, var3);
+   private int a(String settingName, String defaultColor, boolean useAlternateAlpha) {
+      return ThemeColors.resolveArgb(this.getSetting(settingName, defaultColor), -16714844, useAlternateAlpha);
    }
 
-   private static float a(float var0) {
-      float var6;
-      if (var0 < 0.0F) {
-         var6 = 0.0F;
-      } else if (var0 > 1.0F) {
-         var6 = 1.0F;
+   private static float a(float alpha) {
+      float clampedAlpha;
+      if (alpha < 0.0F) {
+         clampedAlpha = 0.0F;
+      } else if (alpha > 1.0F) {
+         clampedAlpha = 1.0F;
       } else {
-         var6 = var0;
+         clampedAlpha = alpha;
       }
 
-      return var6;
+      return clampedAlpha;
    }
 }

@@ -20,7 +20,7 @@ final class AuraGeometryUtils {
    }
 
    static double a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
-      return a(renderContext.d(), 0.0, 0.0, 0.0, renderContext.a());
+      return a(renderContext.getCameraPositionInLocalSpace(), 0.0, 0.0, 0.0, renderContext.getRenderScale());
    }
 
    static int a(int color, double alpha) {
@@ -47,8 +47,8 @@ final class AuraGeometryUtils {
 
    static double a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double frequency, double phase) {
       double oscillation;
-      if (renderContext.d) {
-         oscillation = 0.5 + 0.5 * Math.sin(renderContext.c * frequency + phase);
+      if (renderContext.animate) {
+         oscillation = 0.5 + 0.5 * Math.sin(renderContext.animationTime * frequency + phase);
       } else {
          oscillation = 0.5;
       }
@@ -69,7 +69,7 @@ final class AuraGeometryUtils {
       if (!(lineLength < 1.0E-9)) {
          double perpendicularX = -deltaZ / lineLength * lineWidth * 0.5;
          double perpendicularZ = deltaX / lineLength * lineWidth * 0.5;
-         renderContext.a(
+         renderContext.drawQuad(
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(startX + perpendicularX, lineY, startZ + perpendicularZ),
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(startX - perpendicularX, lineY, startZ - perpendicularZ),
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(endX - perpendicularX, lineY, endZ - perpendicularZ),
@@ -88,7 +88,7 @@ final class AuraGeometryUtils {
       for (int segmentIndex = 0; segmentIndex < segmentCount; segmentIndex++) {
          double segmentStartAngle = startAngle + (Math.PI * 2) * segmentIndex / segmentCount;
          double segmentEndAngle = startAngle + (Math.PI * 2) * (segmentIndex + 1) / segmentCount;
-         renderContext.a(
+      renderContext.drawTriangle(
             centerPoint,
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(centerX + radius * Math.cos(segmentStartAngle), ringY, centerZ + radius * Math.sin(segmentStartAngle)),
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(centerX + radius * Math.cos(segmentEndAngle), ringY, centerZ + radius * Math.sin(segmentEndAngle)),
@@ -101,7 +101,7 @@ final class AuraGeometryUtils {
 
    static void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double centerX, double baseY, double centerZ, double height, double width, int foregroundColor, int highlightColor) {
       double halfWidth = width * 0.5;
-      renderContext.a(
+      renderContext.drawQuad(
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(centerX - halfWidth, baseY, centerZ),
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(centerX + halfWidth, baseY, centerZ),
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(centerX + halfWidth * 0.4, baseY + height, centerZ),
@@ -111,7 +111,7 @@ final class AuraGeometryUtils {
          highlightColor,
          highlightColor
       );
-      renderContext.a(
+      renderContext.drawQuad(
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(centerX, baseY, centerZ - halfWidth),
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(centerX, baseY, centerZ + halfWidth),
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(centerX, baseY + height, centerZ + halfWidth * 0.4),
