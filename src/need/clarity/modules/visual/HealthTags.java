@@ -5,46 +5,40 @@ import need.clarity.modules.ModuleBase;
 import net.minecraft.world.entity.LivingEntity;
 
 public class HealthTags extends ModuleBase {
-   private static HealthTags a;
+   private static HealthTags instance;
 
    public HealthTags() {
       super("Health Tags", "Visual");
-      a = this;
-      Hooks.bool0("HealthTags.enabled", () -> {
-         boolean var3;
-         if (a != null && a.isEnabled()) {
-            var3 = true;
-         } else {
-            var3 = false;
-         }
-
-         return var3;
-      });
-      Hooks.dbl1("HealthTags.displayHp", var0 -> a((LivingEntity)var0));
-      Hooks.obj2("HealthTags.color", (var0, var1) -> a(((Float)var0).floatValue(), ((Float)var1).floatValue()));
+      instance = this;
+      Hooks.bool0("HealthTags.enabled", HealthTags::isActive);
+      Hooks.dbl1("HealthTags.displayHp", entity -> getDisplayedHealth((LivingEntity)entity));
+      Hooks.obj2("HealthTags.color", (health, maxHealth) -> getHealthColor(((Float)health).floatValue(), ((Float)maxHealth).floatValue()));
    }
 
-   public static HealthTags a() {
-      return a;
+   public static HealthTags getModuleInstance() {
+      return instance;
    }
 
-   public static int a(float var0, float var1) {
-      if (var1 <= 0.0F) {
+   public static boolean isActive() {
+      return instance != null && instance.isEnabled();
+   }
+
+   public static int getHealthColor(float health, float maxHealth) {
+      if (maxHealth <= 0.0F) {
          return -1;
       } else {
-         float var4 = var0 / var1;
-         if (var4 >= 0.8F) {
+         float healthRatio = health / maxHealth;
+         if (healthRatio >= 0.8F) {
             return -11141291;
-         } else if (var4 >= 0.5F) {
+         } else if (healthRatio >= 0.5F) {
             return -171;
          } else {
-            return var4 >= 0.25F ? -22016 : -43691;
+            return healthRatio >= 0.25F ? -22016 : -43691;
          }
       }
    }
 
-   public static int a(LivingEntity var0) {
-      int var5 = Math.round(var0.getHealth());
-      return Math.max(0, var5);
+   public static int getDisplayedHealth(LivingEntity entity) {
+      return Math.max(0, Math.round(entity.getHealth()));
    }
 }
