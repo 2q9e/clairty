@@ -12,128 +12,128 @@ final class SkyProgram {
    final int id;
    private final Map<String, Integer> locations = new HashMap<>();
 
-   private SkyProgram(int var1) {
-      this.id = var1;
+   private SkyProgram(int programId) {
+      this.id = programId;
    }
 
-   static SkyProgram preset(String var0) {
-      String var1 = "#version 330 core\n" + read("common.glsl") + "\n" + read(var0 + ".fsh");
-      return link(read("sky.vsh"), var1, var0);
+   static SkyProgram preset(String presetName) {
+      String fragmentSource = "#version 330 core\n" + read("common.glsl") + "\n" + read(presetName + ".fsh");
+      return link(read("sky.vsh"), fragmentSource, presetName);
    }
 
    static SkyProgram upscale() {
       return link(read("upscale.vsh"), read("upscale.fsh"), "upscale");
    }
 
-   private static SkyProgram link(String var0, String var1, String var2) {
-      int var3 = compile(35633, var0, var2 + ".vsh");
+   private static SkyProgram link(String vertexSource, String fragmentSource, String sourceName) {
+      int vertexShader = compile(35633, vertexSource, sourceName + ".vsh");
 
-      int var4;
+      int fragmentShader;
       try {
-         var4 = compile(35632, var1, var2 + ".fsh");
-      } catch (RuntimeException var7) {
-         GL20.glDeleteShader(var3);
-         throw var7;
+         fragmentShader = compile(35632, fragmentSource, sourceName + ".fsh");
+      } catch (RuntimeException fragmentCompileFailure) {
+         GL20.glDeleteShader(vertexShader);
+         throw fragmentCompileFailure;
       }
 
-      int var5 = GL20.glCreateProgram();
-      GL20.glAttachShader(var5, var3);
-      GL20.glAttachShader(var5, var4);
-      GL20.glBindAttribLocation(var5, 0, "Position");
-      GL20.glLinkProgram(var5);
-      GL20.glDetachShader(var5, var3);
-      GL20.glDetachShader(var5, var4);
-      GL20.glDeleteShader(var3);
-      GL20.glDeleteShader(var4);
-      if (GL20.glGetProgrami(var5, 35714) == 0) {
-         String var6 = GL20.glGetProgramInfoLog(var5);
-         GL20.glDeleteProgram(var5);
-         throw new RuntimeException("link failed (" + var2 + "): " + var6);
+      int programId = GL20.glCreateProgram();
+      GL20.glAttachShader(programId, vertexShader);
+      GL20.glAttachShader(programId, fragmentShader);
+      GL20.glBindAttribLocation(programId, 0, "Position");
+      GL20.glLinkProgram(programId);
+      GL20.glDetachShader(programId, vertexShader);
+      GL20.glDetachShader(programId, fragmentShader);
+      GL20.glDeleteShader(vertexShader);
+      GL20.glDeleteShader(fragmentShader);
+      if (GL20.glGetProgrami(programId, 35714) == 0) {
+         String programInfoLog = GL20.glGetProgramInfoLog(programId);
+         GL20.glDeleteProgram(programId);
+         throw new RuntimeException("link failed (" + sourceName + "): " + programInfoLog);
       } else {
-         return new SkyProgram(var5);
+         return new SkyProgram(programId);
       }
    }
 
-   private static int compile(int var0, String var1, String var2) {
-      int var3 = GL20.glCreateShader(var0);
-      GL20.glShaderSource(var3, var1);
-      GL20.glCompileShader(var3);
-      if (GL20.glGetShaderi(var3, 35713) == 0) {
-         String var4 = GL20.glGetShaderInfoLog(var3);
-         GL20.glDeleteShader(var3);
-         throw new RuntimeException("compile failed (" + var2 + "): " + var4);
+   private static int compile(int shaderType, String shaderSource, String sourceName) {
+      int shaderId = GL20.glCreateShader(shaderType);
+      GL20.glShaderSource(shaderId, shaderSource);
+      GL20.glCompileShader(shaderId);
+      if (GL20.glGetShaderi(shaderId, 35713) == 0) {
+         String shaderInfoLog = GL20.glGetShaderInfoLog(shaderId);
+         GL20.glDeleteShader(shaderId);
+         throw new RuntimeException("compile failed (" + sourceName + "): " + shaderInfoLog);
       } else {
-         return var3;
+         return shaderId;
       }
    }
 
-   private static String read(String var0) {
-      String var2;
-      try (InputStream var1 = SkyProgram.class.getResourceAsStream("/assets/clarity/shaders/sky/" + var0)) {
-         if (var1 == null) {
-            throw new IOException("missing shader /assets/clarity/shaders/sky/" + var0);
+   private static String read(String resourceName) {
+      String shaderSource;
+      try (InputStream shaderStream = SkyProgram.class.getResourceAsStream("/assets/clarity/shaders/sky/" + resourceName)) {
+         if (shaderStream == null) {
+            throw new IOException("missing shader /assets/clarity/shaders/sky/" + resourceName);
          }
 
-         var2 = new String(var1.readAllBytes(), StandardCharsets.UTF_8);
-      } catch (IOException var3) {
-         throw sneakyThrow(var3);
+         shaderSource = new String(shaderStream.readAllBytes(), StandardCharsets.UTF_8);
+      } catch (IOException shaderReadFailure) {
+         throw sneakyThrow(shaderReadFailure);
       }
 
-      return var2;
+      return shaderSource;
    }
 
-   private static RuntimeException sneakyThrow(Throwable var0) {
-      SkyProgram.<RuntimeException>throwUnchecked(var0);
+   private static RuntimeException sneakyThrow(Throwable failure) {
+      SkyProgram.<RuntimeException>throwUnchecked(failure);
       return null;
    }
 
    @SuppressWarnings("unchecked")
-   private static <T extends Throwable> void throwUnchecked(Throwable var0) throws T {
-      throw (T)var0;
+   private static <T extends Throwable> void throwUnchecked(Throwable failure) throws T {
+      throw (T)failure;
    }
 
-   int loc(String var1) {
-      Integer var2 = this.locations.get(var1);
-      if (var2 == null) {
-         var2 = GL20.glGetUniformLocation(this.id, var1);
-         this.locations.put(var1, var2);
+   int loc(String uniformName) {
+      Integer uniformLocation = this.locations.get(uniformName);
+      if (uniformLocation == null) {
+         uniformLocation = GL20.glGetUniformLocation(this.id, uniformName);
+         this.locations.put(uniformName, uniformLocation);
       }
 
-      return var2;
+      return uniformLocation;
    }
 
-   void set1i(String var1, int var2) {
-      int var3 = this.loc(var1);
-      if (var3 >= 0) {
-         GL20.glUniform1i(var3, var2);
-      }
-   }
-
-   void set1f(String var1, float var2) {
-      int var3 = this.loc(var1);
-      if (var3 >= 0) {
-         GL20.glUniform1f(var3, var2);
+   void set1i(String uniformName, int value) {
+      int uniformLocation = this.loc(uniformName);
+      if (uniformLocation >= 0) {
+         GL20.glUniform1i(uniformLocation, value);
       }
    }
 
-   void set3f(String var1, float var2, float var3, float var4) {
-      int var5 = this.loc(var1);
-      if (var5 >= 0) {
-         GL20.glUniform3f(var5, var2, var3, var4);
+   void set1f(String uniformName, float value) {
+      int uniformLocation = this.loc(uniformName);
+      if (uniformLocation >= 0) {
+         GL20.glUniform1f(uniformLocation, value);
       }
    }
 
-   void setMat3(String var1, float[] var2) {
-      int var3 = this.loc(var1);
-      if (var3 >= 0) {
-         GL20.glUniformMatrix3fv(var3, false, var2);
+   void set3f(String uniformName, float x, float y, float z) {
+      int uniformLocation = this.loc(uniformName);
+      if (uniformLocation >= 0) {
+         GL20.glUniform3f(uniformLocation, x, y, z);
       }
    }
 
-   void setMat4(String var1, float[] var2) {
-      int var3 = this.loc(var1);
-      if (var3 >= 0) {
-         GL20.glUniformMatrix4fv(var3, false, var2);
+   void setMat3(String uniformName, float[] matrixValues) {
+      int uniformLocation = this.loc(uniformName);
+      if (uniformLocation >= 0) {
+         GL20.glUniformMatrix3fv(uniformLocation, false, matrixValues);
+      }
+   }
+
+   void setMat4(String uniformName, float[] matrixValues) {
+      int uniformLocation = this.loc(uniformName);
+      if (uniformLocation >= 0) {
+         GL20.glUniformMatrix4fv(uniformLocation, false, matrixValues);
       }
    }
 

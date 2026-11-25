@@ -8,118 +8,118 @@ final class AuraGeometryUtils {
    private AuraGeometryUtils() {
    }
 
-   static double a(double[] var0, double var1, double var3, double var5, double var7) {
-      if (var0 == null) {
+   static double a(double[] cameraPosition, double pointX, double pointY, double pointZ, double distanceScale) {
+      if (cameraPosition == null) {
          return 1.0;
       } else {
-         double var15 = var0[0] - var1;
-         double var17 = var0[1] - var3;
-         double var19 = var0[2] - var5;
-         return need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((Math.sqrt(var15 * var15 + var17 * var17 + var19 * var19) * var7 - 0.3) / 0.55);
+         double deltaX = cameraPosition[0] - pointX;
+         double deltaY = cameraPosition[1] - pointY;
+         double deltaZ = cameraPosition[2] - pointZ;
+         return need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((Math.sqrt(deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ) * distanceScale - 0.3) / 0.55);
       }
    }
 
-   static double a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext var0) {
-      return a(var0.d(), 0.0, 0.0, 0.0, var0.a());
+   static double a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
+      return a(renderContext.d(), 0.0, 0.0, 0.0, renderContext.a());
    }
 
-   static int a(int var0, double var1) {
-      int var11;
-      if (var1 >= 0.999) {
-         var11 = var0;
+   static int a(int color, double alpha) {
+      int adjustedColor;
+      if (alpha >= 0.999) {
+         adjustedColor = color;
       } else {
-         var11 = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(var0, var1);
+         adjustedColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(color, alpha);
       }
 
-      return var11;
+      return adjustedColor;
    }
 
-   static need.clarity.modules.visual.cosmetics.CosmeticColorSampler a(need.clarity.modules.visual.cosmetics.CosmeticColorSampler var0, double var1) {
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler var11;
-      if (var1 >= 0.999) {
-         var11 = var0;
+   static need.clarity.modules.visual.cosmetics.CosmeticColorSampler a(need.clarity.modules.visual.cosmetics.CosmeticColorSampler colorSampler, double alpha) {
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler adjustedSampler;
+      if (alpha >= 0.999) {
+         adjustedSampler = colorSampler;
       } else {
-         var11 = (var3, var5) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(var0.at(var3, var5), var1);
+         adjustedSampler = (angularProgress, surfaceProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(colorSampler.at(angularProgress, surfaceProgress), alpha);
       }
 
-      return var11;
+      return adjustedSampler;
    }
 
-   static double a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext var0, double var1, double var3) {
-      double var14;
-      if (var0.d) {
-         var14 = 0.5 + 0.5 * Math.sin(var0.c * var1 + var3);
+   static double a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double frequency, double phase) {
+      double oscillation;
+      if (renderContext.d) {
+         oscillation = 0.5 + 0.5 * Math.sin(renderContext.c * frequency + phase);
       } else {
-         var14 = 0.5;
+         oscillation = 0.5;
       }
 
-      return var14;
+      return oscillation;
    }
 
-   static double a(double var0) {
-      return var0 - Math.floor(var0);
+   static double a(double value) {
+      return value - Math.floor(value);
    }
 
    static void a(
-      need.clarity.modules.visual.cosmetics.CosmeticRenderContext var0, double var1, double var3, double var5, double var7, double var9, double var11, int var13, int var14
+      need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double startX, double startZ, double endX, double endZ, double lineWidth, double lineY, int startColor, int endColor
    ) {
-      double var37 = var5 - var1;
-      double var39 = var7 - var3;
-      double var41 = Math.sqrt(var37 * var37 + var39 * var39);
-      if (!(var41 < 1.0E-9)) {
-         double var43 = -var39 / var41 * var9 * 0.5;
-         double var45 = var37 / var41 * var9 * 0.5;
-         var0.a(
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1 + var43, var11, var3 + var45),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1 - var43, var11, var3 - var45),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var5 - var43, var11, var7 - var45),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var5 + var43, var11, var7 + var45),
-            var13,
-            var13,
-            var14,
-            var14
+      double deltaX = endX - startX;
+      double deltaZ = endZ - startZ;
+      double lineLength = Math.sqrt(deltaX * deltaX + deltaZ * deltaZ);
+      if (!(lineLength < 1.0E-9)) {
+         double perpendicularX = -deltaZ / lineLength * lineWidth * 0.5;
+         double perpendicularZ = deltaX / lineLength * lineWidth * 0.5;
+         renderContext.a(
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(startX + perpendicularX, lineY, startZ + perpendicularZ),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(startX - perpendicularX, lineY, startZ - perpendicularZ),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(endX - perpendicularX, lineY, endZ - perpendicularZ),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(endX + perpendicularX, lineY, endZ + perpendicularZ),
+            startColor,
+            startColor,
+            endColor,
+            endColor
          );
       }
    }
 
-   static void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext var0, double var1, double var3, double var5, double var7, int var9, double var10, int var12, int var13) {
-      double[] var36 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1, var7, var3);
+   static void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double centerX, double centerZ, double radius, double ringY, int segmentCount, double startAngle, int centerColor, int edgeColor) {
+      double[] centerPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(centerX, ringY, centerZ);
 
-      for (int var37 = 0; var37 < var9; var37++) {
-         double var38 = var10 + (Math.PI * 2) * var37 / var9;
-         double var40 = var10 + (Math.PI * 2) * (var37 + 1) / var9;
-         var0.a(
-            var36,
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1 + var5 * Math.cos(var38), var7, var3 + var5 * Math.sin(var38)),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1 + var5 * Math.cos(var40), var7, var3 + var5 * Math.sin(var40)),
-            var12,
-            var13,
-            var13
+      for (int segmentIndex = 0; segmentIndex < segmentCount; segmentIndex++) {
+         double segmentStartAngle = startAngle + (Math.PI * 2) * segmentIndex / segmentCount;
+         double segmentEndAngle = startAngle + (Math.PI * 2) * (segmentIndex + 1) / segmentCount;
+         renderContext.a(
+            centerPoint,
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(centerX + radius * Math.cos(segmentStartAngle), ringY, centerZ + radius * Math.sin(segmentStartAngle)),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(centerX + radius * Math.cos(segmentEndAngle), ringY, centerZ + radius * Math.sin(segmentEndAngle)),
+            centerColor,
+            edgeColor,
+            edgeColor
          );
       }
    }
 
-   static void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext var0, double var1, double var3, double var5, double var7, double var9, int var11, int var12) {
-      double var39 = var9 * 0.5;
-      var0.a(
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1 - var39, var3, var5),
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1 + var39, var3, var5),
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1 + var39 * 0.4, var3 + var7, var5),
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1 - var39 * 0.4, var3 + var7, var5),
-         var11,
-         var11,
-         var12,
-         var12
+   static void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double centerX, double baseY, double centerZ, double height, double width, int foregroundColor, int highlightColor) {
+      double halfWidth = width * 0.5;
+      renderContext.a(
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(centerX - halfWidth, baseY, centerZ),
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(centerX + halfWidth, baseY, centerZ),
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(centerX + halfWidth * 0.4, baseY + height, centerZ),
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(centerX - halfWidth * 0.4, baseY + height, centerZ),
+         foregroundColor,
+         foregroundColor,
+         highlightColor,
+         highlightColor
       );
-      var0.a(
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1, var3, var5 - var39),
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1, var3, var5 + var39),
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1, var3 + var7, var5 + var39 * 0.4),
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1, var3 + var7, var5 - var39 * 0.4),
-         var11,
-         var11,
-         var12,
-         var12
+      renderContext.a(
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(centerX, baseY, centerZ - halfWidth),
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(centerX, baseY, centerZ + halfWidth),
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(centerX, baseY + height, centerZ + halfWidth * 0.4),
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(centerX, baseY + height, centerZ - halfWidth * 0.4),
+         foregroundColor,
+         foregroundColor,
+         highlightColor,
+         highlightColor
       );
    }
 }
