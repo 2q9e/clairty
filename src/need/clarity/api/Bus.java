@@ -9,38 +9,25 @@ public final class Bus {
    private Bus() {
    }
 
-   public static <T> void register(Class<T> var0, T var1) {
-      if (var0 != null && var1 != null) {
-         REG.put(var0, var1);
+   public static <T> void register(Class<T> serviceType, T service) {
+      if (serviceType != null && service != null) {
+         REG.put(serviceType, service);
       }
    }
 
-   public static void unregister(Class<?> var0) {
-      if (var0 != null) {
-         REG.remove(var0);
+   public static void unregister(Class<?> serviceType) {
+      if (serviceType != null) {
+         REG.remove(serviceType);
       }
    }
 
-   public static <T> T get(Class<T> var0) {
-      Object var4;
-      if (var0 == null) {
-         var4 = null;
-      } else {
-         var4 = REG.get(var0);
-      }
-
-      return (T)var4;
+   @SuppressWarnings("unchecked")
+   public static <T> T get(Class<T> serviceType) {
+      return serviceType == null ? null : (T)REG.get(serviceType);
    }
 
-   public static boolean has(Class<?> var0) {
-      boolean var5;
-      if (var0 != null && REG.containsKey(var0)) {
-         var5 = true;
-      } else {
-         var5 = false;
-      }
-
-      return var5;
+   public static boolean has(Class<?> serviceType) {
+      return serviceType != null && REG.containsKey(serviceType);
    }
 
    public static IRotation rotation() {
@@ -68,7 +55,6 @@ public final class Bus {
    }
 
    static {
-      ConcurrentHashMap var0 = new ConcurrentHashMap();
-      REG = var0;
+      REG = new ConcurrentHashMap<>();
    }
 }

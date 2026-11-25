@@ -17,15 +17,8 @@ public final class SkyApi {
    }
 
    public static String preset() {
-      Object var1 = Hooks.obj("SkyShaders.preset");
-      String var5;
-      if (var1 == null) {
-         var5 = "";
-      } else {
-         var5 = var1.toString();
-      }
-
-      return var5;
+      Object preset = Hooks.obj("SkyShaders.preset");
+      return preset == null ? "" : preset.toString();
    }
 
    public static float[][] colors() {
@@ -37,9 +30,9 @@ public final class SkyApi {
       return new float[][]{{0.0F, 0.0F, 0.0F}, {0.0F, 0.0F, 0.0F}};
    }
 
-   public static float[] horizon(String var0, float[] var1, float[] var2) {
-      Object[] var16 = new Object[]{var0, var1, var2};
-      Object horizon = Hooks.obj1("SkyShaders.horizon", var16);
+   public static float[] horizon(String preset, float[] firstColor, float[] secondColor) {
+      Object[] arguments = new Object[]{preset, firstColor, secondColor};
+      Object horizon = Hooks.obj1("SkyShaders.horizon", arguments);
       if (horizon instanceof float[]) {
          return (float[])horizon;
       }
@@ -55,16 +48,16 @@ public final class SkyApi {
       return Hooks.bool("SkyRenderer.isActiveThisFrame", false);
    }
 
-   public static void beginFrame(Object var0, Object var1) {
-      Object[] var6 = new Object[]{var0, var1};
-      Hooks.run1("SkyRenderer.beginFrame", var6);
+   public static void beginFrame(Object viewMatrix, Object camera) {
+      Object[] arguments = new Object[]{viewMatrix, camera};
+      Hooks.run1("SkyRenderer.beginFrame", arguments);
    }
 
-   public static void captureProjection(Object var0) {
-      Hooks.run1("SkyRenderer.captureProjection", var0);
+   public static void captureProjection(Object projectionMatrix) {
+      Hooks.run1("SkyRenderer.captureProjection", projectionMatrix);
    }
 
-   public static boolean tryRender(boolean var0) {
-      return Hooks.bool1("SkyRenderer.tryRender", var0, false);
+   public static boolean tryRender(boolean endSky) {
+      return Hooks.bool1("SkyRenderer.tryRender", endSky, false);
    }
 }
