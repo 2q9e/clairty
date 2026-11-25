@@ -62,7 +62,7 @@ public final class CatEarsRenderer implements need.clarity.modules.visual.cosmet
       earControlPoints[0] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 0.0, 0.0);
       earControlPoints[1] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.022, 0.12, 0.005);
       earControlPoints[2] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.055, 0.26, -0.012);
-      double[][] earCenterline = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(4, earControlPoints);
+      double[][] earCenterline = need.clarity.modules.visual.cosmetics.CosmeticGeometry.sampleBezierPath(4, earControlPoints);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler outerEarColorSampler = (angularProgress, surfaceProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
             primaryColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(primaryColor, 0.55),

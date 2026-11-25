@@ -462,7 +462,7 @@ public final class CosmeticGeometry {
       }
    }
 
-   public static double[][] a(int segmentCount, double[]... controlPoints) {
+   public static double[][] sampleBezierPath(int segmentCount, double[]... controlPoints) {
       if (controlPoints.length != 3 && controlPoints.length != 4) {
          throw new IllegalArgumentException("3 or 4 control points");
       } else {

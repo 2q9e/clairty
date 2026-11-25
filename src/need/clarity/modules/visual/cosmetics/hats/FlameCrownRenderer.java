@@ -140,7 +140,7 @@ public final class FlameCrownRenderer implements need.clarity.modules.visual.cos
       controlPoints[2] = middleControlPoint;
       double[] tipControlPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.offsetVector(flameBase, angleCosine * flameWidth + negativeSine * windOffset, flameHeight, angleSine * flameWidth + angleCosine * windOffset);
       controlPoints[3] = tipControlPoint;
-      double[][] flamePath = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(5, controlPoints);
+      double[][] flamePath = need.clarity.modules.visual.cosmetics.CosmeticGeometry.sampleBezierPath(5, controlPoints);
       double[] flameSideAxis;
       if (flameIndex % 2 == 0) {
          flameSideAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(negativeSine, 0.0, angleCosine);

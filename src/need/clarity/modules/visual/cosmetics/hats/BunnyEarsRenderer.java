@@ -69,7 +69,7 @@ public final class BunnyEarsRenderer implements need.clarity.modules.visual.cosm
       earControlPoints[3] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(
          0.115 + 0.03 * animatedEarBend, 0.5 - 0.05 * animatedEarBend, 0.0
       );
-      double[][] earCenterline = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(9, earControlPoints);
+      double[][] earCenterline = need.clarity.modules.visual.cosmetics.CosmeticGeometry.sampleBezierPath(9, earControlPoints);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler outerEarColorSampler = (angularProgress, surfaceProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
             primaryColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.25), surfaceProgress

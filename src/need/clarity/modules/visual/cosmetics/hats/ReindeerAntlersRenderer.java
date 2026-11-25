@@ -105,7 +105,7 @@ public final class ReindeerAntlersRenderer implements need.clarity.modules.visua
          antlerControlPoints[1] = secondControlPoint;
          double[] thirdControlPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.13, 0.1, 0.24);
          antlerControlPoints[2] = thirdControlPoint;
-         double[][] antlerCurvePoints = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(6, antlerControlPoints);
+         double[][] antlerCurvePoints = need.clarity.modules.visual.cosmetics.CosmeticGeometry.sampleBezierPath(6, antlerControlPoints);
          double[] tubeNormal = new double[3];
          double normalX = 0.0;
          tubeNormal[0] = normalX;

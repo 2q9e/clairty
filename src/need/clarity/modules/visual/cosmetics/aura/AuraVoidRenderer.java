@@ -163,7 +163,7 @@ public final class AuraVoidRenderer implements need.clarity.modules.visual.cosme
          strandRadius * 0.28 * sinAngle + cosAngle * 0.42
       );
       double[][] controlPoints = {strandStart, strandUpper, strandTip, strandEnd};
-      double[][] strandPath = CosmeticGeometry.a(5, controlPoints);
+      double[][] strandPath = CosmeticGeometry.sampleBezierPath(5, controlPoints);
       double[] midpoint = strandPath[2];
       double visibility = AuraGeometryUtils.a(ringPoints, midpoint[0], midpoint[1], midpoint[2], context.getRenderScale());
       if (visibility <= 0.03) {

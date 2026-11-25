@@ -55,7 +55,7 @@ public final class DemonHornsRenderer implements need.clarity.modules.visual.cos
       hornPathPoints[2] = upperHornPoint;
       double[] hornTipPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.22, 0.45, 0.13);
       hornPathPoints[3] = hornTipPoint;
-      double[][] hornPath = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(10, hornPathPoints);
+      double[][] hornPath = need.clarity.modules.visual.cosmetics.CosmeticGeometry.sampleBezierPath(10, hornPathPoints);
       double[] tipPosition = hornPath[10];
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler hornSurfaceSampler = (angularProgress, lengthProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(

@@ -168,7 +168,7 @@ public final class RoyalCrownRenderer implements need.clarity.modules.visual.cos
          crownControlPoints[2] = crownPeakTip;
          double[] crownCenterTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 0.285, 0.0);
          crownControlPoints[3] = crownCenterTip;
-         double[][] crownPath = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(6, crownControlPoints);
+         double[][] crownPath = need.clarity.modules.visual.cosmetics.CosmeticGeometry.sampleBezierPath(6, crownControlPoints);
          byte crownSectionIndex = crownIndex;
          double[][] sampledCrownPath = crownPath;
          DoubleUnaryOperator crownRadius = radiusProgress -> 0.0135 * (1.0 + 0.28 * Math.cos(radiusProgress * (Math.PI * 2) * 4.0));

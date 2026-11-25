@@ -126,7 +126,7 @@ public final class FloatingCrownRenderer implements need.clarity.modules.visual.
             (0.262 - 0.07 * crownPeakSpan / 0.235) * angleCosine, crownBaseHeight + crownPeakSpan, (0.262 - 0.07 * crownPeakSpan / 0.235) * angleSine
          );
          crownPeakControlPoints[3] = crownPeakTip;
-         double[][] sampledCrownPeak = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(6, crownPeakControlPoints);
+         double[][] sampledCrownPeak = need.clarity.modules.visual.cosmetics.CosmeticGeometry.sampleBezierPath(6, crownPeakControlPoints);
          double[] crownPeakTangent = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(-angleSine, 0.0, angleCosine);
          DoubleUnaryOperator crownPeakRadiusFunction = radiusProgress -> 0.046 * Math.pow(1.0 - radiusProgress, 0.85) * (0.62 + 1.1 * radiusProgress);
          DoubleUnaryOperator crownTipRadiusFunction = radiusProgress -> 0.0085 * Math.pow(1.0 - radiusProgress, 0.6) + 0.001;

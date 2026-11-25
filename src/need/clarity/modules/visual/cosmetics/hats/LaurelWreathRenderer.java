@@ -77,7 +77,7 @@ public final class LaurelWreathRenderer implements need.clarity.modules.visual.c
          branchPoints[1] = branchMiddle;
          double[] branchTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.022 * sideSign, ornamentY - 0.2, ornamentZ - 0.006);
          branchPoints[2] = branchTip;
-         double[][] laurelPoints = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(6, branchPoints);
+         double[][] laurelPoints = need.clarity.modules.visual.cosmetics.CosmeticGeometry.sampleBezierPath(6, branchPoints);
          if (context.animate) {
             for (int pointIndex = 1; pointIndex < laurelPoints.length; pointIndex++) {
                double[] point = laurelPoints[pointIndex];
