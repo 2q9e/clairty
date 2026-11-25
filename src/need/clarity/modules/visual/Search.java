@@ -97,7 +97,7 @@ public class Search extends ModuleBase {
             for (ChunkPos var216 : var13) {
                SearchChunkScanner var16 = this.b.remove(var216);
                if (var16 != null) {
-                  var16.a();
+                  var16.cancel();
                }
             }
 
@@ -123,7 +123,7 @@ public class Search extends ModuleBase {
                if (!var31 && !var23) {
                   return false;
                } else {
-                  var3.getValue().a();
+                  var3.getValue().cancel();
                   return true;
                }
             });
@@ -166,7 +166,7 @@ public class Search extends ModuleBase {
                      Set<Block> var213 = this.e;
                      SearchChunkScanner var114 = new SearchChunkScanner(var20, var101, var105, var125, var126, var213, var11);
                      this.b.put(var88, var114);
-                     var114.a(d);
+                     var114.scanAsync(d);
                   }
                }
             }
@@ -217,7 +217,7 @@ public class Search extends ModuleBase {
          Map<Integer, List<Vec3>> var22 = var18 ? new HashMap<>() : null;
 
          for (SearchChunkScanner var24 : this.b.values()) {
-            for (SearchBlockMatch var27 : var24.b()) {
+            for (SearchBlockMatch var27 : var24.matches()) {
                int var28 = a(var27.block(), var20);
                Integer var136 = a(var16, var28 >> 16 & 0xFF, var28 >> 8 & 0xFF, var28 & 0xFF);
                var21.computeIfAbsent(var136, var0 -> new java.util.ArrayList<>()).add(var27.box());
@@ -249,7 +249,7 @@ public class Search extends ModuleBase {
    }
 
    private void b() {
-      this.b.values().forEach(SearchChunkScanner::a);
+      this.b.values().forEach(SearchChunkScanner::cancel);
       this.b.clear();
    }
 
