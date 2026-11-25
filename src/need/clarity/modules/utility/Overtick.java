@@ -150,19 +150,13 @@ public class Overtick extends ModuleBase {
 
    public Overtick() {
       super("Overtick", "utility");
-      ArrayList<QueuedPacket> var46 = new ArrayList<>();
-      this.queuedPackets = var46;
-      Object var47 = new Object();
-      this.ghostStateLock = var47;
-      HashMap var48 = new HashMap();
-      this.ghostSnapshots = var48;
-      HashMap var49 = new HashMap();
-      this.ghostPositionsById = var49;
-      HashMap var50 = new HashMap();
-      this.observedBlockStates = var50;
+      this.queuedPackets = new ArrayList<>();
+      this.ghostStateLock = new Object();
+      this.ghostSnapshots = new HashMap<>();
+      this.ghostPositionsById = new HashMap<>();
+      this.observedBlockStates = new HashMap<>();
       this.trackedGhostEntityIds = ConcurrentHashMap.newKeySet();
-      IdentityHashMap var52 = new IdentityHashMap();
-      this.ghostRenderStates = Collections.newSetFromMap(var52);
+      this.ghostRenderStates = Collections.newSetFromMap(new IdentityHashMap<>());
       this.processingQueuedPackets = false;
       this.disabling = false;
       this.ghostRenderingActive = false;
@@ -275,295 +269,103 @@ public class Overtick extends ModuleBase {
       return keyName != null && !keyName.isEmpty() && !keyName.equals("NONE") ? KeybindHandler.glfwKeyCode(keyName) : -1;
    }
 
-   // $VF: Handled exception range with multiple entry points by splitting it
-   // $VF: Duplicated exception handlers to handle obfuscated exceptions
    private void updatePacketQueuePolicy() {
-      int var209 = 1206692290;
-      var209 = 1917562049;
-      short var4 = 0;
+      int queueMask = 0;
       if (this.advancedPacketControlEnabled()) {
-         var209 = 16531048;
          if (this.getSetting("Queue Transactions", true)) {
-            var209 = 1199102363;
-            var4 = 1;
-            var209 = 1299039804;
-         } else {
-            var209 = 1299039804;
+            queueMask |= QUEUE_TRANSACTIONS_MASK;
          }
 
          if (this.getSetting("Queue Entity Movement", true)) {
-            var209 = 149782027;
-            var4 |= 2;
-            var209 = 549384608;
-         } else {
-            var209 = 549384608;
+            queueMask |= QUEUE_ENTITY_MOVEMENT_MASK;
          }
 
          if (this.getSetting("Queue Entity Lifecycle", true)) {
-            var209 = 225138107;
-            var4 |= 4;
-            var209 = 975432670;
-         } else {
-            var209 = 975432670;
+            queueMask |= QUEUE_ENTITY_LIFECYCLE_MASK;
          }
 
          if (this.getSetting("Queue Entity State", true)) {
-            var209 = 1879664093;
-            var4 |= 8;
-            var209 = 654866664;
-         } else {
-            var209 = 654866664;
+            queueMask |= QUEUE_ENTITY_STATE_MASK;
          }
 
          if (this.getSetting("Queue Velocity", true)) {
-            var209 = 618440280;
-            var4 |= 16;
-            var209 = 1339807424;
-         } else {
-            var209 = 1339807424;
+            queueMask |= QUEUE_VELOCITY_MASK;
          }
 
          if (this.getSetting("Queue Blocks", true)) {
-            var209 = 145914400;
-            var4 |= 32;
-            var209 = 547719283;
-         } else {
-            var209 = 547719283;
+            queueMask |= QUEUE_BLOCKS_MASK;
          }
 
          if (this.getSetting("Queue Game State", true)) {
-            var209 = 1997078046;
-            var4 |= 64;
-            var209 = 1980550320;
-         } else {
-            var209 = 1980550320;
+            queueMask |= QUEUE_GAME_STATE_MASK;
          }
 
          if (this.getSetting("Queue Inventory", true)) {
-            var209 = 485902566;
-            var4 |= 128;
-            var209 = 1042808843;
-         } else {
-            var209 = 1042808843;
+            queueMask |= QUEUE_INVENTORY_MASK;
          }
 
          if (this.getSetting("Queue Entity Events", true)) {
-            var209 = 1764744965;
-            var4 |= 256;
-            var209 = 1947862158;
-         } else {
-            var209 = 1947862158;
+            queueMask |= QUEUE_ENTITY_EVENTS_MASK;
          }
 
          if (this.getSetting("Queue Health", true)) {
-            var209 = 1465223987;
-            var4 |= 512;
-            var209 = 597485115;
-         } else {
-            var209 = 597485115;
+            queueMask |= QUEUE_HEALTH_MASK;
          }
 
          if (this.getSetting("Queue Experience", true)) {
-            var209 = 177330838;
-            var4 |= 1024;
-            var209 = 1702529391;
-         } else {
-            var209 = 1702529391;
+            queueMask |= QUEUE_EXPERIENCE_MASK;
          }
 
          if (this.getSetting("Queue Cooldowns", true)) {
-            var209 = 542313819;
-            var4 |= 2048;
-            var209 = 311449669;
-         } else {
-            var209 = 311449669;
+            queueMask |= QUEUE_COOLDOWNS_MASK;
          }
 
          if (this.getSetting("Queue Held Slot", true)) {
-            var209 = 2139173068;
-            var4 |= 4096;
-            var209 = 382662901;
-         } else {
-            var209 = 382662901;
+            queueMask |= QUEUE_HELD_SLOT_MASK;
          }
 
          if (this.getSetting("Queue Camera", false)) {
-            var209 = 1417389699;
-            var4 |= 8192;
-            var209 = 632964083;
-         } else {
-            var209 = 632964083;
+            queueMask |= QUEUE_CAMERA_MASK;
          }
 
          if (this.getSetting("Queue Combat Events", false)) {
-            var209 = 1138424997;
-            var4 |= 16384;
-            var209 = 1115013438;
-            var209 = 1340577924;
-            var209 = 199783032;
-         } else {
-            var209 = 199783032;
+            queueMask |= QUEUE_COMBAT_EVENTS_MASK;
          }
       } else {
-         var209 = 1914684796;
-         var4 = 255;
-         var209 = 199783032;
+         queueMask = 255;
       }
 
-      this.queuedPacketMask = var4;
-      short var5 = 0;
+      this.queuedPacketMask = queueMask;
+      int neverQueueMask = 0;
       if (this.advancedPacketControlEnabled()) {
-         var209 = 595176624;
          if (this.getSetting("Never Queue Inventory", false)) {
-            var209 = 550725400;
-            var5 = 128;
-            var209 = 1436135075;
-         } else {
-            var209 = 1436135075;
+            neverQueueMask |= QUEUE_INVENTORY_MASK;
          }
 
          if (this.getSetting("Never Queue Velocity", false)) {
-            var209 = 1349390262;
-            var5 |= 16;
-            var209 = 123675243;
-         } else {
-            var209 = 123675243;
+            neverQueueMask |= QUEUE_VELOCITY_MASK;
          }
 
          if (this.getSetting("Never Queue Blocks", false)) {
-            var209 = 1075495026;
-            var5 |= 32;
-            var209 = 2004291640;
-         } else {
-            var209 = 2004291640;
+            neverQueueMask |= QUEUE_BLOCKS_MASK;
          }
-      } else {
-         var209 = 2004291640;
       }
 
-      this.neverQueuePacketMask = var5;
+      this.neverQueuePacketMask = neverQueueMask;
       this.releaseMode = this.releaseModeSetting();
-      var209 = 1807613747;
-
-      label198: {
-         label176: {
-            label175: {
-               label174: {
-                  label173: {
-                     label172: {
-                        Overtick var123;
-                        int var171;
-                        label171: {
-                           label186: {
-                              try {
-                                 var123 = this;
-                                 if (Minecraft.getInstance().player != null) {
-                                    var209 = 1017500533;
-                                    var171 = Minecraft.getInstance().player.getId();
-                                    break label186;
-                                 }
-                              } catch (Exception var212) {
-                                 switch (OpaqueControlFlow.transformStateKey(var209)) {
-                                    case -557158230:
-                                       break label174;
-                                    case -449930327:
-                                       break label172;
-                                    case -334252070:
-                                       break label173;
-                                    case 1576008091:
-                                       break label175;
-                                    default:
-                                       throw sneakyThrow(new IOException("Error in hash"));
-                                 }
-                              }
-
-                              var209 = 1568831227;
-
-                              try {
-                                 var171 = -1;
-                                 var209 = 1540967957;
-                                 break label171;
-                              } catch (Exception var211) {
-                                 switch (OpaqueControlFlow.transformStateKey(var209)) {
-                                    case -557158230:
-                                       break label174;
-                                    case -449930327:
-                                       break label172;
-                                    case -334252070:
-                                       break label173;
-                                    case 1576008091:
-                                       break label175;
-                                    default:
-                                       throw sneakyThrow(new IOException("Error in hash"));
-                                 }
-                              }
-                           }
-
-                           var209 = 1156918052;
-                           var209 = 596332064;
-                           var209 = 1540967957;
-                        }
-
-                        try {
-                           var123.localPlayerEntityId = var171;
-                           var209 = 1616480389;
-                           break label198;
-                        } catch (Exception var210) {
-                           switch (OpaqueControlFlow.transformStateKey(var209)) {
-                              case -557158230:
-                                 break label174;
-                              case -449930327:
-                                 break;
-                              case -334252070:
-                                 break label173;
-                              case 1576008091:
-                                 break label175;
-                              default:
-                                 throw sneakyThrow(new IOException("Error in hash"));
-                           }
-                        }
-                     }
-
-                     var209 = 768417273 ^ var209;
-                     break label176;
-                  }
-
-                  var209 = 1290451063 ^ var209;
-                  break label176;
-               }
-
-               var209 = xorControlState(var209, 1253146777);
-               break label176;
-            }
-
-            var209 = xorControlState(var209, 2060792255);
-         }
-
-         this.localPlayerEntityId = (byte)(-292081293 ^ var209);
-         if (OpaqueControlFlow.transformStateKey(var209) != -1958316960) {
-            do {
-               while (OpaqueControlFlow.transformStateKey(var209) != -1958316960) {
-               }
-            } while (OpaqueControlFlow.transformStateKey(var209) != (1322757599 ^ var209));
-
-            throw sneakyThrow(new IOException("double"));
-         }
-
-         var209 = 1798962069 ^ var209;
-         return;
+      try {
+         Minecraft minecraft = Minecraft.getInstance();
+         this.localPlayerEntityId = minecraft.player == null ? -1 : minecraft.player.getId();
+      } catch (Exception ignored) {
+         this.localPlayerEntityId = -1;
       }
-
-      var209 = 887294484;
-      var209 = 288539495;
-      var209 = 2052142361;
    }
 
    // $VF: Handled exception range with multiple entry points by splitting it
    // $VF: Duplicated exception handlers to handle obfuscated exceptions
    @Override
    public void onEnable() {
-      List var5 = this.queuedPackets;
-      synchronized (var5) {
+      synchronized (this.queuedPackets) {
          this.queuedPackets.clear();
       }
 
@@ -586,41 +388,18 @@ public class Overtick extends ModuleBase {
       this.releaseKeyDown = false;
       this.previousReleaseMode = "";
       this.lastReleaseKeyActionMillis = 0L;
-      Minecraft var67 = Minecraft.getInstance();
+      Minecraft minecraft = Minecraft.getInstance();
 
       try {
-         ClientPacketListener var53;
-         if (var67 != null) {
-            var53 = var67.getConnection();
-         } else {
-            var53 = null;
-         }
-
-         this.activeConnection = var53;
-      } catch (Exception var71) {
+         this.activeConnection = minecraft == null ? null : minecraft.getConnection();
+      } catch (Exception ignored) {
          this.activeConnection = null;
       }
 
-      label50: {
-         Overtick var25;
-         ResourceKey var60;
-         try {
-            var25 = this;
-            if (var67 == null || var67.level == null) {
-               var60 = null;
-            } else {
-               var60 = var67.level.dimension();
-            }
-         } catch (Exception var73) {
-            this.activeDimension = null;
-            break label50;
-         }
-
-         try {
-            var25.activeDimension = var60;
-         } catch (Exception var70) {
-            this.activeDimension = null;
-         }
+      try {
+         this.activeDimension = minecraft == null || minecraft.level == null ? null : minecraft.level.dimension();
+      } catch (Exception ignored) {
+         this.activeDimension = null;
       }
 
       this.updatePacketQueuePolicy();
@@ -629,164 +408,107 @@ public class Overtick extends ModuleBase {
 
    @Override
    public void onDisable() {
-      int var32 = 1196895000;
-      var32 = 1283557833;
       if (this.disabling) {
-         var32 = 466109722;
-      } else {
-         var32 = 1700857346;
-         this.disabling = true;
-         WorldRenderEvent.unregister(this.renderListener);
-         var32 = 450702185;
-
-         label44: {
-            label43: {
-               try {
-                  Minecraft var3 = Minecraft.getInstance();
-                  if (var3.player != null) {
-                     var32 = 1136015317;
-                     var3.player.noPhysics = false;
-                     var32 = 547208378;
-                     break label43;
-                  }
-               } catch (Exception var33) {
-                  var32 = switch (OpaqueControlFlow.transformStateKey(var32)) {
-                     case -689349816 -> xorControlState(var32, 1839294042);
-                     case 498187946 -> xorControlState(var32, 885684966);
-                     default -> throw new RuntimeException("Error in hash");
-                  };
-                  if (OpaqueControlFlow.transformStateKey(var32) != -1142789733) {
-                     do {
-                        while (OpaqueControlFlow.transformStateKey(var32) != (925154732 ^ var32)) {
-                        }
-                     } while (OpaqueControlFlow.transformStateKey(var32) != 721956883 || OpaqueControlFlow.transformStateKey(var32) != (1987946843 ^ var32));
-
-                     throw sneakyThrow(new IllegalAccessException("double"));
-                  }
-
-                  var32 = 1298110749 ^ var32;
-                  break label44;
-               }
-
-               var32 = 547208378;
-            }
-
-            var32 = 112566680;
-            var32 = 261089035;
-            var32 = 975426606;
-         }
-
-         this.dispatchQueuedPackets();
-         this.clearGhostState();
-         this.processingQueuedPackets = (byte)(975426606 ^ var32) != 0;
-         this.flowReleaseActive = (byte)(975426606 ^ var32) != 0;
-         this.steadyReleaseActive = (byte)(975426606 ^ var32) != 0;
-         this.flowReleaseSpeedOverride = (byte)(975426606 ^ var32);
-         this.unusedReleaseFlag = (byte)(975426606 ^ var32) != 0;
-         this.disabling = (byte)(975426606 ^ var32) != 0;
+         return;
       }
+
+      this.disabling = true;
+      WorldRenderEvent.unregister(this.renderListener);
+      try {
+         Minecraft minecraft = Minecraft.getInstance();
+         if (minecraft.player != null) {
+            minecraft.player.noPhysics = false;
+         }
+      } catch (Exception ignored) {
+      }
+
+      this.dispatchQueuedPackets();
+      this.clearGhostState();
+      this.processingQueuedPackets = false;
+      this.flowReleaseActive = false;
+      this.steadyReleaseActive = false;
+      this.flowReleaseSpeedOverride = 0;
+      this.unusedReleaseFlag = false;
+      this.disabling = false;
    }
 
    @Override
    public void onTick() {
-      Minecraft var5 = Minecraft.getInstance();
-      if (var5.player != null && var5.level != null && var5.player.connection != null) {
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player != null && minecraft.level != null && minecraft.player.connection != null) {
          try {
             this.updatePacketQueuePolicy();
             if (this.disableOnDeath()) {
                try {
-                  if (var5.player.isDeadOrDying()) {
+                  if (minecraft.player.isDeadOrDying()) {
                      this.setEnabled(false);
                      return;
                   }
-               } catch (Exception var420) {
+               } catch (Exception ignored) {
                }
             }
 
             try {
-               ClientPacketListener var6 = var5.getConnection();
-               if (var6 != this.activeConnection) {
+               ClientPacketListener currentConnection = minecraft.getConnection();
+               if (currentConnection != this.activeConnection) {
                   if (this.disableOnConnect() && this.activeConnection != null) {
                      this.setEnabled(false);
                      return;
                   }
 
-                  this.activeConnection = var6;
+                  this.activeConnection = currentConnection;
                }
-            } catch (Exception var419) {
+            } catch (Exception ignored) {
             }
 
             try {
-               ResourceKey var376 = var5.level.dimension();
-               if (!Objects.equals(var376, this.activeDimension)) {
-                  if (this.disableOnDimensionChange() && this.activeDimension != null && var376 != null) {
+               ResourceKey<Level> currentDimension = minecraft.level.dimension();
+               if (!Objects.equals(currentDimension, this.activeDimension)) {
+                  if (this.disableOnDimensionChange() && this.activeDimension != null && currentDimension != null) {
                      this.setEnabled(false);
                      return;
                   }
 
-                  this.activeDimension = var376;
+                  this.activeDimension = currentDimension;
                }
-            } catch (Exception var418) {
+            } catch (Exception ignored) {
             }
 
-            this.updateReleaseKeyState(var5);
-            List var57 = this.queuedPackets;
-            synchronized (var57) {
-               ;
+            this.updateReleaseKeyState(minecraft);
+            synchronized (this.queuedPackets) {
+               // Establish packet callback ordering before checking the queue below.
             }
 
-            List var66 = this.queuedPackets;
-            boolean var380;
-            synchronized (var66) {
-               boolean var285;
-               if (!this.queuedPackets.isEmpty()) {
-                  var285 = true;
-               } else {
-                  var285 = false;
-               }
-
-               var380 = var285;
+            boolean hasQueuedPackets;
+            synchronized (this.queuedPackets) {
+               hasQueuedPackets = !this.queuedPackets.isEmpty();
             }
 
-            boolean var297;
-            if (var380 && this.ghostEntitiesEnabled()) {
-               var297 = true;
-            } else {
-               var297 = false;
-            }
-
-            this.ghostRenderingActive = var297;
+            this.ghostRenderingActive = hasQueuedPackets && this.ghostEntitiesEnabled();
             if (this.ghostRenderingActive) {
                this.updateGhostSnapshots();
             }
 
-            if ("Jetpack".equals(this.releaseMode) && this.releaseKeyCode() != -1) {
-               this.jetpackReleaseKeyHeld = this.releaseKeyDown;
-            } else {
-               this.jetpackReleaseKeyHeld = false;
-            }
+            this.jetpackReleaseKeyHeld = "Jetpack".equals(this.releaseMode) && this.releaseKeyCode() != -1 && this.releaseKeyDown;
 
             if (this.steadyReleaseActive && "Steady".equals(this.releaseMode)) {
-               int var383 = Math.max(1, this.releaseSpeed());
-               ArrayList<QueuedPacket> var86 = new ArrayList<>();
-               ArrayList<QueuedPacket> var8 = var86;
-               List<QueuedPacket> var88 = this.queuedPackets;
-               synchronized (var88) {
-                  for (int var10 = 0; var10 < var383 && !this.queuedPackets.isEmpty(); var10++) {
-                     var8.add(this.queuedPackets.remove(0));
+               int packetsToRelease = Math.max(1, this.releaseSpeed());
+               ArrayList<QueuedPacket> packetsToDispatch = new ArrayList<>();
+               synchronized (this.queuedPackets) {
+                  for (int index = 0; index < packetsToRelease && !this.queuedPackets.isEmpty(); index++) {
+                     packetsToDispatch.add(this.queuedPackets.remove(0));
                   }
                }
 
-               if (!var8.isEmpty()) {
+               if (!packetsToDispatch.isEmpty()) {
                   this.processingQueuedPackets = true;
 
-                  for (QueuedPacket var397 : var8) {
-                     this.dispatchPacketImmediately(var397.packet);
+                  for (QueuedPacket queuedPacket : packetsToDispatch) {
+                     this.dispatchPacketImmediately(queuedPacket.packet);
                   }
 
                   this.processingQueuedPackets = false;
-                  List var109 = this.queuedPackets;
-                  synchronized (var109) {
+                  synchronized (this.queuedPackets) {
                      if (this.queuedPackets.isEmpty()) {
                         this.steadyReleaseActive = false;
                         this.clearTrackedGhostEntityIds();
@@ -796,44 +518,41 @@ public class Overtick extends ModuleBase {
             }
 
             if (this.flowReleaseActive) {
-               List var119 = this.queuedPackets;
-               boolean var384;
-               synchronized (var119) {
-                  var384 = this.queuedPackets.isEmpty();
+               boolean queueIsEmpty;
+               synchronized (this.queuedPackets) {
+                  queueIsEmpty = this.queuedPackets.isEmpty();
                }
 
-               if (var384) {
+               if (queueIsEmpty) {
                   this.flowReleaseActive = false;
                   this.flowReleaseSpeedOverride = 0;
                   this.clearTrackedGhostEntityIds();
                } else {
-                  int var262;
+                  int releaseSpeed;
                   if (this.flowReleaseSpeedOverride > 0) {
-                     var262 = this.flowReleaseSpeedOverride;
+                     releaseSpeed = this.flowReleaseSpeedOverride;
                   } else {
-                     var262 = Math.max(1, this.flowSpeed());
+                     releaseSpeed = Math.max(1, this.flowSpeed());
                   }
 
-                  long var398 = (System.currentTimeMillis() - this.flowReleaseStartedAtMillis) * var262;
-                  ArrayList<QueuedPacket> var215 = new ArrayList<>();
-                  ArrayList<QueuedPacket> var402 = var215;
-                  List<QueuedPacket> var217 = this.queuedPackets;
-                  synchronized (var217) {
-                     while (!this.queuedPackets.isEmpty() && this.queuedPackets.get(0).queuedAtMillis - this.firstQueuedPacketAtMillis <= var398) {
-                        var402.add(this.queuedPackets.remove(0));
+                  long elapsedProgressMillis = (System.currentTimeMillis() - this.flowReleaseStartedAtMillis) * releaseSpeed;
+                  ArrayList<QueuedPacket> packetsToDispatch = new ArrayList<>();
+                  synchronized (this.queuedPackets) {
+                     while (!this.queuedPackets.isEmpty()
+                        && this.queuedPackets.get(0).queuedAtMillis - this.firstQueuedPacketAtMillis <= elapsedProgressMillis) {
+                        packetsToDispatch.add(this.queuedPackets.remove(0));
                      }
                   }
 
-                  if (!var402.isEmpty()) {
+                  if (!packetsToDispatch.isEmpty()) {
                      this.processingQueuedPackets = true;
 
-                     for (QueuedPacket var410 : var402) {
-                        this.dispatchPacketImmediately(var410.packet);
+                     for (QueuedPacket queuedPacket : packetsToDispatch) {
+                        this.dispatchPacketImmediately(queuedPacket.packet);
                      }
 
                      this.processingQueuedPackets = false;
-                     List var246 = this.queuedPackets;
-                     synchronized (var246) {
+                     synchronized (this.queuedPackets) {
                         if (this.queuedPackets.isEmpty()) {
                            this.flowReleaseActive = false;
                            this.flowReleaseSpeedOverride = 0;
@@ -844,24 +563,16 @@ public class Overtick extends ModuleBase {
                }
             }
 
-            int var385 = this.queueTimeoutSeconds();
-            if (var385 > 0 && var380) {
-               long var387 = System.currentTimeMillis();
-               long var395 = var385 * 1000L;
-               List var140 = this.queuedPackets;
-               QueuedPacket var12;
-               synchronized (var140) {
-                  QueuedPacket var284;
-                  if (this.queuedPackets.isEmpty()) {
-                     var284 = null;
-                  } else {
-                     var284 = this.queuedPackets.get(0);
-                  }
-
-                  var12 = var284;
+            int timeoutSeconds = this.queueTimeoutSeconds();
+            if (timeoutSeconds > 0 && hasQueuedPackets) {
+               long currentTimeMillis = System.currentTimeMillis();
+               long timeoutMillis = timeoutSeconds * 1000L;
+               QueuedPacket oldestQueuedPacket;
+               synchronized (this.queuedPackets) {
+                  oldestQueuedPacket = this.queuedPackets.isEmpty() ? null : this.queuedPackets.get(0);
                }
 
-               if (var12 != null && var387 - var12.queuedAtMillis >= var395) {
+               if (oldestQueuedPacket != null && currentTimeMillis - oldestQueuedPacket.queuedAtMillis >= timeoutMillis) {
                   if (this.safeReleaseOnTimeout()) {
                      if (!this.flowReleaseActive) {
                         this.beginFlowRelease(1);
@@ -869,27 +580,22 @@ public class Overtick extends ModuleBase {
                   } else if (this.flushAllOnTimeout()) {
                      this.releaseAllQueuedPackets();
                   } else {
-                     ArrayList<QueuedPacket> var158 = new ArrayList<>();
-                     ArrayList<QueuedPacket> var401 = var158;
-                     List<QueuedPacket> var160 = this.queuedPackets;
-                     synchronized (var160) {
-                        while (!this.queuedPackets.isEmpty() && var387 - this.queuedPackets.get(0).queuedAtMillis >= var395) {
-                           var401.add(this.queuedPackets.remove(0));
+                     ArrayList<QueuedPacket> expiredPackets = new ArrayList<>();
+                     synchronized (this.queuedPackets) {
+                        while (!this.queuedPackets.isEmpty()
+                           && currentTimeMillis - this.queuedPackets.get(0).queuedAtMillis >= timeoutMillis) {
+                           expiredPackets.add(this.queuedPackets.remove(0));
                         }
                      }
 
-                     if (!var401.isEmpty()) {
+                     if (!expiredPackets.isEmpty()) {
                         this.processingQueuedPackets = true;
-                        Iterator<QueuedPacket> var404 = var401.iterator();
-
-                        while (var404.hasNext()) {
-                           Packet<?> var320 = var404.next().packet;
-                           this.dispatchPacketImmediately(var320);
+                        for (QueuedPacket queuedPacket : expiredPackets) {
+                           this.dispatchPacketImmediately(queuedPacket.packet);
                         }
 
                         this.processingQueuedPackets = false;
-                        List var183 = this.queuedPackets;
-                        synchronized (var183) {
+                        synchronized (this.queuedPackets) {
                            if (this.queuedPackets.isEmpty()) {
                               this.clearTrackedGhostEntityIds();
                            }
@@ -898,7 +604,7 @@ public class Overtick extends ModuleBase {
                   }
                }
             }
-         } catch (Exception var424) {
+         } catch (Exception ignored) {
             this.flowReleaseActive = false;
             this.flowReleaseSpeedOverride = 0;
          }
@@ -911,97 +617,28 @@ public class Overtick extends ModuleBase {
 
    // $VF: Handled exception range with multiple entry points by splitting it
    // $VF: Duplicated exception handlers to handle obfuscated exceptions
-   private void updateReleaseKeyState(Minecraft var1) {
-      int var5 = this.releaseKeyCode();
-      if (var5 > 0 && var5 != -1) {
-         boolean var124;
-         label158: {
-            boolean var20;
-            label157: {
-               try {
-                  if (GLFW.glfwGetKey(var1.getWindow().handle(), var5) == 1) {
-                     var20 = true;
-                     break label157;
-                  }
-               } catch (Exception var133) {
-                  var124 = false;
-                  break label158;
-               }
-
-               try {
-                  var20 = false;
-               } catch (Exception var132) {
-                  var124 = false;
-                  break label158;
-               }
-            }
-
-            try {
-               var124 = var20;
-            } catch (Exception var131) {
-               var124 = false;
-            }
+   private void updateReleaseKeyState(Minecraft minecraft) {
+      int keyCode = this.releaseKeyCode();
+      if (keyCode > 0 && keyCode != -1) {
+         boolean keyIsDown;
+         try {
+            keyIsDown = GLFW.glfwGetKey(minecraft.getWindow().handle(), keyCode) == 1;
+         } catch (Exception ignored) {
+            keyIsDown = false;
          }
 
-         boolean var96;
-         if (var124 && !this.releaseKeyDown) {
-            var96 = true;
-         } else {
-            var96 = false;
-         }
-
-         boolean var27;
-         if (!var124 && this.releaseKeyDown) {
-            var27 = true;
-         } else {
-            var27 = false;
-         }
-
-         this.releaseKeyDown = var124;
-         String var8 = this.releaseMode;
-         if (!var8.equals(this.previousReleaseMode)) {
+         boolean keyWasPressed = keyIsDown && !this.releaseKeyDown;
+         boolean keyWasReleased = !keyIsDown && this.releaseKeyDown;
+         this.releaseKeyDown = keyIsDown;
+         String mode = this.releaseMode;
+         if (!mode.equals(this.previousReleaseMode)) {
             this.resetReleaseModeState();
-            this.previousReleaseMode = var8;
+            this.previousReleaseMode = mode;
          }
 
-         if (var96) {
-            byte var10 = -1;
-            int var130 = var8.hashCode() ^ 1189815666;
-            switch (OpaqueControlFlow.transformSwitchKey(var130)) {
-               case 135143797:
-                  if (var8.equals("Up/Down")) {
-                     var10 = 5;
-                  }
-                  break;
-               case 143662771:
-                  if (var8.equals("Steady")) {
-                     var10 = 1;
-                  }
-                  break;
-               case 153599422:
-                  if (var8.equals("Flow")) {
-                     var10 = 0;
-                  }
-                  break;
-               case 153924957:
-                  if (var8.equals("Tick")) {
-                     var10 = 3;
-                  }
-                  break;
-               case 192092668:
-                  if (var8.equals("Jetpack")) {
-                     var10 = 2;
-                  }
-                  break;
-               case 252501019:
-                  if (var8.equals("One by One")) {
-                     var10 = 4;
-                  }
-            }
-
-            var130 = var10 ^ 1614333197;
-            switch (OpaqueControlFlow.transformSwitchKey(var130)) {
-               case 174955911:
+         if (keyWasPressed) {
+            switch (mode) {
+               case "Up/Down" -> {
                   if (this.releaseKeyCooldownElapsed() && !this.upDownReleaseActive) {
                      this.handleUpDownReleaseRequest();
                      if (this.hasQueuedExplosion()) {
@@ -1011,25 +648,14 @@ public class Overtick extends ModuleBase {
                         this.releaseAllQueuedPackets();
                      }
                   }
-                  break;
-               case 174956017:
-                  this.startFlowRelease();
-                  break;
-               case 174956019:
-                  boolean var123;
-                  if (!this.tickReleaseActive) {
-                     var123 = true;
-                  } else {
-                     var123 = false;
-                  }
-
-                  this.tickReleaseActive = var123;
+               }
+               case "Flow" -> this.startFlowRelease();
+               case "Tick" -> {
+                  this.tickReleaseActive = !this.tickReleaseActive;
                   this.tickReleaseCounter = 0;
-                  break;
-               case 174956021:
-                  this.releaseAllQueuedPackets();
-                  break;
-               case 174956025:
+               }
+               case "Jetpack" -> this.releaseAllQueuedPackets();
+               case "One by One" -> {
                   if (this.releaseKeyCooldownElapsed()) {
                      if (!this.hasQueuedExplosion()) {
                         this.releaseAllQueuedPackets();
@@ -1040,25 +666,24 @@ public class Overtick extends ModuleBase {
                         }
                      }
                   }
-                  break;
-               case 174956031:
-                  this.steadyReleaseActive = true;
-                  break;
-               default:
+               }
+               case "Steady" -> this.steadyReleaseActive = true;
+               default -> {
                   if (this.releaseKeyCooldownElapsed()) {
                      this.releaseAllQueuedPackets();
                   }
+               }
             }
          }
 
-         if (var27) {
-            if ("Flow".equals(var8)) {
+         if (keyWasReleased) {
+            if ("Flow".equals(mode)) {
                this.flowReleaseActive = false;
                this.flowReleaseSpeedOverride = 0;
                this.unusedReleaseFlag = false;
             }
 
-            if ("Steady".equals(var8)) {
+            if ("Steady".equals(mode)) {
                this.steadyReleaseActive = false;
             }
          }
@@ -1068,11 +693,11 @@ public class Overtick extends ModuleBase {
    }
 
    private boolean releaseKeyCooldownElapsed() {
-      long var6 = System.currentTimeMillis();
-      if (var6 - this.lastReleaseKeyActionMillis < 250L) {
+      long currentTimeMillis = System.currentTimeMillis();
+      if (currentTimeMillis - this.lastReleaseKeyActionMillis < 250L) {
          return false;
       } else {
-         this.lastReleaseKeyActionMillis = var6;
+         this.lastReleaseKeyActionMillis = currentTimeMillis;
          return true;
       }
    }
@@ -1082,27 +707,19 @@ public class Overtick extends ModuleBase {
    }
 
    private void beginFlowRelease(int speedOverride) {
-      List var7 = this.queuedPackets;
-      QueuedPacket var4;
-      synchronized (var7) {
-         QueuedPacket var25;
-         if (this.queuedPackets.isEmpty()) {
-            var25 = null;
-         } else {
-            var25 = this.queuedPackets.get(0);
-         }
-
-         var4 = var25;
+      QueuedPacket firstQueuedPacket;
+      synchronized (this.queuedPackets) {
+         firstQueuedPacket = this.queuedPackets.isEmpty() ? null : this.queuedPackets.get(0);
       }
 
-      if (var4 == null) {
+      if (firstQueuedPacket == null) {
          this.flowReleaseActive = false;
          this.flowReleaseSpeedOverride = 0;
       } else {
          this.flowReleaseActive = true;
          this.flowReleaseSpeedOverride = Math.max(0, speedOverride);
          this.flowReleaseStartedAtMillis = System.currentTimeMillis();
-         this.firstQueuedPacketAtMillis = var4.queuedAtMillis;
+         this.firstQueuedPacketAtMillis = firstQueuedPacket.queuedAtMillis;
       }
    }
 
@@ -1114,22 +731,15 @@ public class Overtick extends ModuleBase {
       this.upDownReleaseActive = false;
    }
 
-   private Vec3 ghostPosition(int var1) {
-      Object var13 = this.ghostStateLock;
-      synchronized (var13) {
-         GhostRenderSnapshot var10 = this.ghostSnapshots.get(var1);
-         if (var10 != null) {
-            double var37 = var10.posX;
-            double var42 = var10.posY;
-            double var47 = var10.posZ;
-            return new Vec3(var37, var42, var47);
+   private Vec3 ghostPosition(int entityId) {
+      synchronized (this.ghostStateLock) {
+         GhostRenderSnapshot snapshot = this.ghostSnapshots.get(entityId);
+         if (snapshot != null) {
+            return new Vec3(snapshot.posX, snapshot.posY, snapshot.posZ);
          } else {
-            double[] var11 = this.ghostPositionsById.get(var1);
-            if (var11 != null) {
-               double var40 = var11[0];
-               double var45 = var11[1];
-               double var50 = var11[2];
-               return new Vec3(var40, var45, var50);
+            double[] position = this.ghostPositionsById.get(entityId);
+            if (position != null) {
+               return new Vec3(position[0], position[1], position[2]);
             } else {
                return null;
             }
@@ -1270,103 +880,80 @@ public class Overtick extends ModuleBase {
    // The ordinary packet flow was reconstructed from the original bytecode;
    // opaque obfuscation-only exception dispatch is intentionally not reproduced.
 
-   private void trackEntitySpawn(ClientboundAddEntityPacket var1) {
-      this.trackedGhostEntityIds.add(var1.getId());
+   private void trackEntitySpawn(ClientboundAddEntityPacket packet) {
+      int entityId = packet.getId();
+      this.trackedGhostEntityIds.add(entityId);
       if (this.ghostEntitiesEnabled()) {
-         Object var19 = this.ghostStateLock;
-         synchronized (var19) {
-            Map var10000 = this.ghostSnapshots;
-            Integer var10001 = var1.getId();
-            double var40 = var1.getX();
-            double var53 = var1.getY();
-            double var55 = var1.getZ();
-            float var57 = var1.getYRot();
-            float var58 = var1.getXRot();
-            float var59 = var1.getYHeadRot();
-            GhostRenderSnapshot var4 = new GhostRenderSnapshot(var40, var53, var55, var57, var58, var59);
-            var10000.put(var10001, var4);
-            var10000 = this.ghostPositionsById;
-            var10001 = var1.getId();
-            double[] var39 = new double[3];
-            double var45 = var1.getX();
-            var39[0] = var45;
-            double var48 = var1.getY();
-            var39[1] = var48;
-            double var51 = var1.getZ();
-            var39[2] = var51;
-            var10000.put(var10001, var39);
+         synchronized (this.ghostStateLock) {
+            GhostRenderSnapshot snapshot = new GhostRenderSnapshot(
+               packet.getX(), packet.getY(), packet.getZ(), packet.getYRot(), packet.getXRot(), packet.getYHeadRot()
+            );
+            this.ghostSnapshots.put(entityId, snapshot);
+            this.ghostPositionsById.put(entityId, new double[]{packet.getX(), packet.getY(), packet.getZ()});
          }
       }
    }
 
-   private void trackEntityRemoval(ClientboundRemoveEntitiesPacket var1) {
-      IntListIterator var4 = var1.getEntityIds().iterator();
+   private void trackEntityRemoval(ClientboundRemoveEntitiesPacket packet) {
+      IntListIterator entityIds = packet.getEntityIds().iterator();
 
-      while (var4.hasNext()) {
-         int var5 = (Integer)var4.next();
-         this.trackedGhostEntityIds.add(var5);
-         Object var20 = this.ghostStateLock;
-         synchronized (var20) {
-            this.ghostSnapshots.remove(var5);
+      while (entityIds.hasNext()) {
+         int entityId = entityIds.nextInt();
+         this.trackedGhostEntityIds.add(entityId);
+         synchronized (this.ghostStateLock) {
+            this.ghostSnapshots.remove(entityId);
          }
       }
    }
 
    private void handlePositionCorrection() {
-      Minecraft var3 = Minecraft.getInstance();
+      Minecraft minecraft = Minecraft.getInstance();
 
       try {
          this.releaseAllQueuedPackets();
-      } catch (Throwable var4) {
+      } catch (Throwable ignored) {
       }
 
       if (this.disableOnFlag()) {
          try {
-            if (var3 != null && !var3.isSameThread()) {
-               var3.execute(() -> this.setEnabled(false));
+            if (minecraft != null && !minecraft.isSameThread()) {
+               minecraft.execute(() -> this.setEnabled(false));
             } else {
                this.setEnabled(false);
             }
-         } catch (Throwable var5) {
+         } catch (Throwable ignored) {
          }
       }
    }
 
-   private void enqueuePacket(Packet<?> var1) {
-      List<QueuedPacket> var6 = this.queuedPackets;
-      synchronized (var6) {
-         List<QueuedPacket> var10000 = this.queuedPackets;
-         QueuedPacket var14 = new QueuedPacket(var1);
-         var10000.add(var14);
+   private void enqueuePacket(Packet<?> packet) {
+      synchronized (this.queuedPackets) {
+         this.queuedPackets.add(new QueuedPacket(packet));
       }
    }
 
    private void advanceReleaseModeTick() {
-      String var4 = this.releaseMode;
-      if (!var4.equals(this.previousReleaseMode)) {
+      String mode = this.releaseMode;
+      if (!mode.equals(this.previousReleaseMode)) {
          this.resetReleaseModeState();
-         this.previousReleaseMode = var4;
+         this.previousReleaseMode = mode;
       }
 
-      if ("Tick".equals(var4) && this.tickReleaseActive) {
-         int var49 = this.tickReleaseCounter + 1;
-         this.tickReleaseCounter = var49;
-         int var72 = this.releaseIntervalTicks();
-         int var51 = Math.max(1, var72);
-         if (var49 >= var51) {
+      if ("Tick".equals(mode) && this.tickReleaseActive) {
+         this.tickReleaseCounter++;
+         int intervalTicks = Math.max(1, this.releaseIntervalTicks());
+         if (this.tickReleaseCounter >= intervalTicks) {
             this.tickReleaseCounter = 0;
             if (!this.releaseThroughKeepAlive()) {
                this.tickReleaseActive = false;
                this.releaseAllQueuedPackets();
             }
          }
-      } else if ("Jetpack".equals(var4)) {
+      } else if ("Jetpack".equals(mode)) {
          if (this.jetpackReleaseKeyHeld) {
-            int var56 = this.jetpackReleaseCounter + 1;
-            this.jetpackReleaseCounter = var56;
-            int var75 = this.releaseIntervalTicks();
-            int var58 = Math.max(1, var75);
-            if (var56 >= var58) {
+            this.jetpackReleaseCounter++;
+            int intervalTicks = Math.max(1, this.releaseIntervalTicks());
+            if (this.jetpackReleaseCounter >= intervalTicks) {
                this.jetpackReleaseCounter = 0;
                if (!this.releaseThroughKeepAlive()) {
                   this.releaseAllQueuedPackets();
@@ -1375,36 +962,34 @@ public class Overtick extends ModuleBase {
          } else {
             this.jetpackReleaseCounter = 0;
          }
-      } else if ("Up/Down".equals(var4) && this.upDownReleaseActive) {
-         int var63 = this.upDownReleaseCounter + 1;
-         this.upDownReleaseCounter = var63;
-         int var78 = this.releaseDelayTicks();
-         int var65 = Math.max(1, var78);
-         if (var63 >= var65) {
+      } else if ("Up/Down".equals(mode) && this.upDownReleaseActive) {
+         this.upDownReleaseCounter++;
+         int delayTicks = Math.max(1, this.releaseDelayTicks());
+         if (this.upDownReleaseCounter >= delayTicks) {
             this.upDownReleaseActive = false;
             this.upDownReleaseCounter = 0;
             this.releaseAllQueuedPackets();
-            Minecraft var5 = Minecraft.getInstance();
-            if (var5 != null) {
-               if (var5.isSameThread()) {
+            Minecraft minecraft = Minecraft.getInstance();
+            if (minecraft != null) {
+               if (minecraft.isSameThread()) {
                   this.setEnabled(false);
                } else {
-                  var5.execute(() -> this.setEnabled(false));
+                  minecraft.execute(() -> this.setEnabled(false));
                }
             }
          }
       }
    }
 
-   private void onPacketSent(EventPacketSend var1) {
+   private void onPacketSent(EventPacketSend event) {
       if (this.isEnabled()) {
          try {
-            Packet<?> var3 = var1.getPacket();
-            if (var3 instanceof ServerboundInteractPacket interactPacket && clarity$entityId(interactPacket) < 0) {
-               var1.cancel();
+            Packet<?> packet = event.getPacket();
+            if (packet instanceof ServerboundInteractPacket interactPacket && clarity$entityId(interactPacket) < 0) {
+               event.cancel();
                return;
             }
-         } catch (Throwable var4) {
+         } catch (Throwable ignored) {
          }
       }
    }
@@ -1424,25 +1009,22 @@ public class Overtick extends ModuleBase {
       return Integer.MIN_VALUE;
    }
 
-   private void onStartAttack(EventStartAttack var1) {
-      if (var1 != null) {
+   private void onStartAttack(EventStartAttack event) {
+      if (event != null) {
          try {
-            Entity var4 = var1.getTarget();
-            if (var4 != null) {
-               this.lastAttackedEntityId = var4.getId();
+            Entity target = event.getTarget();
+            if (target != null) {
+               this.lastAttackedEntityId = target.getId();
             }
-         } catch (Exception var5) {
+         } catch (Exception ignored) {
          }
       }
    }
 
    private boolean hasQueuedExplosion() {
-      List<QueuedPacket> var6 = this.queuedPackets;
-      synchronized (var6) {
-         Iterator<QueuedPacket> var3 = this.queuedPackets.iterator();
-
-         while (var3.hasNext()) {
-            if (var3.next().packet instanceof ClientboundExplodePacket) {
+      synchronized (this.queuedPackets) {
+         for (QueuedPacket queuedPacket : this.queuedPackets) {
+            if (queuedPacket.packet instanceof ClientboundExplodePacket) {
                return true;
             }
          }
@@ -1451,16 +1033,16 @@ public class Overtick extends ModuleBase {
       }
    }
 
-   private boolean isKeepAlivePacket(Packet<?> var1) {
-      return var1 instanceof ClientboundPingPacket;
+   private boolean isKeepAlivePacket(Packet<?> packet) {
+      return packet instanceof ClientboundPingPacket;
    }
 
-   private void dispatchPacketImmediately(Packet<?> var1) {
-      Minecraft var4 = Minecraft.getInstance();
-      if (var4.player != null && var4.player.connection != null) {
+   private void dispatchPacketImmediately(Packet<?> packet) {
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player != null && minecraft.player.connection != null) {
          try {
-            dispatchPacketToClient(var1, var4);
-         } catch (Exception var5) {
+            dispatchPacketToClient(packet, minecraft);
+         } catch (Exception ignored) {
          }
       }
    }
@@ -1480,17 +1062,14 @@ public class Overtick extends ModuleBase {
    }
 
    private void releaseAllQueuedPackets() {
-      List<QueuedPacket> var6 = this.queuedPackets;
-      ArrayList<QueuedPacket> var3;
-      synchronized (var6) {
+      ArrayList<QueuedPacket> packetsToDispatch;
+      synchronized (this.queuedPackets) {
          if (this.queuedPackets.isEmpty()) {
             this.clearTrackedGhostEntityIds();
             return;
          }
 
-         List<QueuedPacket> var44 = this.queuedPackets;
-         ArrayList<QueuedPacket> var10 = new ArrayList<>(var44);
-         var3 = var10;
+         packetsToDispatch = new ArrayList<>(this.queuedPackets);
          this.queuedPackets.clear();
       }
 
@@ -1501,11 +1080,8 @@ public class Overtick extends ModuleBase {
       this.unusedReleaseFlag = false;
       this.steadyReleaseActive = false;
       this.processingQueuedPackets = true;
-      Iterator<QueuedPacket> var45 = var3.iterator();
-
-      while (var45.hasNext()) {
-         Packet<?> var42 = var45.next().packet;
-         this.dispatchPacketImmediately(var42);
+      for (QueuedPacket queuedPacket : packetsToDispatch) {
+         this.dispatchPacketImmediately(queuedPacket.packet);
       }
 
       this.processingQueuedPackets = false;
@@ -1519,84 +1095,69 @@ public class Overtick extends ModuleBase {
    }
 
    public boolean hasQueuedPackets() {
-      List var4 = this.queuedPackets;
-      synchronized (var4) {
-         boolean var11;
-         if (!this.queuedPackets.isEmpty()) {
-            var11 = true;
-         } else {
-            var11 = false;
-         }
-
-         return var11;
+      synchronized (this.queuedPackets) {
+         return !this.queuedPackets.isEmpty();
       }
    }
 
    private void dispatchQueuedPackets() {
-      List<QueuedPacket> var6 = this.queuedPackets;
-      ArrayList<QueuedPacket> var3;
-      synchronized (var6) {
-         List<QueuedPacket> var28 = this.queuedPackets;
-         ArrayList<QueuedPacket> var7 = new ArrayList<>(var28);
-         var3 = var7;
+      ArrayList<QueuedPacket> packetsToDispatch;
+      synchronized (this.queuedPackets) {
+         packetsToDispatch = new ArrayList<>(this.queuedPackets);
          this.queuedPackets.clear();
       }
 
       this.processingQueuedPackets = true;
 
-      for (QueuedPacket var30 : var3) {
-         this.dispatchPacketImmediately(var30.packet);
+      for (QueuedPacket queuedPacket : packetsToDispatch) {
+         this.dispatchPacketImmediately(queuedPacket.packet);
       }
 
       this.processingQueuedPackets = false;
    }
 
    private boolean releaseThroughKeepAlive() {
-      ArrayList<QueuedPacket> var1 = new ArrayList<>();
-      ArrayList<QueuedPacket> var5 = var1;
-      List<QueuedPacket> var13 = this.queuedPackets;
-      synchronized (var13) {
-         int var7 = -1;
+      ArrayList<QueuedPacket> packetsToDispatch = new ArrayList<>();
+      synchronized (this.queuedPackets) {
+         int explosionIndex = -1;
 
-         for (int var8 = 0; var8 < this.queuedPackets.size(); var8++) {
-            if (this.queuedPackets.get(var8).packet instanceof ClientboundExplodePacket) {
-               var7 = var8;
+         for (int index = 0; index < this.queuedPackets.size(); index++) {
+            if (this.queuedPackets.get(index).packet instanceof ClientboundExplodePacket) {
+               explosionIndex = index;
                break;
             }
          }
 
-         if (var7 < 0) {
+         if (explosionIndex < 0) {
             return false;
          }
 
-         int var96 = -1;
+         int keepAliveIndex = -1;
 
-         for (int var9 = var7 + 1; var9 < this.queuedPackets.size(); var9++) {
-            if (this.isKeepAlivePacket(this.queuedPackets.get(var9).packet)) {
-               var96 = var9;
+         for (int index = explosionIndex + 1; index < this.queuedPackets.size(); index++) {
+            if (this.isKeepAlivePacket(this.queuedPackets.get(index).packet)) {
+               keepAliveIndex = index;
                break;
             }
          }
 
-         if (var96 < 0) {
+         if (keepAliveIndex < 0) {
             return false;
          }
 
-         int var91 = var96 + 1;
-         var5.addAll(this.queuedPackets.subList(0, var91));
-         int var90 = var96 + 1;
-         this.queuedPackets.subList(0, var90).clear();
+         int packetsThroughKeepAlive = keepAliveIndex + 1;
+         packetsToDispatch.addAll(this.queuedPackets.subList(0, packetsThroughKeepAlive));
+         this.queuedPackets.subList(0, packetsThroughKeepAlive).clear();
       }
 
       this.processingQueuedPackets = true;
 
-      for (QueuedPacket var95 : var1) {
-         this.dispatchPacketImmediately(var95.packet);
+      for (QueuedPacket queuedPacket : packetsToDispatch) {
+         this.dispatchPacketImmediately(queuedPacket.packet);
       }
 
       this.processingQueuedPackets = false;
-      List<QueuedPacket> var53 = this.queuedPackets;
-      synchronized (var53) {
+      synchronized (this.queuedPackets) {
          if (this.queuedPackets.isEmpty()) {
             this.clearTrackedGhostEntityIds();
          }
@@ -2319,14 +1880,13 @@ public class Overtick extends ModuleBase {
       }
    }
 
-   private void captureQueuedPacketState(Packet<?> var1) {
-      Minecraft var9 = Minecraft.getInstance();
-      if (var9.level != null) {
+   private void captureQueuedPacketState(Packet<?> packet) {
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.level != null) {
          try {
-            if (var1 instanceof ClientboundBlockUpdatePacket var10) {
-               Object var29 = this.ghostStateLock;
-               synchronized (var29) {
-                  this.observedBlockStates.put(var10.getPos().asLong(), var10.getBlockState());
+            if (packet instanceof ClientboundBlockUpdatePacket blockUpdate) {
+               synchronized (this.ghostStateLock) {
+                  this.observedBlockStates.put(blockUpdate.getPos().asLong(), blockUpdate.getBlockState());
                   if (this.observedBlockStates.size() > 20000) {
                      this.observedBlockStates.clear();
                   }
@@ -2335,10 +1895,9 @@ public class Overtick extends ModuleBase {
                }
             }
 
-            if (var1 instanceof ClientboundSectionBlocksUpdatePacket var439) {
-               Object var48 = this.ghostStateLock;
-               synchronized (var48) {
-                  var439.runUpdates((var1x, var2) -> this.observedBlockStates.put(var1x.asLong(), var2));
+            if (packet instanceof ClientboundSectionBlocksUpdatePacket sectionUpdate) {
+               synchronized (this.ghostStateLock) {
+                  sectionUpdate.runUpdates((blockPos, blockState) -> this.observedBlockStates.put(blockPos.asLong(), blockState));
                   if (this.observedBlockStates.size() > 20000) {
                      this.observedBlockStates.clear();
                   }
@@ -2347,44 +1906,38 @@ public class Overtick extends ModuleBase {
                }
             }
 
-            if (var1 instanceof ClientboundRemoveEntitiesPacket var447) {
-               Object var257 = this.ghostStateLock;
-               synchronized (var257) {
-                  IntListIterator var464 = var447.getEntityIds().iterator();
+            if (packet instanceof ClientboundRemoveEntitiesPacket removeEntities) {
+               synchronized (this.ghostStateLock) {
+                  IntListIterator entityIds = removeEntities.getEntityIds().iterator();
 
-                  while (var464.hasNext()) {
-                     int var472 = (Integer)var464.next();
-                     this.ghostSnapshots.remove(var472);
+                  while (entityIds.hasNext()) {
+                     this.ghostSnapshots.remove(entityIds.nextInt());
                   }
 
                   return;
                }
             }
 
-            if (var1 instanceof ClientboundMoveEntityPacket var446) {
-               Entity var455 = var446.getEntity(var9.level);
-               if (var455 != null && var455 != var9.player) {
-                  int var463 = var455.getId();
-                  Object var235 = this.ghostStateLock;
-                  synchronized (var235) {
-                     GhostRenderSnapshot var475 = this.getOrCreateGhostSnapshot(var463, var455);
-                     if (var475 == null) {
+            if (packet instanceof ClientboundMoveEntityPacket movement) {
+               Entity entity = movement.getEntity(minecraft.level);
+               if (entity != null && entity != minecraft.player) {
+                  int entityId = entity.getId();
+                  synchronized (this.ghostStateLock) {
+                     GhostRenderSnapshot snapshot = this.getOrCreateGhostSnapshot(entityId, entity);
+                     if (snapshot == null) {
                         return;
                      }
 
-                     if (var446.hasPosition()) {
-                        double var366 = var475.serverX + var446.getXa() / 4096.0;
-                        var475.serverX = var366;
-                        double var370 = var475.serverY + var446.getYa() / 4096.0;
-                        var475.serverY = var370;
-                        double var374 = var475.serverZ + var446.getZa() / 4096.0;
-                        var475.serverZ = var374;
+                     if (movement.hasPosition()) {
+                        snapshot.serverX += movement.getXa() / 4096.0;
+                        snapshot.serverY += movement.getYa() / 4096.0;
+                        snapshot.serverZ += movement.getZa() / 4096.0;
                      }
 
-                     if (var446.hasRotation()) {
-                        var475.serverYaw = var446.getYRot();
-                        var475.serverPitch = var446.getXRot();
-                        var475.serverHeadYaw = var446.getYRot();
+                     if (movement.hasRotation()) {
+                        snapshot.serverYaw = movement.getYRot();
+                        snapshot.serverPitch = movement.getXRot();
+                        snapshot.serverHeadYaw = movement.getYRot();
                      }
 
                      return;
@@ -2394,72 +1947,67 @@ public class Overtick extends ModuleBase {
                return;
             }
 
-            if (var1 instanceof ClientboundEntityPositionSyncPacket var440) {
-               int var449 = var440.id();
-               if (var449 == this.localPlayerEntityId) {
+            if (packet instanceof ClientboundEntityPositionSyncPacket positionSync) {
+               int entityId = positionSync.id();
+               if (entityId == this.localPlayerEntityId) {
                   return;
                }
 
-               Object var71 = this.ghostStateLock;
-               synchronized (var71) {
-                  GhostRenderSnapshot var465 = this.getOrCreateGhostSnapshot(var449, var9.level.getEntity(var449));
-                  if (var465 == null) {
+               synchronized (this.ghostStateLock) {
+                  GhostRenderSnapshot snapshot = this.getOrCreateGhostSnapshot(entityId, minecraft.level.getEntity(entityId));
+                  if (snapshot == null) {
                      return;
                   }
 
-                  PositionMoveRotation var14 = var440.values();
-                  Vec3 var15 = var14.position();
-                  var465.serverX = var15.x;
-                  var465.serverY = var15.y;
-                  var465.serverZ = var15.z;
-                  var465.serverYaw = var14.yRot();
-                  var465.serverPitch = var14.xRot();
-                  var465.serverHeadYaw = var14.yRot();
+                  PositionMoveRotation movement = positionSync.values();
+                  Vec3 position = movement.position();
+                  snapshot.serverX = position.x;
+                  snapshot.serverY = position.y;
+                  snapshot.serverZ = position.z;
+                  snapshot.serverYaw = movement.yRot();
+                  snapshot.serverPitch = movement.xRot();
+                  snapshot.serverHeadYaw = movement.yRot();
                   return;
                }
             }
 
-            if (var1 instanceof ClientboundTeleportEntityPacket var441) {
-               int var450 = var441.id();
-               if (var450 == this.localPlayerEntityId) {
+            if (packet instanceof ClientboundTeleportEntityPacket teleport) {
+               int entityId = teleport.id();
+               if (entityId == this.localPlayerEntityId) {
                   return;
                }
 
-               Object var98 = this.ghostStateLock;
-               synchronized (var98) {
-                  GhostRenderSnapshot var466 = this.getOrCreateGhostSnapshot(var450, var9.level.getEntity(var450));
-                  if (var466 == null) {
+               synchronized (this.ghostStateLock) {
+                  GhostRenderSnapshot snapshot = this.getOrCreateGhostSnapshot(entityId, minecraft.level.getEntity(entityId));
+                  if (snapshot == null) {
                      return;
                   }
 
-                  double var423 = var466.serverX;
-                  double var434 = var466.serverY;
-                  double var436 = var466.serverZ;
-                  Vec3 var392 = new Vec3(var423, var434, var436);
-                  Vec3 var404 = Vec3.ZERO;
-                  float var426 = var466.serverYaw;
-                  float var427 = var466.serverPitch;
-                  PositionMoveRotation var102 = new PositionMoveRotation(var392, var404, var426, var427);
-                  PositionMoveRotation var477 = PositionMoveRotation.calculateAbsolute(var102, var441.change(), var441.relatives());
-                  Vec3 var480 = var477.position();
-                  var466.serverX = var480.x;
-                  var466.serverY = var480.y;
-                  var466.serverZ = var480.z;
-                  var466.serverYaw = var477.yRot();
-                  var466.serverPitch = var477.xRot();
-                  var466.serverHeadYaw = var477.yRot();
+                  Vec3 currentPosition = new Vec3(snapshot.serverX, snapshot.serverY, snapshot.serverZ);
+                  PositionMoveRotation currentMovement = new PositionMoveRotation(
+                     currentPosition, Vec3.ZERO, snapshot.serverYaw, snapshot.serverPitch
+                  );
+                  PositionMoveRotation absoluteMovement = PositionMoveRotation.calculateAbsolute(
+                     currentMovement, teleport.change(), teleport.relatives()
+                  );
+                  Vec3 position = absoluteMovement.position();
+                  snapshot.serverX = position.x;
+                  snapshot.serverY = position.y;
+                  snapshot.serverZ = position.z;
+                  snapshot.serverYaw = absoluteMovement.yRot();
+                  snapshot.serverPitch = absoluteMovement.xRot();
+                  snapshot.serverHeadYaw = absoluteMovement.yRot();
                   return;
                }
             }
 
-            if (var1 instanceof ClientboundRotateHeadPacket var445) {
-               Entity var454 = var445.getEntity(var9.level);
-               if (var454 != null && var454 != var9.player) {
-                  Object var217 = this.ghostStateLock;
-                  synchronized (var217) {
-                     GhostRenderSnapshot var470 = this.getOrCreateGhostSnapshot(var454.getId(), var454);
-                     if (var470 != null) {
-                        var470.serverHeadYaw = var445.getYHeadRot();
+            if (packet instanceof ClientboundRotateHeadPacket headRotation) {
+               Entity entity = headRotation.getEntity(minecraft.level);
+               if (entity != null && entity != minecraft.player) {
+                  synchronized (this.ghostStateLock) {
+                     GhostRenderSnapshot snapshot = this.getOrCreateGhostSnapshot(entity.getId(), entity);
+                     if (snapshot != null) {
+                        snapshot.serverHeadYaw = headRotation.getYHeadRot();
                      }
 
                      return;
@@ -2469,103 +2017,67 @@ public class Overtick extends ModuleBase {
                return;
             }
 
-            if (var1 instanceof ClientboundAnimatePacket var444) {
-               Object var191 = this.ghostStateLock;
-               synchronized (var191) {
-                  GhostRenderSnapshot var461 = this.ghostSnapshots.get(var444.getId());
-                  if (var461 == null) {
+            if (packet instanceof ClientboundAnimatePacket animation) {
+               synchronized (this.ghostStateLock) {
+                  GhostRenderSnapshot snapshot = this.ghostSnapshots.get(animation.getId());
+                  if (snapshot == null) {
                      return;
                   }
 
-                  int var469 = var444.getAction();
-                  if (var469 == 0) {
-                     this.startGhostSwing(var461, true);
-                  } else if (var469 == 3) {
-                     this.startGhostSwing(var461, false);
-                  } else if (var469 == 1) {
-                     var461.hurtTime = 10;
+                  int action = animation.getAction();
+                  if (action == 0) {
+                     this.startGhostSwing(snapshot, true);
+                  } else if (action == 3) {
+                     this.startGhostSwing(snapshot, false);
+                  } else if (action == 1) {
+                     snapshot.hurtTime = 10;
                   }
 
                   return;
                }
             }
 
-            if (var1 instanceof ClientboundHurtAnimationPacket var442) {
-               Object var127 = this.ghostStateLock;
-               synchronized (var127) {
-                  GhostRenderSnapshot var459 = this.ghostSnapshots.get(var442.id());
-                  if (var459 != null) {
-                     var459.hurtTime = 10;
+            if (packet instanceof ClientboundHurtAnimationPacket hurtAnimation) {
+               synchronized (this.ghostStateLock) {
+                  GhostRenderSnapshot snapshot = this.ghostSnapshots.get(hurtAnimation.id());
+                  if (snapshot != null) {
+                     snapshot.hurtTime = 10;
                   }
 
                   return;
                }
             }
 
-            if (var1 instanceof ClientboundSetEntityDataPacket var443) {
-               if (var443.id() == this.localPlayerEntityId) {
+            if (packet instanceof ClientboundSetEntityDataPacket metadata) {
+               if (metadata.id() == this.localPlayerEntityId) {
                   return;
                }
 
-               Object var145 = this.ghostStateLock;
-               synchronized (var145) {
-                  GhostRenderSnapshot var460 = this.ghostSnapshots.get(var443.id());
-                  if (var460 == null) {
+               synchronized (this.ghostStateLock) {
+                  GhostRenderSnapshot snapshot = this.ghostSnapshots.get(metadata.id());
+                  if (snapshot == null) {
                      return;
                   }
 
                   try {
-                     for (DataValue var474 : var443.packedItems()) {
-                        int var478 = var474.id();
-                        if (var478 == 0) {
-                           Object var18 = var474.value();
-                           if (var18 instanceof Byte) {
-                              byte var483 = (Byte)var18;
-                              boolean var340;
-                              if ((var483 & 2) != 0) {
-                                 var340 = true;
-                              } else {
-                                 var340 = false;
-                              }
-
-                              var460.crouching = var340;
-                              boolean var339;
-                              if ((var483 & 8) != 0) {
-                                 var339 = true;
-                              } else {
-                                 var339 = false;
-                              }
-
-                              var460.metadataFlag8 = var339;
-                              boolean var384;
-                              if ((var483 & 16) != 0) {
-                                 var384 = true;
-                              } else {
-                                 var384 = false;
-                              }
-
-                              var460.swimming = var384;
-                              boolean var338;
-                              if ((var483 & 128) != 0) {
-                                 var338 = true;
-                              } else {
-                                 var338 = false;
-                              }
-
-                              var460.fallFlying = var338;
+                     for (DataValue<?> dataValue : metadata.packedItems()) {
+                        if (dataValue.id() == 0 && dataValue.value() instanceof Byte entityFlags) {
+                              snapshot.crouching = (entityFlags & 2) != 0;
+                              snapshot.metadataFlag8 = (entityFlags & 8) != 0;
+                              snapshot.swimming = (entityFlags & 16) != 0;
+                              snapshot.fallFlying = (entityFlags & 128) != 0;
                               continue;
                            }
-                        }
 
-                        if (var478 == 6 && var474.value() instanceof Pose var482) {
-                           var460.pose = var482;
+                        if (dataValue.id() == 6 && dataValue.value() instanceof Pose pose) {
+                           snapshot.pose = pose;
                         }
                      }
-                  } catch (Exception var495) {
+                  } catch (Exception ignored) {
                   }
                }
             }
-         } catch (Exception var497) {
+         } catch (Exception ignored) {
          }
       }
    }
@@ -2574,165 +2086,108 @@ public class Overtick extends ModuleBase {
       if (!snapshot.swinging || snapshot.swingTicks >= 3 || snapshot.swingTicks < 0) {
          snapshot.swingTicks = -1;
          snapshot.swinging = true;
-         HumanoidArm var16;
-         if (rightArm) {
-            var16 = HumanoidArm.RIGHT;
-         } else {
-            var16 = HumanoidArm.LEFT;
-         }
-
-         snapshot.attackArm = var16;
+         snapshot.attackArm = rightArm ? HumanoidArm.RIGHT : HumanoidArm.LEFT;
       }
    }
 
    private void updateGhostSnapshots() {
-      Object var19 = this.ghostStateLock;
-      synchronized (var19) {
-         for (Entry var8 : this.ghostSnapshots.entrySet()) {
-            GhostRenderSnapshot var9 = (GhostRenderSnapshot)var8.getValue();
-            var9.previousYRot = var9.yRot;
-            var9.previousHeadYaw = var9.headYaw;
-            var9.previousXRot = var9.xRot;
-            var9.previousX = var9.posX;
-            var9.previousY = var9.posY;
-            var9.previousZ = var9.posZ;
-            var9.previousBodyYaw = var9.bodyYaw;
-            if (var9.serverX != var9.lerpTargetX || var9.serverY != var9.lerpTargetY || var9.serverZ != var9.lerpTargetZ) {
-               var9.lerpTargetX = var9.serverX;
-               var9.lerpTargetY = var9.serverY;
-               var9.lerpTargetZ = var9.serverZ;
-               var9.positionLerpSteps = 3;
+      synchronized (this.ghostStateLock) {
+         for (Entry<Integer, GhostRenderSnapshot> entry : this.ghostSnapshots.entrySet()) {
+            GhostRenderSnapshot snapshot = entry.getValue();
+            snapshot.previousYRot = snapshot.yRot;
+            snapshot.previousHeadYaw = snapshot.headYaw;
+            snapshot.previousXRot = snapshot.xRot;
+            snapshot.previousX = snapshot.posX;
+            snapshot.previousY = snapshot.posY;
+            snapshot.previousZ = snapshot.posZ;
+            snapshot.previousBodyYaw = snapshot.bodyYaw;
+            if (snapshot.serverX != snapshot.lerpTargetX || snapshot.serverY != snapshot.lerpTargetY || snapshot.serverZ != snapshot.lerpTargetZ) {
+               snapshot.lerpTargetX = snapshot.serverX;
+               snapshot.lerpTargetY = snapshot.serverY;
+               snapshot.lerpTargetZ = snapshot.serverZ;
+               snapshot.positionLerpSteps = 3;
             }
 
-            if (var9.positionLerpSteps > 0) {
-               double var168 = var9.posX + (var9.lerpTargetX - var9.posX) / var9.positionLerpSteps;
-               var9.posX = var168;
-               double var172 = var9.posY + (var9.lerpTargetY - var9.posY) / var9.positionLerpSteps;
-               var9.posY = var172;
-               double var176 = var9.posZ + (var9.lerpTargetZ - var9.posZ) / var9.positionLerpSteps;
-               var9.posZ = var176;
-               int var179 = var9.positionLerpSteps - 1;
-               var9.positionLerpSteps = var179;
+            if (snapshot.positionLerpSteps > 0) {
+               snapshot.posX += (snapshot.lerpTargetX - snapshot.posX) / snapshot.positionLerpSteps;
+               snapshot.posY += (snapshot.lerpTargetY - snapshot.posY) / snapshot.positionLerpSteps;
+               snapshot.posZ += (snapshot.lerpTargetZ - snapshot.posZ) / snapshot.positionLerpSteps;
+               snapshot.positionLerpSteps--;
             }
 
-            if (var9.serverYaw != var9.targetYaw || var9.serverPitch != var9.targetPitch || var9.serverHeadYaw != var9.targetHeadYaw) {
-               var9.targetYaw = var9.serverYaw;
-               var9.targetPitch = var9.serverPitch;
-               var9.targetHeadYaw = var9.serverHeadYaw;
-               var9.rotationLerpSteps = 3;
+            if (snapshot.serverYaw != snapshot.targetYaw || snapshot.serverPitch != snapshot.targetPitch || snapshot.serverHeadYaw != snapshot.targetHeadYaw) {
+               snapshot.targetYaw = snapshot.serverYaw;
+               snapshot.targetPitch = snapshot.serverPitch;
+               snapshot.targetHeadYaw = snapshot.serverHeadYaw;
+               snapshot.rotationLerpSteps = 3;
             }
 
-            if (var9.rotationLerpSteps > 0) {
-               float var194 = var9.yRot + Mth.wrapDegrees(var9.targetYaw - var9.yRot) / var9.rotationLerpSteps;
-               var9.yRot = var194;
-               float var196 = var9.xRot + (var9.targetPitch - var9.xRot) / var9.rotationLerpSteps;
-               var9.xRot = var196;
-               float var198 = var9.headYaw + Mth.wrapDegrees(var9.targetHeadYaw - var9.headYaw) / var9.rotationLerpSteps;
-               var9.headYaw = var198;
-               int var200 = var9.rotationLerpSteps - 1;
-               var9.rotationLerpSteps = var200;
+            if (snapshot.rotationLerpSteps > 0) {
+               snapshot.yRot += Mth.wrapDegrees(snapshot.targetYaw - snapshot.yRot) / snapshot.rotationLerpSteps;
+               snapshot.xRot += (snapshot.targetPitch - snapshot.xRot) / snapshot.rotationLerpSteps;
+               snapshot.headYaw += Mth.wrapDegrees(snapshot.targetHeadYaw - snapshot.headYaw) / snapshot.rotationLerpSteps;
+               snapshot.rotationLerpSteps--;
             }
 
-            float var10000 = Mth.wrapDegrees(var9.headYaw - var9.bodyYaw);
-            float var203 = var9.bodyYaw;
-            float var264 = var10000 * 0.3F;
-            float var204 = var203 + var264;
-            var9.bodyYaw = var204;
-            float var11 = Mth.wrapDegrees(var9.headYaw - var9.bodyYaw);
-            float var12 = 50.0F;
-            if (Math.abs(var11) > var12) {
-               float var209 = var9.bodyYaw + (var11 - Math.signum(var11) * var12);
-               var9.bodyYaw = var209;
+            float headBodyYawDifference = Mth.wrapDegrees(snapshot.headYaw - snapshot.bodyYaw);
+            snapshot.bodyYaw += headBodyYawDifference * 0.3F;
+            float remainingHeadBodyDifference = Mth.wrapDegrees(snapshot.headYaw - snapshot.bodyYaw);
+            float maxHeadBodyDifference = 50.0F;
+            if (Math.abs(remainingHeadBodyDifference) > maxHeadBodyDifference) {
+               snapshot.bodyYaw += remainingHeadBodyDifference - Math.signum(remainingHeadBodyDifference) * maxHeadBodyDifference;
             }
 
-            var9.bodyYaw = Mth.wrapDegrees(var9.bodyYaw);
-            var9.lastUpdatedNanos = System.nanoTime();
-            Map var371 = this.ghostPositionsById;
-            Integer var10001 = (Integer)var8.getKey();
-            double[] var268 = new double[3];
-            double var362 = var9.posX;
-            var268[0] = var362;
-            double var365 = var9.posY;
-            var268[1] = var365;
-            double var368 = var9.posZ;
-            var268[2] = var368;
-            var371.put(var10001, var268);
-            double var13 = var9.posX - var9.previousX;
-            double var15 = var9.posZ - var9.previousZ;
-            var10000 = (float)Math.sqrt(var13 * var13 + var15 * var15);
-            WalkAnimationState var119 = var9.walkAnimation;
-            float var220 = Math.min(var10000 * 4.0F, 1.0F);
-            float var283 = 0.4F;
-            float var332 = 1.0F;
-            var119.update(var220, var283, var332);
-            var9.previousAttackProgress = var9.attackProgress;
-            if (var9.swinging) {
-               int var235 = var9.swingTicks + 1;
-               var9.swingTicks = var235;
-               if (var9.swingTicks >= 6) {
-                  var9.swingTicks = 0;
-                  var9.swinging = false;
+            snapshot.bodyYaw = Mth.wrapDegrees(snapshot.bodyYaw);
+            snapshot.lastUpdatedNanos = System.nanoTime();
+            this.ghostPositionsById.put(entry.getKey(), new double[]{snapshot.posX, snapshot.posY, snapshot.posZ});
+            double deltaX = snapshot.posX - snapshot.previousX;
+            double deltaZ = snapshot.posZ - snapshot.previousZ;
+            float horizontalSpeed = (float)Math.sqrt(deltaX * deltaX + deltaZ * deltaZ);
+            WalkAnimationState walkAnimation = snapshot.walkAnimation;
+            walkAnimation.update(Math.min(horizontalSpeed * 4.0F, 1.0F), 0.4F, 1.0F);
+            snapshot.previousAttackProgress = snapshot.attackProgress;
+            if (snapshot.swinging) {
+               snapshot.swingTicks++;
+               if (snapshot.swingTicks >= 6) {
+                  snapshot.swingTicks = 0;
+                  snapshot.swinging = false;
                }
             } else {
-               var9.swingTicks = 0;
+               snapshot.swingTicks = 0;
             }
 
-            var9.attackProgress = var9.swingTicks / 6.0F;
-            if (var9.hurtTime > 0) {
-               int var229 = var9.hurtTime - 1;
-               var9.hurtTime = var229;
+            snapshot.attackProgress = snapshot.swingTicks / 6.0F;
+            if (snapshot.hurtTime > 0) {
+               snapshot.hurtTime--;
             }
 
-            float var230 = var9.swimAmount;
-            float var291;
-            if (var9.swimming) {
-               var291 = 1.0F;
-            } else {
-               var291 = 0.0F;
-            }
-
-            float var334 = var9.swimAmount;
-            float var289 = (var291 - var334) * 0.1F;
-            float var231 = var230 + var289;
-            var9.swimAmount = var231;
-            int var233 = var9.tickCount + 1;
-            var9.tickCount = var233;
+            float targetSwimAmount = snapshot.swimming ? 1.0F : 0.0F;
+            snapshot.swimAmount += (targetSwimAmount - snapshot.swimAmount) * 0.1F;
+            snapshot.tickCount++;
          }
       }
    }
 
    private GhostRenderSnapshot getOrCreateGhostSnapshot(int entityId, Entity entity) {
-      GhostRenderSnapshot var14 = this.ghostSnapshots.get(entityId);
-      if (var14 == null) {
+      GhostRenderSnapshot snapshot = this.ghostSnapshots.get(entityId);
+      if (snapshot == null) {
          if (entity == null) {
             return null;
          }
 
-         double[] var15 = this.ghostPositionsById.get(entityId);
-         if (var15 != null) {
-            double var42 = var15[0];
-            double var47 = var15[1];
-            double var52 = var15[2];
-            float var56 = entity.getYRot();
-            float var59 = entity.getXRot();
-            float var62 = entity.getYHeadRot();
-            GhostRenderSnapshot var32 = new GhostRenderSnapshot(var42, var47, var52, var56, var59, var62);
-            var14 = var32;
+         double[] lastKnownPosition = this.ghostPositionsById.get(entityId);
+         if (lastKnownPosition != null) {
+            snapshot = new GhostRenderSnapshot(
+               lastKnownPosition[0], lastKnownPosition[1], lastKnownPosition[2], entity.getYRot(), entity.getXRot(), entity.getYHeadRot()
+            );
          } else {
-            double var38 = entity.getX();
-            double var44 = entity.getY();
-            double var49 = entity.getZ();
-            float var54 = entity.getYRot();
-            float var57 = entity.getXRot();
-            float var60 = entity.getYHeadRot();
-            GhostRenderSnapshot var27 = new GhostRenderSnapshot(var38, var44, var49, var54, var57, var60);
-            var14 = var27;
+            snapshot = new GhostRenderSnapshot(entity.getX(), entity.getY(), entity.getZ(), entity.getYRot(), entity.getXRot(), entity.getYHeadRot());
          }
 
-         this.ghostSnapshots.put(entityId, var14);
+         this.ghostSnapshots.put(entityId, snapshot);
       }
 
-      return var14;
+      return snapshot;
    }
 
    private void clearTrackedGhostEntityIds() {
@@ -2740,59 +2195,41 @@ public class Overtick extends ModuleBase {
    }
 
    private void clearGhostState() {
-      Object var4 = this.ghostStateLock;
-      synchronized (var4) {
+      synchronized (this.ghostStateLock) {
          this.ghostSnapshots.clear();
          this.ghostPositionsById.clear();
          this.observedBlockStates.clear();
       }
 
       this.trackedGhostEntityIds.clear();
-      IdentityHashMap var18 = new IdentityHashMap();
-      this.ghostRenderStates = Collections.newSetFromMap(var18);
+      this.ghostRenderStates = Collections.newSetFromMap(new IdentityHashMap<>());
    }
 
    public boolean isGhostEntity(int entityId) {
       if (this.trackedGhostEntityIds.contains(entityId)) {
          return true;
       } else {
-         Object var10 = this.ghostStateLock;
-         synchronized (var10) {
+         synchronized (this.ghostStateLock) {
             return this.ghostSnapshots.containsKey(entityId);
          }
       }
    }
 
    public boolean isGhostState(Object renderState) {
-      boolean var7;
-      if (renderState != null && this.ghostRenderStates.contains(renderState)) {
-         var7 = true;
-      } else {
-         var7 = false;
-      }
-
-      return var7;
+      return renderState != null && this.ghostRenderStates.contains(renderState);
    }
 
    public int ghostOpacityAlpha() {
-      float var3 = this.ghostOpacity();
-      if (var3 < 0.0F) {
-         var3 = 0.0F;
-      }
-
-      if (var3 > 1.0F) {
-         var3 = 1.0F;
-      }
-
-      return (int)(var3 * 255.0F + 0.5F);
+      float opacity = Math.max(0.0F, Math.min(1.0F, this.ghostOpacity()));
+      return (int)(opacity * 255.0F + 0.5F);
    }
 
    private static float ghostInterpolationFraction(GhostRenderSnapshot ghost) {
-      float var7 = (float)(System.nanoTime() - ghost.lastUpdatedNanos) / 5.0E7F;
-      if (var7 < 0.0F) {
+      float interpolation = (float)(System.nanoTime() - ghost.lastUpdatedNanos) / 5.0E7F;
+      if (interpolation < 0.0F) {
          return 0.0F;
       } else {
-         return var7 > 1.0F ? 1.0F : var7;
+         return interpolation > 1.0F ? 1.0F : interpolation;
       }
    }
 
@@ -3005,8 +2442,7 @@ public class Overtick extends ModuleBase {
    }
 
    static {
-      HashMap var0 = new HashMap();
-      PACKET_CLASSIFICATIONS = var0;
+      PACKET_CLASSIFICATIONS = new HashMap<>();
       registerPacketClassification(findPacketClass("net.minecraft.network.protocol.game.ClientboundSystemChatPacket"), 1, 0);
       registerPacketClassification(findPacketClass("net.minecraft.network.protocol.game.ClientboundPlayerChatPacket"), 2, 0);
       registerPacketClassification(findPacketClass("net.minecraft.network.protocol.common.ClientboundDisconnectPacket"), 3, 0);
@@ -3062,7 +2498,7 @@ public class Overtick extends ModuleBase {
       registerPacketClassification(findPacketClass("net.minecraft.network.protocol.game.ClientboundPlayerCombatKillPacket"), 0, 16384);
    }
 
-   private static int xorControlState(int var0, int var1) {
-      return var1 ^ var0;
+   private static int xorControlState(int state, int mask) {
+      return mask ^ state;
    }
 }
