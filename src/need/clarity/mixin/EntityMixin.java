@@ -14,23 +14,23 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin({Entity.class})
 public class EntityMixin {
-   private static Vec3 cl$serverLookVector(Entity var0) {
-      if (var0 != Minecraft.getInstance().player) {
+   private static Vec3 cl$serverLookVector(Entity entity) {
+      if (entity != Minecraft.getInstance().player) {
          return null;
       } else if (!Rotation.hasSilentRotation() && !Rotation.isActivelyTracking()) {
          return null;
       } else {
-         float var1;
-         float var2;
-         if (LocalPlayerRotationState.tickServerTick == var0.tickCount) {
-            var1 = LocalPlayerRotationState.tickServerYaw;
-            var2 = LocalPlayerRotationState.tickServerPitch;
+         float serverYaw;
+         float serverPitch;
+         if (LocalPlayerRotationState.tickServerTick == entity.tickCount) {
+            serverYaw = LocalPlayerRotationState.tickServerYaw;
+            serverPitch = LocalPlayerRotationState.tickServerPitch;
          } else {
-            var1 = Rotation.getSilentServerYaw();
-            var2 = Rotation.getSilentServerPitch();
+            serverYaw = Rotation.getSilentServerYaw();
+            serverPitch = Rotation.getSilentServerPitch();
          }
 
-         return Rotation.getRotationVector(var2, var1);
+         return Rotation.getRotationVector(serverPitch, serverYaw);
       }
    }
 
@@ -39,10 +39,10 @@ public class EntityMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void cl$silentViewVector(float var1, CallbackInfoReturnable<Vec3> var2) {
-      Vec3 var3 = cl$serverLookVector((Entity)(Object)this);
-      if (var3 != null) {
-         var2.setReturnValue(var3);
+   private void cl$silentViewVector(float partialTick, CallbackInfoReturnable<Vec3> callbackInfo) {
+      Vec3 lookVector = cl$serverLookVector((Entity)(Object)this);
+      if (lookVector != null) {
+         callbackInfo.setReturnValue(lookVector);
       }
    }
 
@@ -51,10 +51,10 @@ public class EntityMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void cl$silentHeadLookAngle(CallbackInfoReturnable<Vec3> var1) {
-      Vec3 var2 = cl$serverLookVector((Entity)(Object)this);
-      if (var2 != null) {
-         var1.setReturnValue(var2);
+   private void cl$silentHeadLookAngle(CallbackInfoReturnable<Vec3> callbackInfo) {
+      Vec3 lookVector = cl$serverLookVector((Entity)(Object)this);
+      if (lookVector != null) {
+         callbackInfo.setReturnValue(lookVector);
       }
    }
 
@@ -65,9 +65,9 @@ public class EntityMixin {
          target = "Lnet/minecraft/world/entity/Entity;getYRot()F"
       )
    )
-   private float cl$redirectMovementYaw(Entity var1) {
-      return var1 == Minecraft.getInstance().player && Rotation.hasSilentRotation() && Movement.shouldApplyRotationFix()
+   private float cl$redirectMovementYaw(Entity entity) {
+      return entity == Minecraft.getInstance().player && Rotation.hasSilentRotation() && Movement.shouldApplyRotationFix()
          ? Rotation.getSilentServerYaw()
-         : var1.getYRot();
+         : entity.getYRot();
    }
 }

@@ -18,9 +18,9 @@ public class GuiMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void clarity$customCrosshair(GuiGraphics var1, DeltaTracker var2, CallbackInfo var3) {
-      if (RenderApi.crosshairRender(var1)) {
-         var3.cancel();
+   private void clarity$customCrosshair(GuiGraphics guiGraphics, DeltaTracker deltaTracker, CallbackInfo callbackInfo) {
+      if (RenderApi.crosshairRender(guiGraphics)) {
+         callbackInfo.cancel();
       }
    }
 
@@ -29,9 +29,9 @@ public class GuiMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void clarity$noNausea(GuiGraphics var1, float var2, CallbackInfo var3) {
+   private void clarity$noNausea(GuiGraphics guiGraphics, float partialTick, CallbackInfo callbackInfo) {
       if (Modules.noRenderNausea()) {
-         var3.cancel();
+         callbackInfo.cancel();
       }
    }
 
@@ -40,9 +40,9 @@ public class GuiMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void clarity$noPortal(GuiGraphics var1, float var2, CallbackInfo var3) {
+   private void clarity$noPortal(GuiGraphics guiGraphics, float partialTick, CallbackInfo callbackInfo) {
       if (Modules.noRenderPortal()) {
-         var3.cancel();
+         callbackInfo.cancel();
       }
    }
 
@@ -51,9 +51,9 @@ public class GuiMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void clarity$noSpyglass(GuiGraphics var1, float var2, CallbackInfo var3) {
+   private void clarity$noSpyglass(GuiGraphics guiGraphics, float partialTick, CallbackInfo callbackInfo) {
       if (Modules.noRenderSpyglass()) {
-         var3.cancel();
+         callbackInfo.cancel();
       }
    }
 
@@ -62,9 +62,9 @@ public class GuiMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void clarity$noScoreboard(GuiGraphics var1, DeltaTracker var2, CallbackInfo var3) {
+   private void clarity$noScoreboard(GuiGraphics guiGraphics, DeltaTracker deltaTracker, CallbackInfo callbackInfo) {
       if (Modules.noRenderScoreboard()) {
-         var3.cancel();
+         callbackInfo.cancel();
       }
    }
 
@@ -73,9 +73,9 @@ public class GuiMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void clarity$noVignette(GuiGraphics var1, Entity var2, CallbackInfo var3) {
+   private void clarity$noVignette(GuiGraphics guiGraphics, Entity cameraEntity, CallbackInfo callbackInfo) {
       if (Modules.noRenderVignette()) {
-         var3.cancel();
+         callbackInfo.cancel();
       }
    }
 }
