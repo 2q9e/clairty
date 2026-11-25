@@ -10,47 +10,47 @@ final class Diag$TeeStream extends OutputStream {
    private final String tag;
    private final ByteArrayOutputStream buf;
 
-   Diag$TeeStream(OutputStream var1, String var2) {
-      ByteArrayOutputStream var4 = new ByteArrayOutputStream();
-      this.buf = var4;
-      this.base = var1;
-      this.tag = var2;
+   Diag$TeeStream(OutputStream base, String tag) {
+      ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+      this.buf = buffer;
+      this.base = base;
+      this.tag = tag;
    }
 
    @Override
-   public void write(int var1) {
-      byte[] var6 = new byte[1];
-      byte var9 = (byte)var1;
-      var6[0] = var9;
-      this.write(var6, 0, 1);
+   public void write(int value) {
+      byte[] singleByte = new byte[1];
+      byte byteValue = (byte)value;
+      singleByte[0] = byteValue;
+      this.write(singleByte, 0, 1);
    }
 
    @Override
-   public void write(byte[] var1, int var2, int var3) {
-      this.base.write(var1, var2, var3);
-      String var10 = null;
-      ByteArrayOutputStream var19 = this.buf;
-      synchronized (var19) {
-         this.buf.write(var1, var2, var3);
-         byte[] var12 = this.buf.toByteArray();
-         int var13 = -1;
+   public void write(byte[] bytes, int offset, int length) {
+      this.base.write(bytes, offset, length);
+      String completeText = null;
+      ByteArrayOutputStream lineBuffer = this.buf;
+      synchronized (lineBuffer) {
+         this.buf.write(bytes, offset, length);
+         byte[] bufferedBytes = this.buf.toByteArray();
+         int lastNewlineIndex = -1;
 
-         for (int var14 = var12.length - 1; var14 >= 0; var14 += -1) {
-            if (var12[var14] == 10) {
-               var13 = var14;
+         for (int index = bufferedBytes.length - 1; index >= 0; index += -1) {
+            if (bufferedBytes[index] == 10) {
+               lastNewlineIndex = index;
                break;
             }
          }
 
-         if (var13 >= 0) {
-            int var87 = var13 + 1;
-            Charset var88 = StandardCharsets.UTF_8;
-            String var37 = new String(var12, 0, var87, var88);
-            var10 = var37;
-            int var92 = var12.length - (var13 + 1);
+         if (lastNewlineIndex >= 0) {
+            int completeLineEnd = lastNewlineIndex + 1;
+            Charset utf8 = StandardCharsets.UTF_8;
+            String bufferedText = new String(bufferedBytes, 0, completeLineEnd, utf8);
+            completeText = bufferedText;
+            int remainingByteCount = bufferedBytes.length - (lastNewlineIndex + 1);
             this.buf.reset();
-            if (var92 > 0) {
-               this.buf.write(var12, var13 + 1, var92);
+            if (remainingByteCount > 0) {
+               this.buf.write(bufferedBytes, lastNewlineIndex + 1, remainingByteCount);
             }
          }
 
@@ -59,10 +59,10 @@ final class Diag$TeeStream extends OutputStream {
          }
       }
 
-      if (var10 != null) {
-         for (String var93 : var10.split("\n")) {
-            if (!var93.isBlank()) {
-               Diag.log(this.tag + ": " + var93);
+      if (completeText != null) {
+         for (String line : completeText.split("\n")) {
+            if (!line.isBlank()) {
+               Diag.log(this.tag + ": " + line);
             }
          }
       }
