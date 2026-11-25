@@ -1,5 +1,6 @@
 package need.clarity.modules.visual;
 
+import java.util.ArrayList;
 import java.util.List;
 import need.clarity.api.Hooks;
 import need.clarity.modules.ModuleBase;
@@ -9,284 +10,199 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvent;
 
 public class Notifications extends ModuleBase {
-   public static Notifications a;
-   private static final List<NotificationEntry> b;
+   public static Notifications instance;
+   private static final List<NotificationEntry> entries = new ArrayList<>();
 
    public Notifications() {
       super("Notifications", "Visual");
-      a = this;
-      Hooks.act1("Notifications.moduleToggled", var0 -> {
-         Object[] var4 = (Object[])var0;
-         a((String)var4[0], (Boolean)var4[1]);
+      instance = this;
+      Hooks.act1("Notifications.moduleToggled", event -> {
+         Object[] arguments = (Object[])event;
+         onModuleToggled((String)arguments[0], (Boolean)arguments[1]);
       });
    }
 
-   public long a() {
+   public long durationMillis() {
       return (long)(Math.max(0.5F, this.getSetting("Duration", 3.0F)) * 1000.0F);
    }
 
-   public String b() {
+   public String position() {
       return this.getSetting("Position", "Bottom Right");
    }
 
-   public int c() {
+   public int xOffset() {
       return this.getSetting("X Offset", 12);
    }
 
-   public int d() {
+   public int yOffset() {
       return this.getSetting("Y Offset", 12);
    }
 
-   public float e() {
+   public float scale() {
       return Math.max(0.5F, Math.min(2.0F, this.getSetting("Scale", 1.0F)));
    }
 
-   public float f() {
+   public float opacity() {
       return Math.max(0.1F, Math.min(1.0F, this.getSetting("Opacity", 1.0F)));
    }
 
-   public int g() {
-      int var10 = this.getSetting("Max Visible", 6);
-      int var7 = Math.min(10, var10);
-      return Math.max(1, var7);
+   public int maxVisible() {
+      return Math.max(1, Math.min(10, this.getSetting("Max Visible", 6)));
    }
 
-   public String h() {
+   public String animation() {
       return this.getSetting("Animation", "Slide");
    }
 
-   public boolean i() {
+   public boolean showEnabled() {
       return this.getSetting("Show Enabled", true);
    }
 
-   public boolean j() {
+   public boolean showDisabled() {
       return this.getSetting("Show Disabled", true);
    }
 
-   public boolean k() {
+   public boolean compact() {
       return this.getSetting("Compact", false);
    }
 
-   public String l() {
+   public String enabledSound() {
       return this.getSetting("Enabled Sound", "None");
    }
 
-   public String m() {
+   public String disabledSound() {
       return this.getSetting("Disabled Sound", "None");
    }
 
-   public float n() {
+   public float volume() {
       return Math.max(0.0F, Math.min(2.0F, this.getSetting("Volume", 1.0F)));
    }
 
-   public float o() {
+   public float pitch() {
       return Math.max(0.5F, Math.min(2.0F, this.getSetting("Pitch", 1.0F)));
    }
 
-   public String p() {
+   public String style() {
       return this.getSetting("Style", "Modern");
    }
 
-   public int q() {
-      int var10 = this.getSetting("Blur Strength", 2);
-      int var7 = Math.min(4, var10);
-      return Math.max(1, var7);
+   public int blurStrength() {
+      return Math.max(1, Math.min(4, this.getSetting("Blur Strength", 2)));
    }
 
-   public float r() {
+   public float blurTint() {
       return Math.max(0.0F, Math.min(0.9F, this.getSetting("Blur Tint", 0.35F)));
    }
 
-   public boolean s() {
+   public boolean showStatusBar() {
       return this.getSetting("Status Bar", true);
    }
 
-   public boolean t() {
+   public boolean showProgressBar() {
       return this.getSetting("Progress Bar", false);
    }
 
-   public boolean u() {
+   public boolean useThemeColors() {
       return this.getSetting("Theme Colors", false);
    }
 
-   public int v() {
-      return ThemeColors.resolveRgb(this.getSetting("Enabled Color", ""), -12845218, false) & 16777215;
+   public int enabledColor() {
+      return ThemeColors.resolveRgb(this.getSetting("Enabled Color", ""), -12845218, false) & 0xFFFFFF;
    }
 
-   public int w() {
-      return ThemeColors.resolveRgb(this.getSetting("Disabled Color", ""), -50373, true) & 16777215;
+   public int disabledColor() {
+      return ThemeColors.resolveRgb(this.getSetting("Disabled Color", ""), -50373, true) & 0xFFFFFF;
    }
 
    @Override
    public void onDisable() {
-      List var1 = b;
-      synchronized (var1) {
-         b.clear();
+      synchronized (entries) {
+         entries.clear();
       }
    }
 
-   public static void a(String var0, boolean var1) {
-      Notifications var5 = a;
-      if (var5 != null && var5.isEnabled()) {
-         Minecraft var6 = Minecraft.getInstance();
-         if (var6 != null && var6.player != null) {
-            if (!var1 || var5.i()) {
-               if (var1 || var5.j()) {
-                  String var21;
-                  if (var1) {
-                     var21 = "Enabled";
-                  } else {
-                     var21 = "Disabled";
-                  }
+   private static void onModuleToggled(String moduleName, boolean enabled) {
+      Notifications notifications = instance;
+      if (notifications == null || !notifications.isEnabled()) {
+         return;
+      }
 
-                  a(var0, var21, var1);
-               }
-            }
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft == null || minecraft.player == null) {
+         return;
+      }
+      if (enabled && !notifications.showEnabled() || !enabled && !notifications.showDisabled()) {
+         return;
+      }
+
+      show(moduleName, enabled ? "Enabled" : "Disabled", enabled);
+   }
+
+   public static void show(String title, String status, boolean enabled) {
+      Notifications notifications = instance;
+      if (notifications == null || !notifications.isEnabled()) {
+         return;
+      }
+
+      NotificationEntry entry = new NotificationEntry(title, status, enabled, notifications.durationMillis());
+      notifications.playNotificationSound(enabled);
+      synchronized (entries) {
+         entries.removeIf(existing -> existing.title.equals(title));
+         entries.add(entry);
+         while (entries.size() > notifications.maxVisible()) {
+            entries.remove(0);
          }
       }
    }
 
-   public static void a(String var0, String var1, boolean var2) {
-      Notifications var8 = a;
-      if (var8 != null && var8.isEnabled()) {
-         long var37 = var8.a();
-         NotificationEntry var15 = new NotificationEntry(var0, var1, var2, var37);
-         NotificationEntry var9 = var15;
-         var8.a(var2);
-         List var17 = b;
-         synchronized (var17) {
-            b.removeIf(var1x -> var1x.a.equals(var0));
-            b.add(var9);
+   private void playNotificationSound(boolean enabled) {
+      String soundName = enabled ? this.enabledSound() : this.disabledSound();
+      if (soundName == null || "None".equals(soundName)) {
+         return;
+      }
 
-            while (b.size() > var8.g()) {
-               b.remove(0);
-            }
+      SoundEvent sound = HitSounds.getSoundEvent(soundName);
+      float volume = this.volume();
+      float pitch = this.pitch();
+      if (sound != null && volume > 0.0F) {
+         Minecraft minecraft = Minecraft.getInstance();
+         if (minecraft != null) {
+            minecraft.execute(() -> minecraft.getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, volume)));
          }
       }
    }
 
-   private void a(boolean var1) {
-      String var13;
-      if (var1) {
-         var13 = this.l();
-      } else {
-         var13 = this.m();
-      }
-
-      if (var13 != null && !"None".equals(var13)) {
-         SoundEvent var8 = HitSounds.getSoundEvent(var13);
-         if (var8 != null) {
-            float var9 = this.n();
-            float var10 = this.o();
-            if (!(var9 <= 0.0F)) {
-               Minecraft var11 = Minecraft.getInstance();
-               if (var11 != null) {
-                  var11.execute(() -> var11.getSoundManager().play(SimpleSoundInstance.forUI(var8, var10, var9)));
-               }
-            }
-         }
+   public static List<NotificationEntry> activeEntries() {
+      long currentTimeMillis = System.currentTimeMillis();
+      synchronized (entries) {
+         entries.removeIf(entry -> currentTimeMillis - entry.createdAtMillis > entry.durationMillis);
+         return new ArrayList<>(entries);
       }
    }
 
-   public static List<NotificationEntry> x() {
-      long var3 = System.currentTimeMillis();
-      List var7 = b;
-      synchronized (var7) {
-         b.removeIf(var2x -> {
-            boolean var9;
-            if (var3 - var2x.d > var2x.e) {
-               var9 = true;
-            } else {
-               var9 = false;
-            }
+   public static List<NotificationEntry> previewEntries() {
+      Notifications notifications = instance;
+      int visibleCount = notifications != null ? notifications.maxVisible() : 3;
+      int previewCount = Math.min(3, visibleCount);
+      long createdAtMillis = System.currentTimeMillis() - 1000L;
+      String[] moduleNames = {"Kill Aura", "Reach", "Sprint"};
+      ArrayList<NotificationEntry> previews = new ArrayList<>(previewCount);
 
-            return var9;
-         });
-         List var2 = b;
-         return new java.util.ArrayList<>(var2);
+      for (int index = 0; index < previewCount; index++) {
+         boolean enabled = index % 2 == 0;
+         String status = enabled ? "Enabled" : "Disabled";
+         previews.add(new NotificationEntry(moduleNames[index], status, enabled, createdAtMillis, 3_600_000L));
       }
+      return previews;
    }
 
-   public static List<NotificationEntry> y() {
-      Notifications var11 = a;
-      int var40;
-      if (var11 != null) {
-         var40 = var11.g();
-      } else {
-         var40 = 3;
-      }
-
-      int var12 = Math.min(3, var40);
-      long var13 = System.currentTimeMillis() - 1000L;
-      String[] var26 = new String[3];
-      String var4 = "Kill Aura";
-      var26[0] = var4;
-      String var45 = "Reach";
-      var26[1] = var45;
-      String var46 = "Sprint";
-      var26[2] = var46;
-      String[] var15 = var26;
-      java.util.ArrayList var27 = new java.util.ArrayList(var12);
-      java.util.ArrayList var16 = var27;
-
-      for (int var17 = 0; var17 < var12; var17++) {
-         boolean var35;
-         if (var17 % 2 == 0) {
-            var35 = true;
-         } else {
-            var35 = false;
-         }
-
-         String var48 = var15[var17];
-         String var50;
-         if (var35) {
-            var50 = "Enabled";
-         } else {
-            var50 = "Disabled";
-         }
-
-         long var9 = 3600000L;
-         NotificationEntry var39 = new NotificationEntry(var48, var50, var35, var13, var9);
-         var16.add(var39);
-      }
-
-      return var16;
+   public static boolean shouldRenderBlur() {
+      Notifications notifications = instance;
+      return notifications != null && notifications.isEnabled() && "Blur".equals(notifications.style()) && !activeEntries().isEmpty();
    }
 
-   public static boolean z() {
-      Notifications var2 = a;
-      if (var2 != null && var2.isEnabled() && "Blur".equals(var2.p())) {
-         boolean var10;
-         if (!x().isEmpty()) {
-            var10 = true;
-         } else {
-            var10 = false;
-         }
-
-         return var10;
-      } else {
-         return false;
-      }
-   }
-
-   public static boolean A() {
-      Notifications var1 = a;
-      if (var1 != null && var1.isEnabled()) {
-         boolean var7;
-         if (!x().isEmpty()) {
-            var7 = true;
-         } else {
-            var7 = false;
-         }
-
-         return var7;
-      } else {
-         return false;
-      }
-   }
-
-   static {
-      java.util.ArrayList var0 = new java.util.ArrayList();
-      b = var0;
+   public static boolean hasActiveNotifications() {
+      Notifications notifications = instance;
+      return notifications != null && notifications.isEnabled() && !activeEntries().isEmpty();
    }
 }

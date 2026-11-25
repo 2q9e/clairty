@@ -1,21 +1,21 @@
 package need.clarity.modules.visual;
 
 public final class NotificationEntry {
-   public final String a;
-   public final String b;
-   public final boolean c;
-   public final long d;
-   public final long e;
+   public final String title;
+   public final String status;
+   public final boolean enabled;
+   public final long createdAtMillis;
+   public final long durationMillis;
 
-   NotificationEntry(String var1, String var2, boolean var3, long var4) {
-      this(var1, var2, var3, System.currentTimeMillis(), var4);
+   NotificationEntry(String title, String status, boolean enabled, long durationMillis) {
+      this(title, status, enabled, System.currentTimeMillis(), durationMillis);
    }
 
-   NotificationEntry(String var1, String var2, boolean var3, long var4, long var6) {
-      this.a = var1;
-      this.b = var2;
-      this.c = var3;
-      this.d = var4;
-      this.e = var6;
+   NotificationEntry(String title, String status, boolean enabled, long createdAtMillis, long durationMillis) {
+      this.title = title;
+      this.status = status;
+      this.enabled = enabled;
+      this.createdAtMillis = createdAtMillis;
+      this.durationMillis = durationMillis;
    }
 }

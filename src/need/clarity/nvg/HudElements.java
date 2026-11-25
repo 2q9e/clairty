@@ -92,7 +92,7 @@ public final class HudElements {
       TNTTimer var5 = TNTTimer.instance;
       if (HudLayout.isEditing()) {
          return true;
-      } else if (Notifications.A()) {
+      } else if (Notifications.hasActiveNotifications()) {
          return true;
       } else if (KeybindList.a != null && KeybindList.a.isEnabled()) {
          return true;
@@ -1281,8 +1281,8 @@ public final class HudElements {
          strength = Math.max(strength, musicPlayer.A());
       }
 
-      if (Notifications.z()) {
-         strength = Math.max(strength, Notifications.a.q());
+      if (Notifications.shouldRenderBlur()) {
+         strength = Math.max(strength, Notifications.instance.blurStrength());
       }
 
       if (need.clarity.modules.visual.ArrayList.a()) {
@@ -3048,14 +3048,14 @@ public final class HudElements {
    }
 
    private static void drawNotifications(long var0, Minecraft var2, float var3, float var4) {
-      Notifications var19 = Notifications.a;
+      Notifications var19 = Notifications.instance;
       if (var19 != null && var19.isEnabled()) {
          boolean var20 = HudLayout.isEditing();
          List var487;
          if (var20) {
-            var487 = Notifications.y();
+            var487 = Notifications.previewEntries();
          } else {
-            var487 = Notifications.x();
+            var487 = Notifications.activeEntries();
          }
 
          List var21 = var487;
@@ -3064,26 +3064,26 @@ public final class HudElements {
             float var23 = Float.MAX_VALUE;
             float var24 = -Float.MAX_VALUE;
             float var25 = -Float.MAX_VALUE;
-            String var26 = var19.b();
+            String var26 = var19.position();
             boolean var27 = var26.endsWith("Center");
             boolean var28 = var26.endsWith("Right");
             boolean var29 = var26.startsWith("Bottom");
-            String var30 = var19.p();
-            String var31 = var19.h();
-            boolean var32 = var19.k();
-            boolean var33 = var19.s();
-            boolean var34 = var19.t();
-            float var35 = var19.e();
-            float var36 = var19.f();
-            float var37 = var19.c();
-            float var38 = var19.d();
+            String var30 = var19.style();
+            String var31 = var19.animation();
+            boolean var32 = var19.compact();
+            boolean var33 = var19.showStatusBar();
+            boolean var34 = var19.showProgressBar();
+            float var35 = var19.scale();
+            float var36 = var19.opacity();
+            float var37 = var19.xOffset();
+            float var38 = var19.yOffset();
             int var41 = ThemeColors.getAccentRgb();
-            boolean var42 = var19.u();
+            boolean var42 = var19.useThemeColors();
             int var485;
             if (var42) {
                var485 = var41;
             } else {
-               var485 = var19.v();
+               var485 = var19.enabledColor();
             }
 
             int var43 = var485;
@@ -3092,7 +3092,7 @@ public final class HudElements {
                float var7 = 0.45F;
                var483 = mix(var41, 0, var7);
             } else {
-               var483 = var19.w();
+               var483 = var19.disabledColor();
             }
 
             int var44 = var483;
@@ -3160,9 +3160,9 @@ public final class HudElements {
 
             for (int var61 = 0; var60 >= 0; var61++) {
                NotificationEntry var62 = (NotificationEntry)var21.get(var60);
-               float var63 = (float)(var45 - var62.d);
+               float var63 = (float)(var45 - var62.createdAtMillis);
                float var64 = Math.min(1.0F, var63 / 220.0F);
-               float var65 = (float)var62.e - var63;
+               float var65 = (float)var62.durationMillis - var63;
                if (var65 < 260.0F) {
                   var64 = Math.min(var64, Math.max(0.0F, var65 / 260.0F));
                }
@@ -3170,7 +3170,7 @@ public final class HudElements {
                float var66 = 1.0F - (1.0F - var64) * (1.0F - var64);
                float var67 = var66 * var36;
                if (!(var67 <= 0.005F)) {
-                  boolean var68 = var62.c;
+                  boolean var68 = var62.enabled;
                   int var468;
                   if (var68) {
                      var468 = var43;
@@ -3178,9 +3178,9 @@ public final class HudElements {
                      var468 = var44;
                   }
 
-                  String var70 = var62.b;
-                  float var71 = ClarityDraw.textWidth(var0, "inter-sb", var57, 0.0F, var62.a);
-                  float var72 = ClarityDraw.textWidth(var0, "inter-sb", var57, 0.0F, var62.a + "  " + var70);
+                  String var70 = var62.status;
+                  float var71 = ClarityDraw.textWidth(var0, "inter-sb", var57, 0.0F, var62.title);
+                  float var72 = ClarityDraw.textWidth(var0, "inter-sb", var57, 0.0F, var62.title + "  " + var70);
                   float var73 = ClarityDraw.textWidth(var0, "inter-med", var58, 0.0F, var70);
                   boolean var484;
                   if (!var32 && !var52 && !var54) {
@@ -3315,9 +3315,9 @@ public final class HudElements {
                      float var1205 = var82 - var57 * 0.5F;
                      float var1210 = var78 + 22.0F * var35;
                      int var10004 = tintA(var49, var67);
-                     String var1155 = var62.a;
+                     String var1155 = var62.title;
                      ClarityDraw.text(var0, "inter-sb", var57, 0.0F, var10004, 9, var1210, var1205, var1155);
-                     float var1213 = ClarityDraw.textWidth(var0, "inter-sb", var57, 0.0F, var62.a + "  ");
+                     float var1213 = ClarityDraw.textWidth(var0, "inter-sb", var57, 0.0F, var62.title + "  ");
                      var10004 = tintA(var468, var67);
                      float var1038 = var1210 + var1213;
                      ClarityDraw.text(var0, "inter-med", var57, 0.0F, var10004, 9, var1038, var1205, var70);
@@ -3366,7 +3366,7 @@ public final class HudElements {
                               var1105 = 0.35F;
                            }
 
-                           int var979 = tintA(mix(var47, 0, var1105), var19.r() * var67);
+                           int var979 = tintA(mix(var47, 0, var1105), var19.blurTint() * var67);
                            ClarityDraw.fillRRect(var0, var78, var81, var1188, var1187, var1189, var979);
                         } else {
                            float var1138 = 0.2F;
@@ -3459,9 +3459,9 @@ public final class HudElements {
                            float var1204 = var82 - var57 * 0.5F;
                            int var1218 = tintA(var41, var67);
                            float var1010 = var78 + var1195;
-                           String var1136 = var62.a;
+                           String var1136 = var62.title;
                            ClarityDraw.text(var0, "inter-sb", var57, 0.0F, var1218, 9, var1010, var1204, var1136);
-                           float var1209 = ClarityDraw.textWidth(var0, "inter-sb", var57, 0.0F, var62.a + "  ");
+                           float var1209 = ClarityDraw.textWidth(var0, "inter-sb", var57, 0.0F, var62.title + "  ");
                            var1218 = tintA(var468, var67);
                            float var1013 = var78 + var1195 + var1209;
                            ClarityDraw.text(var0, "inter-med", var57, 0.0F, var1218, 9, var1013, var1204, var70);
@@ -3469,7 +3469,7 @@ public final class HudElements {
                            int var1220 = tintA(var41, var67);
                            float var1006 = var78 + var1195;
                            float var1067 = var81 + 8.0F * var35;
-                           String var1131 = var62.a;
+                           String var1131 = var62.title;
                            ClarityDraw.text(var0, "inter-sb", var57, 0.0F, var1220, 9, var1006, var1067, var1131);
                            var1220 = tintA(var468, var67);
                            float var1008 = var78 + var1195;
@@ -3480,7 +3480,7 @@ public final class HudElements {
                         int var1222 = tintA(var49, var67);
                         float var985 = var78 + 14.0F * var35;
                         float var1051 = var82 - var57 * 0.5F;
-                        String var1116 = var62.a;
+                        String var1116 = var62.title;
                         ClarityDraw.text(var0, "inter-sb", var57, 0.0F, var1222, 9, var985, var1051, var1116);
                         float var1192 = 32.0F * var35;
                         float var1200 = 18.0F * var35;
@@ -3513,16 +3513,16 @@ public final class HudElements {
                         if (var32) {
                            float var1208 = var82 - var57 * 0.5F;
                            int var1223 = tintA(var49, var67);
-                           String var1119 = var62.a;
+                           String var1119 = var62.title;
                            ClarityDraw.text(var0, "inter-sb", var57, 0.0F, var1223, 9, var1202, var1208, var1119);
-                           float var1212 = ClarityDraw.textWidth(var0, "inter-sb", var57, 0.0F, var62.a + "  ");
+                           float var1212 = ClarityDraw.textWidth(var0, "inter-sb", var57, 0.0F, var62.title + "  ");
                            var1223 = tintA(var468, var67);
                            float var998 = var1202 + var1212;
                            ClarityDraw.text(var0, "inter-med", var57, 0.0F, var1223, 9, var998, var1208, var70);
                         } else {
                            int var1225 = tintA(var49, var67);
                            float var1061 = var81 + 8.0F * var35;
-                           String var1124 = var62.a;
+                           String var1124 = var62.title;
                            ClarityDraw.text(var0, "inter-sb", var57, 0.0F, var1225, 9, var1202, var1061, var1124);
                            var1225 = tintA(var468, var67);
                            float var1063 = var81 + 24.0F * var35;
@@ -3531,7 +3531,7 @@ public final class HudElements {
                      }
 
                      if (var34) {
-                        float var1193 = Math.max(0.0F, Math.min(1.0F, var65 / (float)var62.e));
+                        float var1193 = Math.max(0.0F, Math.min(1.0F, var65 / (float)var62.durationMillis));
                         float var1201 = 2.0F * var35;
                         float var1207 = var78 + var1189 * 0.6F;
                         float var1211 = (var1188 - var1189 * 1.2F) * var1193;
