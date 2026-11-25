@@ -214,7 +214,7 @@ public final class ShaderHelper {
       if (mainRenderTarget != null && prismShader != null && copyFbo != null) {
          if (prepareShaderRender(mainRenderTarget, copyFbo)) {
             bindShaderTextures(copyFbo);
-            float[][] accentColors = SkyShaders.j();
+            float[][] accentColors = SkyShaders.animatedThemeColors();
             prismShader.bind();
             prismShader.setUniform1i("ColorTexture", 0);
             prismShader.setUniform1i("DepthTexture", 1);
@@ -230,7 +230,7 @@ public final class ShaderHelper {
    }
 
    private static void themeUniforms(Shader shader) {
-      float[][] accentColors = SkyShaders.j();
+      float[][] accentColors = SkyShaders.animatedThemeColors();
       shader.setUniform3f("uAccent", accentColors[0][0], accentColors[0][1], accentColors[0][2]);
       shader.setUniform3f("uAccent2", accentColors[1][0], accentColors[1][1], accentColors[1][2]);
    }

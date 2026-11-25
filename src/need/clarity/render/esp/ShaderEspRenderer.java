@@ -107,7 +107,7 @@ public final class ShaderEspRenderer {
    }
 
    private static boolean espOn() {
-      return ShaderESP.isActive() || ItemESP.a();
+      return ShaderESP.isActive() || ItemESP.usesShaderGlow();
    }
 
    private static boolean anyOn() {
@@ -118,8 +118,8 @@ public final class ShaderEspRenderer {
       int outlineColor = -1;
       if (entity instanceof Player player && ShaderESP.isActive() && ShaderESP.shouldRenderPlayer(player)) {
          outlineColor = ShaderESP.getPlayerRgb(player) & 16777215;
-      } else if (entity instanceof ItemEntity && ItemESP.a() && ItemESP.a(entity)) {
-         outlineColor = ItemESP.b() & 16777215;
+      } else if (entity instanceof ItemEntity && ItemESP.usesShaderGlow() && ItemESP.isEntityWithinMaxDistance(entity)) {
+         outlineColor = ItemESP.getGlowColorRgb() & 16777215;
       }
 
       boolean isComboTarget = entity != null && entity.getId() == comboId;
@@ -467,7 +467,7 @@ public final class ShaderEspRenderer {
       GlStateManager._disableDepthTest();
       GlStateManager._disableScissorTest();
       GlStateManager._disableCull();
-      float configuredStrength = useShaderEsp ? ShaderESP.getGlowRadius() : ItemESP.c();
+      float configuredStrength = useShaderEsp ? ShaderESP.getGlowRadius() : ItemESP.getGlowRadius();
       float effectStrength = blurMode ? Math.min(configuredStrength, 8.0F) : configuredStrength;
       float blurRadius = Math.max(0.5F, effectStrength * pixelScale / 1.6F);
       int downsampleFactor = blurRadius <= 6.0F ? 2 : 4;
@@ -540,7 +540,7 @@ public final class ShaderEspRenderer {
             effectShader.setUniform1f("tintAmount", ShaderESP.getTintAmount());
             effectShader.setUniform1f("aspect", (float)width / height);
             if (effectShader == prismShader) {
-               float[][] skyAccentColors = SkyShaders.j();
+               float[][] skyAccentColors = SkyShaders.animatedThemeColors();
                effectShader.setUniform3f("uAccent", skyAccentColors[0][0], skyAccentColors[0][1], skyAccentColors[0][2]);
                effectShader.setUniform3f("uAccent2", skyAccentColors[1][0], skyAccentColors[1][1], skyAccentColors[1][2]);
             }

@@ -66,47 +66,47 @@ public final class SkyShaderRenderer {
    private SkyShaderRenderer() {
    }
 
-   public static void beginFrame(Matrix4fc var0, Camera var1) {
+   public static void beginFrame(Matrix4fc viewMatrix, Camera currentCamera) {
       activeLastFrame = activeThisFrame;
       activeThisFrame = false;
-      if (var0 != null) {
-         viewRotation.set(var0);
+      if (viewMatrix != null) {
+         viewRotation.set(viewMatrix);
       }
 
-      camera = var1;
+      camera = currentCamera;
    }
 
-   public static void captureProjection(Matrix4fc var0) {
-      levelProjection.set(var0);
+   public static void captureProjection(Matrix4fc projectionMatrix) {
+      levelProjection.set(projectionMatrix);
       haveProjection = true;
    }
 
-   public static boolean levelViewProjection(Matrix4f var0) {
+   public static boolean levelViewProjection(Matrix4f outputMatrix) {
       if (!haveProjection) {
          return false;
       }
-      levelProjection.mul(viewRotation, var0);
-      return var0.isFinite();
+      levelProjection.mul(viewRotation, outputMatrix);
+      return outputMatrix.isFinite();
    }
 
-   public static boolean levelProjection(Matrix4f var0) {
+   public static boolean levelProjection(Matrix4f outputMatrix) {
       if (!haveProjection) {
          return false;
       }
-      var0.set(levelProjection);
-      return var0.isFinite();
+      outputMatrix.set(levelProjection);
+      return outputMatrix.isFinite();
    }
 
-   public static void cameraAxes(float[] var0, float[] var1, float[] var2) {
-      var0[0] = viewRotation.m00();
-      var0[1] = viewRotation.m10();
-      var0[2] = viewRotation.m20();
-      var1[0] = viewRotation.m01();
-      var1[1] = viewRotation.m11();
-      var1[2] = viewRotation.m21();
-      var2[0] = -viewRotation.m02();
-      var2[1] = -viewRotation.m12();
-      var2[2] = -viewRotation.m22();
+   public static void cameraAxes(float[] rightAxis, float[] upAxis, float[] forwardAxis) {
+      rightAxis[0] = viewRotation.m00();
+      rightAxis[1] = viewRotation.m10();
+      rightAxis[2] = viewRotation.m20();
+      upAxis[0] = viewRotation.m01();
+      upAxis[1] = viewRotation.m11();
+      upAxis[2] = viewRotation.m21();
+      forwardAxis[0] = -viewRotation.m02();
+      forwardAxis[1] = -viewRotation.m12();
+      forwardAxis[2] = -viewRotation.m22();
    }
 
    public static boolean isActiveThisFrame() {
@@ -117,10 +117,10 @@ public final class SkyShaderRenderer {
       return activeLastFrame && SkyShaders.active();
    }
 
-   public static boolean tryRender(boolean var0) {
+   public static boolean tryRender(boolean renderingBackground) {
       if (!SkyShaders.active()) {
          return false;
-      } else if (var0 && !SkyShaders.h()) {
+      } else if (renderingBackground && !SkyShaders.renderInEnd()) {
          return false;
       } else {
          Camera currentCamera = camera;
@@ -130,86 +130,86 @@ public final class SkyShaderRenderer {
             && currentCamera.getFluidInCamera() != FogType.ATMOSPHERIC) {
             return false;
          } else {
-            boolean var2;
+            boolean renderedSuccessfully;
             try {
-               var2 = draw();
-            } catch (Throwable var3) {
-               var2 = false;
+               renderedSuccessfully = draw();
+            } catch (Throwable renderFailure) {
+               renderedSuccessfully = false;
             }
 
-            activeThisFrame = var2;
-            return var2;
+            activeThisFrame = renderedSuccessfully;
+            return renderedSuccessfully;
          }
       }
    }
 
    private static boolean draw() {
       RenderSystem.assertOnRenderThread();
-      RenderTarget var1 = Minecraft.getInstance().getMainRenderTarget();
-      if (var1 != null && var1.width > 0 && var1.height > 0) {
-         String var2 = SkyShaders.preset();
-         String var3 = SkyShaders.a(var2);
-         if (failed.contains(var3)) {
+      RenderTarget mainTarget = Minecraft.getInstance().getMainRenderTarget();
+      if (mainTarget != null && mainTarget.width > 0 && mainTarget.height > 0) {
+         String presetName = SkyShaders.preset();
+         String presetKey = SkyShaders.normalizePresetKey(presetName);
+         if (failed.contains(presetKey)) {
             return false;
          } else if (!computeMatrices()) {
             return false;
          } else {
             tickClocks();
 
-            try (RawGlStateCapture var4 = RawGlStateCapture.capture()) {
-               SkyProgram var5 = program(var3);
-               if (var5 != null && ensureCommon()) {
-                  float var16 = SkyShaders.i();
-                  boolean var7 = var16 < 0.999F && !upscaleFailed;
-                  int var8 = var1.width;
-                  int var9 = var1.height;
-                  int var10 = var7 ? Math.max(1, Math.round(var8 * var16)) : var8;
-                  int var11 = var7 ? Math.max(1, Math.round(var9 * var16)) : var9;
+            try (RawGlStateCapture glState = RawGlStateCapture.capture()) {
+               SkyProgram skyProgram = program(presetKey);
+               if (skyProgram != null && ensureCommon()) {
+                  float resolutionScale = SkyShaders.resolutionScale();
+                  boolean renderAtReducedResolution = resolutionScale < 0.999F && !upscaleFailed;
+                  int targetWidth = mainTarget.width;
+                  int targetHeight = mainTarget.height;
+                  int renderWidth = renderAtReducedResolution ? Math.max(1, Math.round(targetWidth * resolutionScale)) : targetWidth;
+                  int renderHeight = renderAtReducedResolution ? Math.max(1, Math.round(targetHeight * resolutionScale)) : targetHeight;
                   GlStateManager._disableDepthTest();
                   GlStateManager._depthMask(false);
                   GlStateManager._disableBlend();
                   GlStateManager._disableCull();
                   GlStateManager._disableScissorTest();
                   GL11.glColorMask(true, true, true, true);
-                  if (var7 && !ensureLowTarget(var10, var11)) {
-                     var7 = false;
-                     var10 = var8;
-                     var11 = var9;
+                  if (renderAtReducedResolution && !ensureLowTarget(renderWidth, renderHeight)) {
+                     renderAtReducedResolution = false;
+                     renderWidth = targetWidth;
+                     renderHeight = targetHeight;
                   }
 
-                  if (var7) {
+                  if (renderAtReducedResolution) {
                      GL30.glBindFramebuffer(36160, lowFbo);
                      GL11.glDrawBuffer(36064);
-                     GlStateManager._viewport(0, 0, var10, var11);
-                  } else if (!RawFramebufferUtil.bindDirect(var1)) {
-                     boolean var17 = false;
+                     GlStateManager._viewport(0, 0, renderWidth, renderHeight);
+                  } else if (!RawFramebufferUtil.bindDirect(mainTarget)) {
+                     boolean framebufferBindFailed = false;
                      return false;
                   }
 
-                  int var12 = boundSampler0();
+                  int previousSampler = boundSampler0();
                   GlStateManager._activeTexture(33984);
                   GlStateManager._bindTexture(noiseTex);
                   GL33.glBindSampler(0, samplerRepeat);
-                  GL20.glUseProgram(var5.id);
-                  setUniforms(var5, var2, var11);
+                  GL20.glUseProgram(skyProgram.id);
+                  setUniforms(skyProgram, presetName, renderHeight);
                   drawTriangle();
-                  if (var7) {
-                     SkyProgram var13 = upscale();
-                     if (var13 != null && RawFramebufferUtil.bindDirect(var1)) {
+                  if (renderAtReducedResolution) {
+                     SkyProgram upscaleShader = upscale();
+                     if (upscaleShader != null && RawFramebufferUtil.bindDirect(mainTarget)) {
                         GlStateManager._bindTexture(lowTex);
                         GL33.glBindSampler(0, samplerClamp);
-                        GL20.glUseProgram(var13.id);
-                        var13.set1i("uSource", 0);
+                        GL20.glUseProgram(upscaleShader.id);
+                        upscaleShader.set1i("uSource", 0);
                         drawTriangle();
                      }
                   }
 
-                  GL33.glBindSampler(0, var12);
-                  boolean var18 = true;
+                  GL33.glBindSampler(0, previousSampler);
+                  boolean renderSucceeded = true;
                   return true;
                }
 
-               boolean var6 = false;
+               boolean unusedProgramCheck = false;
             }
 
             return false;
@@ -219,38 +219,38 @@ public final class SkyShaderRenderer {
       }
    }
 
-   private static void setUniforms(SkyProgram var0, String var1, int var2) {
-      float[][] var3 = SkyShaders.colors();
-      float[] var4 = var3[0];
-      float[] var5 = var3[1];
-      float[] var6 = SkyShaders.horizon(var1, var4, var5);
+   private static void setUniforms(SkyProgram program, String presetName, int targetHeight) {
+      float[][] colors = SkyShaders.colors();
+      float[] primaryColor = colors[0];
+      float[] secondaryColor = colors[1];
+      float[] horizonColor = SkyShaders.horizon(presetName, primaryColor, secondaryColor);
       tmpInv.get(mat4);
-      var0.setMat4("uInvViewProj", mat4);
-      var0.set1i("uNoise", 0);
-      var0.set1f("uTime", (float)(animTime % 10000.0));
-      var0.set3f("uColor1", lin(var4[0]), lin(var4[1]), lin(var4[2]));
-      var0.set3f("uColor2", lin(var5[0]), lin(var5[1]), lin(var5[2]));
-      var0.set1f("uIntensity", SkyShaders.c());
-      var0.set1f("uScale", SkyShaders.d());
-      var0.set1f("uStars", SkyShaders.e());
-      var0.set1f("uBrightness", SkyShaders.b());
-      var0.set3f("uHorizon", var6[0], var6[1], var6[2]);
-      var0.set1f("uHorizonFog", SkyShaders.g());
-      var0.set1f("uDirSign", dirSign);
+      program.setMat4("uInvViewProj", mat4);
+      program.set1i("uNoise", 0);
+      program.set1f("uTime", (float)(animTime % 10000.0));
+      program.set3f("uColor1", lin(primaryColor[0]), lin(primaryColor[1]), lin(primaryColor[2]));
+      program.set3f("uColor2", lin(secondaryColor[0]), lin(secondaryColor[1]), lin(secondaryColor[2]));
+      program.set1f("uIntensity", SkyShaders.intensity());
+      program.set1f("uScale", SkyShaders.shaderScale());
+      program.set1f("uStars", SkyShaders.starAmount());
+      program.set1f("uBrightness", SkyShaders.brightness());
+      program.set3f("uHorizon", horizonColor[0], horizonColor[1], horizonColor[2]);
+      program.set1f("uHorizonFog", SkyShaders.horizonBlend());
+      program.set1f("uDirSign", dirSign);
       tmpCel.rotation((float)celestialAngle, CELESTIAL_AXIS).get(mat3);
-      var0.setMat3("uCelestial", mat3);
-      float var7 = Math.abs(projForPixel.m11());
-      var0.set1f("uPixel", var7 > 1.0E-4F ? 2.0F / (var7 * var2) : 0.002F);
+      program.setMat3("uCelestial", mat3);
+      float pixelScale = Math.abs(projForPixel.m11());
+      program.set1f("uPixel", pixelScale > 1.0E-4F ? 2.0F / (pixelScale * targetHeight) : 0.002F);
    }
 
    private static boolean computeMatrices() {
       if (!haveProjection) {
          return false;
       }
-      Matrix4f var0 = levelProjection;
+      Matrix4f projectionMatrix = levelProjection;
 
-      projForPixel.set(var0);
-      var0.mul(viewRotation, tmpVP);
+      projForPixel.set(projectionMatrix);
+      projectionMatrix.mul(viewRotation, tmpVP);
       if (tmpVP.isFinite() && !(Math.abs(tmpVP.determinant()) < 1.0E-12F)) {
          tmpVP.invert(tmpInv);
          if (!tmpInv.isFinite()) {
@@ -258,13 +258,13 @@ public final class SkyShaderRenderer {
          } else {
             tmpInv.transform(0.0F, 0.0F, -1.0F, 1.0F, tmpA);
             tmpInv.transform(0.0F, 0.0F, 1.0F, 1.0F, tmpB);
-            float var10000 = tmpB.x * tmpA.w - tmpA.x * tmpB.w;
-            float var2 = tmpB.y * tmpA.w - tmpA.y * tmpB.w;
-            float var3 = tmpB.z * tmpA.w - tmpA.z * tmpB.w;
-            float var10001 = -viewRotation.m02();
-            float var5 = -viewRotation.m12();
-            float var6 = -viewRotation.m22();
-            dirSign = var10000 * var10001 + var2 * var5 + var3 * var6 < 0.0F ? -1.0F : 1.0F;
+            float horizontalProjection = tmpB.x * tmpA.w - tmpA.x * tmpB.w;
+            float verticalProjection = tmpB.y * tmpA.w - tmpA.y * tmpB.w;
+            float depthProjection = tmpB.z * tmpA.w - tmpA.z * tmpB.w;
+            float viewAxisX = -viewRotation.m02();
+            float viewAxisY = -viewRotation.m12();
+            float viewAxisZ = -viewRotation.m22();
+            dirSign = horizontalProjection * viewAxisX + verticalProjection * viewAxisY + depthProjection * viewAxisZ < 0.0F ? -1.0F : 1.0F;
             return true;
          }
       } else {
@@ -273,29 +273,29 @@ public final class SkyShaderRenderer {
    }
 
    private static void tickClocks() {
-      long var0 = System.nanoTime();
-      double var2 = lastNanos == 0L ? 0.0 : (var0 - lastNanos) / 1.0E9;
-      lastNanos = var0;
-      var2 = Math.max(0.0, Math.min(var2, 0.1));
-      animTime = animTime + var2 * SkyShaders.a();
-      celestialAngle = (celestialAngle + var2 * SkyShaders.f() * 0.010471975511965976) % (Math.PI * 2);
+      long currentTimeNanos = System.nanoTime();
+      double deltaSeconds = lastNanos == 0L ? 0.0 : (currentTimeNanos - lastNanos) / 1.0E9;
+      lastNanos = currentTimeNanos;
+      deltaSeconds = Math.max(0.0, Math.min(deltaSeconds, 0.1));
+      animTime = animTime + deltaSeconds * SkyShaders.speed();
+      celestialAngle = (celestialAngle + deltaSeconds * SkyShaders.skyRotation() * 0.010471975511965976) % (Math.PI * 2);
    }
 
-   private static float lin(float var0) {
-      return (float)Math.pow(Math.max(var0, 0.0F), 2.2);
+   private static float lin(float colorChannel) {
+      return (float)Math.pow(Math.max(colorChannel, 0.0F), 2.2);
    }
 
-   private static SkyProgram program(String var0) {
-      SkyProgram var1 = programs.get(var0);
-      if (var1 != null) {
-         return var1;
+   private static SkyProgram program(String presetKey) {
+      SkyProgram skyProgram = programs.get(presetKey);
+      if (skyProgram != null) {
+         return skyProgram;
       } else {
          try {
-            var1 = SkyProgram.preset(var0);
-            programs.put(var0, var1);
-            return var1;
-         } catch (Throwable var2) {
-            failed.add(var0);
+            skyProgram = SkyProgram.preset(presetKey);
+            programs.put(presetKey, skyProgram);
+            return skyProgram;
+         } catch (Throwable ignoredProgramCreationFailure) {
+            failed.add(presetKey);
             return null;
          }
       }
@@ -305,7 +305,7 @@ public final class SkyShaderRenderer {
       if (upscaleProgram == null && !upscaleFailed) {
          try {
             upscaleProgram = SkyProgram.upscale();
-         } catch (Throwable var0) {
+         } catch (Throwable ignoredUpscaleCreationFailure) {
             upscaleFailed = true;
          }
 
@@ -339,83 +339,83 @@ public final class SkyShaderRenderer {
       return noiseTex != 0;
    }
 
-   private static int makeSampler(int var0) {
-      int var1 = GL33.glGenSamplers();
-      GL33.glSamplerParameteri(var1, 10241, 9729);
-      GL33.glSamplerParameteri(var1, 10240, 9729);
-      GL33.glSamplerParameteri(var1, 10242, var0);
-      GL33.glSamplerParameteri(var1, 10243, var0);
-      return var1;
+   private static int makeSampler(int wrapMode) {
+      int samplerId = GL33.glGenSamplers();
+      GL33.glSamplerParameteri(samplerId, 10241, 9729);
+      GL33.glSamplerParameteri(samplerId, 10240, 9729);
+      GL33.glSamplerParameteri(samplerId, 10242, wrapMode);
+      GL33.glSamplerParameteri(samplerId, 10243, wrapMode);
+      return samplerId;
    }
 
    private static int buildNoise() {
-      byte[] var1 = new byte[65536];
-      byte[] var2 = new byte[65536];
-      byte[] var3 = new byte[65536];
-      int var4 = -1640531527;
+      byte[] noiseChannelRed = new byte[65536];
+      byte[] noiseChannelGreen = new byte[65536];
+      byte[] noiseChannelBlue = new byte[65536];
+      int randomState = -1640531527;
 
-      for (int var5 = 0; var5 < 65536; var5++) {
-         int var15 = var4 ^ var4 << 13;
-         int var16 = var15 ^ var15 >>> 17;
-         int var17 = var16 ^ var16 << 5;
-         var1[var5] = (byte)(var17 >>> 24);
-         int var18 = var17 ^ var17 << 13;
-         int var19 = var18 ^ var18 >>> 17;
-         int var20 = var19 ^ var19 << 5;
-         var2[var5] = (byte)(var20 >>> 24);
-         int var21 = var20 ^ var20 << 13;
-         int var22 = var21 ^ var21 >>> 17;
-         var4 = var22 ^ var22 << 5;
-         var3[var5] = (byte)(var4 >>> 24);
+      for (int noisePixelIndex = 0; noisePixelIndex < 65536; noisePixelIndex++) {
+         int redRandomStep1 = randomState ^ randomState << 13;
+         int redRandomStep2 = redRandomStep1 ^ redRandomStep1 >>> 17;
+         int redRandomSample = redRandomStep2 ^ redRandomStep2 << 5;
+         noiseChannelRed[noisePixelIndex] = (byte)(redRandomSample >>> 24);
+         int greenRandomStep1 = redRandomSample ^ redRandomSample << 13;
+         int greenRandomStep2 = greenRandomStep1 ^ greenRandomStep1 >>> 17;
+         int greenRandomSample = greenRandomStep2 ^ greenRandomStep2 << 5;
+         noiseChannelGreen[noisePixelIndex] = (byte)(greenRandomSample >>> 24);
+         int blueRandomStep1 = greenRandomSample ^ greenRandomSample << 13;
+         int blueRandomStep2 = blueRandomStep1 ^ blueRandomStep1 >>> 17;
+         randomState = blueRandomStep2 ^ blueRandomStep2 << 5;
+         noiseChannelBlue[noisePixelIndex] = (byte)(randomState >>> 24);
       }
 
-      ByteBuffer var23 = MemoryUtil.memAlloc(262144);
+      ByteBuffer noisePixels = MemoryUtil.memAlloc(262144);
 
-      int var12;
+      int resultTexture;
       try {
-         for (int var6 = 0; var6 < 256; var6++) {
-            for (int var7 = 0; var7 < 256; var7++) {
-               int var8 = var6 * 256 + var7;
-               int var9 = (var6 - 17 & 0xFF) * 256 + (var7 - 37 & 0xFF);
-               var23.put(var1[var8]).put(var1[var9]).put(var2[var8]).put(var3[var8]);
+         for (int noiseRow = 0; noiseRow < 256; noiseRow++) {
+            for (int noiseColumn = 0; noiseColumn < 256; noiseColumn++) {
+               int noisePixel = noiseRow * 256 + noiseColumn;
+               int wrappedNoisePixel = (noiseRow - 17 & 0xFF) * 256 + (noiseColumn - 37 & 0xFF);
+               noisePixels.put(noiseChannelRed[noisePixel]).put(noiseChannelRed[wrappedNoisePixel]).put(noiseChannelGreen[noisePixel]).put(noiseChannelBlue[noisePixel]);
             }
          }
 
-         var23.flip();
-         int var24 = GL11.glGetInteger(35055);
+         noisePixels.flip();
+         int pixelUnpackBuffer = GL11.glGetInteger(35055);
          GL15.glBindBuffer(35052, 0);
-         int var25 = GL11.glGetInteger(3314);
-         int var26 = GL11.glGetInteger(3316);
-         int var27 = GL11.glGetInteger(3315);
-         int var10 = GL11.glGetInteger(3317);
+         int unpackRowLength = GL11.glGetInteger(3314);
+         int unpackSkipPixels = GL11.glGetInteger(3316);
+         int unpackSkipRows = GL11.glGetInteger(3315);
+         int unpackAlignment = GL11.glGetInteger(3317);
          GL11.glPixelStorei(3314, 0);
          GL11.glPixelStorei(3316, 0);
          GL11.glPixelStorei(3315, 0);
          GL11.glPixelStorei(3317, 4);
-         int var11 = GL11.glGenTextures();
+         int noiseTexture = GL11.glGenTextures();
          GlStateManager._activeTexture(33984);
-         GlStateManager._bindTexture(var11);
+         GlStateManager._bindTexture(noiseTexture);
          GL11.glTexParameteri(3553, 10241, 9729);
          GL11.glTexParameteri(3553, 10240, 9729);
          GL11.glTexParameteri(3553, 10242, 10497);
          GL11.glTexParameteri(3553, 10243, 10497);
          GL11.glTexParameteri(3553, 33085, 0);
-         GL11.glTexImage2D(3553, 0, 32856, 256, 256, 0, 6408, 5121, var23);
-         GL11.glPixelStorei(3314, var25);
-         GL11.glPixelStorei(3316, var26);
-         GL11.glPixelStorei(3315, var27);
-         GL11.glPixelStorei(3317, var10);
-         GL15.glBindBuffer(35052, var24);
-         var12 = var11;
+         GL11.glTexImage2D(3553, 0, 32856, 256, 256, 0, 6408, 5121, noisePixels);
+         GL11.glPixelStorei(3314, unpackRowLength);
+         GL11.glPixelStorei(3316, unpackSkipPixels);
+         GL11.glPixelStorei(3315, unpackSkipRows);
+         GL11.glPixelStorei(3317, unpackAlignment);
+         GL15.glBindBuffer(35052, pixelUnpackBuffer);
+         resultTexture = noiseTexture;
       } finally {
-         MemoryUtil.memFree(var23);
+         MemoryUtil.memFree(noisePixels);
       }
 
-      return var12;
+      return resultTexture;
    }
 
-   private static boolean ensureLowTarget(int var0, int var1) {
-      if (lowFbo != 0 && lowW == var0 && lowH == var1) {
+   private static boolean ensureLowTarget(int targetWidth, int targetHeight) {
+      if (lowFbo != 0 && lowW == targetWidth && lowH == targetHeight) {
          return true;
       } else {
          if (lowTex == 0) {
@@ -427,23 +427,23 @@ public final class SkyShaderRenderer {
          GL11.glTexParameteri(3553, 10241, 9729);
          GL11.glTexParameteri(3553, 10240, 9729);
          GL11.glTexParameteri(3553, 33085, 0);
-         int var2 = GL11.glGetInteger(35055);
+         int pixelUnpackBuffer = GL11.glGetInteger(35055);
          GL15.glBindBuffer(35052, 0);
-         GL11.glTexImage2D(3553, 0, 34842, var0, var1, 0, 6408, 5126, (FloatBuffer)null);
-         GL15.glBindBuffer(35052, var2);
+         GL11.glTexImage2D(3553, 0, 34842, targetWidth, targetHeight, 0, 6408, 5126, (FloatBuffer)null);
+         GL15.glBindBuffer(35052, pixelUnpackBuffer);
          if (lowFbo == 0) {
             lowFbo = GL30.glGenFramebuffers();
          }
 
          GL30.glBindFramebuffer(36160, lowFbo);
          GL30.glFramebufferTexture2D(36160, 36064, 3553, lowTex, 0);
-         boolean var3 = GL30.glCheckFramebufferStatus(36160) == 36053;
-         lowW = var3 ? var0 : 0;
-         lowH = var3 ? var1 : 0;
-         if (!var3) {
+         boolean framebufferComplete = GL30.glCheckFramebufferStatus(36160) == 36053;
+         lowW = framebufferComplete ? targetWidth : 0;
+         lowH = framebufferComplete ? targetHeight : 0;
+         if (!framebufferComplete) {
          }
 
-         return var3;
+         return framebufferComplete;
       }
    }
 
@@ -460,10 +460,10 @@ public final class SkyShaderRenderer {
 
    public static void dispose() {
       try {
-         Iterator var0 = programs.values().iterator();
+         Iterator programIterator = programs.values().iterator();
 
-         while (var0.hasNext()) {
-            ((SkyProgram)var0.next()).delete();
+         while (programIterator.hasNext()) {
+            ((SkyProgram)programIterator.next()).delete();
          }
 
          programs.clear();
@@ -506,18 +506,18 @@ public final class SkyShaderRenderer {
             GL30.glDeleteVertexArrays(vao);
             vao = 0;
          }
-      } catch (Throwable var1) {
+      } catch (Throwable ignoredDisposeFailure) {
       }
    }
 
    static {
       Hooks.bool0("SkyRenderer.wasActiveLastFrame", SkyShaderRenderer::wasActiveLastFrame);
       Hooks.bool0("SkyRenderer.isActiveThisFrame", SkyShaderRenderer::isActiveThisFrame);
-      Hooks.act1("SkyRenderer.beginFrame", var0 -> {
-         Object[] var1 = (Object[])var0;
-         beginFrame((Matrix4fc)var1[0], (Camera)var1[1]);
+      Hooks.act1("SkyRenderer.beginFrame", hookArguments -> {
+         Object[] hookParameters = (Object[])hookArguments;
+         beginFrame((Matrix4fc)hookParameters[0], (Camera)hookParameters[1]);
       });
-      Hooks.act1("SkyRenderer.captureProjection", var0 -> captureProjection((Matrix4fc)var0));
-      Hooks.bool1("SkyRenderer.tryRender", var0 -> tryRender((Boolean)var0));
+      Hooks.act1("SkyRenderer.captureProjection", hookArguments -> captureProjection((Matrix4fc)hookArguments));
+      Hooks.bool1("SkyRenderer.tryRender", hookArguments -> tryRender((Boolean)hookArguments));
    }
 }

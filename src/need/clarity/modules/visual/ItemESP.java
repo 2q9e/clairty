@@ -14,222 +14,222 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public class ItemESP extends ModuleBase {
-   public static ItemESP a;
-   private static final double b = 4096.0;
-   private final WorldRenderEvent$Listener c = this::a;
-   private boolean d = false;
+   public static ItemESP INSTANCE;
+   private static final double MAX_RENDERED_ITEMS = 4096.0;
+   private final WorldRenderEvent$Listener worldRenderListener = this::onWorldRender;
+   private boolean worldRenderListenerRegistered = false;
 
    public ItemESP() {
       super("Item ESP", "Visual");
-      a = this;
+      INSTANCE = this;
       if (this.isEnabled()) {
-         this.n();
+         this.registerWorldRenderListener();
       }
    }
 
    @Override
    public void onEnable() {
-      this.n();
+      this.registerWorldRenderListener();
    }
 
    @Override
    public void onDisable() {
-      this.o();
+      this.unregisterWorldRenderListener();
    }
 
-   private void n() {
-      if (!this.d) {
-         this.d = true;
-         WorldRenderEvent.register(this.c);
+   private void registerWorldRenderListener() {
+      if (!this.worldRenderListenerRegistered) {
+         this.worldRenderListenerRegistered = true;
+         WorldRenderEvent.register(this.worldRenderListener);
       }
    }
 
-   private void o() {
-      if (this.d) {
-         this.d = false;
-         WorldRenderEvent.unregister(this.c);
+   private void unregisterWorldRenderListener() {
+      if (this.worldRenderListenerRegistered) {
+         this.worldRenderListenerRegistered = false;
+         WorldRenderEvent.unregister(this.worldRenderListener);
       }
    }
 
-   public static boolean a() {
-      ItemESP var4 = a;
-      boolean var10;
-      if (var4 != null && var4.isEnabled() && "Shader Glow".equals(var4.getSetting("Style", "Box"))) {
-         var10 = true;
+   public static boolean usesShaderGlow() {
+      ItemESP itemEsp = INSTANCE;
+      boolean usesShaderGlow;
+      if (itemEsp != null && itemEsp.isEnabled() && "Shader Glow".equals(itemEsp.getSetting("Style", "Box"))) {
+         usesShaderGlow = true;
       } else {
-         var10 = false;
+         usesShaderGlow = false;
       }
 
-      return var10;
+      return usesShaderGlow;
    }
 
-   public static int b() {
-      ItemESP var3 = a;
-      int var7;
-      if (var3 == null) {
-         var7 = 16765503;
+   public static int getGlowColorRgb() {
+      ItemESP itemEsp = INSTANCE;
+      int glowColor;
+      if (itemEsp == null) {
+         glowColor = 16765503;
       } else {
-         var7 = ThemeColors.resolveRgb(var3.getSetting("Glow Color", "#FFD23F"), 16765503, false);
+         glowColor = ThemeColors.resolveRgb(itemEsp.getSetting("Glow Color", "#FFD23F"), 16765503, false);
       }
 
-      return var7;
+      return glowColor;
    }
 
-   public static float c() {
-      ItemESP var5 = a;
-      float var7;
-      if (var5 == null) {
-         var7 = 10.0F;
+   public static float getGlowRadius() {
+      ItemESP itemEsp = INSTANCE;
+      float glowRadius;
+      if (itemEsp == null) {
+         glowRadius = 10.0F;
       } else {
-         var7 = Math.max(2.0F, Math.min(40.0F, var5.getSetting("Glow Radius", 10.0F)));
+         glowRadius = Math.max(2.0F, Math.min(40.0F, itemEsp.getSetting("Glow Radius", 10.0F)));
       }
 
-      return var7;
+      return glowRadius;
    }
 
-   public static boolean a(Entity var0) {
-      if (a == null) {
+   public static boolean isEntityWithinMaxDistance(Entity entity) {
+      if (INSTANCE == null) {
          return false;
       } else {
-         double var6 = l();
-         boolean var20;
-         if (!(var6 <= 0.5) && !(ClarityRenderUtils.getCameraPos().distanceTo(var0.position()) <= var6)) {
-            var20 = false;
+         double maxDistance = getMaxDistance();
+         boolean withinMaxDistance;
+         if (!(maxDistance <= 0.5) && !(ClarityRenderUtils.getCameraPos().distanceTo(entity.position()) <= maxDistance)) {
+            withinMaxDistance = false;
          } else {
-            var20 = true;
+            withinMaxDistance = true;
          }
 
-         return var20;
+         return withinMaxDistance;
       }
    }
 
-   private void a(PoseStack var1, float var2) {
+   private void onWorldRender(PoseStack poseStack, float partialTick) {
       if (this.isEnabled()) {
-         if (!a()) {
-            Minecraft var14 = Minecraft.getInstance();
-            if (var14 != null && var14.level != null && var14.player != null) {
-               boolean var15 = d();
-               boolean var16 = e();
-               boolean var17 = h();
-               double var18 = l();
-               float var20 = k();
-               int var21 = b(f(), g());
-               int var22 = b(i(), j());
-               Vec3 var23 = ClarityRenderUtils.getCameraPos();
-               java.util.ArrayList var53 = new java.util.ArrayList();
-               java.util.ArrayList var24 = var53;
-               int var25 = 0;
+         if (!usesShaderGlow()) {
+            Minecraft minecraftClient = Minecraft.getInstance();
+            if (minecraftClient != null && minecraftClient.level != null && minecraftClient.player != null) {
+               boolean throughWalls = isThroughWallsEnabled();
+               boolean fillEnabled = isFillEnabled();
+               boolean outlineEnabled = isOutlineEnabled();
+               double maxDistance = getMaxDistance();
+               float outlineThickness = getOutlineThickness();
+               int fillColor = withOpacity(getFillColorArgb(), getFillOpacity());
+               int outlineColor = withOpacity(getOutlineColorArgb(), getOutlineOpacity());
+               Vec3 cameraPosition = ClarityRenderUtils.getCameraPos();
+               java.util.ArrayList entityEntries = new java.util.ArrayList();
+               java.util.ArrayList renderEntries = entityEntries;
+               int renderedItemCount = 0;
 
-               for (Entity var27 : var14.level.entitiesForRendering()) {
-                  if (var27 instanceof ItemEntity) {
-                     if (var25 >= 4096.0) {
+               for (Entity entity : minecraftClient.level.entitiesForRendering()) {
+                  if (entity instanceof ItemEntity) {
+                     if (renderedItemCount >= MAX_RENDERED_ITEMS) {
                         break;
                      }
 
-                     double var122 = var27.xOld + (var27.getX() - var27.xOld) * var2;
-                     double var153 = var27.yOld + (var27.getY() - var27.yOld) * var2;
-                     double var184 = var27.zOld + (var27.getZ() - var27.zOld) * var2;
-                     Vec3 var73 = new Vec3(var122, var153, var184);
-                     double var29 = var23.distanceTo(var73);
-                     if (!(var18 > 0.5) || !(var29 > var18)) {
-                        float var31 = 1.0F;
-                        if (m() && var18 > 0.5) {
-                           var31 = (float)(1.0 - var29 / var18);
-                           if (var31 < 0.0F) {
-                              var31 = 0.0F;
+                     double interpolatedX = entity.xOld + (entity.getX() - entity.xOld) * partialTick;
+                     double interpolatedY = entity.yOld + (entity.getY() - entity.yOld) * partialTick;
+                     double interpolatedZ = entity.zOld + (entity.getZ() - entity.zOld) * partialTick;
+                     Vec3 interpolatedPosition = new Vec3(interpolatedX, interpolatedY, interpolatedZ);
+                     double cameraDistance = cameraPosition.distanceTo(interpolatedPosition);
+                     if (!(maxDistance > 0.5) || !(cameraDistance > maxDistance)) {
+                        float distanceOpacity = 1.0F;
+                        if (isDistanceFadeEnabled() && maxDistance > 0.5) {
+                           distanceOpacity = (float)(1.0 - cameraDistance / maxDistance);
+                           if (distanceOpacity < 0.0F) {
+                              distanceOpacity = 0.0F;
                            }
 
-                           if (var31 > 1.0F) {
-                              var31 = 1.0F;
+                           if (distanceOpacity > 1.0F) {
+                              distanceOpacity = 1.0F;
                            }
                         }
 
-                        AABB var142 = var27.getBoundingBox().move(var73.x - var27.getX(), var73.y - var27.getY(), var73.z - var27.getZ()).inflate(0.05);
-                        int var158 = a(var22, var31);
-                        ClarityRenderUtils$ESPEntry var117 = new ClarityRenderUtils$ESPEntry(var142, var158);
-                        var24.add(var117);
-                        var25++;
+                        AABB itemBounds = entity.getBoundingBox().move(interpolatedPosition.x - entity.getX(), interpolatedPosition.y - entity.getY(), interpolatedPosition.z - entity.getZ()).inflate(0.05);
+                        int fadedOutlineColor = applyOpacityToArgb(outlineColor, distanceOpacity);
+                        ClarityRenderUtils$ESPEntry espEntry = new ClarityRenderUtils$ESPEntry(itemBounds, fadedOutlineColor);
+                        renderEntries.add(espEntry);
+                        renderedItemCount++;
                      }
                   }
                }
 
-               if (!var24.isEmpty()) {
-                  ClarityRenderUtils.drawEspBoxes(var1, var24, var16, var21, var17, var15, false, var20);
+               if (!renderEntries.isEmpty()) {
+                  ClarityRenderUtils.drawEspBoxes(poseStack, renderEntries, fillEnabled, fillColor, outlineEnabled, throughWalls, false, outlineThickness);
                }
             }
          }
       }
    }
 
-   public static boolean d() {
-      return a.getSetting("Through Walls", true);
+   public static boolean isThroughWallsEnabled() {
+      return INSTANCE.getSetting("Through Walls", true);
    }
 
-   public static boolean e() {
-      return a.getSetting("Fill", false);
+   public static boolean isFillEnabled() {
+      return INSTANCE.getSetting("Fill", false);
    }
 
-   public static int f() {
-      return a("Fill Color", -16733441, true);
+   public static int getFillColorArgb() {
+      return resolveThemeArgb("Fill Color", -16733441, true);
    }
 
-   public static float g() {
-      return a.getSetting("Fill Opacity", 0.25F);
+   public static float getFillOpacity() {
+      return INSTANCE.getSetting("Fill Opacity", 0.25F);
    }
 
-   public static boolean h() {
-      return a.getSetting("Outline", true);
+   public static boolean isOutlineEnabled() {
+      return INSTANCE.getSetting("Outline", true);
    }
 
-   public static int i() {
-      return a("Outline Color", -10934, false);
+   public static int getOutlineColorArgb() {
+      return resolveThemeArgb("Outline Color", -10934, false);
    }
 
-   public static float j() {
-      return a.getSetting("Outline Opacity", 0.85F);
+   public static float getOutlineOpacity() {
+      return INSTANCE.getSetting("Outline Opacity", 0.85F);
    }
 
-   public static float k() {
-      return a.getSetting("Outline Thickness", 2.0F);
+   public static float getOutlineThickness() {
+      return INSTANCE.getSetting("Outline Thickness", 2.0F);
    }
 
-   public static float l() {
-      return a.getSetting("Max Distance", 0.0F);
+   public static float getMaxDistance() {
+      return INSTANCE.getSetting("Max Distance", 0.0F);
    }
 
-   public static boolean m() {
-      return a.getSetting("Distance Fade", false);
+   public static boolean isDistanceFadeEnabled() {
+      return INSTANCE.getSetting("Distance Fade", false);
    }
 
-   private static int a(int var0, float var1) {
-      int var5 = Math.round((var0 >>> 24 & 0xFF) * var1);
-      if (var5 < 0) {
-         var5 = 0;
-      } else if (var5 > 255) {
-         var5 = 255;
+   private static int applyOpacityToArgb(int argbColor, float opacity) {
+      int alpha = Math.round((argbColor >>> 24 & 0xFF) * opacity);
+      if (alpha < 0) {
+         alpha = 0;
+      } else if (alpha > 255) {
+         alpha = 255;
       }
 
-      return var5 << 24 | var0 & 16777215;
+      return alpha << 24 | argbColor & 16777215;
    }
 
-   private static int a(String var0, int var1, boolean var2) {
-      return ThemeColors.resolveArgb(a.getSetting(var0, ""), var1, var2);
+   private static int resolveThemeArgb(String settingName, int fallbackArgb, boolean useSecondAccent) {
+      return ThemeColors.resolveArgb(INSTANCE.getSetting(settingName, ""), fallbackArgb, useSecondAccent);
    }
 
-   private static int b(int var0, float var1) {
-      return Math.round(a(var1) * 255.0F) << 24 | var0 & 16777215;
+   private static int withOpacity(int rgbColor, float opacity) {
+      return Math.round(clampOpacity(opacity) * 255.0F) << 24 | rgbColor & 16777215;
    }
 
-   private static float a(float var0) {
-      float var4;
-      if (var0 < 0.0F) {
-         var4 = 0.0F;
-      } else if (var0 > 1.0F) {
-         var4 = 1.0F;
+   private static float clampOpacity(float opacity) {
+      float clampedOpacity;
+      if (opacity < 0.0F) {
+         clampedOpacity = 0.0F;
+      } else if (opacity > 1.0F) {
+         clampedOpacity = 1.0F;
       } else {
-         var4 = var0;
+         clampedOpacity = opacity;
       }
 
-      return var4;
+      return clampedOpacity;
    }
 }
