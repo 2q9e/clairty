@@ -240,7 +240,7 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
       renderContext.popTransform();
 
       for (byte ringIndex = 0; ringIndex < 2; ringIndex += 1) {
-         double ringProgress = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(phase * 0.55 + ringIndex * 0.5);
+         double ringProgress = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.wrapUnitInterval(phase * 0.55 + ringIndex * 0.5);
          double ringRadius = diskRadius * (1.6 + 4.2 * ringProgress);
          double ringOpacity = 0.28 * (1.0 - ringProgress) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(ringProgress / 0.1) * visibility * groundVisibility * formationProgress;
          if (!(ringOpacity < 0.01)) {
@@ -554,7 +554,7 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
          double phaseOffset = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(randomSeed + 2);
          double startingAngle = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(randomSeed + 3) * (Math.PI * 2);
          double speedVariation = angularSpeed;
-         double progress = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(phase * speedVariation + phaseOffset);
+         double progress = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.wrapUnitInterval(phase * speedVariation + phaseOffset);
          double radius = outerRingRadius * 1.8 + (innerRingRadius * 1.05 - outerRingRadius * 1.8) * Math.pow(progress, 1.15);
          double angle = startingAngle + rotationDirection * (phase * 0.9 + progress * 1.7 * Math.PI);
          double verticalJitter = (need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(randomSeed + 4) - 0.5) * 0.25 * radius * (1.0 - progress);

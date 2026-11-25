@@ -20,7 +20,7 @@ final class KillEffectGeometry {
       }
    }
 
-   static double a(double progress) {
+   static double wrapUnitInterval(double progress) {
       return progress - Math.floor(progress);
    }
 
