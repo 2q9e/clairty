@@ -50,7 +50,7 @@ public final class MotionBlurRenderer {
    }
 
    public static void apply() {
-      if (MotionBlur.a() && !failed) {
+      if (MotionBlur.isActive() && !failed) {
          try {
             run();
          } catch (Throwable var0) {
@@ -88,7 +88,7 @@ public final class MotionBlurRenderer {
                      float var8 = Math.abs(proj.m00());
                      float var9 = Math.abs(proj.m11());
                      if (!(var8 < 1.0E-4F) && !(var9 < 1.0E-4F)) {
-                        float var10 = MotionBlur.b() / var3;
+                        float var10 = MotionBlur.getBlurScale() / var3;
                         if (!(var6 * Math.max(var8, var9) * 0.5F * var10 * Math.max(var7.width, var7.height) < 0.75F)) {
                            int var12 = RawFramebufferUtil.getColorTextureId(var7);
                            if (var12 != 0) {
@@ -130,9 +130,9 @@ public final class MotionBlurRenderer {
                                  GL20.glUniformMatrix3fv(locDelta, false, m3);
                                  GL20.glUniform2f(locFocal, var8, var9);
                                  GL20.glUniform1f(locScale, var10);
-                                 GL20.glUniform1f(locMaxLen, MotionBlur.d());
+                                 GL20.glUniform1f(locMaxLen, MotionBlur.getMaxBlurLengthFraction());
                                  GL20.glUniform2f(locSize, var7.width, var7.height);
-                                 GL20.glUniform1i(0, MotionBlur.c());
+                                 GL20.glUniform1i(0, MotionBlur.getSampleCount());
                                  GL30.glBindVertexArray(vao);
                                  GL11.glDrawArrays(4, 0, 3);
                                  GL30.glBindVertexArray(0);
