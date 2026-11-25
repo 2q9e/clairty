@@ -15,50 +15,50 @@ public interface Canvas {
 
    void restore();
 
-   void translate(float var1, float var2);
+   void translate(float x, float y);
 
-   void scale(float var1);
+   void scale(float factor);
 
-   void alpha(float var1);
+   void alpha(float alpha);
 
-   void scissor(float var1, float var2, float var3, float var4);
+   void scissor(float x, float y, float width, float height);
 
-   void rect(float var1, float var2, float var3, float var4, float var5, int var6);
+   void rect(float x, float y, float width, float height, float cornerRadius, int color);
 
-   void gradient(float var1, float var2, float var3, float var4, float var5, int var6, int var7, boolean var8);
+   void gradient(float x, float y, float width, float height, float cornerRadius, int startColor, int endColor, boolean horizontal);
 
-   void stroke(float var1, float var2, float var3, float var4, float var5, float var6, int var7);
+   void stroke(float x, float y, float width, float height, float cornerRadius, float strokeWidth, int color);
 
-   void strokeGradient(float var1, float var2, float var3, float var4, float var5, float var6, int var7, int var8);
+   void strokeGradient(float x, float y, float width, float height, float cornerRadius, float strokeWidth, int startColor, int endColor);
 
-   void shadow(float var1, float var2, float var3, float var4, float var5, float var6, int var7);
+   void shadow(float x, float y, float width, float height, float cornerRadius, float blurRadius, int color);
 
-   void glass(float var1, float var2, float var3, float var4, float var5, float var6);
+   void glass(float x, float y, float width, float height, float cornerRadius, float opacity);
 
-   void circle(float var1, float var2, float var3, int var4);
+   void circle(float centerX, float centerY, float radius, int color);
 
-   void ring(float var1, float var2, float var3, float var4, int var5);
+   void ring(float centerX, float centerY, float innerRadius, float outerRadius, int color);
 
-   void arc(float var1, float var2, float var3, float var4, float var5, float var6, int var7);
+   void arc(float centerX, float centerY, float radius, float startAngle, float endAngle, float strokeWidth, int color);
 
-   void line(float var1, float var2, float var3, float var4, float var5, int var6);
+   void line(float startX, float startY, float endX, float endY, float strokeWidth, int color);
 
-   void glow(float var1, float var2, float var3, int var4);
+   void glow(float centerX, float centerY, float radius, int color);
 
-   void image(String var1, float var2, float var3, float var4, float var5, float var6);
+   void image(String imagePath, float x, float y, float width, float height, float alpha);
 
-   float text(String var1, float var2, float var3, float var4, int var5, int var6, String var7);
+   float text(String fontFace, float fontSize, float x, float y, int textAlignment, int color, String text);
 
-   float textWidth(String var1, float var2, String var3);
+   float textWidth(String fontFace, float fontSize, String text);
 
-   default void rotate(float var1) {
+   default void rotate(float angleRadians) {
    }
 
-   default void scale2(float var1, float var2) {
-      this.scale((var1 + var2) / 2.0F);
+   default void scale2(float scaleX, float scaleY) {
+      this.scale((scaleX + scaleY) / 2.0F);
    }
 
-   default boolean logo(float var1, float var2, float var3, int var4, float var5) {
+   default boolean logo(float x, float y, float size, int color, float alpha) {
       return false;
    }
 
@@ -66,12 +66,12 @@ public interface Canvas {
       return false;
    }
 
-   default void snapPiece(float[] var1, float var2, float var3, float var4) {
+   default void snapPiece(float[] points, float patternWidth, float patternHeight, float opacity) {
    }
 
-   default void snapHole(float var1, float var2, float var3, float var4, float var5, float var6) {
+   default void snapHole(float centerX, float centerY, float radius, float patternWidth, float patternHeight, float opacity) {
    }
 
-   default void strokePoly(float[] var1, float var2, int var3) {
+   default void strokePoly(float[] points, float strokeWidth, int color) {
    }
 }
