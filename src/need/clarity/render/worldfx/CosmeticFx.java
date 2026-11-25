@@ -17,237 +17,237 @@ public final class CosmeticFx {
    private static final float[] gx = new float[169];
    private static final float[] gy = new float[gx.length];
    private static final float[] gz = new float[gx.length];
-   private static final WingRenderSink MAPPER = new WingRenderSink((var0, var1, var2, var3, var4, var5, var6, var7) -> {}, 0, 0, 1.0, 0.0, false);
+   private static final WingRenderSink MAPPER = new WingRenderSink((firstVertex, secondVertex, thirdVertex, fourthVertex, firstColor, secondColor, thirdColor, fourthColor) -> {}, 0, 0, 1.0, 0.0, false);
 
    private CosmeticFx() {
    }
 
-   public static int wingStyle(String var0) {
-      return indexOf(WING_STYLES, var0);
+   public static int wingStyle(String styleName) {
+      return indexOf(WING_STYLES, styleName);
    }
 
-   public static int hatStyle(String var0) {
-      return indexOf(HAT_STYLES, var0);
+   public static int hatStyle(String styleName) {
+      return indexOf(HAT_STYLES, styleName);
    }
 
    public static void wings(
-      int var0,
-      double[] var1,
-      double var2,
-      double var4,
-      double var6,
-      double var8,
-      double var10,
-      double var12,
-      double var14,
-      float[] var16,
-      float[] var17,
-      float var18,
-      boolean var19,
-      float var20
+      int styleIndex,
+      double[] wingAnchor,
+      double horizontalAxisX,
+      double horizontalAxisZ,
+      double forwardAxisX,
+      double forwardAxisZ,
+      double wingScale,
+      double flapAngle,
+      double foldAngle,
+      float[] primaryColor,
+      float[] secondaryColor,
+      float opacity,
+      boolean throughWalls,
+      float animationTime
    ) {
-      Vec3 var21 = ClarityRenderUtils.getCameraPos();
+      Vec3 cameraPosition = ClarityRenderUtils.getCameraPos();
       WorldFx.begin();
 
-      for (int var22 = 0; var22 < 2; var22++) {
-         double var23 = var22 == 0 ? var2 : -var2;
-         double var25 = var22 == 0 ? var4 : -var4;
-         MAPPER.a(var1, var23, var25, var6, var8, 1.0, var12, var14, var22);
+      for (int sideIndex = 0; sideIndex < 2; sideIndex++) {
+         double sideAxisX = sideIndex == 0 ? horizontalAxisX : -horizontalAxisX;
+         double sideAxisZ = sideIndex == 0 ? horizontalAxisZ : -horizontalAxisZ;
+         MAPPER.a(wingAnchor, sideAxisX, sideAxisZ, forwardAxisX, forwardAxisZ, 1.0, flapAngle, foldAngle, sideIndex);
 
-         for (int var27 = 0; var27 <= 12; var27++) {
-            for (int var28 = 0; var28 <= 12; var28++) {
-               double var29 = -0.1 + 1.35 * var28 / 12.0;
-               double var31 = -0.45 + 1.73 * var27 / 12.0;
-               double var33 = var29 * var10;
-               double var35 = (var31 - 0.62) * var10;
-               double var37 = var10 * (0.22 * var29 * var29 + 0.04 * var29 * (var31 - 0.62));
-               double[] var39 = MAPPER.a(new double[]{var33, var35, var37});
-               int var40 = var27 * 13 + var28;
-               gx[var40] = (float)(var39[0] - var21.x);
-               gy[var40] = (float)(var39[1] - var21.y);
-               gz[var40] = (float)(var39[2] - var21.z);
+         for (int gridRow = 0; gridRow <= 12; gridRow++) {
+            for (int gridColumn = 0; gridColumn <= 12; gridColumn++) {
+               double u = -0.1 + 1.35 * gridColumn / 12.0;
+               double v = -0.45 + 1.73 * gridRow / 12.0;
+               double localX = u * wingScale;
+               double localY = (v - 0.62) * wingScale;
+               double localZ = wingScale * (0.22 * u * u + 0.04 * u * (v - 0.62));
+               double[] worldPosition = MAPPER.a(new double[]{localX, localY, localZ});
+               int vertexIndex = gridRow * 13 + gridColumn;
+               gx[vertexIndex] = (float)(worldPosition[0] - cameraPosition.x);
+               gy[vertexIndex] = (float)(worldPosition[1] - cameraPosition.y);
+               gz[vertexIndex] = (float)(worldPosition[2] - cameraPosition.z);
             }
          }
 
-         for (int var41 = 0; var41 < 12; var41++) {
-            for (int var42 = 0; var42 < 12; var42++) {
-               int var43 = var41 * 13 + var42;
-               int var10000 = var43 + 1;
-               int var44 = var43 + 12 + 1;
-               int var32 = var44 + 1;
-               float var45 = (float)(-0.1 + 1.35 * var42 / 12.0);
-               float var34 = (float)(-0.1 + 1.35 * (var42 + 1) / 12.0);
-               float var46 = (float)(-0.45 + 1.73 * var41 / 12.0);
-               float var36 = (float)(-0.45 + 1.73 * (var41 + 1) / 12.0);
-               v(var43, var45, var46, var16, var18, var22);
-               v(var10000, var34, var46, var16, var18, var22);
-               v(var32, var34, var36, var16, var18, var22);
-               v(var43, var45, var46, var16, var18, var22);
-               v(var32, var34, var36, var16, var18, var22);
-               v(var44, var45, var36, var16, var18, var22);
+         for (int cellRow = 0; cellRow < 12; cellRow++) {
+            for (int cellColumn = 0; cellColumn < 12; cellColumn++) {
+               int topLeftIndex = cellRow * 13 + cellColumn;
+               int topRightIndex = topLeftIndex + 1;
+               int bottomLeftIndex = topLeftIndex + 12 + 1;
+               int bottomRightIndex = bottomLeftIndex + 1;
+               float topLeftU = (float)(-0.1 + 1.35 * cellColumn / 12.0);
+               float topRightU = (float)(-0.1 + 1.35 * (cellColumn + 1) / 12.0);
+               float topV = (float)(-0.45 + 1.73 * cellRow / 12.0);
+               float bottomV = (float)(-0.45 + 1.73 * (cellRow + 1) / 12.0);
+               v(topLeftIndex, topLeftU, topV, primaryColor, opacity, sideIndex);
+               v(topRightIndex, topRightU, topV, primaryColor, opacity, sideIndex);
+               v(bottomRightIndex, topRightU, bottomV, primaryColor, opacity, sideIndex);
+               v(topLeftIndex, topLeftU, topV, primaryColor, opacity, sideIndex);
+               v(bottomRightIndex, topRightU, bottomV, primaryColor, opacity, sideIndex);
+               v(bottomLeftIndex, topLeftU, bottomV, primaryColor, opacity, sideIndex);
             }
          }
       }
 
-      flush("wings", var19, var0, var17, var20, 0.0F);
+      flush("wings", throughWalls, styleIndex, secondaryColor, animationTime, 0.0F);
    }
 
-   private static void v(int var0, float var1, float var2, float[] var3, float var4, int var5) {
-      WorldFx.vertex(gx[var0], gy[var0], gz[var0], var1, var2, var3[0], var3[1], var3[2], var4, var5, 0.37F);
+   private static void v(int vertexIndex, float u, float v, float[] color, float opacity, int wingSide) {
+      WorldFx.vertex(gx[vertexIndex], gy[vertexIndex], gz[vertexIndex], u, v, color[0], color[1], color[2], opacity, wingSide, 0.37F);
    }
 
    public static void hat(
-      int var0,
-      need.clarity.modules.visual.cosmetics.CosmeticTransform var1,
-      double var2,
-      float[] var4,
-      float[] var5,
-      float var6,
-      boolean var7,
-      float var8,
-      float var9,
-      boolean var10
+      int styleIndex,
+      need.clarity.modules.visual.cosmetics.CosmeticTransform transform,
+      double scale,
+      float[] primaryColor,
+      float[] secondaryColor,
+      float opacity,
+      boolean throughWalls,
+      float animationTime,
+      float spin,
+      boolean animate
    ) {
-      Vec3 var11 = ClarityRenderUtils.getCameraPos();
-      double[] var12 = new double[]{var1.d, var1.e, var1.f};
-      double[] var13 = new double[]{var1.g, var1.h, var1.i};
-      double[] var14 = new double[]{var1.j, var1.k, var1.l};
-      double var15 = var10 ? 0.03 * Math.sin(var8 * 2.0) * var2 : 0.0;
+      Vec3 cameraPosition = ClarityRenderUtils.getCameraPos();
+      double[] rightAxis = new double[]{transform.d, transform.e, transform.f};
+      double[] upAxis = new double[]{transform.g, transform.h, transform.i};
+      double[] forwardAxis = new double[]{transform.j, transform.k, transform.l};
+      double bobOffset = animate ? 0.03 * Math.sin(animationTime * 2.0) * scale : 0.0;
       WorldFx.begin();
-      switch (var0) {
+      switch (styleIndex) {
          case 0:
-            double[] var38 = var1.a(0.0, 0.3 * var2 + var15, 0.0);
-            double var41 = 0.36 * var2;
-            quad(var11, var38, var12, var14, var41, var41, 0.0F, 0.0F, var4, var6);
+            double[] haloCenter = transform.a(0.0, 0.3 * scale + bobOffset, 0.0);
+            double haloRadius = 0.36 * scale;
+            quad(cameraPosition, haloCenter, rightAxis, forwardAxis, haloRadius, haloRadius, 0.0F, 0.0F, primaryColor, opacity);
             break;
          case 1:
-            double[] var37 = var1.a(0.0, -0.234, 0.0);
-            double var40 = 0.52 * var2;
+            double[] orbitCenter = transform.a(0.0, -0.234, 0.0);
+            double ringRadius = 0.52 * scale;
 
-            for (int var43 = 0; var43 < 2; var43++) {
-               double var45 = var8 * 0.35 + var43 * Math.PI * 0.5;
-               double var47 = var43 == 0 ? 0.55 : -0.55;
-               double[] var50 = add(mul(var12, Math.cos(var45)), mul(var14, Math.sin(var45)));
-               double[] var48 = add(mul(var12, -Math.sin(var45)), mul(var14, Math.cos(var45)));
-               double[] var49 = add(mul(var50, Math.cos(var47)), mul(var13, Math.sin(var47)));
-               quad(var11, var37, var49, var48, var40, var40, var43, var43 == 0 ? 1.0F : -1.0F, var4, var6);
+            for (int ringIndex = 0; ringIndex < 2; ringIndex++) {
+               double ringAngle = animationTime * 0.35 + ringIndex * Math.PI * 0.5;
+               double ringTilt = ringIndex == 0 ? 0.55 : -0.55;
+               double[] ringRadialAxis = add(mul(rightAxis, Math.cos(ringAngle)), mul(forwardAxis, Math.sin(ringAngle)));
+               double[] ringTangentAxis = add(mul(rightAxis, -Math.sin(ringAngle)), mul(forwardAxis, Math.cos(ringAngle)));
+               double[] ringNormal = add(mul(ringRadialAxis, Math.cos(ringTilt)), mul(upAxis, Math.sin(ringTilt)));
+               quad(cameraPosition, orbitCenter, ringNormal, ringTangentAxis, ringRadius, ringRadius, ringIndex, ringIndex == 0 ? 1.0F : -1.0F, primaryColor, opacity);
             }
             break;
          case 2:
-            double[] var36 = var1.a(0.0, -0.05 * var2, 0.0);
-            double var39 = 0.25 * var2;
-            byte var42 = 24;
+            double[] crownBaseCenter = transform.a(0.0, -0.05 * scale, 0.0);
+            double crownRadius = 0.25 * scale;
+            byte unusedSegmentCount = 24;
 
-            for (int var44 = 0; var44 < 24; var44++) {
-               double var46 = (Math.PI * 2) * var44 / 24;
-               double var24 = (Math.PI * 2) * (var44 + 1) / 24;
-               double[] var26 = add(mul(var12, Math.cos(var46)), mul(var14, Math.sin(var46)));
-               double[] var27 = add(mul(var12, Math.cos(var24)), mul(var14, Math.sin(var24)));
-               double[] var28 = add(var36, mul(var26, var39));
-               double[] var29 = add(var36, mul(var27, var39));
-               double var10000 = 1.15;
-               double[] var32 = add(add(var36, mul(var26, var39 * 1.138)), mul(var13, 0.24 * var2 * 1.15));
-               double[] var33 = add(add(var36, mul(var27, var39 * 1.138)), mul(var13, 0.24 * var2 * 1.15));
-               float var34 = (float)var44 / 24;
-               float var35 = (float)(var44 + 1) / 24;
-               tri(var11, var28, var34, 0.0F, var29, var35, 0.0F, var33, var35, 1.15F, var4, var6, 0.0F);
-               tri(var11, var28, var34, 0.0F, var33, var35, 1.15F, var32, var34, 1.15F, var4, var6, 0.0F);
+            for (int segmentIndex = 0; segmentIndex < 24; segmentIndex++) {
+               double segmentAngle = (Math.PI * 2) * segmentIndex / 24;
+               double nextSegmentAngle = (Math.PI * 2) * (segmentIndex + 1) / 24;
+               double[] segmentDirection = add(mul(rightAxis, Math.cos(segmentAngle)), mul(forwardAxis, Math.sin(segmentAngle)));
+               double[] nextSegmentDirection = add(mul(rightAxis, Math.cos(nextSegmentAngle)), mul(forwardAxis, Math.sin(nextSegmentAngle)));
+               double[] baseSegmentPoint = add(crownBaseCenter, mul(segmentDirection, crownRadius));
+               double[] nextBaseSegmentPoint = add(crownBaseCenter, mul(nextSegmentDirection, crownRadius));
+               double crownLiftScale = 1.15;
+               double[] raisedSegmentPoint = add(add(crownBaseCenter, mul(segmentDirection, crownRadius * 1.138)), mul(upAxis, 0.24 * scale * 1.15));
+               double[] nextRaisedSegmentPoint = add(add(crownBaseCenter, mul(nextSegmentDirection, crownRadius * 1.138)), mul(upAxis, 0.24 * scale * 1.15));
+               float segmentStartU = (float)segmentIndex / 24;
+               float segmentEndU = (float)(segmentIndex + 1) / 24;
+               tri(cameraPosition, baseSegmentPoint, segmentStartU, 0.0F, nextBaseSegmentPoint, segmentEndU, 0.0F, nextRaisedSegmentPoint, segmentEndU, 1.15F, primaryColor, opacity, 0.0F);
+               tri(cameraPosition, baseSegmentPoint, segmentStartU, 0.0F, nextRaisedSegmentPoint, segmentEndU, 1.15F, raisedSegmentPoint, segmentStartU, 1.15F, primaryColor, opacity, 0.0F);
             }
             break;
          case 3:
-            for (byte var17 = -1; var17 <= 1; var17 += 2) {
-               double var18 = 0.28 * var17;
-               double[] var20 = add(mul(var13, Math.cos(var18)), mul(var12, Math.sin(var18)));
-               double[] var21 = add(mul(var12, Math.cos(var18)), mul(var13, -Math.sin(var18)));
-               double[] var22 = add(var1.a(var17 * 0.15 * var2, 0.0, -0.02 * var2), mul(var20, 0.12 * var2));
-               double[] var23 = mul(var21, var17);
-               quad(var11, var22, var23, var20, 0.12 * var2, 0.13 * var2, 0.0F, 0.0F, var4, var6);
+            for (byte earSide = -1; earSide <= 1; earSide += 2) {
+               double earAngle = 0.28 * earSide;
+               double[] earNormal = add(mul(upAxis, Math.cos(earAngle)), mul(rightAxis, Math.sin(earAngle)));
+               double[] secondaryAxis = add(mul(rightAxis, Math.cos(earAngle)), mul(upAxis, -Math.sin(earAngle)));
+               double[] earCenter = add(transform.a(earSide * 0.15 * scale, 0.0, -0.02 * scale), mul(earNormal, 0.12 * scale));
+               double[] earWidthAxis = mul(secondaryAxis, earSide);
+               quad(cameraPosition, earCenter, earWidthAxis, earNormal, 0.12 * scale, 0.13 * scale, 0.0F, 0.0F, primaryColor, opacity);
             }
       }
 
-      flush("hats", var7, var0, var5, var8, var9);
+      flush("hats", throughWalls, styleIndex, secondaryColor, animationTime, spin);
    }
 
-   private static void flush(String var0, boolean var1, int var2, float[] var3, float var4, float var5) {
-      WorldFx.flush(var0, var1, var4x -> {
-         var4x.setUniform1f("uTime", var4);
-         var4x.setUniform1i("uStyle", var2);
-         var4x.setUniform3f("uColor2", var3[0], var3[1], var3[2]);
-         var4x.setUniform1f("uSpin", var5);
+   private static void flush(String effectName, boolean throughWalls, int styleIndex, float[] secondaryColor, float animationTime, float spin) {
+      WorldFx.flush(effectName, throughWalls, shader -> {
+         shader.setUniform1f("uTime", animationTime);
+         shader.setUniform1i("uStyle", styleIndex);
+         shader.setUniform3f("uColor2", secondaryColor[0], secondaryColor[1], secondaryColor[2]);
+         shader.setUniform1f("uSpin", spin);
       });
    }
 
    private static void quad(
-      Vec3 var0, double[] var1, double[] var2, double[] var3, double var4, double var6, float var8, float var9, float[] var10, float var11
+      Vec3 cameraPosition, double[] center, double[] horizontalAxis, double[] verticalAxis, double halfWidth, double halfHeight, float firstEffectAttribute, float secondEffectAttribute, float[] color, float opacity
    ) {
-      double var12 = 1.35;
-      var4 *= var12;
-      var6 *= var12;
-      float var14 = (float)var12;
-      double[] var15 = add(add(var1, mul(var2, -var4)), mul(var3, -var6));
-      double[] var16 = add(add(var1, mul(var2, var4)), mul(var3, -var6));
-      double[] var17 = add(add(var1, mul(var2, var4)), mul(var3, var6));
-      double[] var18 = add(add(var1, mul(var2, -var4)), mul(var3, var6));
-      tri(var0, var15, -var14, -var14, var16, var14, -var14, var17, var14, var14, var10, var11, var8, var9);
-      tri(var0, var15, -var14, -var14, var17, var14, var14, var18, -var14, var14, var10, var11, var8, var9);
+      double expansionScale = 1.35;
+      halfWidth *= expansionScale;
+      halfHeight *= expansionScale;
+      float vertexScale = (float)expansionScale;
+      double[] topLeft = add(add(center, mul(horizontalAxis, -halfWidth)), mul(verticalAxis, -halfHeight));
+      double[] topRight = add(add(center, mul(horizontalAxis, halfWidth)), mul(verticalAxis, -halfHeight));
+      double[] bottomRight = add(add(center, mul(horizontalAxis, halfWidth)), mul(verticalAxis, halfHeight));
+      double[] bottomLeft = add(add(center, mul(horizontalAxis, -halfWidth)), mul(verticalAxis, halfHeight));
+      tri(cameraPosition, topLeft, -vertexScale, -vertexScale, topRight, vertexScale, -vertexScale, bottomRight, vertexScale, vertexScale, color, opacity, firstEffectAttribute, secondEffectAttribute);
+      tri(cameraPosition, topLeft, -vertexScale, -vertexScale, bottomRight, vertexScale, vertexScale, bottomLeft, -vertexScale, vertexScale, color, opacity, firstEffectAttribute, secondEffectAttribute);
    }
 
    private static void tri(
-      Vec3 var0,
-      double[] var1,
-      float var2,
-      float var3,
-      double[] var4,
-      float var5,
-      float var6,
-      double[] var7,
-      float var8,
-      float var9,
-      float[] var10,
-      float var11,
-      float var12
+      Vec3 cameraPosition,
+      double[] firstPosition,
+      float firstU,
+      float firstV,
+      double[] secondPosition,
+      float secondU,
+      float secondV,
+      double[] thirdPosition,
+      float thirdU,
+      float thirdV,
+      float[] color,
+      float opacity,
+      float firstEffectAttribute
    ) {
-      tri(var0, var1, var2, var3, var4, var5, var6, var7, var8, var9, var10, var11, var12, 0.0F);
+      tri(cameraPosition, firstPosition, firstU, firstV, secondPosition, secondU, secondV, thirdPosition, thirdU, thirdV, color, opacity, firstEffectAttribute, 0.0F);
    }
 
    private static void tri(
-      Vec3 var0,
-      double[] var1,
-      float var2,
-      float var3,
-      double[] var4,
-      float var5,
-      float var6,
-      double[] var7,
-      float var8,
-      float var9,
-      float[] var10,
-      float var11,
-      float var12,
-      float var13
+      Vec3 cameraPosition,
+      double[] firstPosition,
+      float firstU,
+      float firstV,
+      double[] secondPosition,
+      float secondU,
+      float secondV,
+      double[] thirdPosition,
+      float thirdU,
+      float thirdV,
+      float[] color,
+      float opacity,
+      float firstEffectAttribute,
+      float secondEffectAttribute
    ) {
-      vert(var0, var1, var2, var3, var10, var11, var12, var13);
-      vert(var0, var4, var5, var6, var10, var11, var12, var13);
-      vert(var0, var7, var8, var9, var10, var11, var12, var13);
+      vert(cameraPosition, firstPosition, firstU, firstV, color, opacity, firstEffectAttribute, secondEffectAttribute);
+      vert(cameraPosition, secondPosition, secondU, secondV, color, opacity, firstEffectAttribute, secondEffectAttribute);
+      vert(cameraPosition, thirdPosition, thirdU, thirdV, color, opacity, firstEffectAttribute, secondEffectAttribute);
    }
 
-   private static void vert(Vec3 var0, double[] var1, float var2, float var3, float[] var4, float var5, float var6, float var7) {
-      WorldFx.vertex((float)(var1[0] - var0.x), (float)(var1[1] - var0.y), (float)(var1[2] - var0.z), var2, var3, var4[0], var4[1], var4[2], var5, var6, var7);
+   private static void vert(Vec3 cameraPosition, double[] worldPosition, float u, float v, float[] color, float opacity, float firstEffectAttribute, float secondEffectAttribute) {
+      WorldFx.vertex((float)(worldPosition[0] - cameraPosition.x), (float)(worldPosition[1] - cameraPosition.y), (float)(worldPosition[2] - cameraPosition.z), u, v, color[0], color[1], color[2], opacity, firstEffectAttribute, secondEffectAttribute);
    }
 
-   private static double[] add(double[] var0, double[] var1) {
-      return new double[]{var0[0] + var1[0], var0[1] + var1[1], var0[2] + var1[2]};
+   private static double[] add(double[] first, double[] second) {
+      return new double[]{first[0] + second[0], first[1] + second[1], first[2] + second[2]};
    }
 
-   private static double[] mul(double[] var0, double var1) {
-      return new double[]{var0[0] * var1, var0[1] * var1, var0[2] * var1};
+   private static double[] mul(double[] vector, double scale) {
+      return new double[]{vector[0] * scale, vector[1] * scale, vector[2] * scale};
    }
 
-   private static int indexOf(String[] var0, String var1) {
-      if (var1 != null) {
-         for (int var2 = 0; var2 < var0.length; var2++) {
-            if (var0[var2].equalsIgnoreCase(var1)) {
-               return var2;
+   private static int indexOf(String[] styles, String styleName) {
+      if (styleName != null) {
+         for (int styleIndex = 0; styleIndex < styles.length; styleIndex++) {
+            if (styles[styleIndex].equalsIgnoreCase(styleName)) {
+               return styleIndex;
             }
          }
       }
@@ -255,7 +255,7 @@ public final class CosmeticFx {
       return -1;
    }
 
-   public static float[] rgb(int var0) {
-      return new float[]{(var0 >> 16 & 0xFF) / 255.0F, (var0 >> 8 & 0xFF) / 255.0F, (var0 & 0xFF) / 255.0F};
+   public static float[] rgb(int rgb) {
+      return new float[]{(rgb >> 16 & 0xFF) / 255.0F, (rgb >> 8 & 0xFF) / 255.0F, (rgb & 0xFF) / 255.0F};
    }
 }
