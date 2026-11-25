@@ -6,81 +6,81 @@ public final class FreecamApi {
    private FreecamApi() {
    }
 
-   private static IFreecam f() {
+   private static IFreecam getFreecamService() {
       return Bus.get(IFreecam.class);
    }
 
    public static boolean isActive() {
-      IFreecam var1 = f();
-      boolean var5;
-      if (var1 != null && var1.isActive()) {
-         var5 = true;
+      IFreecam freecam = getFreecamService();
+      boolean active;
+      if (freecam != null && freecam.isActive()) {
+         active = true;
       } else {
-         var5 = false;
+         active = false;
       }
 
-      return var5;
+      return active;
    }
 
    public static boolean shouldFreezePlayer() {
-      IFreecam var1 = f();
-      boolean var5;
-      if (var1 != null && var1.shouldFreezePlayer()) {
-         var5 = true;
+      IFreecam freecam = getFreecamService();
+      boolean shouldFreeze;
+      if (freecam != null && freecam.shouldFreezePlayer()) {
+         shouldFreeze = true;
       } else {
-         var5 = false;
+         shouldFreeze = false;
       }
 
-      return var5;
+      return shouldFreeze;
    }
 
    public static Vec3 getCameraPos() {
-      IFreecam var1 = f();
-      Vec3 var4;
-      if (var1 != null) {
-         var4 = var1.getCameraPos();
+      IFreecam freecam = getFreecamService();
+      Vec3 cameraPosition;
+      if (freecam != null) {
+         cameraPosition = freecam.getCameraPos();
       } else {
-         var4 = null;
+         cameraPosition = null;
       }
 
-      return var4;
+      return cameraPosition;
    }
 
    public static float getCameraYaw() {
-      IFreecam var1 = f();
-      float var4;
-      if (var1 != null) {
-         var4 = var1.getCameraYaw();
+      IFreecam freecam = getFreecamService();
+      float cameraYaw;
+      if (freecam != null) {
+         cameraYaw = freecam.getCameraYaw();
       } else {
-         var4 = 0.0F;
+         cameraYaw = 0.0F;
       }
 
-      return var4;
+      return cameraYaw;
    }
 
    public static float getCameraPitch() {
-      IFreecam var1 = f();
-      float var4;
-      if (var1 != null) {
-         var4 = var1.getCameraPitch();
+      IFreecam freecam = getFreecamService();
+      float cameraPitch;
+      if (freecam != null) {
+         cameraPitch = freecam.getCameraPitch();
       } else {
-         var4 = 0.0F;
+         cameraPitch = 0.0F;
       }
 
-      return var4;
+      return cameraPitch;
    }
 
-   public static void setCameraYaw(float var0) {
-      IFreecam var3 = f();
-      if (var3 != null) {
-         var3.setCameraYaw(var0);
+   public static void setCameraYaw(float cameraYaw) {
+      IFreecam freecam = getFreecamService();
+      if (freecam != null) {
+         freecam.setCameraYaw(cameraYaw);
       }
    }
 
-   public static void setCameraPitch(float var0) {
-      IFreecam var3 = f();
-      if (var3 != null) {
-         var3.setCameraPitch(var0);
+   public static void setCameraPitch(float cameraPitch) {
+      IFreecam freecam = getFreecamService();
+      if (freecam != null) {
+         freecam.setCameraPitch(cameraPitch);
       }
    }
 }
