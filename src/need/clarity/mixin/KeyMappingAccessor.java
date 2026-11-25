@@ -11,7 +11,7 @@ public interface KeyMappingAccessor {
    int getClickCount();
 
    @Accessor("clickCount")
-   void setClickCount(int var1);
+   void setClickCount(int clickCount);
 
    @Accessor("key")
    Key getBoundKey();

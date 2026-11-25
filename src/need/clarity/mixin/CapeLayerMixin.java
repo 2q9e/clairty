@@ -17,7 +17,7 @@ public class CapeLayerMixin {
          opcode = 180
       )
    )
-   private boolean cl$overtickGhostCape(AvatarRenderState var1) {
-      return !var1.isInvisible ? false : !OvertickApi.isGhostState(var1);
+   private boolean cl$overtickGhostCape(AvatarRenderState renderState) {
+      return !renderState.isInvisible ? false : !OvertickApi.isGhostState(renderState);
    }
 }

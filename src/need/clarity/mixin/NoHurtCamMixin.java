@@ -15,9 +15,9 @@ public class NoHurtCamMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void clarity$noHurtCam(PoseStack var1, float var2, CallbackInfo var3) {
+   private void clarity$noHurtCam(PoseStack poseStack, float partialTick, CallbackInfo callbackInfo) {
       if (Modules.noHurtCamActive()) {
-         var3.cancel();
+         callbackInfo.cancel();
       }
    }
 }

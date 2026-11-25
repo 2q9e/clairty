@@ -14,8 +14,8 @@ public class CrashReportCategoryMixin {
          target = "Ljava/lang/StackTraceElement;getFileName()Ljava/lang/String;"
       )
    )
-   private String clarity$safeFileName(StackTraceElement var1) {
-      String var2 = var1.getFileName();
-      return var2 == null ? "" : var2;
+   private String clarity$safeFileName(StackTraceElement stackTraceElement) {
+      String fileName = stackTraceElement.getFileName();
+      return fileName == null ? "" : fileName;
    }
 }

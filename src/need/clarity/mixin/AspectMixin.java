@@ -15,9 +15,9 @@ public abstract class AspectMixin {
       method = {"getProjectionMatrix"},
       at = {@At("RETURN")}
    )
-   private void clarity$aspect(float var1, CallbackInfoReturnable<Matrix4f> var2) {
+   private void clarity$aspect(float aspectRatio, CallbackInfoReturnable<Matrix4f> callbackInfo) {
       if (Modules.aspectActive()) {
-         Matrix4f projection = var2.getReturnValue();
+         Matrix4f projection = callbackInfo.getReturnValue();
          if (projection != null) {
             projection.scale(Modules.aspectFactor(), 1.0F, 1.0F);
          }

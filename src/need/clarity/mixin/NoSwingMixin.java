@@ -16,10 +16,10 @@ public class NoSwingMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void clarity$noSwing(InteractionHand var1, CallbackInfo var2) {
+   private void clarity$noSwing(InteractionHand hand, CallbackInfo callbackInfo) {
       if (Modules.noSwingActive()) {
          if (((Object)this) == Minecraft.getInstance().player) {
-            var2.cancel();
+            callbackInfo.cancel();
          }
       }
    }

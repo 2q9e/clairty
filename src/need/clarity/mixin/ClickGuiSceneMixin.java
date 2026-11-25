@@ -17,10 +17,10 @@ public class ClickGuiSceneMixin {
       method = {"renderLevel"},
       at = {@At("TAIL")}
    )
-   private void clarity$captureClickGuiScene(DeltaTracker var1, CallbackInfo var2) {
-      Screen var4 = Minecraft.getInstance().screen;
-      if (var4 instanceof ClickGuiScreen) {
-         ClickGuiRenderer.captureScene(((ClickGuiScreen)var4).gui());
+   private void clarity$captureClickGuiScene(DeltaTracker deltaTracker, CallbackInfo callbackInfo) {
+      Screen screen = Minecraft.getInstance().screen;
+      if (screen instanceof ClickGuiScreen clickGuiScreen) {
+         ClickGuiRenderer.captureScene(clickGuiScreen.gui());
       }
    }
 }

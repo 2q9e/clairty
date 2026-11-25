@@ -15,9 +15,9 @@ public class ClientBrandRetrieverMixin {
       cancellable = true,
       remap = false
    )
-   private static void cl$spoofBrand(CallbackInfoReturnable<String> var0) {
+   private static void cl$spoofBrand(CallbackInfoReturnable<String> callbackInfo) {
       if (Modules.clientSpooferEnabled()) {
-         var0.setReturnValue(Modules.clientSpooferBrand());
+         callbackInfo.setReturnValue(Modules.clientSpooferBrand());
       }
    }
 }

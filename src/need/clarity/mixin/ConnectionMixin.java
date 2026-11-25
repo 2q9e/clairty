@@ -17,9 +17,9 @@ public class ConnectionMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private static <T extends PacketListener> void cl$onPacketReceive(Packet<T> var0, PacketListener var1, CallbackInfo var2) {
-      if (PerPacketEvents.fire(new EventPacketReceive(var0)).isCancelled()) {
-         var2.cancel();
+   private static <T extends PacketListener> void cl$onPacketReceive(Packet<T> packet, PacketListener packetListener, CallbackInfo callbackInfo) {
+      if (PerPacketEvents.fire(new EventPacketReceive(packet)).isCancelled()) {
+         callbackInfo.cancel();
       }
    }
 }

@@ -9,8 +9,8 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 @Mixin({ItemInHandRenderer.class})
 public interface AnimationsHeldItemRendererInvoker {
    @Invoker("applyItemArmTransform")
-   void cl$applyItemArmTransform(PoseStack var1, HumanoidArm var2, float var3);
+   void cl$applyItemArmTransform(PoseStack poseStack, HumanoidArm arm, float partialTick);
 
    @Invoker("swingArm")
-   void cl$swingArm(float var1, PoseStack var2, int var3, HumanoidArm var4);
+   void cl$swingArm(float swingProgress, PoseStack poseStack, int packedLight, HumanoidArm arm);
 }

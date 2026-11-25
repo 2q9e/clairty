@@ -18,9 +18,9 @@ public class FreecamPlayerMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void clarity$freecamFreezeTravel(Vec3 var1, CallbackInfo var2) {
+   private void clarity$freecamFreezeTravel(Vec3 movementInput, CallbackInfo callbackInfo) {
       if (FreecamApi.isActive() && FreecamApi.shouldFreezePlayer()) {
-         var2.cancel();
+         callbackInfo.cancel();
       }
    }
 }

@@ -16,7 +16,7 @@ public abstract class NameProtectChatMixin {
       ordinal = 0,
       require = 0
    )
-   private Component cl$nameProtectChat(Component var1) {
-      return Modules.nameProtectReplaceInTree(var1);
+   private Component cl$nameProtectChat(Component message) {
+      return Modules.nameProtectReplaceInTree(message);
    }
 }

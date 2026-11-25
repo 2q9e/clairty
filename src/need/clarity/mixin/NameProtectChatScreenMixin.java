@@ -15,7 +15,7 @@ public abstract class NameProtectChatScreenMixin {
       ordinal = 0,
       require = 0
    )
-   private String cl$nameProtectChatInput(String var1) {
-      return Modules.nameProtectEnabled() && var1 != null ? Modules.nameProtectMaybeReplace(var1) : var1;
+   private String cl$nameProtectChatInput(String chatInput) {
+      return Modules.nameProtectEnabled() && chatInput != null ? Modules.nameProtectMaybeReplace(chatInput) : chatInput;
    }
 }

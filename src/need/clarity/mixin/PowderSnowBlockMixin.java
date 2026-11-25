@@ -16,10 +16,10 @@ public class PowderSnowBlockMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private static void cl$antiPowderSnow(Entity var0, CallbackInfoReturnable<Boolean> var1) {
+   private static void cl$antiPowderSnow(Entity entity, CallbackInfoReturnable<Boolean> callbackInfo) {
       if (Modules.antiPowderEnabled()) {
-         if (var0 == Minecraft.getInstance().player) {
-            var1.setReturnValue(true);
+         if (entity == Minecraft.getInstance().player) {
+            callbackInfo.setReturnValue(true);
          }
       }
    }

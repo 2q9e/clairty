@@ -15,9 +15,9 @@ public class NametagsMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void clarity$hideVanillaNametag(Entity var1, double var2, CallbackInfoReturnable<Boolean> var4) {
+   private void clarity$hideVanillaNametag(Entity entity, double distance, CallbackInfoReturnable<Boolean> callbackInfo) {
       if (Modules.nametagsActive() && Modules.nametagsHideVanilla()) {
-         var4.setReturnValue(false);
+         callbackInfo.setReturnValue(false);
       }
    }
 }

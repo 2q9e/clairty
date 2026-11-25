@@ -15,8 +15,8 @@ public abstract class NameProtectScoreboardMixin {
       ordinal = 0,
       require = 0
    )
-   private Component cl$nameProtectScoreboardTabEntry(Component var1) {
-      return Modules.nameProtectReplaceInTree(var1);
+   private Component cl$nameProtectScoreboardTabEntry(Component entry) {
+      return Modules.nameProtectReplaceInTree(entry);
    }
 
    @ModifyVariable(
@@ -25,7 +25,7 @@ public abstract class NameProtectScoreboardMixin {
       ordinal = 1,
       require = 0
    )
-   private Component cl$nameProtectScoreboardSidebar(Component var1) {
-      return Modules.nameProtectReplaceInTree(var1);
+   private Component cl$nameProtectScoreboardSidebar(Component component) {
+      return Modules.nameProtectReplaceInTree(component);
    }
 }

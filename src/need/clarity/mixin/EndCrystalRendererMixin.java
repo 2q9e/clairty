@@ -18,9 +18,9 @@ public class EndCrystalRendererMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void cl$crystalView(EndCrystalRenderState var1, PoseStack var2, SubmitNodeCollector var3, CameraRenderState var4, CallbackInfo var5) {
-      if (var1.beamOffset == null && Modules.crystalViewActive()) {
-         var5.cancel();
+   private void cl$crystalView(EndCrystalRenderState renderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState, CallbackInfo callbackInfo) {
+      if (renderState.beamOffset == null && Modules.crystalViewActive()) {
+         callbackInfo.cancel();
       }
    }
 }

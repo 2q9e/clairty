@@ -16,9 +16,9 @@ public class PacketSendMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void cl$onPacketSend(Packet<?> var1, CallbackInfo var2) {
-      if (PerPacketSendEvents.fire(new EventPacketSend(var1)).isCancelled()) {
-         var2.cancel();
+   private void cl$onPacketSend(Packet<?> packet, CallbackInfo callbackInfo) {
+      if (PerPacketSendEvents.fire(new EventPacketSend(packet)).isCancelled()) {
+         callbackInfo.cancel();
       }
    }
 }

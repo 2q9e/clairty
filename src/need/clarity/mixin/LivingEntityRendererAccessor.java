@@ -11,5 +11,5 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 @Mixin({LivingEntityRenderer.class})
 public interface LivingEntityRendererAccessor<T extends LivingEntity, S extends LivingEntityRenderState, M extends EntityModel<? super S>> {
    @Invoker("addLayer")
-   boolean clarity$invokeAddLayer(RenderLayer<S, M> var1);
+   boolean clarity$invokeAddLayer(RenderLayer<S, M> renderLayer);
 }

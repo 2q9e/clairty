@@ -16,9 +16,9 @@ public class CrystalSoundMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void cl$muteCrystalBoom(SoundInstance var1, CallbackInfoReturnable<PlayResult> var2) {
-      if (Modules.crystalViewShouldMute(var1)) {
-         var2.setReturnValue(PlayResult.NOT_STARTED);
+   private void cl$muteCrystalBoom(SoundInstance sound, CallbackInfoReturnable<PlayResult> callbackInfo) {
+      if (Modules.crystalViewShouldMute(sound)) {
+         callbackInfo.setReturnValue(PlayResult.NOT_STARTED);
       }
    }
 }

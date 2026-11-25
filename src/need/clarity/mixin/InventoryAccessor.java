@@ -10,5 +10,5 @@ public interface InventoryAccessor {
    int getSelected();
 
    @Accessor("selected")
-   void setSelected(int var1);
+   void setSelected(int selectedSlot);
 }

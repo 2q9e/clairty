@@ -13,11 +13,11 @@ public class GhostHandMixin {
       method = {"handleKeybinds"},
       at = {@At("HEAD")}
    )
-   private void cl$ghostHandHandleKeybinds(CallbackInfo var1) {
-      Minecraft var2 = (Minecraft)(Object)this;
-      if (var2.player != null && var2.level != null) {
+   private void cl$ghostHandHandleKeybinds(CallbackInfo callbackInfo) {
+      Minecraft minecraft = (Minecraft)(Object)this;
+      if (minecraft.player != null && minecraft.level != null) {
          if (Modules.ghostHandEnabled()) {
-            Modules.ghostHandPick(var2);
+            Modules.ghostHandPick(minecraft);
          }
       }
    }

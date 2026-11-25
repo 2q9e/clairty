@@ -10,7 +10,7 @@ public interface MultiPlayerGameModeAccessor {
    int getDestroyDelay();
 
    @Accessor("destroyDelay")
-   void setDestroyDelay(int var1);
+   void setDestroyDelay(int destroyDelay);
 
    @Accessor("destroyProgress")
    float getDestroyProgress();
@@ -19,5 +19,5 @@ public interface MultiPlayerGameModeAccessor {
    int getCarriedIndex();
 
    @Accessor("carriedIndex")
-   void setCarriedIndex(int var1);
+   void setCarriedIndex(int carriedIndex);
 }

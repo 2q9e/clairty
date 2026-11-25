@@ -15,13 +15,13 @@ public abstract class ModelPartHandMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void cl$modelHand(PoseStack var1, CallbackInfo var2) {
+   private void cl$modelHand(PoseStack poseStack, CallbackInfo callbackInfo) {
       if (RenderApi.modelHandsActive()) {
          try {
-            if (RenderApi.modelHandsApply((ModelPart)(Object)this, var1)) {
-               var2.cancel();
+            if (RenderApi.modelHandsApply((ModelPart)(Object)this, poseStack)) {
+               callbackInfo.cancel();
             }
-         } catch (Throwable var3) {
+         } catch (Throwable ignored) {
          }
       }
    }

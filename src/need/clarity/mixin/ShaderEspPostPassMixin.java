@@ -15,9 +15,9 @@ public abstract class ShaderEspPostPassMixin {
       cancellable = true,
       remap = false
    )
-   private void clarity$shaderEspOutlinePass(CallbackInfo var1) {
+   private void clarity$shaderEspOutlinePass(CallbackInfo callbackInfo) {
       if (RenderApi.shaderEspOnOutlinePass(this)) {
-         var1.cancel();
+         callbackInfo.cancel();
       }
    }
 }

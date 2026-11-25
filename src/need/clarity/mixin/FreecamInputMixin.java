@@ -19,11 +19,11 @@ public class FreecamInputMixin {
       method = {"tick"},
       at = {@At("RETURN")}
    )
-   private void clarity$freecamFreezeInput(CallbackInfo var1) {
+   private void clarity$freecamFreezeInput(CallbackInfo callbackInfo) {
       if (FreecamApi.isActive() && FreecamApi.shouldFreezePlayer()) {
-         ClientInput var2 = (ClientInput)(Object)this;
-         var2.keyPresses = Input.EMPTY;
-         ((ClientInputAccessor)var2).setMoveVector(Vec2.ZERO);
+         ClientInput clientInput = (ClientInput)(Object)this;
+         clientInput.keyPresses = Input.EMPTY;
+         ((ClientInputAccessor)clientInput).setMoveVector(Vec2.ZERO);
       }
    }
 }

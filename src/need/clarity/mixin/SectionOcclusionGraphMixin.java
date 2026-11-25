@@ -15,9 +15,9 @@ public class SectionOcclusionGraphMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void clarity$bypassOcclusionCulling(Direction var1, Direction var2, CallbackInfoReturnable<Boolean> var3) {
+   private void clarity$bypassOcclusionCulling(Direction sourceDirection, Direction targetDirection, CallbackInfoReturnable<Boolean> callbackInfo) {
       if (FreecamApi.isActive()) {
-         var3.setReturnValue(true);
+         callbackInfo.setReturnValue(true);
       }
    }
 }

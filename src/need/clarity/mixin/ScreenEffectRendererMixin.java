@@ -18,9 +18,9 @@ public class ScreenEffectRendererMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private static void clarity$noFire(PoseStack var0, MultiBufferSource var1, TextureAtlasSprite var2, CallbackInfo var3) {
+   private static void clarity$noFire(PoseStack poseStack, MultiBufferSource bufferSource, TextureAtlasSprite sprite, CallbackInfo callbackInfo) {
       if (Modules.noRenderFire()) {
-         var3.cancel();
+         callbackInfo.cancel();
       }
    }
 
@@ -29,9 +29,9 @@ public class ScreenEffectRendererMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void clarity$noTotemAnimation(PoseStack var1, float var2, SubmitNodeCollector var3, CallbackInfo var4) {
+   private void clarity$noTotemAnimation(PoseStack poseStack, float partialTick, SubmitNodeCollector submitNodeCollector, CallbackInfo callbackInfo) {
       if (Modules.noRenderTotem()) {
-         var4.cancel();
+         callbackInfo.cancel();
       }
    }
 }

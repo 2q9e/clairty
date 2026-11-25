@@ -12,7 +12,7 @@ public class ClientTickMixin {
       at = {@At("HEAD")},
       method = {"tick"}
    )
-   private void onTick(CallbackInfo var1) {
+   private void onTick(CallbackInfo callbackInfo) {
       Minecraft.getInstance().getWindow().setTitle("clarity shitware | admin@fernclient.com");
    }
 }
