@@ -6,994 +6,915 @@ final class WingMeshBuilder {
    private WingMeshBuilder() {
    }
 
-   private static double i(WingRenderSink var0) {
-      double var4;
-      if (var0.d) {
-         var4 = var0.c;
-      } else {
-         var4 = 0.0;
+   private static double animationPhase(WingRenderSink sink) {
+      return sink.d ? sink.c : 0.0;
+   }
+
+   static void a(WingRenderSink sink) {
+      int primaryColor = sink.a;
+      int secondaryColor = sink.b;
+      double[] root = WingGeometry.a(0.03, 0.02, 0.0);
+      double[] middle = WingGeometry.a(0.3, 1.0, 0.0);
+      double[] tip = WingGeometry.a(1.04, 0.5, 0.0);
+      double animationPhase = animationPhase(sink);
+      double leftStart = 0.04;
+      double leftEnd = 1.0;
+      double leftLength = 0.98;
+      double leftDepth = 0.0;
+      double leftWidth = 0.17;
+      double leftAngle = -0.2;
+      int leftRootColor = WingGeometry.d(primaryColor, 0.55);
+      int leftMiddleColor = WingGeometry.a(WingGeometry.d(primaryColor, 0.45), secondaryColor, 0.45);
+      int leftTipColor = WingGeometry.b(secondaryColor, 0.85);
+      addAngelFeathers(sink, root, middle, tip, 11, leftStart, leftEnd, leftLength, leftDepth, leftWidth, leftAngle, leftRootColor, leftMiddleColor, leftTipColor, animationPhase, 0);
+      double centerStart = 0.08;
+      double centerEnd = 0.95;
+      double centerLength = 0.68;
+      double centerDepth = 0.035;
+      double centerWidth = 0.15;
+      double centerAngle = -0.16;
+      int centerRootColor = WingGeometry.d(primaryColor, 0.7);
+      int centerMiddleColor = WingGeometry.d(primaryColor, 0.5);
+      int centerTipColor = WingGeometry.b(WingGeometry.d(secondaryColor, 0.35), 0.92);
+      addAngelFeathers(sink, root, middle, tip, 10, centerStart, centerEnd, centerLength, centerDepth, centerWidth, centerAngle, centerRootColor, centerMiddleColor, centerTipColor, animationPhase, 1);
+      double outerStart = 0.02;
+      double outerEnd = 0.96;
+      double outerLength = 0.36;
+      double outerDepth = 0.07;
+      double outerWidth = 0.11;
+      double outerAngle = -0.1;
+      int outerRootColor = WingGeometry.d(primaryColor, 0.9);
+      int outerMiddleColor = WingGeometry.d(primaryColor, 0.72);
+      int outerTipColor = WingGeometry.d(primaryColor, 0.55);
+      addAngelFeathers(sink, root, middle, tip, 12, outerStart, outerEnd, outerLength, outerDepth, outerWidth, outerAngle, outerRootColor, outerMiddleColor, outerTipColor, animationPhase, 2);
+      double[] previousSpinePoint = interpolateSpine(root, middle, tip, 0.0);
+
+      for (int segment = 1; segment <= 12; segment++) {
+         double[] spinePoint = interpolateSpine(root, middle, tip, segment / 12.0);
+         double previousWidth = 0.075 * (1.0 - (segment - 1) / 12.0 * 0.55);
+         double currentWidth = 0.075 * (1.0 - segment / 12.0 * 0.55);
+         int previousRibColor = WingGeometry.d(primaryColor, 0.85);
+         int currentRibColor = WingGeometry.d(primaryColor, 0.85);
+         sink.a(previousSpinePoint, spinePoint, previousWidth, currentWidth, previousRibColor, currentRibColor);
+         previousSpinePoint = spinePoint;
       }
 
-      return var4;
+      double[] emblemCenter = interpolateSpine(root, middle, tip, 0.45);
+      sink.a(WingGeometry.a(emblemCenter, -0.05, 0.0, 0.03), WingGeometry.a(emblemCenter, 0.0, 0.05, 0.03), WingGeometry.a(emblemCenter, 0.05, 0.0, 0.03), WingGeometry.a(emblemCenter, 0.0, -0.05, 0.03), -1);
    }
 
-   static void a(WingRenderSink var0) {
-      int var32 = var0.a;
-      int var33 = var0.b;
-      double[] var34 = WingGeometry.a(0.03, 0.02, 0.0);
-      double[] var35 = WingGeometry.a(0.3, 1.0, 0.0);
-      double[] var36 = WingGeometry.a(1.04, 0.5, 0.0);
-      double var37 = i(var0);
-      double var8 = 0.04;
-      double var12 = 1.0;
-      double var16 = 0.98;
-      double var18 = 0.0;
-      double var20 = 0.17;
-      double var22 = -0.2;
-      int var218 = WingGeometry.d(var32, 0.55);
-      int var225 = WingGeometry.a(WingGeometry.d(var32, 0.45), var33, 0.45);
-      int var236 = WingGeometry.b(var33, 0.85);
-      a(var0, var34, var35, var36, 11, var8, var12, var16, var18, var20, var22, var218, var225, var236, var37, 0);
-      double var160 = 0.08;
-      double var184 = 0.95;
-      double var198 = 0.68;
-      double var206 = 0.035;
-      double var210 = 0.15;
-      double var214 = -0.16;
-      int var220 = WingGeometry.d(var32, 0.7);
-      int var229 = WingGeometry.d(var32, 0.5);
-      int var241 = WingGeometry.b(WingGeometry.d(var33, 0.35), 0.92);
-      a(var0, var34, var35, var36, 10, var160, var184, var198, var206, var210, var214, var220, var229, var241, var37, 1);
-      double var162 = 0.02;
-      double var186 = 0.96;
-      double var200 = 0.36;
-      double var208 = 0.07;
-      double var212 = 0.11;
-      double var216 = -0.1;
-      int var222 = WingGeometry.d(var32, 0.9);
-      int var233 = WingGeometry.d(var32, 0.72);
-      int var245 = WingGeometry.d(var32, 0.55);
-      a(var0, var34, var35, var36, 12, var162, var186, var200, var208, var212, var216, var222, var233, var245, var37, 2);
-      double[] var39 = a(var34, var35, var36, 0.0);
-
-      for (int var40 = 1; var40 <= 12; var40++) {
-         double[] var41 = a(var34, var35, var36, var40 / 12.0);
-         double var10000 = 0.075 * (1.0 - (var40 - 1) / 12.0 * 0.55);
-         double var44 = 0.075 * (1.0 - var40 / 12.0 * 0.55);
-         double var130 = var10000;
-         int var193 = WingGeometry.d(var32, 0.85);
-         int var197 = WingGeometry.d(var32, 0.85);
-         var0.a(var39, var41, var130, var44, var193, var197);
-         var39 = var41;
-      }
-
-      double[] var262 = a(var34, var35, var36, 0.45);
-      var0.a(WingGeometry.a(var262, -0.05, 0.0, 0.03), WingGeometry.a(var262, 0.0, 0.05, 0.03), WingGeometry.a(var262, 0.05, 0.0, 0.03), WingGeometry.a(var262, 0.0, -0.05, 0.03), -1);
+   private static double[] interpolateSpine(double[] root, double[] middle, double[] tip, double amount) {
+      double[] point = WingGeometry.a(root, middle, tip, amount);
+      point[2] = 0.11 * point[0] * point[0] + 0.012;
+      return point;
    }
 
-   private static double[] a(double[] var0, double[] var1, double[] var2, double var3) {
-      double[] var12 = WingGeometry.a(var0, var1, var2, var3);
-      double var23 = 0.11 * var12[0] * var12[0] + 0.012;
-      var12[2] = var23;
-      return var12;
-   }
-
-   private static void a(
-      WingRenderSink var0,
-      double[] var1,
-      double[] var2,
-      double[] var3,
-      int var4,
-      double var5,
-      double var7,
-      double var9,
-      double var11,
-      double var13,
-      double var15,
-      int var17,
-      int var18,
-      int var19,
-      double var20,
-      int var22
+   private static void addAngelFeathers(
+      WingRenderSink sink,
+      double[] root,
+      double[] middle,
+      double[] tip,
+      int featherCount,
+      double start,
+      double end,
+      double lengthScale,
+      double depthOffset,
+      double widthScale,
+      double angleOffset,
+      int rootColor,
+      int middleColor,
+      int tipColor,
+      double animationPhase,
+      int featherGroup
    ) {
-      for (int var46 = 0; var46 < var4; var46++) {
-         double var78 = var7 - var5;
-         double var145;
-         if (var4 == 1) {
-            var145 = 0.0;
-         } else {
-            var145 = (double)var46 / (var4 - 1);
-         }
+      for (int featherIndex = 0; featherIndex < featherCount; featherIndex++) {
+         double alongSpine = start + (end - start) * (featherCount == 1 ? 0.0 : (double)featherIndex / (featherCount - 1));
+         double[] featherRoot = interpolateSpine(root, middle, tip, alongSpine);
+         featherRoot[2] += depthOffset;
+         double featherAngle = -1.68 + 0.84 * Math.pow(alongSpine, 0.9) + Math.sin(animationPhase * 1.7 + featherIndex * 0.45 + featherGroup + sink.j * 0.7) * 0.03;
+         double featherLength = lengthScale * (0.42 + 0.78 * Math.pow(alongSpine, 1.15));
+         double featherWidth = widthScale * (0.75 + 0.5 * alongSpine);
+         double featherThickness = 0.1 + 0.12 * alongSpine;
+         boolean highlight = featherGroup < 2;
 
-         double var80 = var78 * var145;
-         double var47 = var5 + var80;
-         double[] var49 = a(var1, var2, var3, var47);
-         double var85 = var49[2] + var11;
-         var49[2] = var85;
-         double var182 = -1.68 + 0.84 * Math.pow(var47, 0.9) + Math.sin(var20 * 1.7 + var46 * 0.45 + var22 + var0.j * 0.7) * 0.03;
-         double var140 = var9 * (0.42 + 0.78 * Math.pow(var47, 1.15));
-         double var157 = var13 * (0.75 + 0.5 * var47);
-         double var173 = 0.1 + 0.12 * var47;
-         boolean var181;
-         if (var22 < 2) {
-            var181 = true;
-         } else {
-            var181 = false;
-         }
-
-         var0.a(var49, var182, var140, var157, var15, var173, var17, var18, var19, var181);
+         sink.a(featherRoot, featherAngle, featherLength, featherWidth, angleOffset, featherThickness, rootColor, middleColor, tipColor, highlight);
       }
    }
 
-   static void b(WingRenderSink var0) {
-      int var23 = var0.a;
-      int var24 = var0.b;
-      double var25 = i(var0);
-      double[] var27 = WingGeometry.a(0.04, 0.0, 0.0);
-      double[] var28 = WingGeometry.a(0.36, 0.62, 0.06);
-      double[] var29 = WingGeometry.a(0.74, 0.86, 0.14);
-      double[] var30 = WingGeometry.a(0.05, -0.74, 0.02);
-      double[][] var76 = new double[4][];
-      double[] var386 = WingGeometry.a(1.45, 0.68, 0.36);
-      var76[0] = var386;
-      double[] var389 = WingGeometry.a(1.32, 0.12, 0.34);
-      var76[1] = var389;
-      double[] var392 = WingGeometry.a(1.06, -0.42, 0.3);
-      var76[2] = var392;
-      double[] var395 = WingGeometry.a(0.72, -0.84, 0.24);
-      var76[3] = var395;
-      double[][] var31 = var76;
-
-      for (int var32 = 0; var32 < var31.length; var32++) {
-         double[] var80 = var31[var32];
-         double var294 = var80[0] + Math.sin(var25 * 1.5 + var32 * 1.1) * 0.02;
-         var80[0] = var294;
-         double[] var82 = var31[var32];
-         double var298 = var82[1] + Math.sin(var25 * 1.9 + var32 * 0.8) * 0.025;
-         var82[1] = var298;
+   static void b(WingRenderSink sink) {
+      int primaryColor = sink.a;
+      int secondaryColor = sink.b;
+      double animationPhase = animationPhase(sink);
+      double[] root = WingGeometry.a(0.04, 0.0, 0.0);
+      double[] innerWingPoint = WingGeometry.a(0.36, 0.62, 0.06);
+      double[] outerWingPoint = WingGeometry.a(0.74, 0.86, 0.14);
+      double[] outerTipPoint = WingGeometry.a(0.05, -0.74, 0.02);
+      double[][] controlPoints = new double[4][];
+      double[] firstControlPoint = WingGeometry.a(1.45, 0.68, 0.36);
+      controlPoints[0] = firstControlPoint;
+      double[] secondControlPoint = WingGeometry.a(1.32, 0.12, 0.34);
+      controlPoints[1] = secondControlPoint;
+      double[] thirdControlPoint = WingGeometry.a(1.06, -0.42, 0.3);
+      controlPoints[2] = thirdControlPoint;
+      double[] fourthControlPoint = WingGeometry.a(0.72, -0.84, 0.24);
+      controlPoints[3] = fourthControlPoint;
+      for (int controlPointIndex = 0; controlPointIndex < controlPoints.length; controlPointIndex++) {
+         controlPoints[controlPointIndex][0] += Math.sin(animationPhase * 1.5 + controlPointIndex * 1.1) * 0.02;
+         controlPoints[controlPointIndex][1] += Math.sin(animationPhase * 1.9 + controlPointIndex * 0.8) * 0.025;
       }
 
-      double[][] var84 = new double[5][];
-      double[] var397 = var31[0];
-      var84[0] = var397;
-      double[] var399 = var31[1];
-      var84[1] = var399;
-      double[] var401 = var31[2];
-      var84[2] = var401;
-      double[] var403 = var31[3];
-      var84[3] = var403;
-      var84[4] = var30;
-      double[][] var848 = var84;
-      double[] var86 = new double[5];
-      double var405 = 0.09;
-      var86[0] = var405;
-      double var407 = 0.08;
-      var86[1] = var407;
-      double var409 = 0.07;
-      var86[2] = var409;
-      double var411 = 0.05;
-      var86[3] = var411;
-      double var413 = 0.0;
-      var86[4] = var413;
-      double[] var33 = var86;
-      int var34 = WingGeometry.c(var23, 0.32);
-      int var35 = WingGeometry.b(var23, 0.86);
-      int var36 = WingGeometry.b(WingGeometry.d(var24, 0.25), 0.9);
+      double[][] surfaceControlPoints = new double[5][];
+      double[] surfaceControlPoint0 = controlPoints[0];
+      surfaceControlPoints[0] = surfaceControlPoint0;
+      double[] surfaceControlPoint1 = controlPoints[1];
+      surfaceControlPoints[1] = surfaceControlPoint1;
+      double[] surfaceControlPoint2 = controlPoints[2];
+      surfaceControlPoints[2] = surfaceControlPoint2;
+      double[] surfaceControlPoint3 = controlPoints[3];
+      surfaceControlPoints[3] = surfaceControlPoint3;
+      surfaceControlPoints[4] = outerTipPoint;
+      double[] featherDepthOffsets = new double[5];
+      double depthOffset0 = 0.09;
+      featherDepthOffsets[0] = depthOffset0;
+      double depthOffset1 = 0.08;
+      featherDepthOffsets[1] = depthOffset1;
+      double depthOffset2 = 0.07;
+      featherDepthOffsets[2] = depthOffset2;
+      double depthOffset3 = 0.05;
+      featherDepthOffsets[3] = depthOffset3;
+      double depthOffset4 = 0.0;
+      featherDepthOffsets[4] = depthOffset4;
+      int bodyColor = WingGeometry.c(primaryColor, 0.32);
+      int highlightColor = WingGeometry.b(primaryColor, 0.86);
+      int featherColor = WingGeometry.b(WingGeometry.d(secondaryColor, 0.25), 0.9);
 
-      for (int var39 = 0; var39 < 4; var39++) {
-         int var850 = var39;
+      for (int panelIndex = 0; panelIndex < 4; panelIndex++) {
 
-         for (byte var852 = 0; var852 < 8; var852 += 1) {
-            for (byte var855 = 0; var855 < 4; var855 += 1) {
-               double var860 = var852 / 8.0;
-               double var869 = (var852 + 1) / 8.0;
-               double var874 = var855 / 4.0;
-               double var876 = (var855 + 1) / 4.0;
-               double[] var10000 = a(var29, var848, var33, var850, var860, var874, var25);
-               double[] var54 = a(var29, var848, var33, var850, var869, var874, var25);
-               double[] var55 = a(var29, var848, var33, var850, var869, var876, var25);
-               double[] var56 = a(var29, var848, var33, var850, var860, var876, var25);
-               double[] var270 = var10000;
-               int var604 = a(var34, var35, var36, var874);
-               int var673 = a(var34, var35, var36, var874);
-               int var724 = a(var34, var35, var36, var876);
-               int var772 = a(var34, var35, var36, var876);
-               var0.a(var270, var54, var55, var56, var604, var673, var724, var772);
+         for (byte verticalCell = 0; verticalCell < 8; verticalCell += 1) {
+            for (byte horizontalCell = 0; horizontalCell < 4; horizontalCell += 1) {
+               double uStart = verticalCell / 8.0;
+               double uEnd = (verticalCell + 1) / 8.0;
+               double vStart = horizontalCell / 4.0;
+               double vEnd = (horizontalCell + 1) / 4.0;
+               double[] topLeftPoint = surfacePoint(outerWingPoint, surfaceControlPoints, featherDepthOffsets, panelIndex, uStart, vStart, animationPhase);
+               double[] topRightPoint = surfacePoint(outerWingPoint, surfaceControlPoints, featherDepthOffsets, panelIndex, uEnd, vStart, animationPhase);
+               double[] bottomRightPoint = surfacePoint(outerWingPoint, surfaceControlPoints, featherDepthOffsets, panelIndex, uEnd, vEnd, animationPhase);
+               double[] bottomLeftPoint = surfacePoint(outerWingPoint, surfaceControlPoints, featherDepthOffsets, panelIndex, uStart, vEnd, animationPhase);
+               int topLeftStartColor = colorAcrossGradient(bodyColor, highlightColor, featherColor, vStart);
+               int topRightStartColor = colorAcrossGradient(bodyColor, highlightColor, featherColor, vStart);
+               int bottomRightEndColor = colorAcrossGradient(bodyColor, highlightColor, featherColor, vEnd);
+               int bottomLeftEndColor = colorAcrossGradient(bodyColor, highlightColor, featherColor, vEnd);
+               sink.a(topLeftPoint, topRightPoint, bottomRightPoint, bottomLeftPoint, topLeftStartColor, topRightStartColor, bottomRightEndColor, bottomLeftEndColor);
             }
          }
 
-         double[] var853 = a(var29, var848, var33, var850, 0.0, 1.0, var25);
+         double[] previousFeatherPoint = surfacePoint(outerWingPoint, surfaceControlPoints, featherDepthOffsets, panelIndex, 0.0, 1.0, animationPhase);
 
-         for (byte var856 = 1; var856 <= 16; var856 += 1) {
-            double[] var863 = a(var29, var848, var33, var850, var856 / 16.0, 1.0, var25);
-            var0.a(var853, var863, 0.028, 0.028, var36, var36);
-            var853 = var863;
+         for (byte featherSegment = 1; featherSegment <= 16; featherSegment += 1) {
+            double[] nextFeatherPoint = surfacePoint(outerWingPoint, surfaceControlPoints, featherDepthOffsets, panelIndex, featherSegment / 16.0, 1.0, animationPhase);
+            sink.a(previousFeatherPoint, nextFeatherPoint, 0.028, 0.028, featherColor, featherColor);
+            previousFeatherPoint = nextFeatherPoint;
          }
 
-         double[] var857 = a(var29, var848, var33, var850, 0.5, 1.0, var25);
-         var0.a(a(var29, var848, var33, var850, 0.5, 0.12, var25), var857, 0.022, 0.008, WingGeometry.b(WingGeometry.d(var23, 0.3), 0.55), WingGeometry.b(WingGeometry.d(var24, 0.3), 0.55));
-         double[] var200 = new double[2];
-         double var461 = 0.25;
-         var200[0] = var461;
-         double var463 = 0.75;
-         var200[1] = var463;
-         double[] var862 = var200;
-         int var866 = var200.length;
+         double[] centralFeatherPoint = surfacePoint(outerWingPoint, surfaceControlPoints, featherDepthOffsets, panelIndex, 0.5, 1.0, animationPhase);
+         sink.a(surfacePoint(outerWingPoint, surfaceControlPoints, featherDepthOffsets, panelIndex, 0.5, 0.12, animationPhase), centralFeatherPoint, 0.022, 0.008, WingGeometry.b(WingGeometry.d(primaryColor, 0.3), 0.55), WingGeometry.b(WingGeometry.d(secondaryColor, 0.3), 0.55));
+         double[] barPositions = new double[2];
+         double firstBarPosition = 0.25;
+         barPositions[0] = firstBarPosition;
+         double secondBarPosition = 0.75;
+         barPositions[1] = secondBarPosition;
+         int barPositionCount = barPositions.length;
 
-         for (byte var871 = 0; var871 < var866; var871 += 1) {
-            double var47 = var862[var871];
-            var0.a(
-               a(var29, var848, var33, var850, var47, 0.35, var25),
-               a(var29, var848, var33, var850, var47, 0.95, var25),
+         for (byte barPositionIndex = 0; barPositionIndex < barPositionCount; barPositionIndex += 1) {
+            double barPosition = barPositions[barPositionIndex];
+            sink.a(
+               surfacePoint(outerWingPoint, surfaceControlPoints, featherDepthOffsets, panelIndex, barPosition, 0.35, animationPhase),
+               surfacePoint(outerWingPoint, surfaceControlPoints, featherDepthOffsets, panelIndex, barPosition, 0.95, animationPhase),
                0.014,
                0.006,
-               WingGeometry.b(WingGeometry.d(var23, 0.25), 0.4),
-               WingGeometry.b(WingGeometry.d(var24, 0.25), 0.4)
+               WingGeometry.b(WingGeometry.d(primaryColor, 0.25), 0.4),
+               WingGeometry.b(WingGeometry.d(secondaryColor, 0.25), 0.4)
             );
          }
       }
 
-      var0.a(var27, var28, var29, var34, var34, var35);
-      var0.a(var27, var29, var30, var34, var35, var34);
-      var0.a(var27, var30, 0.03, 0.03, var36, var36);
-      var0.e = 0.035;
-      int var849 = WingGeometry.d(var24, 0.45);
-      int var40 = WingGeometry.d(var24, 0.75);
-      var0.a(var27, var28, 0.11, 0.085, var849, var849);
-      var0.a(var28, var29, 0.085, 0.06, var849, var849);
+      sink.a(root, innerWingPoint, outerWingPoint, bodyColor, bodyColor, highlightColor);
+      sink.a(root, outerWingPoint, outerTipPoint, bodyColor, highlightColor, bodyColor);
+      sink.a(root, outerTipPoint, 0.03, 0.03, featherColor, featherColor);
+      sink.e = 0.035;
+      int rimColor = WingGeometry.d(secondaryColor, 0.45);
+      int glowColor = WingGeometry.d(secondaryColor, 0.75);
+      sink.a(root, innerWingPoint, 0.11, 0.085, rimColor, rimColor);
+      sink.a(innerWingPoint, outerWingPoint, 0.085, 0.06, rimColor, rimColor);
 
-      for (int var41 = 0; var41 < 4; var41++) {
-         double[] var854 = a(var29, var848[var41], var33[var41], 0.0);
+      for (int featherIndex = 0; featherIndex < 4; featherIndex++) {
+         double[] previousRibPoint = pointAlongArch(outerWingPoint, surfaceControlPoints[featherIndex], featherDepthOffsets[featherIndex], 0.0);
 
-         for (byte var858 = 1; var858 <= 8; var858 += 1) {
-            double[] var864 = a(var29, var848[var41], var33[var41], var858 / 8.0);
-            var0.a(
-               var854,
-               var864,
-               0.06 * (1.0 - (var858 - 1) / 8.0 * 0.8) + 0.012,
-               0.06 * (1.0 - var858 / 8.0 * 0.8) + 0.012,
-               WingGeometry.a(var849, var40, (var858 - 1) / 8.0),
-               WingGeometry.a(var849, var40, var858 / 8.0)
+         for (byte ribSegment = 1; ribSegment <= 8; ribSegment += 1) {
+            double[] currentRibPoint = pointAlongArch(outerWingPoint, surfaceControlPoints[featherIndex], featherDepthOffsets[featherIndex], ribSegment / 8.0);
+            sink.a(
+               previousRibPoint,
+               currentRibPoint,
+               0.06 * (1.0 - (ribSegment - 1) / 8.0 * 0.8) + 0.012,
+               0.06 * (1.0 - ribSegment / 8.0 * 0.8) + 0.012,
+               WingGeometry.a(rimColor, glowColor, (ribSegment - 1) / 8.0),
+               WingGeometry.a(rimColor, glowColor, ribSegment / 8.0)
             );
-            var854 = var864;
+            previousRibPoint = currentRibPoint;
          }
 
-         double[] var859 = a(var29, var848[var41], var33[var41], 1.0);
-         double[] var865 = a(var29, var848[var41], var33[var41], 0.92);
-         double var45 = var859[0] - var865[0];
-         double var49 = var859[1] - var865[1];
-         double var51 = Math.hypot(var45, var49);
-         double var867 = var45 / var51;
-         double var872 = var49 / var51;
-         double[] var10001 = WingGeometry.a(var859, -var872 * 0.028, var867 * 0.028, 0.0);
-         double[] var10002 = WingGeometry.a(var859, var872 * 0.028, -var867 * 0.028, 0.0);
-         double[] var10003 = WingGeometry.a(var859, var867 * 0.17 - var872 * 0.04, var872 * 0.17 + var867 * 0.04, 0.0);
-         double var719 = 0.95;
-         var0.a(var10001, var10002, var10003, var40, var40, WingGeometry.b(-1, var719));
+         double[] featherTip = pointAlongArch(outerWingPoint, surfaceControlPoints[featherIndex], featherDepthOffsets[featherIndex], 1.0);
+         double[] innerFeatherTip = pointAlongArch(outerWingPoint, surfaceControlPoints[featherIndex], featherDepthOffsets[featherIndex], 0.92);
+         double tangentX = featherTip[0] - innerFeatherTip[0];
+         double tangentY = featherTip[1] - innerFeatherTip[1];
+         double tangentLength = Math.hypot(tangentX, tangentY);
+         double normalX = tangentX / tangentLength;
+         double normalY = tangentY / tangentLength;
+         double[] firstBarbPoint = WingGeometry.a(featherTip, -normalY * 0.028, normalX * 0.028, 0.0);
+         double[] secondBarbPoint = WingGeometry.a(featherTip, normalY * 0.028, -normalX * 0.028, 0.0);
+         double[] barbTip = WingGeometry.a(featherTip, normalX * 0.17 - normalY * 0.04, normalY * 0.17 + normalX * 0.04, 0.0);
+         double tipOpacity = 0.95;
+         sink.a(firstBarbPoint, secondBarbPoint, barbTip, glowColor, glowColor, WingGeometry.b(-1, tipOpacity));
       }
 
-      var0.a(WingGeometry.a(var29, -0.03, -0.03, 0.0), WingGeometry.a(var29, 0.04, 0.03, 0.0), WingGeometry.a(var29, 0.13, 0.26, 0.0), var40, var40, -1);
-      double[][] var112 = new double[][]{var28, var29};
+      sink.a(WingGeometry.a(outerWingPoint, -0.03, -0.03, 0.0), WingGeometry.a(outerWingPoint, 0.04, 0.03, 0.0), WingGeometry.a(outerWingPoint, 0.13, 0.26, 0.0), glowColor, glowColor, -1);
+      double[][] emblemCenters = new double[][]{innerWingPoint, outerWingPoint};
 
-      for (double[] var44 : var112) {
-         var0.a(WingGeometry.a(var44, -0.05, 0.0, 0.045), WingGeometry.a(var44, 0.0, 0.05, 0.045), WingGeometry.a(var44, 0.05, 0.0, 0.045), WingGeometry.a(var44, 0.0, -0.05, 0.045), var40);
+      for (double[] emblemCenter : emblemCenters) {
+         sink.a(WingGeometry.a(emblemCenter, -0.05, 0.0, 0.045), WingGeometry.a(emblemCenter, 0.0, 0.05, 0.045), WingGeometry.a(emblemCenter, 0.05, 0.0, 0.045), WingGeometry.a(emblemCenter, 0.0, -0.05, 0.045), glowColor);
       }
 
-      var0.e = 0.0;
+      sink.e = 0.0;
    }
 
-   private static double[] a(double[] var0, double[] var1, double var2, double var4) {
-      double var18 = var1[0] - var0[0];
-      double var20 = var1[1] - var0[1];
-      double var22 = Math.hypot(var18, var20);
-      double var24 = var2 * Math.sin(Math.PI * var4);
-      return WingGeometry.a(var0[0] + var18 * var4 - var20 / var22 * var24, var0[1] + var20 * var4 + var18 / var22 * var24, var0[2] + (var1[2] - var0[2]) * var4);
+   private static double[] pointAlongArch(double[] start, double[] end, double bulge, double progress) {
+      double deltaX = end[0] - start[0];
+      double deltaY = end[1] - start[1];
+      double segmentLength = Math.hypot(deltaX, deltaY);
+      double archOffset = bulge * Math.sin(Math.PI * progress);
+      return WingGeometry.a(
+         start[0] + deltaX * progress - deltaY / segmentLength * archOffset,
+         start[1] + deltaY * progress + deltaX / segmentLength * archOffset,
+         start[2] + (end[2] - start[2]) * progress
+      );
    }
 
-   private static double[] a(double[] var0, double[][] var1, double[] var2, int var3, double var4, double var6, double var8) {
-      double var50 = 1.0 - 0.21 * Math.sin(Math.PI * var4);
-      double var24 = var6 * var50;
-      double[] var28 = WingGeometry.a(a(var0, var1[var3], var2[var3], var24), a(var0, var1[var3 + 1], var2[var3 + 1], var24), var4);
-      double var65 = var28[2] + Math.sin(var8 * 2.0 + var24 * 4.0 + var4 * 3.0 + var3) * 0.022 * var24;
-      var28[2] = var65;
-      return var28;
+   private static double[] surfacePoint(double[] outerEdge, double[][] controlPoints, double[] depthOffsets, int panelIndex, double progress, double widthPosition, double animationPhase) {
+      double widthScale = 1.0 - 0.21 * Math.sin(Math.PI * progress);
+      double controlPointProgress = widthPosition * widthScale;
+      double[] point = WingGeometry.a(
+         pointAlongArch(outerEdge, controlPoints[panelIndex], depthOffsets[panelIndex], controlPointProgress),
+         pointAlongArch(outerEdge, controlPoints[panelIndex + 1], depthOffsets[panelIndex + 1], controlPointProgress),
+         progress
+      );
+      point[2] += Math.sin(animationPhase * 2.0 + controlPointProgress * 4.0 + progress * 3.0 + panelIndex) * 0.022 * controlPointProgress;
+      return point;
    }
 
-   private static int a(int var0, int var1, int var2, double var3) {
-      int var15;
-      if (var3 < 0.85) {
-         var15 = WingGeometry.a(var0, var1, var3 / 0.85);
-      } else {
-         var15 = WingGeometry.a(var1, var2, (var3 - 0.85) / 0.15 * 0.8);
+   private static int colorAcrossGradient(int startColor, int middleColor, int endColor, double progress) {
+      if (progress < 0.85) {
+         return WingGeometry.a(startColor, middleColor, progress / 0.85);
       }
 
-      return var15;
+      return WingGeometry.a(middleColor, endColor, (progress - 0.85) / 0.15 * 0.8);
    }
 
-   static void c(WingRenderSink var0) {
-      int var18 = var0.a;
-      int var19 = var0.b;
-      double var20 = i(var0);
-      double[] var22 = WingGeometry.a(0.04, 0.05, 0.0);
-      int var23 = WingGeometry.c(var18, 0.1);
-      DoubleUnaryOperator var24 = var0x -> (0.72 + 0.36 * Math.exp(-a((var0x - 0.62) / 0.5))) * (1.0 - 0.035 * (0.5 + 0.5 * Math.cos(var0x * 18.0)));
-      DoubleUnaryOperator var25 = var0x -> (0.52 + 0.26 * Math.exp(-a((var0x + 0.72) / 0.45)) + 0.42 * Math.exp(-a((var0x + 1.28) / 0.1)))
-         * (1.0 - 0.035 * (0.5 + 0.5 * Math.cos(var0x * 20.0)));
-      double var16 = 0.0;
-      a(var0, var22, 0.03, 1.62, var24, 30, var23, var20, var16);
-      double var282 = 0.012;
-      a(var0, var22, -1.5, -0.02, var25, 30, var23, var20, var282);
+   static void c(WingRenderSink sink) {
+      int primaryColor = sink.a;
+      int secondaryColor = sink.b;
+      double animationPhase = animationPhase(sink);
+      double[] bodyAnchor = WingGeometry.a(0.04, 0.05, 0.0);
+      int bodyLineColor = WingGeometry.c(primaryColor, 0.1);
+      DoubleUnaryOperator upperWingProfile = angle -> (0.72 + 0.36 * Math.exp(-square((angle - 0.62) / 0.5))) * (1.0 - 0.035 * (0.5 + 0.5 * Math.cos(angle * 18.0)));
+      DoubleUnaryOperator lowerWingProfile = angle -> (0.52 + 0.26 * Math.exp(-square((angle + 0.72) / 0.45)) + 0.42 * Math.exp(-square((angle + 1.28) / 0.1)))
+         * (1.0 - 0.035 * (0.5 + 0.5 * Math.cos(angle * 20.0)));
+      double upperWingDepth = 0.0;
+      addSurfaceBand(sink, bodyAnchor, 0.03, 1.62, upperWingProfile, 30, bodyLineColor, animationPhase, upperWingDepth);
+      double lowerWingDepth = 0.012;
+      addSurfaceBand(sink, bodyAnchor, -1.5, -0.02, lowerWingProfile, 30, bodyLineColor, animationPhase, lowerWingDepth);
 
-      for (int var26 = 0; var26 < 6; var26++) {
-         double var288 = 0.12 + var26 * 0.27;
-         var0.a(WingGeometry.a(var22[0], var22[1], 0.02), a(var22, var288, var24.applyAsDouble(var288) * 0.93, 0.02), 0.016, 0.008, WingGeometry.b(var23, 0.55), WingGeometry.b(var23, 0.4));
+      for (int upperVeinIndex = 0; upperVeinIndex < 6; upperVeinIndex++) {
+         double upperVeinAngle = 0.12 + upperVeinIndex * 0.27;
+         sink.a(WingGeometry.a(bodyAnchor[0], bodyAnchor[1], 0.02), radialPoint(bodyAnchor, upperVeinAngle, upperWingProfile.applyAsDouble(upperVeinAngle) * 0.93, 0.02), 0.016, 0.008, WingGeometry.b(bodyLineColor, 0.55), WingGeometry.b(bodyLineColor, 0.4));
       }
 
-      for (byte var284 = 0; var284 < 5; var284 += 1) {
-         double var27 = -1.38 + var284 * 0.28;
-         var0.a(WingGeometry.a(var22[0], var22[1], 0.03), a(var22, var27, var25.applyAsDouble(var27) * 0.9, 0.03), 0.014, 0.007, WingGeometry.b(var23, 0.5), WingGeometry.b(var23, 0.35));
+      for (byte lowerVeinIndex = 0; lowerVeinIndex < 5; lowerVeinIndex += 1) {
+         double lowerVeinAngle = -1.38 + lowerVeinIndex * 0.28;
+         sink.a(WingGeometry.a(bodyAnchor[0], bodyAnchor[1], 0.03), radialPoint(bodyAnchor, lowerVeinAngle, lowerWingProfile.applyAsDouble(lowerVeinAngle) * 0.9, 0.03), 0.014, 0.007, WingGeometry.b(bodyLineColor, 0.5), WingGeometry.b(bodyLineColor, 0.35));
       }
 
-      a(var0, a(var22, 0.78, 0.55, 0.04), 0.13, var18, var19);
-      a(var0, a(var22, 0.3, 0.78, 0.04), 0.07, var18, var19);
-      a(var0, a(var22, -0.68, 0.38, 0.04), 0.095, var18, var19);
-      a(var0, a(var22, -0.4, 0.54, 0.04), 0.055, var18, var19);
+      addRing(sink, radialPoint(bodyAnchor, 0.78, 0.55, 0.04), 0.13, primaryColor, secondaryColor);
+      addRing(sink, radialPoint(bodyAnchor, 0.3, 0.78, 0.04), 0.07, primaryColor, secondaryColor);
+      addRing(sink, radialPoint(bodyAnchor, -0.68, 0.38, 0.04), 0.095, primaryColor, secondaryColor);
+      addRing(sink, radialPoint(bodyAnchor, -0.4, 0.54, 0.04), 0.055, primaryColor, secondaryColor);
 
-      for (byte var285 = 0; var285 < 5; var285 += 1) {
-         double var286 = -1.1 + var285 * 0.5;
-         var0.a(
-            WingGeometry.a(var22, -0.02, -0.02, 0.015),
-            a(var22, var286 - 0.1, 0.11, 0.015),
-            a(var22, var286 + 0.1, 0.11, 0.015),
-            WingGeometry.b(WingGeometry.c(var18, 0.25), 0.9),
-            WingGeometry.b(WingGeometry.c(var18, 0.25), 0.0),
-            WingGeometry.b(WingGeometry.c(var18, 0.25), 0.0)
+      for (byte markingIndex = 0; markingIndex < 5; markingIndex += 1) {
+         double markingAngle = -1.1 + markingIndex * 0.5;
+         sink.a(
+            WingGeometry.a(bodyAnchor, -0.02, -0.02, 0.015),
+            radialPoint(bodyAnchor, markingAngle - 0.1, 0.11, 0.015),
+            radialPoint(bodyAnchor, markingAngle + 0.1, 0.11, 0.015),
+            WingGeometry.b(WingGeometry.c(primaryColor, 0.25), 0.9),
+            WingGeometry.b(WingGeometry.c(primaryColor, 0.25), 0.0),
+            WingGeometry.b(WingGeometry.c(primaryColor, 0.25), 0.0)
          );
       }
    }
 
-   private static double a(double var0) {
-      return var0 * var0;
+   private static double square(double value) {
+      return value * value;
    }
 
-   private static double[] a(double[] var0, double var1, double var3, double var5) {
-      return WingGeometry.a(var0[0] + Math.cos(var1) * var3, var0[1] + Math.sin(var1) * var3, var5 + 0.12 * (var3 * var3) * 0.6 + 0.04 * Math.abs(var1) * 0.0);
+   private static double[] radialPoint(double[] anchor, double angle, double radius, double depth) {
+      return WingGeometry.a(anchor[0] + Math.cos(angle) * radius, anchor[1] + Math.sin(angle) * radius, depth + 0.12 * (radius * radius) * 0.6 + 0.04 * Math.abs(angle) * 0.0);
    }
 
-   private static void a(WingRenderSink var0, double[] var1, double var2, double var4, DoubleUnaryOperator var6, int var7, int var8, double var9, double var11) {
-      double[] var51 = new double[9];
-      double var15 = 0.0;
-      var51[0] = var15;
-      double var227 = 0.12;
-      var51[1] = var227;
-      double var229 = 0.3;
-      var51[2] = var229;
-      double var231 = 0.5;
-      var51[3] = var231;
-      double var233 = 0.68;
-      var51[4] = var233;
-      double var235 = 0.76;
-      var51[5] = var235;
-      double var237 = 0.88;
-      var51[6] = var237;
-      double var239 = 0.95;
-      var51[7] = var239;
-      double var241 = 1.0;
-      var51[8] = var241;
-      double[] var27 = var51;
-      int[] var28 = new int[var51.length];
-      int var29 = WingGeometry.c(var0.a, 0.28);
-      var28[0] = var29;
-      var28[1] = var29;
-      int var176 = WingGeometry.a(var0.a, var0.b, 0.1);
-      var28[2] = var176;
-      int var179 = WingGeometry.a(var0.a, var0.b, 0.4);
-      var28[3] = var179;
-      int var183 = WingGeometry.d(WingGeometry.a(var0.a, var0.b, 0.8), 0.12);
-      var28[4] = var183;
-      int var187 = WingGeometry.c(WingGeometry.a(var0.a, var0.b, 0.85), 0.45);
-      var28[5] = var187;
-      var28[6] = var8;
-      var28[7] = var8;
-      var28[8] = var8;
+   private static void addSurfaceBand(
+      WingRenderSink sink,
+      double[] anchor,
+      double startAngle,
+      double endAngle,
+      DoubleUnaryOperator radiusProfile,
+      int segmentCount,
+      int edgeColor,
+      double animationPhase,
+      double depthOffset
+   ) {
+      double[] radialLevels = {0.0, 0.12, 0.3, 0.5, 0.68, 0.76, 0.88, 0.95, 1.0};
+      int[] radialColors = new int[radialLevels.length];
+      int innerColor = WingGeometry.c(sink.a, 0.28);
+      radialColors[0] = innerColor;
+      radialColors[1] = innerColor;
+      radialColors[2] = WingGeometry.a(sink.a, sink.b, 0.1);
+      radialColors[3] = WingGeometry.a(sink.a, sink.b, 0.4);
+      radialColors[4] = WingGeometry.d(WingGeometry.a(sink.a, sink.b, 0.8), 0.12);
+      radialColors[5] = WingGeometry.c(WingGeometry.a(sink.a, sink.b, 0.85), 0.45);
+      radialColors[6] = edgeColor;
+      radialColors[7] = edgeColor;
+      radialColors[8] = edgeColor;
 
-      for (int var30 = 0; var30 < var7; var30++) {
-         double var31 = var2 + (var4 - var2) * var30 / var7;
-         double var33 = var2 + (var4 - var2) * (var30 + 1) / var7;
-         double var35 = var6.applyAsDouble(var31);
-         double var37 = var6.applyAsDouble(var33);
-         double var39 = Math.sin(var9 * 2.2 + var31 * 3.0) * 0.012;
-         double var41 = Math.sin(var9 * 2.2 + var33 * 3.0) * 0.012;
+      for (int angleSegment = 0; angleSegment < segmentCount; angleSegment++) {
+         double angleStart = startAngle + (endAngle - startAngle) * angleSegment / segmentCount;
+         double angleEnd = startAngle + (endAngle - startAngle) * (angleSegment + 1) / segmentCount;
+         double radiusStart = radiusProfile.applyAsDouble(angleStart);
+         double radiusEnd = radiusProfile.applyAsDouble(angleEnd);
+         double waveStart = Math.sin(animationPhase * 2.2 + angleStart * 3.0) * 0.012;
+         double waveEnd = Math.sin(animationPhase * 2.2 + angleEnd * 3.0) * 0.012;
 
-         for (int var43 = 0; var43 < var27.length - 1; var43++) {
-            double[] var44 = a(var1, var31, var35 * var27[var43], var11 + var39 * var27[var43]);
-            double[] var45 = a(var1, var33, var37 * var27[var43], var11 + var41 * var27[var43]);
-            double[] var46 = a(var1, var33, var37 * var27[var43 + 1], var11 + var41 * var27[var43 + 1]);
-            double[] var47 = a(var1, var31, var35 * var27[var43 + 1], var11 + var39 * var27[var43 + 1]);
-            int var48 = var28[var43];
-            int var49 = var28[var43 + 1];
-            if (var43 == 7) {
-               int var121;
-               if (var30 % 2 == 0) {
-                  var121 = WingGeometry.b(WingGeometry.d(var0.a, 0.95), 0.97);
-               } else {
-                  var121 = var8;
-               }
-
-               var0.a(var44, var45, var46, var47, var121);
+         for (int radialSegment = 0; radialSegment < radialLevels.length - 1; radialSegment++) {
+            double[] innerStart = radialPoint(anchor, angleStart, radiusStart * radialLevels[radialSegment], depthOffset + waveStart * radialLevels[radialSegment]);
+            double[] innerEnd = radialPoint(anchor, angleEnd, radiusEnd * radialLevels[radialSegment], depthOffset + waveEnd * radialLevels[radialSegment]);
+            double[] outerEnd = radialPoint(anchor, angleEnd, radiusEnd * radialLevels[radialSegment + 1], depthOffset + waveEnd * radialLevels[radialSegment + 1]);
+            double[] outerStart = radialPoint(anchor, angleStart, radiusStart * radialLevels[radialSegment + 1], depthOffset + waveStart * radialLevels[radialSegment + 1]);
+            int innerColorAtSegment = radialColors[radialSegment];
+            int outerColorAtSegment = radialColors[radialSegment + 1];
+            if (radialSegment == 7) {
+               int sparkleColor = angleSegment % 2 == 0 ? WingGeometry.b(WingGeometry.d(sink.a, 0.95), 0.97) : edgeColor;
+               sink.a(innerStart, innerEnd, outerEnd, outerStart, sparkleColor);
             } else {
-               var0.a(var44, var45, var46, var47, var48, var48, var49, var49);
+               sink.a(innerStart, innerEnd, outerEnd, outerStart, innerColorAtSegment, innerColorAtSegment, outerColorAtSegment, outerColorAtSegment);
             }
          }
       }
    }
 
-   private static void a(WingRenderSink var0, double[] var1, double var2, int var4, int var5) {
-      double[] var29 = new double[5];
-      double var8 = 0.0;
-      var29[0] = var8;
-      double var90 = 0.28;
-      var29[1] = var90;
-      double var92 = 0.55;
-      var29[2] = var92;
-      double var94 = 0.8;
-      var29[3] = var94;
-      double var96 = 1.0;
-      var29[4] = var96;
-      double[] var20 = var29;
-      int[] var31 = new int[4];
-      int var99 = WingGeometry.c(var4, 0.12);
-      var31[0] = var99;
-      int var101 = WingGeometry.d(var5, 0.35);
-      var31[1] = var101;
-      var31[2] = -1;
-      int var104 = WingGeometry.c(var4, 0.12);
-      var31[3] = var104;
-      int[] var21 = var31;
+   private static void addRing(WingRenderSink sink, double[] center, double radius, int primaryColor, int secondaryColor) {
+      double[] ringRadii = {0.0, 0.28, 0.55, 0.8, 1.0};
+      int[] ringColors = {
+         WingGeometry.c(primaryColor, 0.12),
+         WingGeometry.d(secondaryColor, 0.35),
+         -1,
+         WingGeometry.c(primaryColor, 0.12)
+      };
 
-      for (int var23 = 0; var23 < 4; var23++) {
-         for (int var24 = 0; var24 < 14; var24++) {
-            double var25 = var24 * 2 * Math.PI / 14;
-            double var27 = (var24 + 1) * 2 * Math.PI / 14;
-            var0.a(
-               WingGeometry.a(var1, Math.cos(var25) * var2 * var20[var23], Math.sin(var25) * var2 * var20[var23], 0.0),
-               WingGeometry.a(var1, Math.cos(var27) * var2 * var20[var23], Math.sin(var27) * var2 * var20[var23], 0.0),
-               WingGeometry.a(var1, Math.cos(var27) * var2 * var20[var23 + 1], Math.sin(var27) * var2 * var20[var23 + 1], 0.0),
-               WingGeometry.a(var1, Math.cos(var25) * var2 * var20[var23 + 1], Math.sin(var25) * var2 * var20[var23 + 1], 0.0),
-               var21[var23]
+      for (int ringBand = 0; ringBand < 4; ringBand++) {
+         for (int arcSegment = 0; arcSegment < 14; arcSegment++) {
+            double angleStart = arcSegment * 2 * Math.PI / 14;
+            double angleEnd = (arcSegment + 1) * 2 * Math.PI / 14;
+            sink.a(
+               WingGeometry.a(center, Math.cos(angleStart) * radius * ringRadii[ringBand], Math.sin(angleStart) * radius * ringRadii[ringBand], 0.0),
+               WingGeometry.a(center, Math.cos(angleEnd) * radius * ringRadii[ringBand], Math.sin(angleEnd) * radius * ringRadii[ringBand], 0.0),
+               WingGeometry.a(center, Math.cos(angleEnd) * radius * ringRadii[ringBand + 1], Math.sin(angleEnd) * radius * ringRadii[ringBand + 1], 0.0),
+               WingGeometry.a(center, Math.cos(angleStart) * radius * ringRadii[ringBand + 1], Math.sin(angleStart) * radius * ringRadii[ringBand + 1], 0.0),
+               ringColors[ringBand]
             );
          }
       }
    }
 
-   static void d(WingRenderSink var0) {
-      int var32 = var0.a;
-      int var33 = var0.b;
-      double var34 = i(var0);
-      double[] var36 = WingGeometry.a(0.05, 0.04, 0.0);
-      double[] var37 = WingGeometry.a(0.34, 0.78, 0.0);
-      double[] var38 = WingGeometry.a(0.95, 0.62, 0.0);
+   static void d(WingRenderSink sink) {
+      int primaryColor = sink.a;
+      int secondaryColor = sink.b;
+      double animationPhase = animationPhase(sink);
+      double[] root = WingGeometry.a(0.05, 0.04, 0.0);
+      double[] middle = WingGeometry.a(0.34, 0.78, 0.0);
+      double[] tip = WingGeometry.a(0.95, 0.62, 0.0);
 
-      for (int var40 = 0; var40 < 11; var40++) {
-         double var587 = (double)var40 / 10;
-         double[] var591 = WingGeometry.a(var36, var37, var38, 0.04 + 0.92 * var587);
-         double var308 = 0.12 * var591[0] * var591[0];
-         var591[2] = var308;
-         double var10000 = 104.0 - 96.0 * Math.pow(var587, 0.9);
-         double var596 = 0.95 + 0.7 * var587 + 0.15 * Math.sin(var587 * 3.14);
-         double var324 = Math.toRadians(var10000);
-         double var507 = 0.22;
-         double var537 = -0.14;
-         double var545 = 0.1 + 0.1 * var587;
-         int var566 = WingGeometry.d(var32, 0.35);
-         a(var0, var591, var324, var596, var507, var537, var545, var40, var34, var566, var32, var33);
+      for (int featherIndex = 0; featherIndex < 11; featherIndex++) {
+         double spineFraction = (double)featherIndex / 10;
+         double[] featherRoot = WingGeometry.a(root, middle, tip, 0.04 + 0.92 * spineFraction);
+         double rootDepth = 0.12 * featherRoot[0] * featherRoot[0];
+         featherRoot[2] = rootDepth;
+         double featherAngleDegrees = 104.0 - 96.0 * Math.pow(spineFraction, 0.9);
+         double featherLength = 0.95 + 0.7 * spineFraction + 0.15 * Math.sin(spineFraction * 3.14);
+         double featherAngle = Math.toRadians(featherAngleDegrees);
+         double featherWidth = 0.22;
+         double featherCurvature = -0.14;
+         double featherLift = 0.1 + 0.1 * spineFraction;
+         int baseFeatherColor = WingGeometry.d(primaryColor, 0.35);
+         addPhoenixFeather(sink, featherRoot, featherAngle, featherLength, featherWidth, featherCurvature, featherLift, featherIndex, animationPhase, baseFeatherColor, primaryColor, secondaryColor);
       }
 
-      for (byte var580 = 0; var580 < 6; var580 += 1) {
-         double var41 = var580 / 5.0;
-         double[] var172 = WingGeometry.a(0.07 + 0.05 * var41, 0.02 - 0.04 * var41, 0.03);
-         double var219 = Math.toRadians(-6.0 - 62.0 * var41);
-         double var373 = 1.05 - 0.48 * var41;
-         double var475 = 0.19;
-         double var527 = 0.12;
-         double var19 = 0.06;
-         int var547 = var580 + 40;
-         int var562 = WingGeometry.d(var32, 0.3);
-         a(var0, var172, var219, var373, var475, var527, var19, var547, var34, var562, var32, var33);
+      for (byte innerFeatherIndex = 0; innerFeatherIndex < 6; innerFeatherIndex += 1) {
+         double innerFeatherFraction = innerFeatherIndex / 5.0;
+         double[] innerFeatherRoot = WingGeometry.a(0.07 + 0.05 * innerFeatherFraction, 0.02 - 0.04 * innerFeatherFraction, 0.03);
+         double innerFeatherAngle = Math.toRadians(-6.0 - 62.0 * innerFeatherFraction);
+         double innerFeatherLength = 1.05 - 0.48 * innerFeatherFraction;
+         double innerFeatherWidth = 0.19;
+         double innerFeatherCurvature = 0.12;
+         double innerFeatherLift = 0.06;
+         int innerSeed = innerFeatherIndex + 40;
+         int innerFeatherColor = WingGeometry.d(primaryColor, 0.3);
+         addPhoenixFeather(sink, innerFeatherRoot, innerFeatherAngle, innerFeatherLength, innerFeatherWidth, innerFeatherCurvature, innerFeatherLift, innerSeed, animationPhase, innerFeatherColor, primaryColor, secondaryColor);
       }
 
-      for (byte var581 = 0; var581 < 9; var581 += 1) {
-         double var583 = var581 / 8.0;
-         double[] var589 = WingGeometry.a(var36, var37, var38, 0.1 + 0.78 * var583);
-         double var230 = 0.12 * var589[0] * var589[0] + 0.05;
-         var589[2] = var230;
-         double var238 = Math.toRadians(96.0 - 84.0 * Math.pow(var583, 0.9));
-         double var389 = 0.5 + 0.28 * var583;
-         double var483 = 0.13;
-         double var531 = -0.08;
-         double var541 = 0.05;
-         int var549 = var581 + 20;
-         int var564 = WingGeometry.d(var32, 0.85);
-         int var571 = WingGeometry.d(var32, 0.5);
-         int var578 = WingGeometry.a(var32, var33, 0.5);
-         a(var0, var589, var238, var389, var483, var531, var541, var549, var34, var564, var571, var578);
+      for (byte secondaryFeatherIndex = 0; secondaryFeatherIndex < 9; secondaryFeatherIndex += 1) {
+         double secondaryFraction = secondaryFeatherIndex / 8.0;
+         double[] secondaryFeatherRoot = WingGeometry.a(root, middle, tip, 0.1 + 0.78 * secondaryFraction);
+         double secondaryRootDepth = 0.12 * secondaryFeatherRoot[0] * secondaryFeatherRoot[0] + 0.05;
+         secondaryFeatherRoot[2] = secondaryRootDepth;
+         double secondaryFeatherAngle = Math.toRadians(96.0 - 84.0 * Math.pow(secondaryFraction, 0.9));
+         double secondaryFeatherLength = 0.5 + 0.28 * secondaryFraction;
+         double secondaryFeatherWidth = 0.13;
+         double secondaryFeatherCurvature = -0.08;
+         double secondaryFeatherLift = 0.05;
+         int secondarySeed = secondaryFeatherIndex + 20;
+         int secondaryBaseColor = WingGeometry.d(primaryColor, 0.85);
+         int secondaryMiddleColor = WingGeometry.d(primaryColor, 0.5);
+         int secondaryTipColor = WingGeometry.a(primaryColor, secondaryColor, 0.5);
+         addPhoenixFeather(sink, secondaryFeatherRoot, secondaryFeatherAngle, secondaryFeatherLength, secondaryFeatherWidth, secondaryFeatherCurvature, secondaryFeatherLift, secondarySeed, animationPhase, secondaryBaseColor, secondaryMiddleColor, secondaryTipColor);
       }
 
-      for (byte var582 = 0; var582 < 16; var582 += 1) {
-         double var585 = WingGeometry.f(var582 * 7 + 1);
-         double[] var590 = WingGeometry.a(var36, var37, var38, 0.1 + 0.9 * var585);
-         double var169;
-         if (var0.d) {
-            var169 = (var34 * (0.26 + 0.16 * WingGeometry.f(var582 * 7 + 3)) + WingGeometry.f(var582 * 7 + 4)) % 1.0;
+      for (byte particleIndex = 0; particleIndex < 16; particleIndex += 1) {
+         double particleFraction = WingGeometry.f(particleIndex * 7 + 1);
+         double[] particleRoot = WingGeometry.a(root, middle, tip, 0.1 + 0.9 * particleFraction);
+         double particleProgress;
+         if (sink.d) {
+            particleProgress = (animationPhase * (0.26 + 0.16 * WingGeometry.f(particleIndex * 7 + 3)) + WingGeometry.f(particleIndex * 7 + 4)) % 1.0;
          } else {
-            var169 = WingGeometry.f(var582 * 7 + 5);
+            particleProgress = WingGeometry.f(particleIndex * 7 + 5);
          }
 
-         double var598 = var590[0] + 0.35 * (1.0 - var585) * 0.0 + Math.sin(var34 * 2.0 + var582) * 0.05 + (WingGeometry.f(var582 * 7 + 2) - 0.3) * 0.5;
-         double var10001 = var590[1] + 0.15 + var169 * 0.65;
-         double var50 = 0.05 * (1.0 - var169) + 0.008;
-         int var52 = WingGeometry.b(WingGeometry.a(WingGeometry.d(var32, 0.7), var33, var169), (1.0 - var169) * WingGeometry.b(var169 * 8.0) * 0.95);
-         double[] var53 = WingGeometry.a(var598, var10001, 0.12 + WingGeometry.f(var582 * 7 + 6) * 0.2);
-         var0.a(WingGeometry.a(var53, -var50, 0.0, 0.0), WingGeometry.a(var53, 0.0, var50 * 1.5, 0.0), WingGeometry.a(var53, var50, 0.0, 0.0), WingGeometry.a(var53, 0.0, -var50 * 1.5, 0.0), var52);
+         double particleX = particleRoot[0] + 0.35 * (1.0 - particleFraction) * 0.0 + Math.sin(animationPhase * 2.0 + particleIndex) * 0.05 + (WingGeometry.f(particleIndex * 7 + 2) - 0.3) * 0.5;
+         double particleY = particleRoot[1] + 0.15 + particleProgress * 0.65;
+         double particleRadius = 0.05 * (1.0 - particleProgress) + 0.008;
+         int particleColor = WingGeometry.b(WingGeometry.a(WingGeometry.d(primaryColor, 0.7), secondaryColor, particleProgress), (1.0 - particleProgress) * WingGeometry.b(particleProgress * 8.0) * 0.95);
+         double[] particleCenter = WingGeometry.a(particleX, particleY, 0.12 + WingGeometry.f(particleIndex * 7 + 6) * 0.2);
+         sink.a(WingGeometry.a(particleCenter, -particleRadius, 0.0, 0.0), WingGeometry.a(particleCenter, 0.0, particleRadius * 1.5, 0.0), WingGeometry.a(particleCenter, particleRadius, 0.0, 0.0), WingGeometry.a(particleCenter, 0.0, -particleRadius * 1.5, 0.0), particleColor);
       }
    }
 
-   private static void a(
-      WingRenderSink var0, double[] var1, double var2, double var4, double var6, double var8, double var10, int var12, double var13, int var15, int var16, int var17
+   private static void addPhoenixFeather(
+      WingRenderSink sink, double[] featherRoot, double heading, double length, double width, double curvature, double lift, int seed, double animationPhase, int rootColor, int middleColor, int tipColor
    ) {
-      double var32 = Math.cos(var2);
-      double var34 = Math.sin(var2);
-      double var36 = -var34;
-      double var38 = var32;
-      double[] var40 = null;
-      double[] var41 = null;
-      int var42 = 0;
-      double[] var43 = null;
+      double headingCosine = Math.cos(heading);
+      double headingSine = Math.sin(heading);
+      double normalX = -headingSine;
+      double normalY = headingCosine;
+      double[] previousLeftPoint = null;
+      double[] previousRightPoint = null;
+      int previousColor = 0;
+      double[] previousCenterPoint = null;
 
-      for (int var44 = 0; var44 <= 9; var44++) {
-         double var45 = var44 / 9.0;
-         double var10000 = Math.sin(var13 * 3.0 + var12 * 0.8 + var45 * 5.0) * 0.045 * var45 * var45;
-         double var117 = var8 * var4 * Math.sin(Math.PI * var45);
-         double var252 = var10000;
-         double var49 = var117 + var252;
-         double var51 = var1[0] + var32 * var4 * var45 + var36 * var49;
-         double var53 = var1[1] + var34 * var4 * var45 + var38 * var49 + var10 * var45 * var45 * var45;
-         double var55 = var1[2] + 0.28 * var45 * var45 * var4 + Math.sin(var13 * 2.4 + var12 + var45 * 3.0) * 0.02 * var45;
-         double var214;
-         if (var44 == 9) {
-            var214 = 0.0;
+      for (int sampleIndex = 0; sampleIndex <= 9; sampleIndex++) {
+         double progress = sampleIndex / 9.0;
+         double sway = Math.sin(animationPhase * 3.0 + seed * 0.8 + progress * 5.0) * 0.045 * progress * progress;
+         double curvedOffset = curvature * length * Math.sin(Math.PI * progress);
+         double sideOffset = curvedOffset + sway;
+         double pointX = featherRoot[0] + headingCosine * length * progress + normalX * sideOffset;
+         double pointY = featherRoot[1] + headingSine * length * progress + normalY * sideOffset + lift * progress * progress * progress;
+         double pointDepth = featherRoot[2] + 0.28 * progress * progress * length + Math.sin(animationPhase * 2.4 + seed + progress * 3.0) * 0.02 * progress;
+         double crossSectionShape;
+         if (sampleIndex == 9) {
+            crossSectionShape = 0.0;
          } else {
-            var214 = Math.max(0.22, Math.sin(Math.PI * Math.pow(var45, 0.65)));
+            crossSectionShape = Math.max(0.22, Math.sin(Math.PI * Math.pow(progress, 0.65)));
          }
 
-         double var59 = var6 * var214 * 0.5;
-         double var61 = var32;
-         double var63 = var34;
-         if (var44 > 0) {
-            double var433 = var51 - var43[0];
-            double var435 = var53 - var43[1];
-            double var65 = Math.hypot(var433, var435);
-            var61 = var433 / var65;
-            var63 = var435 / var65;
+         double halfWidth = width * crossSectionShape * 0.5;
+         double tangentX = headingCosine;
+         double tangentY = headingSine;
+         if (sampleIndex > 0) {
+            double tangentDeltaX = pointX - previousCenterPoint[0];
+            double tangentDeltaY = pointY - previousCenterPoint[1];
+            double tangentLength = Math.hypot(tangentDeltaX, tangentDeltaY);
+            tangentX = tangentDeltaX / tangentLength;
+            tangentY = tangentDeltaY / tangentLength;
          }
 
-         double var437 = -var63 * var59;
-         double var67 = var61 * var59;
-         double[] var69 = WingGeometry.a(var51 + var437, var53 + var67, var55);
-         double[] var70 = WingGeometry.a(var51 - var437, var53 - var67, var55);
-         int var202;
-         if (var45 < 0.35) {
-            var202 = WingGeometry.a(var15, var16, var45 / 0.35);
+         double normalOffsetX = -tangentY * halfWidth;
+         double normalOffsetY = tangentX * halfWidth;
+         double[] leftPoint = WingGeometry.a(pointX + normalOffsetX, pointY + normalOffsetY, pointDepth);
+         double[] rightPoint = WingGeometry.a(pointX - normalOffsetX, pointY - normalOffsetY, pointDepth);
+         int baseColor;
+         if (progress < 0.35) {
+            baseColor = WingGeometry.a(rootColor, middleColor, progress / 0.35);
          } else {
-            var202 = WingGeometry.a(var16, var17, (var45 - 0.35) / 0.65);
+            baseColor = WingGeometry.a(middleColor, tipColor, (progress - 0.35) / 0.65);
          }
 
-         int var439 = WingGeometry.b(var202, 0.98 - 0.78 * var45 * var45);
-         if (var44 > 0) {
-            var0.a(var40, var41, var70, var69, var42, var42, var439, var439);
+         int sampleColor = WingGeometry.b(baseColor, 0.98 - 0.78 * progress * progress);
+         if (sampleIndex > 0) {
+            sink.a(previousLeftPoint, previousRightPoint, rightPoint, leftPoint, previousColor, previousColor, sampleColor, sampleColor);
          }
 
-         var40 = var69;
-         var41 = var70;
-         var42 = var439;
-         var43 = WingGeometry.a(var51, var53, var55);
+         previousLeftPoint = leftPoint;
+         previousRightPoint = rightPoint;
+         previousColor = sampleColor;
+         previousCenterPoint = WingGeometry.a(pointX, pointY, pointDepth);
       }
    }
 
-   static void e(WingRenderSink var0) {
-      int var20 = var0.a;
-      int var21 = var0.b;
-      double var22 = i(var0);
-      double[] var45 = new double[7];
-      double var3 = 0.78;
-      var45[0] = var3;
-      double var211 = 1.02;
-      var45[1] = var211;
-      double var213 = 1.28;
-      var45[2] = var213;
-      double var215 = 1.34;
-      var45[3] = var215;
-      double var217 = 1.16;
-      var45[4] = var217;
-      double var219 = 0.94;
-      var45[5] = var219;
-      double var221 = 0.72;
-      var45[6] = var221;
-      double[] var24 = var45;
+   static void e(WingRenderSink sink) {
+      int primaryColor = sink.a;
+      int secondaryColor = sink.b;
+      double animationPhase = animationPhase(sink);
+      double[] bladeLengths = new double[7];
+      double bladeLength0 = 0.78;
+      bladeLengths[0] = bladeLength0;
+      double bladeLength1 = 1.02;
+      bladeLengths[1] = bladeLength1;
+      double bladeLength2 = 1.28;
+      bladeLengths[2] = bladeLength2;
+      double bladeLength3 = 1.34;
+      bladeLengths[3] = bladeLength3;
+      double bladeLength4 = 1.16;
+      bladeLengths[4] = bladeLength4;
+      double bladeLength5 = 0.94;
+      bladeLengths[5] = bladeLength5;
+      double bladeLength6 = 0.72;
+      bladeLengths[6] = bladeLength6;
 
-      for (int var25 = 0; var25 < 7; var25++) {
-         double var28 = Math.toRadians(78.0 - var25 * 17.5);
-         double[] var10000 = WingGeometry.a(0.05 + 0.06 * Math.cos(var28), 0.06 + 0.06 * Math.sin(var28), 0.0 + var25 * 0.004);
-         double var31 = var25 / 6.0;
-         double[] var120 = var10000;
-         double var239 = var24[var25];
-         double var307 = 0.17;
-         double var337 = 0.075;
-         int var356 = WingGeometry.a(var20, var21, var31 * 0.7);
-         double var365 = 0.92;
-         a(var0, var120, var28, var239, var307, var337, var356, var365);
+      for (int bladeIndex = 0; bladeIndex < 7; bladeIndex++) {
+         double bladeAngle = Math.toRadians(78.0 - bladeIndex * 17.5);
+         double[] bladeRoot = WingGeometry.a(0.05 + 0.06 * Math.cos(bladeAngle), 0.06 + 0.06 * Math.sin(bladeAngle), 0.0 + bladeIndex * 0.004);
+         double bladeFraction = bladeIndex / 6.0;
+         double bladeLength = bladeLengths[bladeIndex];
+         double bladeWidth = 0.17;
+         double bladeCurve = 0.075;
+         int bladeColor = WingGeometry.a(primaryColor, secondaryColor, bladeFraction * 0.7);
+         double bladeOpacity = 0.92;
+         addCrystalFeather(sink, bladeRoot, bladeAngle, bladeLength, bladeWidth, bladeCurve, bladeColor, bladeOpacity);
       }
 
-      for (byte var390 = 0; var390 < 6; var390 += 1) {
-         double var396 = Math.toRadians(70.0 - var390 * 17.5);
-         double[] var400 = WingGeometry.a(0.06, 0.05, -0.045);
-         a(var0, var400, var396, 0.55 + 0.12 * Math.sin(var390 * 1.7), 0.12, 0.05, WingGeometry.a(var21, var20, var390 / 5.0 * 0.5), 0.8);
+      for (byte innerBladeIndex = 0; innerBladeIndex < 6; innerBladeIndex += 1) {
+         double innerBladeAngle = Math.toRadians(70.0 - innerBladeIndex * 17.5);
+         double[] innerBladeRoot = WingGeometry.a(0.06, 0.05, -0.045);
+         addCrystalFeather(sink, innerBladeRoot, innerBladeAngle, 0.55 + 0.12 * Math.sin(innerBladeIndex * 1.7), 0.12, 0.05, WingGeometry.a(secondaryColor, primaryColor, innerBladeIndex / 5.0 * 0.5), 0.8);
       }
 
-      for (byte var391 = 0; var391 < 8; var391 += 1) {
-         int var125 = var391 * 16;
-         double var394 = 80 - var125 + (WingGeometry.f(var391 + 30) - 0.5) * 8.0;
-         double var398 = Math.toRadians(var394);
-         double var401 = 1.05 + WingGeometry.f(var391 + 50) * 0.22 + 0.3 * Math.exp(-a((var394 - 20.0) / 40.0));
-         double var403 = Math.sin(var22 * 1.4 + var391 * 1.3) * 0.045;
-         double var111 = 0.05 + Math.cos(var398) * var401;
-         double var195 = 0.06 + Math.sin(var398) * var401;
-         double var277 = var403;
-         double var197 = var195 + var277;
-         double var281 = 0.05 + WingGeometry.f(var391 + 70) * 0.12;
-         double[] var404 = WingGeometry.a(var111, var197, var281);
-         double var36 = 0.13 + WingGeometry.f(var391 + 90) * 0.12;
-         double[] var126 = var404;
-         double var209 = var398 + (WingGeometry.f(var391 + 110) - 0.5) * 0.6 + var22 * 0.0;
-         double var335 = var36 * 0.38;
-         double var354 = var36 * 0.22;
-         int var364 = WingGeometry.a(var20, var21, WingGeometry.f(var391 + 130));
-         double var371 = 0.9;
-         a(var0, var126, var209, var36, var335, var354, var364, var371);
+      for (byte sparkIndex = 0; sparkIndex < 8; sparkIndex += 1) {
+         int sparkSeed = sparkIndex * 16;
+         double sparkAngleDegrees = 80 - sparkSeed + (WingGeometry.f(sparkIndex + 30) - 0.5) * 8.0;
+         double sparkAngle = Math.toRadians(sparkAngleDegrees);
+         double sparkRadius = 1.05 + WingGeometry.f(sparkIndex + 50) * 0.22 + 0.3 * Math.exp(-square((sparkAngleDegrees - 20.0) / 40.0));
+         double sparkWave = Math.sin(animationPhase * 1.4 + sparkIndex * 1.3) * 0.045;
+         double sparkX = 0.05 + Math.cos(sparkAngle) * sparkRadius;
+         double sparkY = 0.06 + Math.sin(sparkAngle) * sparkRadius;
+         double sparkDepth = 0.05 + WingGeometry.f(sparkIndex + 70) * 0.12;
+         double[] sparkRoot = WingGeometry.a(sparkX, sparkY + sparkWave, sparkDepth);
+         double sparkSize = 0.13 + WingGeometry.f(sparkIndex + 90) * 0.12;
+                  double sparkOrientation = sparkAngle + (WingGeometry.f(sparkIndex + 110) - 0.5) * 0.6 + animationPhase * 0.0;
+         double sparkWidth = sparkSize * 0.38;
+         double sparkCurve = sparkSize * 0.22;
+         int sparkColor = WingGeometry.a(primaryColor, secondaryColor, WingGeometry.f(sparkIndex + 130));
+         double sparkOpacity = 0.9;
+         addCrystalFeather(sink, sparkRoot, sparkOrientation, sparkSize, sparkWidth, sparkCurve, sparkColor, sparkOpacity);
       }
    }
 
-   private static void a(WingRenderSink var0, double[] var1, double var2, double var4, double var6, double var8, int var10, double var11) {
-      double var28 = Math.cos(var2);
-      double var30 = Math.sin(var2);
-      double var32 = -var30;
-      double[] var37 = WingGeometry.a(var1[0] + var28 * var4 * 0.38 + var32 * var6, var1[1] + var30 * var4 * 0.38 + var28 * var6, var1[2] + var8 * 0.3);
-      double[] var38 = WingGeometry.a(var1[0] + var28 * var4 * 0.38 - var32 * var6, var1[1] + var30 * var4 * 0.38 - var28 * var6, var1[2] + var8 * 0.3);
-      double[] var39 = WingGeometry.a(var1[0] + var28 * var4 * 0.48, var1[1] + var30 * var4 * 0.48, var1[2] + var8);
-      double[] var40 = WingGeometry.a(var1[0] + var28 * var4, var1[1] + var30 * var4, var1[2] + var8 * 0.25);
-      int var10000 = WingGeometry.b(WingGeometry.c(WingGeometry.d(var10, 0.25), 1.15), var11);
-      int var42 = WingGeometry.b(WingGeometry.c(var10, 0.62), var11);
-      int var43 = WingGeometry.b(WingGeometry.c(var10, 0.95), var11);
-      int var44 = WingGeometry.b(WingGeometry.c(var10, 0.45), var11);
-      int var283 = var10000;
-      var0.a(var1, var37, var39, var283);
-      var0.a(var1, var39, var38, var42);
-      var0.a(var37, var40, var39, var43);
-      var0.a(var39, var40, var38, var44);
-      int var45 = WingGeometry.b(WingGeometry.d(var10, 0.8), 0.75);
-      var0.a(WingGeometry.a(var1[0], var1[1], var1[2] + 0.01), WingGeometry.a(var40[0], var40[1], var40[2] + 0.01), var4 * 0.018, var4 * 0.006, var45, var45);
+   private static void addCrystalFeather(WingRenderSink sink, double[] featherRoot, double heading, double length, double width, double curve, int baseColor, double opacity) {
+      double headingCosine = Math.cos(heading);
+      double headingSine = Math.sin(heading);
+      double normalX = -headingSine;
+      double[] leftRoot = WingGeometry.a(featherRoot[0] + headingCosine * length * 0.38 + normalX * width, featherRoot[1] + headingSine * length * 0.38 + headingCosine * width, featherRoot[2] + curve * 0.3);
+      double[] rightRoot = WingGeometry.a(featherRoot[0] + headingCosine * length * 0.38 - normalX * width, featherRoot[1] + headingSine * length * 0.38 - headingCosine * width, featherRoot[2] + curve * 0.3);
+      double[] upperPoint = WingGeometry.a(featherRoot[0] + headingCosine * length * 0.48, featherRoot[1] + headingSine * length * 0.48, featherRoot[2] + curve);
+      double[] featherTip = WingGeometry.a(featherRoot[0] + headingCosine * length, featherRoot[1] + headingSine * length, featherRoot[2] + curve * 0.25);
+      int baseEdgeColor = WingGeometry.b(WingGeometry.c(WingGeometry.d(baseColor, 0.25), 1.15), opacity);
+      int middleEdgeColor = WingGeometry.b(WingGeometry.c(baseColor, 0.62), opacity);
+      int tipEdgeColor = WingGeometry.b(WingGeometry.c(baseColor, 0.95), opacity);
+      int innerEdgeColor = WingGeometry.b(WingGeometry.c(baseColor, 0.45), opacity);
+      sink.a(featherRoot, leftRoot, upperPoint, baseEdgeColor);
+      sink.a(featherRoot, upperPoint, rightRoot, middleEdgeColor);
+      sink.a(leftRoot, featherTip, upperPoint, tipEdgeColor);
+      sink.a(upperPoint, featherTip, rightRoot, innerEdgeColor);
+      int spineColor = WingGeometry.b(WingGeometry.d(baseColor, 0.8), 0.75);
+      sink.a(WingGeometry.a(featherRoot[0], featherRoot[1], featherRoot[2] + 0.01), WingGeometry.a(featherTip[0], featherTip[1], featherTip[2] + 0.01), length * 0.018, length * 0.006, spineColor, spineColor);
    }
 
-   static void f(WingRenderSink var0) {
-      int var18 = var0.a;
-      int var19 = var0.b;
-      double var20 = i(var0);
-      double[] var60 = new double[6];
-      double var3 = 1.38;
-      var60[0] = var3;
-      double var383 = 1.26;
-      var60[1] = var383;
-      double var385 = 1.12;
-      var60[2] = var385;
-      double var387 = 0.98;
-      var60[3] = var387;
-      double var389 = 0.84;
-      var60[4] = var389;
-      double var391 = 0.7;
-      var60[5] = var391;
-      double[] var23 = var60;
-      double[] var62 = new double[6];
-      double var393 = 20.0;
-      var62[0] = var393;
-      double var395 = 10.0;
-      var62[1] = var395;
-      double var397 = 0.0;
-      var62[2] = var397;
-      double var399 = -10.0;
-      var62[3] = var399;
-      double var401 = -20.0;
-      var62[4] = var401;
-      double var403 = -32.0;
-      var62[5] = var403;
-      double[] var24 = var62;
-      double[][] var25 = new double[6][];
-      double[][] var10000 = new double[6][];
-      int var27 = WingGeometry.b(WingGeometry.c(var18, 0.55), 0.6);
-      int var28 = WingGeometry.b(var18, 0.84);
-      double[] var29 = WingGeometry.a(0.06, 0.04, 0.02);
+   static void f(WingRenderSink sink) {
+      int primaryColor = sink.a;
+      int secondaryColor = sink.b;
+      double animationPhase = animationPhase(sink);
+      double[] featherLengths = new double[6];
+      double featherLength0 = 1.38;
+      featherLengths[0] = featherLength0;
+      double featherLength1 = 1.26;
+      featherLengths[1] = featherLength1;
+      double featherLength2 = 1.12;
+      featherLengths[2] = featherLength2;
+      double featherLength3 = 0.98;
+      featherLengths[3] = featherLength3;
+      double featherLength4 = 0.84;
+      featherLengths[4] = featherLength4;
+      double featherLength5 = 0.7;
+      featherLengths[5] = featherLength5;
+      double[] featherAngles = new double[6];
+      double featherAngle0 = 20.0;
+      featherAngles[0] = featherAngle0;
+      double featherAngle1 = 10.0;
+      featherAngles[1] = featherAngle1;
+      double featherAngle2 = 0.0;
+      featherAngles[2] = featherAngle2;
+      double featherAngle3 = -10.0;
+      featherAngles[3] = featherAngle3;
+      double featherAngle4 = -20.0;
+      featherAngles[4] = featherAngle4;
+      double featherAngle5 = -32.0;
+      featherAngles[5] = featherAngle5;
+      double[][] wingRoots = new double[6][];
+      double[][] unusedWingRootArray = new double[6][];
+      int accentColor = WingGeometry.b(WingGeometry.c(primaryColor, 0.55), 0.6);
+      int bodyColor = WingGeometry.b(primaryColor, 0.84);
+      double[] bodyRoot = WingGeometry.a(0.06, 0.04, 0.02);
 
-      for (int var30 = 0; var30 < 6; var30++) {
-         double var31 = (5 - var30) / 5.0;
-         var25[var30] = WingGeometry.a(var29[0] + 0.62 * var31, var29[1] + 0.06 + 0.66 * var31, 0.02 + 0.004 * var30 + b(0.62 * var31) * 0.5);
+      for (int rootIndex = 0; rootIndex < 6; rootIndex++) {
+         double rootFraction = (5 - rootIndex) / 5.0;
+         wingRoots[rootIndex] = WingGeometry.a(bodyRoot[0] + 0.62 * rootFraction, bodyRoot[1] + 0.06 + 0.66 * rootFraction, 0.02 + 0.004 * rootIndex + radialDepth(0.62 * rootFraction) * 0.5);
       }
 
-      for (byte var1060 = 0; var1060 < 5; var1060 += 1) {
-         double[] var1070 = a(var25[var1060], var24[var1060], var23[var1060] * 0.72);
-         double[] var1084 = a(var25[var1060 + 1], var24[var1060 + 1], var23[var1060 + 1] * 0.72);
-         double[] var273 = var25[var1060];
-         double[] var497 = var1084;
-         double[] var608 = var25[var1060 + 1];
-         int var717 = WingGeometry.b(var19, 0.34);
-         int var865 = WingGeometry.b(var19, 0.04);
-         int var930 = WingGeometry.b(var19, 0.04);
-         int var1020 = WingGeometry.b(var19, 0.34);
-         var0.a(var273, var1070, var497, var608, var717, var865, var930, var1020);
+      for (byte featherLinkIndex = 0; featherLinkIndex < 5; featherLinkIndex += 1) {
+         double[] currentFeatherTip = featherSurfacePoint(wingRoots[featherLinkIndex], featherAngles[featherLinkIndex], featherLengths[featherLinkIndex] * 0.72);
+         double[] nextFeatherTip = featherSurfacePoint(wingRoots[featherLinkIndex + 1], featherAngles[featherLinkIndex + 1], featherLengths[featherLinkIndex + 1] * 0.72);
+         double[] currentFeatherRoot = wingRoots[featherLinkIndex];
+         double[] nextFeatherRoot = wingRoots[featherLinkIndex + 1];
+         int currentBodyColor = WingGeometry.b(secondaryColor, 0.34);
+         int currentTipColor = WingGeometry.b(secondaryColor, 0.04);
+         int nextTipColor = WingGeometry.b(secondaryColor, 0.04);
+         int nextBodyColor = WingGeometry.b(secondaryColor, 0.34);
+         sink.a(currentFeatherRoot, currentFeatherTip, nextFeatherTip, nextFeatherRoot, currentBodyColor, currentTipColor, nextTipColor, nextBodyColor);
       }
 
-      for (byte var1061 = 0; var1061 < 6; var1061 += 1) {
-         double var1065 = Math.toRadians(var24[var1061]);
-         double var34 = var23[var1061];
-         double var36 = Math.cos(var1065);
-         double var38 = Math.sin(var1065);
-         double var40 = -var38;
-         double var42 = var36;
-         double[] var44 = var25[var1061];
-         double[][] var113 = new double[6][];
-         double[] var407 = new double[2];
-         double var730 = 0.0;
-         var407[0] = var730;
-         double var732 = 0.06;
-         var407[1] = var732;
-         var113[0] = var407;
-         double[] var409 = new double[2];
-         double var736 = 0.26 * var34;
-         var409[0] = var736;
-         double var738 = 0.115;
-         var409[1] = var738;
-         var113[1] = var409;
-         double[] var411 = new double[]{var34, 0.0};
-         double var742 = 0.02;
-         var411[1] = var742;
-         var113[2] = var411;
-         double[] var413 = new double[2];
-         double var746 = 0.86 * var34;
-         var413[0] = var746;
-         double var748 = -0.125;
-         var413[1] = var748;
-         var113[3] = var413;
-         double[] var415 = new double[2];
-         double var752 = 0.26 * var34;
-         var415[0] = var752;
-         double var754 = -0.105;
-         var415[1] = var754;
-         var113[4] = var415;
-         double[] var417 = new double[2];
-         double var756 = 0.0;
-         var417[0] = var756;
-         double var758 = -0.06;
-         var417[1] = var758;
-         var113[5] = var417;
-         double[][] var45 = var113;
-         double[][] var46 = new double[6][];
+      for (byte wingIndex = 0; wingIndex < 6; wingIndex += 1) {
+         double wingAngle = Math.toRadians(featherAngles[wingIndex]);
+         double wingLength = featherLengths[wingIndex];
+         double wingAngleCosine = Math.cos(wingAngle);
+         double wingAngleSine = Math.sin(wingAngle);
+         double wingNormalX = -wingAngleSine;
+         double wingNormalY = wingAngleCosine;
+         double[] wingRoot = wingRoots[wingIndex];
+         double[][] wingOutlineOffsets = new double[6][];
+         double[] outlineOffset0 = new double[2];
+         double outlineX0 = 0.0;
+         outlineOffset0[0] = outlineX0;
+         double outlineY0 = 0.06;
+         outlineOffset0[1] = outlineY0;
+         wingOutlineOffsets[0] = outlineOffset0;
+         double[] outlineOffset1 = new double[2];
+         double outlineX1 = 0.26 * wingLength;
+         outlineOffset1[0] = outlineX1;
+         double outlineY1 = 0.115;
+         outlineOffset1[1] = outlineY1;
+         wingOutlineOffsets[1] = outlineOffset1;
+         double[] outlineOffset2 = new double[]{wingLength, 0.0};
+         double outlineY2 = 0.02;
+         outlineOffset2[1] = outlineY2;
+         wingOutlineOffsets[2] = outlineOffset2;
+         double[] outlineOffset3 = new double[2];
+         double outlineX3 = 0.86 * wingLength;
+         outlineOffset3[0] = outlineX3;
+         double outlineY3 = -0.125;
+         outlineOffset3[1] = outlineY3;
+         wingOutlineOffsets[3] = outlineOffset3;
+         double[] outlineOffset4 = new double[2];
+         double outlineX4 = 0.26 * wingLength;
+         outlineOffset4[0] = outlineX4;
+         double outlineY4 = -0.105;
+         outlineOffset4[1] = outlineY4;
+         wingOutlineOffsets[4] = outlineOffset4;
+         double[] outlineOffset5 = new double[2];
+         double outlineX5 = 0.0;
+         outlineOffset5[0] = outlineX5;
+         double outlineY5 = -0.06;
+         outlineOffset5[1] = outlineY5;
+         wingOutlineOffsets[5] = outlineOffset5;
+         double[][] wingVertices = new double[6][];
 
-         for (int var47 = 0; var47 < 6; var47++) {
-            double var1078 = var45[var47][0];
-            double var1082 = var45[var47][1];
-            var46[var47] = WingGeometry.a(var44[0] + var36 * var1078 + var40 * var1082, var44[1] + var38 * var1078 + var42 * var1082, var44[2] + b(var1078));
+         for (int outlinePointIndex = 0; outlinePointIndex < 6; outlinePointIndex++) {
+            double forwardOffset = wingOutlineOffsets[outlinePointIndex][0];
+            double sideOffset = wingOutlineOffsets[outlinePointIndex][1];
+            wingVertices[outlinePointIndex] = WingGeometry.a(wingRoot[0] + wingAngleCosine * forwardOffset + wingNormalX * sideOffset, wingRoot[1] + wingAngleSine * forwardOffset + wingNormalY * sideOffset, wingRoot[2] + radialDepth(forwardOffset));
          }
 
-         var0.a(var46[0], var46[1], var46[4], var46[5], var27, var27, var28, var27);
-         var0.a(var46[1], var46[2], var46[3], var46[4], var28, WingGeometry.b(var19, 0.92), WingGeometry.b(var19, 0.72), var28);
+         sink.a(wingVertices[0], wingVertices[1], wingVertices[4], wingVertices[5], accentColor, accentColor, bodyColor, accentColor);
+         sink.a(wingVertices[1], wingVertices[2], wingVertices[3], wingVertices[4], bodyColor, WingGeometry.b(secondaryColor, 0.92), WingGeometry.b(secondaryColor, 0.72), bodyColor);
 
-         for (byte var1074 = 0; var1074 < 5; var1074 += 1) {
-            double var1076 = var1074 / 5.0;
-            double var198;
-            if (var0.d) {
-               var198 = 0.35 + 0.65 * Math.pow(Math.max(0.0, Math.sin(6.283 * (var20 * 0.55 - var1076 * 0.8 + var1061 * 0.17))), 3.0);
+         for (byte veinSegment = 0; veinSegment < 5; veinSegment += 1) {
+            double veinProgress = veinSegment / 5.0;
+            double veinOpacity;
+            if (sink.d) {
+               veinOpacity = 0.35 + 0.65 * Math.pow(Math.max(0.0, Math.sin(6.283 * (animationPhase * 0.55 - veinProgress * 0.8 + wingIndex * 0.17))), 3.0);
             } else {
-               var198 = 0.7;
+               veinOpacity = 0.7;
             }
 
-            int var1085 = WingGeometry.b(var19, 0.9);
-            double var339 = var198 * 0.85;
-            int var51 = WingGeometry.a(var1085, -1, var339);
-            var0.a(
-               WingGeometry.a(var46[var1074][0], var46[var1074][1], var46[var1074][2] + 0.006),
-               WingGeometry.a(var46[var1074 + 1][0], var46[var1074 + 1][1], var46[var1074 + 1][2] + 0.006),
-               0.02 + 0.014 * var198,
-               0.02 + 0.014 * var198,
-               var51,
-               var51
+            int veinBaseColor = WingGeometry.b(secondaryColor, 0.9);
+            double veinAlpha = veinOpacity * 0.85;
+            int veinColor = WingGeometry.a(veinBaseColor, -1, veinAlpha);
+            sink.a(
+               WingGeometry.a(wingVertices[veinSegment][0], wingVertices[veinSegment][1], wingVertices[veinSegment][2] + 0.006),
+               WingGeometry.a(wingVertices[veinSegment + 1][0], wingVertices[veinSegment + 1][1], wingVertices[veinSegment + 1][2] + 0.006),
+               0.02 + 0.014 * veinOpacity,
+               0.02 + 0.014 * veinOpacity,
+               veinColor,
+               veinColor
             );
          }
 
-         double[] var10001 = WingGeometry.a(var44[0] + var36 * 0.16 * var34, var44[1] + var38 * 0.16 * var34, var44[2] + b(0.16 * var34) + 0.008);
-         double[] var10002 = WingGeometry.a(var44[0] + var36 * 0.9 * var34, var44[1] + var38 * 0.9 * var34, var44[2] + b(0.9 * var34) + 0.008);
-         int var10005 = WingGeometry.b(WingGeometry.d(var19, 0.7), 0.85);
-         double var1021 = 0.95;
-         var0.a(var10001, var10002, 0.024, 0.008, var10005, WingGeometry.b(-1, var1021));
+         double[] centerVeinRoot = WingGeometry.a(wingRoot[0] + wingAngleCosine * 0.16 * wingLength, wingRoot[1] + wingAngleSine * 0.16 * wingLength, wingRoot[2] + radialDepth(0.16 * wingLength) + 0.008);
+         double[] centerVeinTip = WingGeometry.a(wingRoot[0] + wingAngleCosine * 0.9 * wingLength, wingRoot[1] + wingAngleSine * 0.9 * wingLength, wingRoot[2] + radialDepth(0.9 * wingLength) + 0.008);
+         int centerVeinColor = WingGeometry.b(WingGeometry.d(secondaryColor, 0.7), 0.85);
+         double centerVeinOpacity = 0.95;
+         sink.a(centerVeinRoot, centerVeinTip, 0.024, 0.008, centerVeinColor, WingGeometry.b(-1, centerVeinOpacity));
 
-         for (byte var1075 = 1; var1075 <= 2; var1075 += 1) {
-            double var48 = var34 * (0.3 + 0.22 * var1075);
-            double[] var50 = WingGeometry.a(var44[0] + var36 * var48, var44[1] + var38 * var48, var44[2] + b(var48) + 0.01);
-            var0.a(WingGeometry.a(var50, -0.024, 0.0, 0.0), WingGeometry.a(var50, 0.0, 0.024, 0.0), WingGeometry.a(var50, 0.024, 0.0, 0.0), WingGeometry.a(var50, 0.0, -0.024, 0.0), -1);
+         for (byte innerVeinIndex = 1; innerVeinIndex <= 2; innerVeinIndex += 1) {
+            double innerVeinDistance = wingLength * (0.3 + 0.22 * innerVeinIndex);
+            double[] innerVeinRoot = WingGeometry.a(wingRoot[0] + wingAngleCosine * innerVeinDistance, wingRoot[1] + wingAngleSine * innerVeinDistance, wingRoot[2] + radialDepth(innerVeinDistance) + 0.01);
+            sink.a(WingGeometry.a(innerVeinRoot, -0.024, 0.0, 0.0), WingGeometry.a(innerVeinRoot, 0.0, 0.024, 0.0), WingGeometry.a(innerVeinRoot, 0.024, 0.0, 0.0), WingGeometry.a(innerVeinRoot, 0.0, -0.024, 0.0), -1);
          }
       }
 
-      var0.e = 0.02;
+      sink.e = 0.02;
 
-      for (byte var1062 = 0; var1062 < 5; var1062 += 1) {
-         var0.a(var25[var1062], var25[var1062 + 1], 0.05, 0.05, WingGeometry.b(WingGeometry.d(var19, 0.55), 0.95), WingGeometry.b(WingGeometry.d(var19, 0.55), 0.95));
+      for (byte ribSegment = 0; ribSegment < 5; ribSegment += 1) {
+         sink.a(wingRoots[ribSegment], wingRoots[ribSegment + 1], 0.05, 0.05, WingGeometry.b(WingGeometry.d(secondaryColor, 0.55), 0.95), WingGeometry.b(WingGeometry.d(secondaryColor, 0.55), 0.95));
       }
 
-      var0.a(var29, var25[5], 0.05, 0.05, WingGeometry.b(WingGeometry.d(var19, 0.55), 0.95), WingGeometry.b(WingGeometry.d(var19, 0.55), 0.95));
+      sink.a(bodyRoot, wingRoots[5], 0.05, 0.05, WingGeometry.b(WingGeometry.d(secondaryColor, 0.55), 0.95), WingGeometry.b(WingGeometry.d(secondaryColor, 0.55), 0.95));
 
-      for (byte var1063 = 0; var1063 < 6; var1063 += 1) {
-         double[] var1067 = WingGeometry.a(var25[var1063], 0.0, 0.0, 0.03);
-         var0.a(WingGeometry.a(var1067, -0.045, 0.0, 0.0), WingGeometry.a(var1067, 0.0, 0.045, 0.0), WingGeometry.a(var1067, 0.045, 0.0, 0.0), WingGeometry.a(var1067, 0.0, -0.045, 0.0), -1);
+      for (byte rootEmblemIndex = 0; rootEmblemIndex < 6; rootEmblemIndex += 1) {
+         double[] rootEmblemCenter = WingGeometry.a(wingRoots[rootEmblemIndex], 0.0, 0.0, 0.03);
+         sink.a(WingGeometry.a(rootEmblemCenter, -0.045, 0.0, 0.0), WingGeometry.a(rootEmblemCenter, 0.0, 0.045, 0.0), WingGeometry.a(rootEmblemCenter, 0.045, 0.0, 0.0), WingGeometry.a(rootEmblemCenter, 0.0, -0.045, 0.0), -1);
       }
 
-      var0.e = 0.0;
+      sink.e = 0.0;
 
-      for (byte var1064 = 0; var1064 < 6; var1064 += 1) {
-         double var1068 = var1064 * Math.PI / 3.0;
-         double var1071 = (var1064 + 1) * Math.PI / 3.0;
-         double[] var1073 = WingGeometry.a(var29, 0.0, 0.0, 0.03);
-         var0.a(
-            var1073,
-            WingGeometry.a(var1073, Math.cos(var1068) * 0.15, Math.sin(var1068) * 0.15, 0.0),
-            WingGeometry.a(var1073, Math.cos(var1071) * 0.15, Math.sin(var1071) * 0.15, 0.0),
-            WingGeometry.b(WingGeometry.c(var18, 0.3), 0.95),
-            WingGeometry.b(var19, 0.95),
-            WingGeometry.b(var19, 0.95)
+      for (byte emblemSpokeIndex = 0; emblemSpokeIndex < 6; emblemSpokeIndex += 1) {
+         double spokeAngleStart = emblemSpokeIndex * Math.PI / 3.0;
+         double spokeAngleEnd = (emblemSpokeIndex + 1) * Math.PI / 3.0;
+         double[] emblemCenter = WingGeometry.a(bodyRoot, 0.0, 0.0, 0.03);
+         sink.a(
+            emblemCenter,
+            WingGeometry.a(emblemCenter, Math.cos(spokeAngleStart) * 0.15, Math.sin(spokeAngleStart) * 0.15, 0.0),
+            WingGeometry.a(emblemCenter, Math.cos(spokeAngleEnd) * 0.15, Math.sin(spokeAngleEnd) * 0.15, 0.0),
+            WingGeometry.b(WingGeometry.c(primaryColor, 0.3), 0.95),
+            WingGeometry.b(secondaryColor, 0.95),
+            WingGeometry.b(secondaryColor, 0.95)
          );
-         double[] var1086 = WingGeometry.a(var1073, Math.cos(var1068) * 0.075, Math.sin(var1068) * 0.075, 0.012);
-         double[] var10003 = WingGeometry.a(var1073, Math.cos(var1071) * 0.075, Math.sin(var1071) * 0.075, 0.012);
-         double var704 = 0.9;
-         var0.a(var1073, var1086, var10003, WingGeometry.b(-1, var704), WingGeometry.b(WingGeometry.d(var19, 0.5), 0.9), WingGeometry.b(WingGeometry.d(var19, 0.5), 0.9));
+         double[] innerSpokePoint = WingGeometry.a(emblemCenter, Math.cos(spokeAngleStart) * 0.075, Math.sin(spokeAngleStart) * 0.075, 0.012);
+         double[] outerSpokePoint = WingGeometry.a(emblemCenter, Math.cos(spokeAngleEnd) * 0.075, Math.sin(spokeAngleEnd) * 0.075, 0.012);
+         double spokeOpacity = 0.9;
+         sink.a(emblemCenter, innerSpokePoint, outerSpokePoint, WingGeometry.b(-1, spokeOpacity), WingGeometry.b(WingGeometry.d(secondaryColor, 0.5), 0.9), WingGeometry.b(WingGeometry.d(secondaryColor, 0.5), 0.9));
       }
    }
 
-   private static double[] a(double[] var0, double var1, double var3) {
-      double var16 = Math.toRadians(var1);
-      return WingGeometry.a(var0[0] + Math.cos(var16) * var3, var0[1] + Math.sin(var16) * var3, var0[2] + b(var3));
+   private static double[] featherSurfacePoint(double[] anchor, double angleDegrees, double radius) {
+      double angleRadians = Math.toRadians(angleDegrees);
+      return WingGeometry.a(anchor[0] + Math.cos(angleRadians) * radius, anchor[1] + Math.sin(angleRadians) * radius, anchor[2] + radialDepth(radius));
    }
 
-   private static double b(double var0) {
-      return 0.3 * var0 * var0;
+   private static double radialDepth(double radius) {
+      return 0.3 * radius * radius;
    }
 
-   static void g(WingRenderSink var0) {
-      int var23 = var0.a;
-      int var24 = var0.b;
-      double var25 = i(var0);
-      a(var0, WingGeometry.a(0.05, 0.06, 0.0), 1.02, 1.45, 0.32, 0.0, 0.0, var25);
-      a(var0, WingGeometry.a(0.05, 0.05, 0.03), 0.42, 1.3, 0.27, 0.03, 1.7, var25);
-      a(var0, WingGeometry.a(0.05, 0.04, 0.06), -0.28, 1.08, 0.24, 0.06, 3.1, var25);
-      a(var0, WingGeometry.a(0.05, 0.03, 0.09), -0.8, 0.82, 0.17, 0.09, 4.4, var25);
+   static void g(WingRenderSink sink) {
+      int primaryColor = sink.a;
+      int secondaryColor = sink.b;
+      double animationPhase = animationPhase(sink);
+      addFairyPanel(sink, WingGeometry.a(0.05, 0.06, 0.0), 1.02, 1.45, 0.32, 0.0, 0.0, animationPhase);
+      addFairyPanel(sink, WingGeometry.a(0.05, 0.05, 0.03), 0.42, 1.3, 0.27, 0.03, 1.7, animationPhase);
+      addFairyPanel(sink, WingGeometry.a(0.05, 0.04, 0.06), -0.28, 1.08, 0.24, 0.06, 3.1, animationPhase);
+      addFairyPanel(sink, WingGeometry.a(0.05, 0.03, 0.09), -0.8, 0.82, 0.17, 0.09, 4.4, animationPhase);
 
-      for (int var27 = 0; var27 < 12; var27++) {
-         double var28 = 1.0 - WingGeometry.f(var27 * 3 + 1) * 1.8;
-         double var30 = 0.5 + WingGeometry.f(var27 * 3 + 2) * 1.05;
-         double var60;
-         if (var0.d) {
-            var60 = 0.5 + 0.5 * Math.sin(var25 * 3.0 + var27 * 2.1);
+      for (int sparkIndex = 0; sparkIndex < 12; sparkIndex++) {
+         double sparkAngle = 1.0 - WingGeometry.f(sparkIndex * 3 + 1) * 1.8;
+         double sparkDistance = 0.5 + WingGeometry.f(sparkIndex * 3 + 2) * 1.05;
+         double sparkPulse;
+         if (sink.d) {
+            sparkPulse = 0.5 + 0.5 * Math.sin(animationPhase * 3.0 + sparkIndex * 2.1);
          } else {
-            var60 = 0.7;
+            sparkPulse = 0.7;
          }
 
-         double var34 = 0.012 + 0.016 * var60;
-         double[] var36 = WingGeometry.a(
-            0.05 + Math.cos(var28) * var30, 0.05 + Math.sin(var28) * var30 + Math.sin(var25 * 0.8 + var27) * 0.03, 0.04 + WingGeometry.f(var27 * 3) * 0.12
+         double sparkRadius = 0.012 + 0.016 * sparkPulse;
+         double[] sparkCenter = WingGeometry.a(
+            0.05 + Math.cos(sparkAngle) * sparkDistance, 0.05 + Math.sin(sparkAngle) * sparkDistance + Math.sin(animationPhase * 0.8 + sparkIndex) * 0.03, 0.04 + WingGeometry.f(sparkIndex * 3) * 0.12
          );
-         int var37 = WingGeometry.b(WingGeometry.d(WingGeometry.a(var23, var24, WingGeometry.f(var27 + 5)), 0.8), 0.35 + 0.6 * var60);
-         var0.a(WingGeometry.a(var36, -var34, 0.0, 0.0), WingGeometry.a(var36, 0.0, var34 * 2.2, 0.0), WingGeometry.a(var36, var34, 0.0, 0.0), WingGeometry.a(var36, 0.0, -var34 * 2.2, 0.0), var37);
-         var0.a(WingGeometry.a(var36, -var34 * 2.2, 0.0, 0.0), WingGeometry.a(var36, 0.0, var34, 0.0), WingGeometry.a(var36, var34 * 2.2, 0.0, 0.0), WingGeometry.a(var36, 0.0, -var34, 0.0), var37);
+         int sparkColor = WingGeometry.b(WingGeometry.d(WingGeometry.a(primaryColor, secondaryColor, WingGeometry.f(sparkIndex + 5)), 0.8), 0.35 + 0.6 * sparkPulse);
+         sink.a(WingGeometry.a(sparkCenter, -sparkRadius, 0.0, 0.0), WingGeometry.a(sparkCenter, 0.0, sparkRadius * 2.2, 0.0), WingGeometry.a(sparkCenter, sparkRadius, 0.0, 0.0), WingGeometry.a(sparkCenter, 0.0, -sparkRadius * 2.2, 0.0), sparkColor);
+         sink.a(WingGeometry.a(sparkCenter, -sparkRadius * 2.2, 0.0, 0.0), WingGeometry.a(sparkCenter, 0.0, sparkRadius, 0.0), WingGeometry.a(sparkCenter, sparkRadius * 2.2, 0.0, 0.0), WingGeometry.a(sparkCenter, 0.0, -sparkRadius, 0.0), sparkColor);
       }
    }
 
-   private static void a(WingRenderSink var0, double[] var1, double var2, double var4, double var6, double var8, double var10, double var12) {
-      double var46 = Math.cos(var2);
-      double var48 = Math.sin(var2);
-      double var50 = -var48;
-      double var52 = var46;
-      double[] var81 = new double[7];
-      double var17 = -1.0;
-      var81[0] = var17;
-      double var195 = -0.9;
-      var81[1] = var195;
-      double var197 = -0.45;
-      var81[2] = var197;
-      double var199 = 0.0;
-      var81[3] = var199;
-      double var201 = 0.45;
-      var81[4] = var201;
-      double var203 = 0.9;
-      var81[5] = var203;
-      double var205 = 1.0;
-      var81[6] = var205;
-      double[] var55 = var81;
+   private static void addFairyPanel(WingRenderSink sink, double[] anchor, double heading, double length, double width, double depth, double colorPhase, double animationPhase) {
+      double headingCosine = Math.cos(heading);
+      double headingSine = Math.sin(heading);
+      double normalX = -headingSine;
+      double normalY = headingCosine;
+      double[] sideCoordinates = new double[7];
+      double sideCoordinate0 = -1.0;
+      sideCoordinates[0] = sideCoordinate0;
+      double sideCoordinate1 = -0.9;
+      sideCoordinates[1] = sideCoordinate1;
+      double sideCoordinate2 = -0.45;
+      sideCoordinates[2] = sideCoordinate2;
+      double sideCoordinate3 = 0.0;
+      sideCoordinates[3] = sideCoordinate3;
+      double sideCoordinate4 = 0.45;
+      sideCoordinates[4] = sideCoordinate4;
+      double sideCoordinate5 = 0.9;
+      sideCoordinates[5] = sideCoordinate5;
+      double sideCoordinate6 = 1.0;
+      sideCoordinates[6] = sideCoordinate6;
 
-      for (int var56 = 0; var56 < 9; var56++) {
-         double var479 = var56 / 9.0;
-         double var482 = (var56 + 1) / 9.0;
+      for (int lengthSegment = 0; lengthSegment < 9; lengthSegment++) {
+         double startProgress = lengthSegment / 9.0;
+         double endProgress = (lengthSegment + 1) / 9.0;
 
-         for (int var62 = 0; var62 < var55.length - 1; var62++) {
-            double[] var485 = a(var1, var46, var48, var50, var52, var4, var6, var479, var55[var62], var8);
-            double[] var486 = a(var1, var46, var48, var50, var52, var4, var6, var479, var55[var62 + 1], var8);
-            double[] var487 = a(var1, var46, var48, var50, var52, var4, var6, var482, var55[var62 + 1], var8);
-            double[] var19 = a(var1, var46, var48, var50, var52, var4, var6, var482, var55[var62], var8);
-            int var259 = a(var0, var479, var55[var62], var10, var12);
-            int var261 = a(var0, var479, var55[var62 + 1], var10, var12);
-            int var289 = a(var0, var482, var55[var62 + 1], var10, var12);
-            int var306 = a(var0, var482, var55[var62], var10, var12);
-            var0.a(var485, var486, var487, var19, var259, var261, var289, var306);
+         for (int sideSegment = 0; sideSegment < sideCoordinates.length - 1; sideSegment++) {
+            double[] topLeft = fairyPanelPoint(anchor, headingCosine, headingSine, normalX, normalY, length, width, startProgress, sideCoordinates[sideSegment], depth);
+            double[] topRight = fairyPanelPoint(anchor, headingCosine, headingSine, normalX, normalY, length, width, startProgress, sideCoordinates[sideSegment + 1], depth);
+            double[] bottomRight = fairyPanelPoint(anchor, headingCosine, headingSine, normalX, normalY, length, width, endProgress, sideCoordinates[sideSegment + 1], depth);
+            double[] bottomLeft = fairyPanelPoint(anchor, headingCosine, headingSine, normalX, normalY, length, width, endProgress, sideCoordinates[sideSegment], depth);
+            int topLeftColor = fairyPanelColor(sink, startProgress, sideCoordinates[sideSegment], colorPhase, animationPhase);
+            int topRightColor = fairyPanelColor(sink, startProgress, sideCoordinates[sideSegment + 1], colorPhase, animationPhase);
+            int bottomRightColor = fairyPanelColor(sink, endProgress, sideCoordinates[sideSegment + 1], colorPhase, animationPhase);
+            int bottomLeftColor = fairyPanelColor(sink, endProgress, sideCoordinates[sideSegment], colorPhase, animationPhase);
+            sink.a(topLeft, topRight, bottomRight, bottomLeft, topLeftColor, topRightColor, bottomRightColor, bottomLeftColor);
          }
       }
 
-      int var478 = WingGeometry.b(WingGeometry.d(WingGeometry.a(var0.a, var0.b, 0.5), 0.75), 0.6);
-      double[] var10000 = a(var1, var46, var48, var50, var52, var4, var6, 0.0, 0.0, var8 + 0.006);
-      double[] var58 = a(var1, var46, var48, var50, var52, var4, var6, 0.96, 0.0, var8 + 0.006);
-      double[] var148 = var10000;
-      double var211 = 0.02;
-      double var236 = 0.007;
-      var0.a(var148, var58, var211, var236, var478, var478);
+      int centerlineColor = WingGeometry.b(WingGeometry.d(WingGeometry.a(sink.a, sink.b, 0.5), 0.75), 0.6);
+      double[] centerlineStart = fairyPanelPoint(anchor, headingCosine, headingSine, normalX, normalY, length, width, 0.0, 0.0, depth + 0.006);
+      double[] centerlineEnd = fairyPanelPoint(anchor, headingCosine, headingSine, normalX, normalY, length, width, 0.96, 0.0, depth + 0.006);
+      double centerlineWidth = 0.02;
+      double centerlineCoreWidth = 0.007;
+      sink.a(centerlineStart, centerlineEnd, centerlineWidth, centerlineCoreWidth, centerlineColor, centerlineColor);
 
-      for (int var59 = 1; var59 <= 6; var59++) {
-         double var60 = var59 / 7.0 * 0.92;
+      for (int ribIndex = 1; ribIndex <= 6; ribIndex++) {
+         double ribProgress = ribIndex / 7.0 * 0.92;
 
-         for (byte var63 = -1; var63 <= 1; var63 += 2) {
-            var10000 = a(var1, var46, var48, var50, var52, var4, var6, var60, 0.0, var8 + 0.006);
-            double[] var65 = a(var1, var46, var48, var50, var52, var4, var6, Math.min(0.97, var60 + 0.1), var63 * 0.93, var8 + 0.006);
-            double[] var155 = var10000;
-            double var217 = 0.011;
-            double var242 = 0.006;
-            int var291 = WingGeometry.b(var478, 0.35);
-            var0.a(var155, var65, var217, var242, var478, var291);
+         for (byte ribSide = -1; ribSide <= 1; ribSide += 2) {
+            centerlineStart = fairyPanelPoint(anchor, headingCosine, headingSine, normalX, normalY, length, width, ribProgress, 0.0, depth + 0.006);
+            double[] ribEnd = fairyPanelPoint(anchor, headingCosine, headingSine, normalX, normalY, length, width, Math.min(0.97, ribProgress + 0.1), ribSide * 0.93, depth + 0.006);
+            sink.a(centerlineStart, ribEnd, 0.011, 0.006, centerlineColor, WingGeometry.b(centerlineColor, 0.35));
          }
       }
 
-      double[] var481 = a(var1, var46, var48, var50, var52, var4, var6, 0.74, 0.85, var8 + 0.008);
-      double[] var484 = a(var1, var46, var48, var50, var52, var4, var6, 0.8, 0.85, var8 + 0.008);
-      var0.a(var481, var484, 0.03, 0.03, WingGeometry.b(WingGeometry.c(var0.a, 0.3), 0.85), WingGeometry.b(WingGeometry.c(var0.a, 0.3), 0.85));
+      double[] accentStart = fairyPanelPoint(anchor, headingCosine, headingSine, normalX, normalY, length, width, 0.74, 0.85, depth + 0.008);
+      double[] accentEnd = fairyPanelPoint(anchor, headingCosine, headingSine, normalX, normalY, length, width, 0.8, 0.85, depth + 0.008);
+      sink.a(accentStart, accentEnd, 0.03, 0.03, WingGeometry.b(WingGeometry.c(sink.a, 0.3), 0.85), WingGeometry.b(WingGeometry.c(sink.a, 0.3), 0.85));
    }
 
-   private static double[] a(
-      double[] var0, double var1, double var3, double var5, double var7, double var9, double var11, double var13, double var15, double var17
+   private static double[] fairyPanelPoint(
+      double[] anchor, double headingCosine, double headingSine, double normalX, double normalY, double length, double width, double progress, double side, double depth
    ) {
-      double var10000 = Math.pow(Math.sin(Math.PI * Math.pow(Math.min(1.0, Math.max(0.0, var13)), 0.72)), 0.85);
-      double var34 = var9 * var13;
-      double var70 = var10000;
-      double var36 = var11 * var70 * var15;
-      return WingGeometry.a(var0[0] + var1 * var34 + var5 * var36, var0[1] + var3 * var34 + var7 * var36, var0[2] + var17 + 0.1 * var13 * var13 * var9);
+      double panelProfile = Math.pow(Math.sin(Math.PI * Math.pow(Math.min(1.0, Math.max(0.0, progress)), 0.72)), 0.85);
+      double distanceAlongPanel = length * progress;
+      double distanceAcrossPanel = width * panelProfile * side;
+      return WingGeometry.a(
+         anchor[0] + headingCosine * distanceAlongPanel + normalX * distanceAcrossPanel,
+         anchor[1] + headingSine * distanceAlongPanel + normalY * distanceAcrossPanel,
+         anchor[2] + depth + 0.1 * progress * progress * length
+      );
    }
 
-   private static int a(WingRenderSink var0, double var1, double var3, double var5, double var7) {
-      double var24 = 0.5 + 0.5 * Math.sin(var1 * 4.2 + var3 * 1.3 + var7 * 1.3 + var5);
-      int var10000 = WingGeometry.a(var0.a, var0.b, var24);
-      double var27 = 0.26 + 0.62 * WingGeometry.b((Math.abs(var3) - 0.72) / 0.28) + 0.1 * (1.0 - var1);
-      return WingGeometry.b(WingGeometry.d(var10000, 0.18 + 0.12 * var24), var27);
+   private static int fairyPanelColor(WingRenderSink sink, double progress, double side, double colorPhase, double animationPhase) {
+      double blend = 0.5 + 0.5 * Math.sin(progress * 4.2 + side * 1.3 + animationPhase * 1.3 + colorPhase);
+      int blendedColor = WingGeometry.a(sink.a, sink.b, blend);
+      double brightness = 0.26 + 0.62 * WingGeometry.b((Math.abs(side) - 0.72) / 0.28) + 0.1 * (1.0 - progress);
+      return WingGeometry.b(WingGeometry.d(blendedColor, 0.18 + 0.12 * blend), brightness);
    }
 
-   static void h(WingRenderSink var0) {
-      int var10000 = WingGeometry.b(var0.a, 0.85);
-      int var19 = WingGeometry.b(var0.b, 0.6);
-      double[] var31 = WingGeometry.a(0.05, 0.12, 0.0);
-      double[] var35 = WingGeometry.a(0.9, 0.34, 0.55);
-      double[] var41 = WingGeometry.a(0.6, -0.6, 0.4);
-      double[] var49 = WingGeometry.a(0.05, -0.4, 0.0);
-      int var57 = var10000;
-      var0.a(var31, var35, var41, var49, var57);
-      var0.a(WingGeometry.a(0.05, 0.05, 0.0), WingGeometry.a(0.55, 0.16, 0.34), WingGeometry.a(0.4, -0.42, 0.28), WingGeometry.a(0.05, -0.28, 0.0), var19);
+   static void h(WingRenderSink sink) {
+      int upperColor = WingGeometry.b(sink.a, 0.85);
+      int lowerColor = WingGeometry.b(sink.b, 0.6);
+      double[] leftRoot = WingGeometry.a(0.05, 0.12, 0.0);
+      double[] leftTip = WingGeometry.a(0.9, 0.34, 0.55);
+      double[] rightTip = WingGeometry.a(0.6, -0.6, 0.4);
+      double[] rightRoot = WingGeometry.a(0.05, -0.4, 0.0);
+            sink.a(leftRoot, leftTip, rightTip, rightRoot, upperColor);
+      sink.a(WingGeometry.a(0.05, 0.05, 0.0), WingGeometry.a(0.55, 0.16, 0.34), WingGeometry.a(0.4, -0.42, 0.28), WingGeometry.a(0.05, -0.28, 0.0), lowerColor);
    }
 }
