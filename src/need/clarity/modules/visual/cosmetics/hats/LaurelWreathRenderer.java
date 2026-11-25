@@ -24,7 +24,7 @@ public final class LaurelWreathRenderer implements need.clarity.modules.visual.c
       double pointX = wreathRadius * Math.sin(leafAngle);
       double pointY = verticalOffset;
       double pointZ = wreathRadius * Math.cos(leafAngle);
-      return need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(pointX, pointY, pointZ);
+      return need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(pointX, pointY, pointZ);
    }
 
    @Override
@@ -71,11 +71,11 @@ public final class LaurelWreathRenderer implements need.clarity.modules.visual.c
 
       for (byte sideSign = -1; sideSign <= 1; sideSign += 2) {
          double[][] branchPoints = new double[3][];
-         double[] branchBase = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.006 * sideSign, ornamentY - 0.005, ornamentZ - 0.006);
+         double[] branchBase = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.006 * sideSign, ornamentY - 0.005, ornamentZ - 0.006);
          branchPoints[0] = branchBase;
-         double[] branchMiddle = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.03 * sideSign, ornamentY - 0.08, ornamentZ - 0.012);
+         double[] branchMiddle = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.03 * sideSign, ornamentY - 0.08, ornamentZ - 0.012);
          branchPoints[1] = branchMiddle;
-         double[] branchTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.022 * sideSign, ornamentY - 0.2, ornamentZ - 0.006);
+         double[] branchTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.022 * sideSign, ornamentY - 0.2, ornamentZ - 0.006);
          branchPoints[2] = branchTip;
          double[][] laurelPoints = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(6, branchPoints);
          if (context.animate) {

@@ -131,7 +131,7 @@ public final class AuraFlameRenderer implements need.clarity.modules.visual.cosm
 
             double xDrift = perpendicularX * (sidewaysBend + sidewaysWind) + forwardX * (forwardBend + forwardWind);
             double zDrift = perpendicularZ * (sidewaysBend + sidewaysWind) + forwardZ * (forwardBend + forwardWind);
-            centerlinePoints[segmentIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+            centerlinePoints[segmentIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(
                offsetX + xDrift,
                0.02 + scaledHeight * progress,
                offsetZ + zDrift
@@ -139,8 +139,8 @@ public final class AuraFlameRenderer implements need.clarity.modules.visual.cosm
             ribbonHalfWidths[segmentIndex] = flameWidth * a(progress);
          }
 
-         double[] sideAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(perpendicularX, 0.0, perpendicularZ);
-         double[] forwardAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(forwardX, 0.0, forwardZ);
+         double[] sideAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(perpendicularX, 0.0, perpendicularZ);
+         double[] forwardAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(forwardX, 0.0, forwardZ);
          this.a(context, centerlinePoints, ribbonHalfWidths, sideAxis, visibility, 0.85);
          this.a(context, centerlinePoints, ribbonHalfWidths, forwardAxis, visibility, 0.85);
          if (coreEnabled) {
@@ -282,12 +282,12 @@ public final class AuraFlameRenderer implements need.clarity.modules.visual.cosm
          };
          double[] normalizedSideAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(projectedSideAxis);
          double halfWidth = ribbonHalfWidths[pointIndex] * 0.5;
-         positiveEdgePoints[pointIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+         positiveEdgePoints[pointIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(
             centerlinePoints[pointIndex][0] + normalizedSideAxis[0] * halfWidth,
             centerlinePoints[pointIndex][1] + normalizedSideAxis[1] * halfWidth,
             centerlinePoints[pointIndex][2] + normalizedSideAxis[2] * halfWidth
          );
-         negativeEdgePoints[pointIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+         negativeEdgePoints[pointIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(
             centerlinePoints[pointIndex][0] - normalizedSideAxis[0] * halfWidth,
             centerlinePoints[pointIndex][1] - normalizedSideAxis[1] * halfWidth,
             centerlinePoints[pointIndex][2] - normalizedSideAxis[2] * halfWidth
@@ -337,17 +337,17 @@ public final class AuraFlameRenderer implements need.clarity.modules.visual.cosm
                visibility
             );
             context.drawQuad(
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(x - particleSize, y, z),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(x, y - particleSize * 1.6, z),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(x + particleSize, y, z),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(x, y + particleSize * 1.6, z),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(x - particleSize, y, z),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(x, y - particleSize * 1.6, z),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(x + particleSize, y, z),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(x, y + particleSize * 1.6, z),
                particleColor
             );
             context.drawQuad(
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(x, y, z - particleSize),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(x, y - particleSize * 1.6, z),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(x, y, z + particleSize),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(x, y + particleSize * 1.6, z),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(x, y, z - particleSize),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(x, y - particleSize * 1.6, z),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(x, y, z + particleSize),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(x, y + particleSize * 1.6, z),
                particleColor
             );
          }

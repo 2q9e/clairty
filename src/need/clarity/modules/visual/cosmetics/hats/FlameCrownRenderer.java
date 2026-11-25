@@ -143,9 +143,9 @@ public final class FlameCrownRenderer implements need.clarity.modules.visual.cos
       double[][] flamePath = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(5, controlPoints);
       double[] flameSideAxis;
       if (flameIndex % 2 == 0) {
-         flameSideAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(negativeSine, 0.0, angleCosine);
+         flameSideAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(negativeSine, 0.0, angleCosine);
       } else {
-         flameSideAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(angleCosine, 0.0, angleSine);
+         flameSideAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(angleCosine, 0.0, angleSine);
       }
 
       double flameRadius = 0.058 + 0.05 * flameHeightScale;

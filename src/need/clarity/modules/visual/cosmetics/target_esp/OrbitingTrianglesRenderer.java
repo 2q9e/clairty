@@ -85,18 +85,18 @@ public final class OrbitingTrianglesRenderer implements need.clarity.modules.vis
       double vertexHeight = triangleSize / SQRT_THREE;
       double halfVertexHeight = triangleSize / (2.0 * SQRT_THREE);
       double[][] vertices = new double[3][];
-      double[] topVertex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, verticalDirection * vertexHeight, 0.0);
+      double[] topVertex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, verticalDirection * vertexHeight, 0.0);
       vertices[0] = topVertex;
-      double[] leftBottomVertex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(-0.5 * triangleSize, -verticalDirection * halfVertexHeight, 0.0);
+      double[] leftBottomVertex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(-0.5 * triangleSize, -verticalDirection * halfVertexHeight, 0.0);
       vertices[1] = leftBottomVertex;
-      double[] rightBottomVertex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.5 * triangleSize, -verticalDirection * halfVertexHeight, 0.0);
+      double[] rightBottomVertex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.5 * triangleSize, -verticalDirection * halfVertexHeight, 0.0);
       vertices[2] = rightBottomVertex;
       return vertices;
    }
 
    private static void drawTrailTriangle(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double triangleSize, int baseColor, double opacity) {
       double[][] triangleVertices = createTriangleVertices(triangleSize, 1.0);
-      double[] center = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.0, 0.0);
+      double[] center = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 0.0, 0.0);
       int faceColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(baseColor, opacity);
       int edgeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(baseColor, opacity * 0.2);
 
@@ -107,7 +107,7 @@ public final class OrbitingTrianglesRenderer implements need.clarity.modules.vis
 
    private void drawOrbitTriangle(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double triangleSize, int baseColor, double opacity, int orbitIndex) {
       double[][] triangleVertices = createTriangleVertices(triangleSize, 1.0);
-      double[] center = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.0, 0.0);
+      double[] center = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 0.0, 0.0);
       double[] surfaceNormal = new double[3];
       double normalX = 0.0;
       surfaceNormal[0] = normalX;

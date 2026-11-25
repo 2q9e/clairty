@@ -158,8 +158,8 @@ public final class SpinningRingRenderer implements need.clarity.modules.visual.c
             double spokeAngle = (Math.PI * 2) * spokeProgress;
             double spokeEdgeFade = edgeFadeOperator.applyAsDouble(spokeProgress);
             double spokeOpacity = positionOpacityOperator.applyAsDouble(spokeProgress);
-            double[] innerSpokePoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((ringRadius + ringWidth * 0.8) * Math.cos(spokeAngle), 0.0, (ringRadius + ringWidth * 0.8) * Math.sin(spokeAngle));
-            double[] outerSpokePoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((ringRadius + ringWidth + spokeLength) * Math.cos(spokeAngle), 0.0, (ringRadius + ringWidth + spokeLength) * Math.sin(spokeAngle));
+            double[] innerSpokePoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3((ringRadius + ringWidth * 0.8) * Math.cos(spokeAngle), 0.0, (ringRadius + ringWidth * 0.8) * Math.sin(spokeAngle));
+            double[] outerSpokePoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3((ringRadius + ringWidth + spokeLength) * Math.cos(spokeAngle), 0.0, (ringRadius + ringWidth + spokeLength) * Math.sin(spokeAngle));
             int spokeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(primaryColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.5), 0.4 + 0.6 * spokeEdgeFade);
             double[] innerPoint = innerSpokePoint;
             need.clarity.modules.visual.cosmetics.CosmeticColorSampler spokeColorSampler = (ringProgress, shade) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(

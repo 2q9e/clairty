@@ -93,8 +93,8 @@ public final class LightPillarRenderer implements need.clarity.modules.visual.co
       };
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, bottomY, coreTopY, innerRadius, currentPillarRadius, INNER_PILLAR_SEGMENT_COUNT, innerPillarColorSampler, false, false);
       calculatedEffectValue = 0.028 * heightScale;
-      double[] pillarBase = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, bottomY, 0.0);
-      double[] pillarTop = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, topY * 0.93 + bottomY * 0.07, 0.0);
+      double[] pillarBase = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, bottomY, 0.0);
+      double[] pillarTop = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, topY * 0.93 + bottomY * 0.07, 0.0);
       double centerCoreRadius = calculatedEffectValue;
       int coreBaseColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.7);
       double coreIntensity = 0.85 * effectIntensity;
@@ -120,10 +120,10 @@ public final class LightPillarRenderer implements need.clarity.modules.visual.co
          int ribbonColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.35), 0.3 * effectIntensity * visibilityFactor);
          int secondaryColorShade = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(secondaryColor, 0.0);
          context.drawQuad(
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(pillarRadius * 0.98 * Math.cos(baseAngle - ribbonHalfWidth), bottomY, pillarRadius * 0.98 * Math.sin(baseAngle - ribbonHalfWidth)),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(pillarRadius * 0.98 * Math.cos(baseAngle + ribbonHalfWidth), bottomY, pillarRadius * 0.98 * Math.sin(baseAngle + ribbonHalfWidth)),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(upperRadius * Math.cos(twistedAngle + ribbonHalfWidth), upperY, upperRadius * Math.sin(twistedAngle + ribbonHalfWidth)),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(upperRadius * Math.cos(twistedAngle - ribbonHalfWidth), upperY, upperRadius * Math.sin(twistedAngle - ribbonHalfWidth)),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(pillarRadius * 0.98 * Math.cos(baseAngle - ribbonHalfWidth), bottomY, pillarRadius * 0.98 * Math.sin(baseAngle - ribbonHalfWidth)),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(pillarRadius * 0.98 * Math.cos(baseAngle + ribbonHalfWidth), bottomY, pillarRadius * 0.98 * Math.sin(baseAngle + ribbonHalfWidth)),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(upperRadius * Math.cos(twistedAngle + ribbonHalfWidth), upperY, upperRadius * Math.sin(twistedAngle + ribbonHalfWidth)),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(upperRadius * Math.cos(twistedAngle - ribbonHalfWidth), upperY, upperRadius * Math.sin(twistedAngle - ribbonHalfWidth)),
             ribbonColor,
             ribbonColor,
             secondaryColorShade,
@@ -214,17 +214,17 @@ public final class LightPillarRenderer implements need.clarity.modules.visual.co
                need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(primaryColor, secondaryColor, sparkProgress), 0.55), sparkIntensity
             );
             context.drawQuad(
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(sparkX - sparkSize, sparkY, sparkZ),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(sparkX, sparkY + sparkSize * 1.6, sparkZ),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(sparkX + sparkSize, sparkY, sparkZ),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(sparkX, sparkY - sparkSize * 1.6, sparkZ),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(sparkX - sparkSize, sparkY, sparkZ),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(sparkX, sparkY + sparkSize * 1.6, sparkZ),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(sparkX + sparkSize, sparkY, sparkZ),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(sparkX, sparkY - sparkSize * 1.6, sparkZ),
                sparkColor
             );
             context.drawQuad(
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(sparkX, sparkY, sparkZ - sparkSize),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(sparkX, sparkY + sparkSize * 1.6, sparkZ),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(sparkX, sparkY, sparkZ + sparkSize),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(sparkX, sparkY - sparkSize * 1.6, sparkZ),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(sparkX, sparkY, sparkZ - sparkSize),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(sparkX, sparkY + sparkSize * 1.6, sparkZ),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(sparkX, sparkY, sparkZ + sparkSize),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(sparkX, sparkY - sparkSize * 1.6, sparkZ),
                sparkColor
             );
          }

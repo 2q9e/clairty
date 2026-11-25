@@ -87,7 +87,7 @@ public final class ReindeerAntlersRenderer implements need.clarity.modules.visua
 
          renderContext.setMirrorX(rightAntler);
          generatedAntlerPoints.clear();
-         double[] antlerBase = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.12, -0.02, -0.03);
+         double[] antlerBase = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.12, -0.02, -0.03);
          double[] antlerDirection = new double[3];
          double directionX = 0.4;
          antlerDirection[0] = directionX;
@@ -99,11 +99,11 @@ public final class ReindeerAntlersRenderer implements need.clarity.modules.visua
          double antlerRadius = 0.036;
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawBranchingMesh(renderContext, meshState, antlerBase, antlerDirection, antlerLength, antlerRadius, bodyColorSampler);
          double[][] antlerControlPoints = new double[3][];
-         double[] firstControlPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.115, -0.01, 0.05);
+         double[] firstControlPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.115, -0.01, 0.05);
          antlerControlPoints[0] = firstControlPoint;
-         double[] secondControlPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.13, 0.04, 0.16);
+         double[] secondControlPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.13, 0.04, 0.16);
          antlerControlPoints[1] = secondControlPoint;
-         double[] thirdControlPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.13, 0.1, 0.24);
+         double[] thirdControlPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.13, 0.1, 0.24);
          antlerControlPoints[2] = thirdControlPoint;
          double[][] antlerCurvePoints = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(6, antlerControlPoints);
          double[] tubeNormal = new double[3];

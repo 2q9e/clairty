@@ -123,7 +123,7 @@ public final class SpikedCrownRenderer implements need.clarity.modules.visual.co
          }
 
          double ornamentCenterZ = 0.0;
-         double[] ornamentCenter = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(ornamentCenterX, ornamentCenterY, ornamentCenterZ);
+         double[] ornamentCenter = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(ornamentCenterX, ornamentCenterY, ornamentCenterZ);
          double ornamentSize;
          if (primaryOrnament) {
             ornamentSize = 0.07;

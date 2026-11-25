@@ -38,7 +38,7 @@ final class KillEffectGeometry {
    }
 
    static double[] pointOnGround(KillEffectGroundFunction groundFunction, double heightOffset, double x, double z) {
-      return need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(x, groundFunction.at(x, z) + heightOffset, z);
+      return need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(x, groundFunction.at(x, z) + heightOffset, z);
    }
 
    static void a(

@@ -344,9 +344,9 @@ public final class ShatterKillEffectRenderer implements need.clarity.modules.vis
                renderContext.pushTransform();
                renderContext.translate(currentX, currentY, currentZ).rotateY(rotationX).rotateX(rotationY);
                renderContext.drawTriangle(
-                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, sparkSize, 0.0),
-                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(-tipSize, -0.4 * sparkSize, 0.0),
-                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(tipSize, -0.4 * sparkSize, 0.0),
+                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, sparkSize, 0.0),
+                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(-tipSize, -0.4 * sparkSize, 0.0),
+                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(tipSize, -0.4 * sparkSize, 0.0),
                   primaryColor,
                   secondaryColor,
                   secondaryColor
@@ -375,7 +375,7 @@ public final class ShatterKillEffectRenderer implements need.clarity.modules.vis
             direction[1] = directionY;
             double directionZ = Math.cos(latitude) * Math.sin(longitude);
             direction[2] = directionZ;
-            double colorMix = renderContext.getCameraAlignment(need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(radius * direction[0], sphereCenterY + radius * direction[1], radius * direction[2]), direction);
+            double colorMix = renderContext.getCameraAlignment(need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(radius * direction[0], sphereCenterY + radius * direction[1], radius * direction[2]), direction);
             return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
                need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(baseColor, shadowColor, colorMix), sphereAlpha * (0.25 + 0.75 * Math.pow(colorMix, 1.5))
             );

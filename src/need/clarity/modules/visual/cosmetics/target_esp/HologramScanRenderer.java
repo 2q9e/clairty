@@ -102,28 +102,28 @@ public final class HologramScanRenderer implements need.clarity.modules.visual.c
             ),
             0.95 * opacity * cameraFade
          );
-         double[] lowerCurrentCorner = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(currentCorner[0], scanHeight - wallHalfHeight, currentCorner[1]);
-         double[] lowerNextCorner = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(nextCorner[0], scanHeight - wallHalfHeight, nextCorner[1]);
-         double[] upperNextCorner = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(nextCorner[0], scanHeight + wallHalfHeight, nextCorner[1]);
-         double[] upperCurrentCorner = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(currentCorner[0], scanHeight + wallHalfHeight, currentCorner[1]);
+         double[] lowerCurrentCorner = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(currentCorner[0], scanHeight - wallHalfHeight, currentCorner[1]);
+         double[] lowerNextCorner = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(nextCorner[0], scanHeight - wallHalfHeight, nextCorner[1]);
+         double[] upperNextCorner = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(nextCorner[0], scanHeight + wallHalfHeight, nextCorner[1]);
+         double[] upperCurrentCorner = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(currentCorner[0], scanHeight + wallHalfHeight, currentCorner[1]);
          context.drawQuad(lowerCurrentCorner, lowerNextCorner, upperNextCorner, upperCurrentCorner, faceColor);
          int transparentAccent = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(accentColor, 0.0);
          int bandColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(accentColor, 0.45 * opacity * cameraFade);
          context.drawQuad(
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(currentCorner[0], scanHeight + wallHalfHeight, currentCorner[1]),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(nextCorner[0], scanHeight + wallHalfHeight, nextCorner[1]),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(nextCorner[0], scanHeight + wallTopOffset, nextCorner[1]),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(currentCorner[0], scanHeight + wallTopOffset, currentCorner[1]),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(currentCorner[0], scanHeight + wallHalfHeight, currentCorner[1]),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(nextCorner[0], scanHeight + wallHalfHeight, nextCorner[1]),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(nextCorner[0], scanHeight + wallTopOffset, nextCorner[1]),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(currentCorner[0], scanHeight + wallTopOffset, currentCorner[1]),
             bandColor,
             bandColor,
             transparentAccent,
             transparentAccent
          );
          context.drawQuad(
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(currentCorner[0], scanHeight - wallHalfHeight, currentCorner[1]),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(nextCorner[0], scanHeight - wallHalfHeight, nextCorner[1]),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(nextCorner[0], scanHeight - wallTopOffset, nextCorner[1]),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(currentCorner[0], scanHeight - wallTopOffset, currentCorner[1]),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(currentCorner[0], scanHeight - wallHalfHeight, currentCorner[1]),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(nextCorner[0], scanHeight - wallHalfHeight, nextCorner[1]),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(nextCorner[0], scanHeight - wallTopOffset, nextCorner[1]),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(currentCorner[0], scanHeight - wallTopOffset, currentCorner[1]),
             bandColor,
             bandColor,
             transparentAccent,
@@ -140,10 +140,10 @@ public final class HologramScanRenderer implements need.clarity.modules.visual.c
             double innerBandOpacity = bandOpacity * remainingOpacity * opacity * cameraFade;
             int innerBandColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(accentColor, innerBandOpacity);
             context.drawQuad(
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(currentCorner[0], innerBandHeight, currentCorner[1]),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(nextCorner[0], innerBandHeight, nextCorner[1]),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(nextCorner[0], scanPlaneHeight, nextCorner[1]),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(currentCorner[0], scanPlaneHeight, currentCorner[1]),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(currentCorner[0], innerBandHeight, currentCorner[1]),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(nextCorner[0], innerBandHeight, nextCorner[1]),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(nextCorner[0], scanPlaneHeight, nextCorner[1]),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(currentCorner[0], scanPlaneHeight, currentCorner[1]),
                outerBandColor,
                outerBandColor,
                innerBandColor,
@@ -154,15 +154,15 @@ public final class HologramScanRenderer implements need.clarity.modules.visual.c
 
       int centerFillColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(accentColor, 0.05 * opacity);
       int centerHighlightColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(accentColor, 0.17 * opacity);
-      double[] scanCenter = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, scanHeight, 0.0);
+      double[] scanCenter = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, scanHeight, 0.0);
 
       for (byte cornerIndex = 0; cornerIndex < 4; cornerIndex += 1) {
          double[] currentCorner = footprintCorners[cornerIndex];
          double[] nextCorner = footprintCorners[cornerIndex + 1 & 3];
          context.drawTriangle(
             scanCenter,
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(currentCorner[0], scanHeight, currentCorner[1]),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(nextCorner[0], scanHeight, nextCorner[1]),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(currentCorner[0], scanHeight, currentCorner[1]),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(nextCorner[0], scanHeight, nextCorner[1]),
             centerFillColor,
             centerHighlightColor,
             centerHighlightColor
@@ -175,17 +175,17 @@ public final class HologramScanRenderer implements need.clarity.modules.visual.c
       for (byte gridLineIndex = 0; gridLineIndex < 5; gridLineIndex += 1) {
          double gridLinePosition = -horizontalRadius + 2.0 * horizontalRadius * gridLineIndex / 4.0;
          context.drawQuad(
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(gridLinePosition - gridLineHalfWidth, scanHeight, -horizontalRadius),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(gridLinePosition + gridLineHalfWidth, scanHeight, -horizontalRadius),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(gridLinePosition + gridLineHalfWidth, scanHeight, horizontalRadius),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(gridLinePosition - gridLineHalfWidth, scanHeight, horizontalRadius),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(gridLinePosition - gridLineHalfWidth, scanHeight, -horizontalRadius),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(gridLinePosition + gridLineHalfWidth, scanHeight, -horizontalRadius),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(gridLinePosition + gridLineHalfWidth, scanHeight, horizontalRadius),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(gridLinePosition - gridLineHalfWidth, scanHeight, horizontalRadius),
             gridLineColor
          );
          context.drawQuad(
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(-horizontalRadius, scanHeight, gridLinePosition - gridLineHalfWidth),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(horizontalRadius, scanHeight, gridLinePosition - gridLineHalfWidth),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(horizontalRadius, scanHeight, gridLinePosition + gridLineHalfWidth),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(-horizontalRadius, scanHeight, gridLinePosition + gridLineHalfWidth),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(-horizontalRadius, scanHeight, gridLinePosition - gridLineHalfWidth),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(horizontalRadius, scanHeight, gridLinePosition - gridLineHalfWidth),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(horizontalRadius, scanHeight, gridLinePosition + gridLineHalfWidth),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(-horizontalRadius, scanHeight, gridLinePosition + gridLineHalfWidth),
             gridLineColor
          );
       }
@@ -212,10 +212,10 @@ public final class HologramScanRenderer implements need.clarity.modules.visual.c
          double cornerZ = cornerZSign * footprintRadius;
          double cornerDepth = 0.012 * heightScale;
          context.drawQuad(
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(cornerX, scanHeight, cornerZ),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(cornerX + cornerXSign * gridCellSize, scanHeight, cornerZ),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(cornerX + cornerXSign * gridCellSize, scanHeight, cornerZ + cornerZSign * cornerDepth * 2.0),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(cornerX, scanHeight, cornerZ + cornerZSign * cornerDepth * 2.0),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(cornerX, scanHeight, cornerZ),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(cornerX + cornerXSign * gridCellSize, scanHeight, cornerZ),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(cornerX + cornerXSign * gridCellSize, scanHeight, cornerZ + cornerZSign * cornerDepth * 2.0),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(cornerX, scanHeight, cornerZ + cornerZSign * cornerDepth * 2.0),
             cornerHighlightColor
          );
       }

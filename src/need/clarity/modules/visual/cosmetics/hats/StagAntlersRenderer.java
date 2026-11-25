@@ -97,7 +97,7 @@ public final class StagAntlersRenderer implements need.clarity.modules.visual.co
 
          renderContext.setMirrorX(mirroredAntler);
          need.clarity.modules.visual.cosmetics.CosmeticMeshState antlerMeshState = createMeshState();
-         double[] antlerBasePosition = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.12, -0.02, -0.03);
+         double[] antlerBasePosition = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.12, -0.02, -0.03);
          double[] antlerTipDirection = new double[3];
          double tipDirectionX = 0.3;
          antlerTipDirection[0] = tipDirectionX;

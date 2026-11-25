@@ -163,8 +163,8 @@ public final class ChevronLockOnRenderer implements need.clarity.modules.visual.
 
                TargetEffectMath.drawPrismSegment(
                   context,
-                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(layerCenterPoint[0], layerCenterPoint[1] - halfThickness, layerCenterPoint[2]),
-                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(layerCenterPoint[0], layerCenterPoint[1] + halfThickness, layerCenterPoint[2]),
+                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(layerCenterPoint[0], layerCenterPoint[1] - halfThickness, layerCenterPoint[2]),
+                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(layerCenterPoint[0], layerCenterPoint[1] + halfThickness, layerCenterPoint[2]),
                   highlightWidth,
                   need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(edgeColor, 0.9),
                   need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(edgeColor, 0.25),

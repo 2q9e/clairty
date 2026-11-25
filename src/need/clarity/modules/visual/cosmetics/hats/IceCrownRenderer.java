@@ -89,7 +89,7 @@ public final class IceCrownRenderer implements need.clarity.modules.visual.cosme
          double branchAngle = spikeAngle + 0.27;
          double[] branchBase = HatMeshPrimitives.pointOnRing(0.27399999999999997, branchAngle, 0.054);
          double[] branchDirection = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(Math.cos(branchAngle) * 0.55 + negativeSinSpikeAngle * 0.3, 0.82, Math.sin(branchAngle) * 0.55 + cosSpikeAngle * 0.3)
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(Math.cos(branchAngle) * 0.55 + negativeSinSpikeAngle * 0.3, 0.82, Math.sin(branchAngle) * 0.55 + cosSpikeAngle * 0.3)
          );
          double branchLength = (0.42 * spikeLength + 0.03) * animationScale;
          double branchRadius = 0.02 + 0.03 * spikeLength;
@@ -164,9 +164,9 @@ public final class IceCrownRenderer implements need.clarity.modules.visual.cosme
       double[] spikeAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(spikeDirection);
       double[] referenceAxis;
       if (Math.abs(spikeAxis[1]) < 0.9) {
-         referenceAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 1.0, 0.0);
+         referenceAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 1.0, 0.0);
       } else {
-         referenceAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(1.0, 0.0, 0.0);
+         referenceAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(1.0, 0.0, 0.0);
       }
 
       double[] radialAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(spikeAxis, referenceAxis));
@@ -185,7 +185,7 @@ public final class IceCrownRenderer implements need.clarity.modules.visual.cosme
          double[] innerStart = a(innerTip, radialAxis, tangentAxis, innerRadius, facetStartAngle);
          double[] innerEnd = a(innerTip, radialAxis, tangentAxis, innerRadius, facetEndAngle);
          double[] facetNormal = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.0, 0.0),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 0.0, 0.0),
             radialAxis[0] * Math.cos(facetMidAngle) + tangentAxis[0] * Math.sin(facetMidAngle),
             radialAxis[1] * Math.cos(facetMidAngle) + tangentAxis[1] * Math.sin(facetMidAngle),
             radialAxis[2] * Math.cos(facetMidAngle) + tangentAxis[2] * Math.sin(facetMidAngle)
@@ -250,7 +250,7 @@ public final class IceCrownRenderer implements need.clarity.modules.visual.cosme
    private static double[] a(double[] origin, double[] radialAxis, double[] tangentAxis, double radius, double angle) {
       double radialOffset = Math.cos(angle) * radius;
       double tangentOffset = Math.sin(angle) * radius;
-      return need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+      return need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(
          origin[0] + radialAxis[0] * radialOffset + tangentAxis[0] * tangentOffset, origin[1] + radialAxis[1] * radialOffset + tangentAxis[1] * tangentOffset, origin[2] + radialAxis[2] * radialOffset + tangentAxis[2] * tangentOffset
       );
    }

@@ -117,10 +117,10 @@ public final class AuraRuneRenderer implements need.clarity.modules.visual.cosme
          double perpendicularX = -deltaY / segmentLength * 0.017;
          double perpendicularY = deltaX / segmentLength * 0.017;
          context.drawQuad(
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(startX + perpendicularX, startY + perpendicularY, depth),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(startX - perpendicularX, startY - perpendicularY, depth),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(endX - perpendicularX, endY - perpendicularY, depth),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(endX + perpendicularX, endY + perpendicularY, depth),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(startX + perpendicularX, startY + perpendicularY, depth),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(startX - perpendicularX, startY - perpendicularY, depth),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(endX - perpendicularX, endY - perpendicularY, depth),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(endX + perpendicularX, endY + perpendicularY, depth),
             startColor,
             startColor,
             endColor,
@@ -130,15 +130,15 @@ public final class AuraRuneRenderer implements need.clarity.modules.visual.cosme
    }
 
    private static void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double radius, double depth, int centerColor, int edgeColor) {
-      double[] center = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.0, depth);
+      double[] center = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 0.0, depth);
 
       for (int segmentIndex = 0; segmentIndex < 6; segmentIndex++) {
          double startAngle = segmentIndex * Math.PI / 3.0;
          double endAngle = (segmentIndex + 1) * Math.PI / 3.0;
       context.drawTriangle(
             center,
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(radius * Math.cos(startAngle), radius * Math.sin(startAngle), depth),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(radius * Math.cos(endAngle), radius * Math.sin(endAngle), depth),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(radius * Math.cos(startAngle), radius * Math.sin(startAngle), depth),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(radius * Math.cos(endAngle), radius * Math.sin(endAngle), depth),
             centerColor,
             edgeColor,
             edgeColor

@@ -107,8 +107,8 @@ public final class DoubleHaloRenderer implements need.clarity.modules.visual.cos
          double beamAngle = haloRotation + beamIndex * (Math.PI * 2) / 4.0;
          double beamCosine = Math.cos(beamAngle);
          double beamSine = Math.sin(beamAngle);
-         double[] innerBeamPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.33 * beamCosine, 0.2, 0.33 * beamSine);
-         double[] outerBeamPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.24 * beamCosine, 0.37, 0.24 * beamSine);
+         double[] innerBeamPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.33 * beamCosine, 0.2, 0.33 * beamSine);
+         double[] outerBeamPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.24 * beamCosine, 0.37, 0.24 * beamSine);
          int brightBeamColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(primaryColor, 0.9);
          int shadedBeamColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.25);
          double beamHalfWidth = 0.0065;
@@ -126,7 +126,7 @@ public final class DoubleHaloRenderer implements need.clarity.modules.visual.cos
          double beamPulseRange = 0.84;
          double beamPulseOffset = beamPulseRange * beamPulse;
          double beamLength = beamBaseLength + beamPulseOffset;
-         double[] beamTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(innerBeamPoint, outerBeamPoint, beamLength);
+         double[] beamTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.interpolateVector(innerBeamPoint, outerBeamPoint, beamLength);
          int beamAccentColor;
          if (beamIndex % 2 == 0) {
             beamAccentColor = primaryColor;

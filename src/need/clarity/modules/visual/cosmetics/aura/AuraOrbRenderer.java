@@ -88,14 +88,14 @@ public final class AuraOrbRenderer implements need.clarity.modules.visual.cosmet
 
          int secondTrailColor = secondaryColor;
          double orbitAngle = this.e.angleForIndex(orbIndex, orbCount);
-         double[] orbPosition = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(orbitRadius * Math.sin(orbitAngle), a(orbitAngle, elapsedAnimationTime), orbitRadius * Math.cos(orbitAngle));
+         double[] orbPosition = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(orbitRadius * Math.sin(orbitAngle), a(orbitAngle, elapsedAnimationTime), orbitRadius * Math.cos(orbitAngle));
          double cameraVisibility = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(renderContext.getCameraPositionInLocalSpace(), orbPosition[0], orbPosition[1], orbPosition[2], renderContext.getRenderScale());
          if (!(cameraVisibility <= 0.02)) {
             double[][] trailPositions = new double[trailRingSegments + 1][];
 
             for (int trailSampleIndex = 0; trailSampleIndex <= trailRingSegments; trailSampleIndex++) {
                double trailSampleAngle = orbitAngle - orbitDirection * 0.9 * trailSampleIndex / trailRingSegments;
-               trailPositions[trailSampleIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(orbitRadius * Math.sin(trailSampleAngle), a(trailSampleAngle, elapsedAnimationTime), orbitRadius * Math.cos(trailSampleAngle));
+               trailPositions[trailSampleIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(orbitRadius * Math.sin(trailSampleAngle), a(trailSampleAngle, elapsedAnimationTime), orbitRadius * Math.cos(trailSampleAngle));
             }
 
             for (byte trailSegmentIndex = 0; trailSegmentIndex < trailRingSegments; trailSegmentIndex += 1) {

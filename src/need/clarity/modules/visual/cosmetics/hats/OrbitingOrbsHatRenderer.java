@@ -89,7 +89,7 @@ public final class OrbitingOrbsHatRenderer implements need.clarity.modules.visua
          for (int pathSampleIndex = 0; pathSampleIndex <= 8; pathSampleIndex++) {
             double pathProgress = pathSampleIndex / 8.0;
             double pathAngle = orbitAngle - directionSign * 0.85 * pathProgress;
-            orbitPath[pathSampleIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.33 * Math.cos(pathAngle), a(orbitIndex, elapsedTime - 0.5 * pathProgress), 0.33 * Math.sin(pathAngle));
+            orbitPath[pathSampleIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.33 * Math.cos(pathAngle), a(orbitIndex, elapsedTime - 0.5 * pathProgress), 0.33 * Math.sin(pathAngle));
          }
 
          for (byte segmentIndex = 0; segmentIndex < 8; segmentIndex += 1) {

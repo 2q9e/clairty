@@ -56,7 +56,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
             * centerTaper;
          double xPosition = startPoint[0] + (endPoint[0] - startPoint[0]) * progressAlongStrike;
          double xOffset = xJitter;
-         double[] point = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+         double[] point = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(
             xPosition + xOffset, startPoint[1] + (endPoint[1] - startPoint[1]) * progressAlongStrike, startPoint[2] + (endPoint[2] - startPoint[2]) * progressAlongStrike + zJitter
          );
          points[pointIndex] = point;
@@ -134,13 +134,13 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
          double strikeHeight = configuredStrikeHeight;
          double startY = groundLevel + strikeHeight;
          double startZ = strikeRadius * Math.sin(strikeAngle);
-         double[] startPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(startX, startY, startZ);
-         double[] endPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, groundLevel + 0.03, 0.0);
+         double[] startPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(startX, startY, startZ);
+         double[] endPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, groundLevel + 0.03, 0.0);
          double jitterAmplitude = 0.62 * (0.8 + 0.2 * spread);
          double[][] strikePoints = a(startPoint, endPoint, 17, jitterAmplitude, primarySeed, seed);
          double[] strikeOpacitySamples = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.visibilitySamplesAlongPath(surfaceOrigin, strikePoints, timeScale);
-         double[] sideVector = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(1.0, 0.0, 0.0);
-         double[] forwardVector = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.0, 1.0);
+         double[] sideVector = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(1.0, 0.0, 0.0);
+         double[] forwardVector = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 0.0, 1.0);
          this.a(context, groundFunction, scale, strikeProgress, effectAge);
          this.a(context, surfaceOrigin, timeScale, maximumHeight, scale, pulse);
          this.a(context, groundFunction, scale, strikeProgress, lifetimeFade, outerColor);
@@ -200,13 +200,13 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
                branchLength *= Math.max(0.05, (branchStart[1] - groundClearance) / (branchStart[1] - endHeight));
             }
 
-            double[] branchEnd = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(branchStart[0] + direction[0] * branchLength, branchStart[1] + direction[1] * branchLength, branchStart[2] + direction[2] * branchLength);
+            double[] branchEnd = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(branchStart[0] + direction[0] * branchLength, branchStart[1] + direction[1] * branchLength, branchStart[2] + direction[2] * branchLength);
             double jitterAmplitude = 0.3 * branchLength / 3.0;
             int primaryBranchSeed = this.settings.seed() * 5 + branchIndex * 101;
             int secondaryBranchSeed = seed + branchIndex * 7919;
             double[][] branchPoints = a(branchStart, branchEnd, 6, jitterAmplitude, primaryBranchSeed, secondaryBranchSeed);
             double[] sideVector = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(direction, need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 1.0, 0.0))
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(direction, need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 1.0, 0.0))
             );
             double[] forwardVector = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(direction, sideVector));
             double[] branchOpacitySamples = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.visibilitySamplesAlongPath(surfaceOrigin, branchPoints, timeScale);
@@ -364,17 +364,17 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
                double sparkSize = 0.035 * scale * (1.0 - 0.5 * sparkProgress);
                int sparkColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(innerColor, outerColor, sparkProgress), sparkOpacity);
                context.drawQuad(
-                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(sparkX - sparkSize, sparkHeight, sparkZ),
-                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(sparkX, sparkHeight - sparkSize * 1.6, sparkZ),
-                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(sparkX + sparkSize, sparkHeight, sparkZ),
-                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(sparkX, sparkHeight + sparkSize * 1.6, sparkZ),
+                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(sparkX - sparkSize, sparkHeight, sparkZ),
+                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(sparkX, sparkHeight - sparkSize * 1.6, sparkZ),
+                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(sparkX + sparkSize, sparkHeight, sparkZ),
+                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(sparkX, sparkHeight + sparkSize * 1.6, sparkZ),
                   sparkColor
                );
                context.drawQuad(
-                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(sparkX, sparkHeight, sparkZ - sparkSize),
-                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(sparkX, sparkHeight - sparkSize * 1.6, sparkZ),
-                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(sparkX, sparkHeight, sparkZ + sparkSize),
-                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(sparkX, sparkHeight + sparkSize * 1.6, sparkZ),
+                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(sparkX, sparkHeight, sparkZ - sparkSize),
+                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(sparkX, sparkHeight - sparkSize * 1.6, sparkZ),
+                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(sparkX, sparkHeight, sparkZ + sparkSize),
+                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(sparkX, sparkHeight + sparkSize * 1.6, sparkZ),
                   sparkColor
                );
             }

@@ -20,11 +20,11 @@ public final class CosmeticGeometry {
       return (u, v) -> CosmeticColorUtils.blendArgb(startColor, endColor, 1.0 - Math.abs(2.0 * u - 1.0));
    }
 
-   public static double[] a(double x, double y, double z) {
+   public static double[] vector3(double x, double y, double z) {
       return new double[]{x, y, z};
    }
 
-   public static double[] a(double[] start, double[] end, double amount) {
+   public static double[] interpolateVector(double[] start, double[] end, double amount) {
       return new double[]{
          start[0] + (end[0] - start[0]) * amount,
          start[1] + (end[1] - start[1]) * amount,
@@ -116,10 +116,10 @@ public final class CosmeticGeometry {
          double endCos = Math.cos(endAngle);
          double endSin = Math.sin(endAngle);
          context.drawQuad(
-            a(innerRadius * startCos, y, innerRadius * startSin),
-            a(outerRadius * startCos, y, outerRadius * startSin),
-            a(outerRadius * endCos, y, outerRadius * endSin),
-            a(innerRadius * endCos, y, innerRadius * endSin),
+            vector3(innerRadius * startCos, y, innerRadius * startSin),
+            vector3(outerRadius * startCos, y, outerRadius * startSin),
+            vector3(outerRadius * endCos, y, outerRadius * endSin),
+            vector3(innerRadius * endCos, y, innerRadius * endSin),
             colors.at(startU, 0.0),
             colors.at(startU, 1.0),
             colors.at(endU, 1.0),
@@ -129,15 +129,15 @@ public final class CosmeticGeometry {
    }
 
    public static void a(CosmeticRenderContext context, double y, double radius, int segmentCount, CosmeticColorSampler colors) {
-      double[] center = a(0.0, y, 0.0);
+      double[] center = vector3(0.0, y, 0.0);
 
       for (int segment = 0; segment < segmentCount; segment++) {
          double startU = (double)segment / segmentCount;
          double endU = (double)(segment + 1) / segmentCount;
          context.drawTriangle(
             center,
-            a(radius * Math.cos(startU * (Math.PI * 2)), y, radius * Math.sin(startU * (Math.PI * 2))),
-            a(radius * Math.cos(endU * (Math.PI * 2)), y, radius * Math.sin(endU * (Math.PI * 2))),
+            vector3(radius * Math.cos(startU * (Math.PI * 2)), y, radius * Math.sin(startU * (Math.PI * 2))),
+            vector3(radius * Math.cos(endU * (Math.PI * 2)), y, radius * Math.sin(endU * (Math.PI * 2))),
             colors.at(startU, 0.0),
             colors.at(startU, 1.0),
             colors.at(endU, 1.0)
@@ -147,7 +147,7 @@ public final class CosmeticGeometry {
 
    public static void a(CosmeticRenderContext context, double y, int segmentCount, double firstRadius, double secondRadius, double startAngle, CosmeticColorSampler colors) {
       int triangleCount = segmentCount * 2;
-      double[] center = a(0.0, y, 0.0);
+      double[] center = vector3(0.0, y, 0.0);
 
       for (int triangle = 0; triangle < triangleCount; triangle++) {
          double startTheta = startAngle + Math.PI * triangle / segmentCount;
@@ -156,8 +156,8 @@ public final class CosmeticGeometry {
          double endRadius = (triangle + 1) % 2 == 0 ? firstRadius : secondRadius;
          context.drawTriangle(
             center,
-            a(startRadius * Math.cos(startTheta), y, startRadius * Math.sin(startTheta)),
-            a(endRadius * Math.cos(endTheta), y, endRadius * Math.sin(endTheta)),
+            vector3(startRadius * Math.cos(startTheta), y, startRadius * Math.sin(startTheta)),
+            vector3(endRadius * Math.cos(endTheta), y, endRadius * Math.sin(endTheta)),
             colors.at((double)triangle / triangleCount, 0.0),
             colors.at((double)triangle / triangleCount, startRadius / firstRadius),
             colors.at((double)(triangle + 1) / triangleCount, endRadius / firstRadius)
@@ -167,15 +167,15 @@ public final class CosmeticGeometry {
 
    public static void a(CosmeticRenderContext context, double baseY, double radius, double height, int segmentCount,
       CosmeticColorSampler colors, boolean closeBase) {
-      double[] tip = a(0.0, baseY + height, 0.0);
-      double[] baseCenter = a(0.0, baseY, 0.0);
+      double[] tip = vector3(0.0, baseY + height, 0.0);
+      double[] baseCenter = vector3(0.0, baseY, 0.0);
 
       for (int segment = 0; segment < segmentCount; segment++) {
          double startU = (double)segment / segmentCount;
          double endU = (double)(segment + 1) / segmentCount;
          double middleU = (startU + endU) * 0.5;
-         double[] start = a(radius * Math.cos(startU * (Math.PI * 2)), baseY, radius * Math.sin(startU * (Math.PI * 2)));
-         double[] end = a(radius * Math.cos(endU * (Math.PI * 2)), baseY, radius * Math.sin(endU * (Math.PI * 2)));
+         double[] start = vector3(radius * Math.cos(startU * (Math.PI * 2)), baseY, radius * Math.sin(startU * (Math.PI * 2)));
+         double[] end = vector3(radius * Math.cos(endU * (Math.PI * 2)), baseY, radius * Math.sin(endU * (Math.PI * 2)));
          context.drawTriangle(start, end, tip, colors.at(startU, 0.0), colors.at(endU, 0.0), colors.at(middleU, 1.0));
          if (closeBase) {
             context.drawTriangle(baseCenter, end, start, colors.at(middleU, 0.0), colors.at(endU, 0.0), colors.at(startU, 0.0));
@@ -203,10 +203,10 @@ public final class CosmeticGeometry {
          double endCos = Math.cos(endU * (Math.PI * 2));
          double endSin = Math.sin(endU * (Math.PI * 2));
          context.drawQuad(
-            a(bottomRadius * startCos, bottomY, bottomRadius * startSin),
-            a(bottomRadius * endCos, bottomY, bottomRadius * endSin),
-            a(topRadius * endCos, topY, topRadius * endSin),
-            a(topRadius * startCos, topY, topRadius * startSin),
+            vector3(bottomRadius * startCos, bottomY, bottomRadius * startSin),
+            vector3(bottomRadius * endCos, bottomY, bottomRadius * endSin),
+            vector3(topRadius * endCos, topY, topRadius * endSin),
+            vector3(topRadius * startCos, topY, topRadius * startSin),
             colors.at(startU, 0.0),
             colors.at(endU, 0.0),
             colors.at(endU, 1.0),
@@ -214,9 +214,9 @@ public final class CosmeticGeometry {
          );
          if (capBottom && bottomRadius > 1.0E-9) {
             context.drawTriangle(
-               a(0.0, bottomY, 0.0),
-               a(bottomRadius * endCos, bottomY, bottomRadius * endSin),
-               a(bottomRadius * startCos, bottomY, bottomRadius * startSin),
+               vector3(0.0, bottomY, 0.0),
+               vector3(bottomRadius * endCos, bottomY, bottomRadius * endSin),
+               vector3(bottomRadius * startCos, bottomY, bottomRadius * startSin),
                colors.at(middleU, 0.0),
                colors.at(endU, 0.0),
                colors.at(startU, 0.0)
@@ -225,9 +225,9 @@ public final class CosmeticGeometry {
 
          if (capTop && topRadius > 1.0E-9) {
             context.drawTriangle(
-               a(0.0, topY, 0.0),
-               a(topRadius * startCos, topY, topRadius * startSin),
-               a(topRadius * endCos, topY, topRadius * endSin),
+               vector3(0.0, topY, 0.0),
+               vector3(topRadius * startCos, topY, topRadius * startSin),
+               vector3(topRadius * endCos, topY, topRadius * endSin),
                colors.at(middleU, 1.0),
                colors.at(startU, 1.0),
                colors.at(endU, 1.0)
@@ -253,10 +253,10 @@ public final class CosmeticGeometry {
             double endRadius = majorRadius + tubeRadius * Math.cos(endV * (Math.PI * 2));
             double endY = centerY + tubeRadius * Math.sin(endV * (Math.PI * 2));
             context.drawQuad(
-               a(startRadius * startCos, startY, startRadius * startSin),
-               a(startRadius * endCos, startY, startRadius * endSin),
-               a(endRadius * endCos, endY, endRadius * endSin),
-               a(endRadius * startCos, endY, endRadius * startSin),
+               vector3(startRadius * startCos, startY, startRadius * startSin),
+               vector3(startRadius * endCos, startY, startRadius * endSin),
+               vector3(endRadius * endCos, endY, endRadius * endSin),
+               vector3(endRadius * startCos, endY, endRadius * startSin),
                colors.at(startU, startV),
                colors.at(endU, startV),
                colors.at(endU, endV),
@@ -291,10 +291,10 @@ public final class CosmeticGeometry {
             double endLongitudeCos = Math.cos(endU * (Math.PI * 2));
             double endLongitudeSin = Math.sin(endU * (Math.PI * 2));
             context.drawQuad(
-               a(centerX + radiusX * startLatitudeCos * startLongitudeCos, centerY + radiusY * startLatitudeSin, centerZ + radiusZ * startLatitudeCos * startLongitudeSin),
-               a(centerX + radiusX * startLatitudeCos * endLongitudeCos, centerY + radiusY * startLatitudeSin, centerZ + radiusZ * startLatitudeCos * endLongitudeSin),
-               a(centerX + radiusX * endLatitudeCos * endLongitudeCos, centerY + radiusY * endLatitudeSin, centerZ + radiusZ * endLatitudeCos * endLongitudeSin),
-               a(centerX + radiusX * endLatitudeCos * startLongitudeCos, centerY + radiusY * endLatitudeSin, centerZ + radiusZ * endLatitudeCos * startLongitudeSin),
+               vector3(centerX + radiusX * startLatitudeCos * startLongitudeCos, centerY + radiusY * startLatitudeSin, centerZ + radiusZ * startLatitudeCos * startLongitudeSin),
+               vector3(centerX + radiusX * startLatitudeCos * endLongitudeCos, centerY + radiusY * startLatitudeSin, centerZ + radiusZ * startLatitudeCos * endLongitudeSin),
+               vector3(centerX + radiusX * endLatitudeCos * endLongitudeCos, centerY + radiusY * endLatitudeSin, centerZ + radiusZ * endLatitudeCos * endLongitudeSin),
+               vector3(centerX + radiusX * endLatitudeCos * startLongitudeCos, centerY + radiusY * endLatitudeSin, centerZ + radiusZ * endLatitudeCos * startLongitudeSin),
                colors.at(startU, startV),
                colors.at(endU, startV),
                colors.at(endU, endV),
@@ -318,10 +318,10 @@ public final class CosmeticGeometry {
          double endCos = Math.cos(endAngleRadians);
          double endSin = Math.sin(endAngleRadians);
          context.drawQuad(
-            a(radius * startCos, bottomY, radius * startSin),
-            a(radius * endCos, bottomY, radius * endSin),
-            a(radius * endCos, topY, radius * endSin),
-            a(radius * startCos, topY, radius * startSin),
+            vector3(radius * startCos, bottomY, radius * startSin),
+            vector3(radius * endCos, bottomY, radius * endSin),
+            vector3(radius * endCos, topY, radius * endSin),
+            vector3(radius * startCos, topY, radius * startSin),
             CosmeticColorUtils.scaleBrightness(colors.at(middleU, 0.0), seamShade),
             CosmeticColorUtils.scaleBrightness(colors.at(middleU, 0.0), seamShade),
             CosmeticColorUtils.scaleBrightness(colors.at(middleU, 1.0), seamShade),
@@ -329,17 +329,17 @@ public final class CosmeticGeometry {
          );
          if (capEnds) {
             context.drawTriangle(
-               a(0.0, bottomY, 0.0),
-               a(radius * endCos, bottomY, radius * endSin),
-               a(radius * startCos, bottomY, radius * startSin),
+               vector3(0.0, bottomY, 0.0),
+               vector3(radius * endCos, bottomY, radius * endSin),
+               vector3(radius * startCos, bottomY, radius * startSin),
                CosmeticColorUtils.scaleBrightness(colors.at(middleU, 0.0), 0.7),
                CosmeticColorUtils.scaleBrightness(colors.at(middleU, 0.0), 0.7),
                CosmeticColorUtils.scaleBrightness(colors.at(middleU, 0.0), 0.7)
             );
             context.drawTriangle(
-               a(0.0, topY, 0.0),
-               a(radius * startCos, topY, radius * startSin),
-               a(radius * endCos, topY, radius * endSin),
+               vector3(0.0, topY, 0.0),
+               vector3(radius * startCos, topY, radius * startSin),
+               vector3(radius * endCos, topY, radius * endSin),
                CosmeticColorUtils.scaleBrightness(colors.at(middleU, 1.0), 1.1),
                CosmeticColorUtils.scaleBrightness(colors.at(middleU, 1.0), 1.1),
                CosmeticColorUtils.scaleBrightness(colors.at(middleU, 1.0), 1.1)
@@ -670,7 +670,7 @@ public final class CosmeticGeometry {
       double twistPhase, double waveAmplitude, double angleFraction, double heightFraction) {
       double radius = baseRadius * (1.0 - heightFraction)
          * (1.0 + waveAmplitude * Math.cos(twistCount * angleFraction * (Math.PI * 2) - twistPhase * (Math.PI * 2) * heightFraction));
-      return a(radius * Math.cos(angleFraction * (Math.PI * 2)), centerY + verticalHeight * heightFraction, radius * Math.sin(angleFraction * (Math.PI * 2)));
+      return vector3(radius * Math.cos(angleFraction * (Math.PI * 2)), centerY + verticalHeight * heightFraction, radius * Math.sin(angleFraction * (Math.PI * 2)));
    }
 
    public static void drawBranchingMesh(CosmeticRenderContext context, CosmeticMeshState state, double[] start,
@@ -689,7 +689,7 @@ public final class CosmeticGeometry {
       double[] currentDirection = direction;
 
       for (int segment = 1; segment <= segmentCount; segment++) {
-         double[] nextDirection = a(
+         double[] nextDirection = vector3(
             currentDirection[0] + state.bendDirection[0] * state.bendStrength * segmentLength,
             currentDirection[1] + state.bendDirection[1] * state.bendStrength * segmentLength,
             currentDirection[2] + state.bendDirection[2] * state.bendStrength * segmentLength
@@ -715,8 +715,8 @@ public final class CosmeticGeometry {
             double branchPositionAlongPath = branchFraction * segmentCount;
             int pathSegment = Math.min((int)branchPositionAlongPath, segmentCount - 1);
             double pathSegmentFraction = branchPositionAlongPath - pathSegment;
-            double[] branchStart = a(positions[pathSegment], positions[pathSegment + 1], pathSegmentFraction);
-            double[] branchTangent = a(a(directions[pathSegment], directions[pathSegment + 1], pathSegmentFraction));
+            double[] branchStart = interpolateVector(positions[pathSegment], positions[pathSegment + 1], pathSegmentFraction);
+            double[] branchTangent = a(interpolateVector(directions[pathSegment], directions[pathSegment + 1], pathSegmentFraction));
             double[][] orientationBasis = buildOrientationBasis(branchTangent, state.orientationReferenceUp);
             double branchJitter = state.branchAzimuthJitter * (seededRandom(state.randomSeed * 977 + variationIndex * 31 + branchIndex * 7) - 0.5);
             double branchAzimuth = state.branchAzimuthOffsets[(branchIndex + variationIndex) % state.branchAzimuthOffsets.length] + branchJitter * 2.0;

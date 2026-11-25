@@ -70,8 +70,8 @@ public final class AuraShardRenderer implements need.clarity.modules.visual.cosm
       );
       int lightAccentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.3);
       int darkAccentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(primaryColor, 0.45);
-      double[] shardBase = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.0, 0.0);
-      double[] upperTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, upperShardLength, 0.0);
+      double[] shardBase = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 0.0, 0.0);
+      double[] upperTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, upperShardLength, 0.0);
       int lightAccentCopy = lightAccentColor;
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler upperShardSampler = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
          (angularProgress, shardProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(shardColor, lightAccentCopy, shardProgress), cameraVisibility
@@ -80,7 +80,7 @@ public final class AuraShardRenderer implements need.clarity.modules.visual.cosm
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
          renderContext,
          shardBase,
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, -lowerShardLength, 0.0),
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, -lowerShardLength, 0.0),
          shardWidth,
          segmentCount,
          need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a((angularProgress, shardProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(shardColor, darkAccentColor, shardProgress), cameraVisibility)
@@ -94,16 +94,16 @@ public final class AuraShardRenderer implements need.clarity.modules.visual.cosm
       );
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
          renderContext,
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, -0.01, 0.0),
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, upperShardLength * 1.18, 0.0),
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, -0.01, 0.0),
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, upperShardLength * 1.18, 0.0),
          shardWidth * 1.6,
          segmentCount,
          edgeColorSampler
       );
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
          renderContext,
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, -0.01, 0.0),
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, -lowerShardLength * 1.18, 0.0),
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, -0.01, 0.0),
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, -lowerShardLength * 1.18, 0.0),
          shardWidth * 1.6,
          segmentCount,
          edgeColorSampler

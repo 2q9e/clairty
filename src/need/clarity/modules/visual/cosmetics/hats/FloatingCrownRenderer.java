@@ -116,18 +116,18 @@ public final class FloatingCrownRenderer implements need.clarity.modules.visual.
          double angleSine = Math.sin(crownPeakAngle);
          double crownBaseHeight = 0.05;
          double[][] crownPeakControlPoints = new double[4][];
-         double[] crownPeakBase = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.252 * angleCosine, crownBaseHeight - 0.004, 0.252 * angleSine);
+         double[] crownPeakBase = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.252 * angleCosine, crownBaseHeight - 0.004, 0.252 * angleSine);
          crownPeakControlPoints[0] = crownPeakBase;
-         double[] crownPeakMiddle = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.276 * angleCosine, crownBaseHeight + 0.4 * crownPeakSpan, 0.276 * angleSine);
+         double[] crownPeakMiddle = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.276 * angleCosine, crownBaseHeight + 0.4 * crownPeakSpan, 0.276 * angleSine);
          crownPeakControlPoints[1] = crownPeakMiddle;
-         double[] crownPeakUpper = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.258 * angleCosine, crownBaseHeight + 0.75 * crownPeakSpan, 0.258 * angleSine);
+         double[] crownPeakUpper = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.258 * angleCosine, crownBaseHeight + 0.75 * crownPeakSpan, 0.258 * angleSine);
          crownPeakControlPoints[2] = crownPeakUpper;
-         double[] crownPeakTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+         double[] crownPeakTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(
             (0.262 - 0.07 * crownPeakSpan / 0.235) * angleCosine, crownBaseHeight + crownPeakSpan, (0.262 - 0.07 * crownPeakSpan / 0.235) * angleSine
          );
          crownPeakControlPoints[3] = crownPeakTip;
          double[][] sampledCrownPeak = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(6, crownPeakControlPoints);
-         double[] crownPeakTangent = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(-angleSine, 0.0, angleCosine);
+         double[] crownPeakTangent = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(-angleSine, 0.0, angleCosine);
          DoubleUnaryOperator crownPeakRadiusFunction = radiusProgress -> 0.046 * Math.pow(1.0 - radiusProgress, 0.85) * (0.62 + 1.1 * radiusProgress);
          DoubleUnaryOperator crownTipRadiusFunction = radiusProgress -> 0.0085 * Math.pow(1.0 - radiusProgress, 0.6) + 0.001;
          byte crownPeakIndexForColor = crownPeakIndex;
@@ -180,7 +180,7 @@ public final class FloatingCrownRenderer implements need.clarity.modules.visual.
       context.popTransform();
       HatMeshPrimitives.drawBillboardSpike(
          context,
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.02, floatingHeight + 0.03, 0.03),
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.02, floatingHeight + 0.03, 0.03),
          0.11,
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.7),
          HatMeshPrimitives.animationPulse(context, 2.9, 0.05)

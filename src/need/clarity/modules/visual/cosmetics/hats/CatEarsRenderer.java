@@ -59,9 +59,9 @@ public final class CatEarsRenderer implements need.clarity.modules.visual.cosmet
       renderContext.rotateZ(earTilt);
       renderContext.rotateX(0.06 * animatedEarBend);
       double[][] earControlPoints = new double[3][];
-      earControlPoints[0] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.0, 0.0);
-      earControlPoints[1] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.022, 0.12, 0.005);
-      earControlPoints[2] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.055, 0.26, -0.012);
+      earControlPoints[0] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 0.0, 0.0);
+      earControlPoints[1] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.022, 0.12, 0.005);
+      earControlPoints[2] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.055, 0.26, -0.012);
       double[][] earCenterline = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(4, earControlPoints);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler outerEarColorSampler = (angularProgress, surfaceProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
@@ -85,7 +85,7 @@ public final class CatEarsRenderer implements need.clarity.modules.visual.cosmet
       int shadedSecondaryColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.7);
 
       for (int ridgeIndex = -1; ridgeIndex <= 1; ridgeIndex++) {
-         double[] ridgeStart = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.016 * ridgeIndex, 0.012, 0.034);
+         double[] ridgeStart = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.016 * ridgeIndex, 0.012, 0.034);
          double[] ridgeEnd = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
             ridgeStart, 0.008 * ridgeIndex, 0.05 - 0.008 * Math.abs(ridgeIndex), 0.012
          );

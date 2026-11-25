@@ -146,18 +146,18 @@ public final class AuraVoidRenderer implements need.clarity.modules.visual.cosme
       double sinAngle = Math.sin(strandAngle);
       double tangentX = -sinAngle;
       double wavingOffset = context.animate ? 0.1 * Math.sin(animationPhase * 1.3 + strandIndex * 2.2) : 0.0;
-      double[] strandStart = CosmeticGeometry.a(strandRadius * cosAngle, 0.02, strandRadius * sinAngle);
-      double[] strandUpper = CosmeticGeometry.a(
+      double[] strandStart = CosmeticGeometry.vector3(strandRadius * cosAngle, 0.02, strandRadius * sinAngle);
+      double[] strandUpper = CosmeticGeometry.vector3(
          (strandRadius + 0.05) * cosAngle + tangentX * 0.25,
          strandHeight * 0.35,
          (strandRadius + 0.05) * sinAngle + cosAngle * 0.25
       );
-      double[] strandTip = CosmeticGeometry.a(
+      double[] strandTip = CosmeticGeometry.vector3(
          strandRadius * 0.65 * cosAngle + tangentX * (0.35 + wavingOffset),
          strandHeight * 0.72,
          strandRadius * 0.65 * sinAngle + cosAngle * (0.35 + wavingOffset)
       );
-      double[] strandEnd = CosmeticGeometry.a(
+      double[] strandEnd = CosmeticGeometry.vector3(
          strandRadius * 0.28 * cosAngle + tangentX * 0.42,
          strandHeight,
          strandRadius * 0.28 * sinAngle + cosAngle * 0.42
@@ -177,8 +177,8 @@ public final class AuraVoidRenderer implements need.clarity.modules.visual.cosme
          ribbonWidths[widthIndex] = 0.22 * (1.0 - taper) + 0.01;
       }
 
-      this.drawRibbonRails(context, strandPath, ribbonWidths, CosmeticGeometry.a(tangentX, 0.0, cosAngle), visibility);
-      this.drawRibbonRails(context, strandPath, ribbonWidths, CosmeticGeometry.a(cosAngle, 0.0, sinAngle), visibility);
+      this.drawRibbonRails(context, strandPath, ribbonWidths, CosmeticGeometry.vector3(tangentX, 0.0, cosAngle), visibility);
+      this.drawRibbonRails(context, strandPath, ribbonWidths, CosmeticGeometry.vector3(cosAngle, 0.0, sinAngle), visibility);
    }
 
    private void drawRibbonRails(
@@ -198,12 +198,12 @@ public final class AuraVoidRenderer implements need.clarity.modules.visual.cosme
          };
          double[] offsetDirection = CosmeticGeometry.a(offset);
          double halfWidth = halfWidths[pointIndex] * 0.5;
-         positiveEdge[pointIndex] = CosmeticGeometry.a(
+         positiveEdge[pointIndex] = CosmeticGeometry.vector3(
             path[pointIndex][0] + offsetDirection[0] * halfWidth,
             path[pointIndex][1] + offsetDirection[1] * halfWidth,
             path[pointIndex][2] + offsetDirection[2] * halfWidth
          );
-         negativeEdge[pointIndex] = CosmeticGeometry.a(
+         negativeEdge[pointIndex] = CosmeticGeometry.vector3(
             path[pointIndex][0] - offsetDirection[0] * halfWidth,
             path[pointIndex][1] - offsetDirection[1] * halfWidth,
             path[pointIndex][2] - offsetDirection[2] * halfWidth
@@ -290,16 +290,16 @@ public final class AuraVoidRenderer implements need.clarity.modules.visual.cosme
       context.rotateZ(tilt);
       CosmeticGeometry.a(
          context,
-         CosmeticGeometry.a(0.0, 0.0, 0.0),
-         CosmeticGeometry.a(0.0, shardWidth, 0.0),
+         CosmeticGeometry.vector3(0.0, 0.0, 0.0),
+         CosmeticGeometry.vector3(0.0, shardWidth, 0.0),
          shardThickness,
          4,
          shardColor
       );
       CosmeticGeometry.a(
          context,
-         CosmeticGeometry.a(0.0, 0.0, 0.0),
-         CosmeticGeometry.a(0.0, -shardWidth * 0.75, 0.0),
+         CosmeticGeometry.vector3(0.0, 0.0, 0.0),
+         CosmeticGeometry.vector3(0.0, -shardWidth * 0.75, 0.0),
          shardThickness,
          4,
          shardColor
@@ -367,17 +367,17 @@ public final class AuraVoidRenderer implements need.clarity.modules.visual.cosme
          double colorBlend = particleProgress * particleProgress;
          int particleColor = CosmeticColorUtils.withAlpha(CosmeticColorUtils.blendArgb(highlight, -1, colorBlend), visibility);
          context.drawQuad(
-            CosmeticGeometry.a(x - particleSize, y, z),
-            CosmeticGeometry.a(x, y - particleSize * 1.6, z),
-            CosmeticGeometry.a(x + particleSize, y, z),
-            CosmeticGeometry.a(x, y + particleSize * 1.6, z),
+            CosmeticGeometry.vector3(x - particleSize, y, z),
+            CosmeticGeometry.vector3(x, y - particleSize * 1.6, z),
+            CosmeticGeometry.vector3(x + particleSize, y, z),
+            CosmeticGeometry.vector3(x, y + particleSize * 1.6, z),
             particleColor
          );
          context.drawQuad(
-            CosmeticGeometry.a(x, y, z - particleSize),
-            CosmeticGeometry.a(x, y - particleSize * 1.6, z),
-            CosmeticGeometry.a(x, y, z + particleSize),
-            CosmeticGeometry.a(x, y + particleSize * 1.6, z),
+            CosmeticGeometry.vector3(x, y, z - particleSize),
+            CosmeticGeometry.vector3(x, y - particleSize * 1.6, z),
+            CosmeticGeometry.vector3(x, y, z + particleSize),
+            CosmeticGeometry.vector3(x, y + particleSize * 1.6, z),
             particleColor
          );
       }

@@ -61,11 +61,11 @@ final class WingGeometry {
    }
 
    static double[] point(double x, double y, double z) {
-      return CosmeticGeometry.a(x, y, z);
+      return CosmeticGeometry.vector3(x, y, z);
    }
 
    static double[] lerpPoint(double[] start, double[] end, double amount) {
-      return CosmeticGeometry.a(start, end, amount);
+      return CosmeticGeometry.interpolateVector(start, end, amount);
    }
 
    static double[] offsetPoint(double[] vector, double x, double y, double z) {

@@ -306,16 +306,16 @@ public class CosmeticRenderContext {
          for (byte depthSide = -1; depthSide <= 1; depthSide += 2) {
             double layerZ = this.zLayerOffset + 0.005 * depthSide;
             this.drawQuad(
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(
                   start[0] + perpendicularX * startWidth * 0.5, start[1] + perpendicularY * startWidth * 0.5, start[2] + layerZ
                ),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(
                   start[0] - perpendicularX * startWidth * 0.5, start[1] - perpendicularY * startWidth * 0.5, start[2] + layerZ
                ),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(
                   end[0] - perpendicularX * endWidth * 0.5, end[1] - perpendicularY * endWidth * 0.5, end[2] + layerZ
                ),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(
                   end[0] + perpendicularX * endWidth * 0.5, end[1] + perpendicularY * endWidth * 0.5, end[2] + layerZ
                ),
                startColor,

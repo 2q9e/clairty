@@ -24,7 +24,7 @@ public final class TiaraRenderer implements need.clarity.modules.visual.cosmetic
 
    private static double[] a(double angleRadians, double verticalPosition, double radialOffset) {
       double radius = 0.262 + radialOffset;
-      return need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(radius * Math.sin(angleRadians), verticalPosition, radius * Math.cos(angleRadians));
+      return need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(radius * Math.sin(angleRadians), verticalPosition, radius * Math.cos(angleRadians));
    }
 
    @Override
@@ -245,7 +245,7 @@ public final class TiaraRenderer implements need.clarity.modules.visual.cosmetic
       }
 
       HatMeshPrimitives.drawEllipticalDoubleCone(context, ornamentRadius, ornamentWidth, ornamentCenterY, ornamentHeight, 6, shadowColor, highlightColor, decorationPhase);
-      double[] ornamentPosition = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, ornamentCenterY, 0.0);
+      double[] ornamentPosition = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, ornamentCenterY, 0.0);
       double ornamentScale;
       if (centerOrnament) {
          ornamentScale = 0.1;

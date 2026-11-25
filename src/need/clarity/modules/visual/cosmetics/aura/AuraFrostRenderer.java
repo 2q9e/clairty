@@ -82,23 +82,23 @@ public final class AuraFrostRenderer implements need.clarity.modules.visual.cosm
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler topColorSampler = upperColorSampler;
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, baseHeight, crystalHalfHeight, crystalRadius, 6, rotationOffset, topColorSampler, false);
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
-            context, need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, crystalHalfHeight, 0.0), need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, crystalHeight, 0.0), crystalRadius, 6, sideColorSampler
+            context, need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, crystalHalfHeight, 0.0), need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, crystalHeight, 0.0), crystalRadius, 6, sideColorSampler
          );
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler tipColorSampler = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
             (x, progress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(secondaryGlowColor, brightColor, progress), visibility
          );
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
             context,
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(crystalRadius * 1.7, 0.0, crystalRadius * 0.4),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(crystalRadius * 3.0, crystalHeight * 0.36, crystalRadius * 1.5),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(crystalRadius * 1.7, 0.0, crystalRadius * 0.4),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(crystalRadius * 3.0, crystalHeight * 0.36, crystalRadius * 1.5),
             crystalRadius * 0.75,
             5,
             tipColorSampler
          );
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
             context,
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(-crystalRadius * 1.6, 0.0, -crystalRadius * 0.5),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(-crystalRadius * 2.6, crystalHeight * 0.28, -crystalRadius * 1.9),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(-crystalRadius * 1.6, 0.0, -crystalRadius * 0.5),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(-crystalRadius * 2.6, crystalHeight * 0.28, -crystalRadius * 1.9),
             crystalRadius * 0.65,
             5,
             tipColorSampler
@@ -124,20 +124,20 @@ public final class AuraFrostRenderer implements need.clarity.modules.visual.cosm
             int sparkleColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(-1, sparkleOpacity), visibility);
             int sparkleBaseColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(context.primaryColor, 0.0);
             context.drawQuad(
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, sparkleHeight - sparkleHalfWidth * 1.9, 0.0),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(sparkleHalfWidth * 0.5, sparkleHeight, 0.0),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, sparkleHeight + sparkleHalfWidth * 1.9, 0.0),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(-sparkleHalfWidth * 0.5, sparkleHeight, 0.0),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, sparkleHeight - sparkleHalfWidth * 1.9, 0.0),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(sparkleHalfWidth * 0.5, sparkleHeight, 0.0),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, sparkleHeight + sparkleHalfWidth * 1.9, 0.0),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(-sparkleHalfWidth * 0.5, sparkleHeight, 0.0),
                sparkleBaseColor,
                sparkleColor,
                sparkleBaseColor,
                sparkleColor
             );
             context.drawQuad(
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, sparkleHeight - sparkleHalfWidth * 1.9, 0.0),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, sparkleHeight, sparkleHalfWidth * 0.5),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, sparkleHeight + sparkleHalfWidth * 1.9, 0.0),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, sparkleHeight, -sparkleHalfWidth * 0.5),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, sparkleHeight - sparkleHalfWidth * 1.9, 0.0),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, sparkleHeight, sparkleHalfWidth * 0.5),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, sparkleHeight + sparkleHalfWidth * 1.9, 0.0),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, sparkleHeight, -sparkleHalfWidth * 0.5),
                sparkleBaseColor,
                sparkleColor,
                sparkleBaseColor,
@@ -287,10 +287,10 @@ public final class AuraFrostRenderer implements need.clarity.modules.visual.cosm
             int primaryColor = context.primaryColor;
             double colorMixAmount = 0.4;
             int particleColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(-1, primaryColor, colorMixAmount), particleAlpha);
-            double[] topVertex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleRadius, 0.0, 0.0);
-            double[] frontVertex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.0, particleRadius * 0.6);
-            double[] bottomVertex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(-particleRadius, 0.0, 0.0);
-            double[] backVertex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.0, -particleRadius * 0.6);
+            double[] topVertex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(particleRadius, 0.0, 0.0);
+            double[] frontVertex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 0.0, particleRadius * 0.6);
+            double[] bottomVertex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(-particleRadius, 0.0, 0.0);
+            double[] backVertex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 0.0, -particleRadius * 0.6);
             int particleVertexColor = particleColor;
             context.drawQuad(topVertex, frontVertex, bottomVertex, backVertex, particleVertexColor);
             context.popTransform();

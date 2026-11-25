@@ -95,19 +95,19 @@ public final class AuraSakuraRenderer implements need.clarity.modules.visual.cos
          visibility
       );
       double halfPetalSize = 0.5 * petalSize;
-      double[] flowerCenter = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.0, 0.0);
-      double[] leftPetalBase = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(-halfPetalSize, 0.1 * petalSize, 0.5 * petalSize);
-      double[] rightPetalBase = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(halfPetalSize, 0.1 * petalSize, 0.5 * petalSize);
-      double[] leftPetalTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(-0.55 * halfPetalSize, 0.18 * petalSize, petalSize);
-      double[] rightPetalTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.55 * halfPetalSize, 0.18 * petalSize, petalSize);
-      double[] upperPetalTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.1 * petalSize, 0.86 * petalSize);
+      double[] flowerCenter = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 0.0, 0.0);
+      double[] leftPetalBase = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(-halfPetalSize, 0.1 * petalSize, 0.5 * petalSize);
+      double[] rightPetalBase = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(halfPetalSize, 0.1 * petalSize, 0.5 * petalSize);
+      double[] leftPetalTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(-0.55 * halfPetalSize, 0.18 * petalSize, petalSize);
+      double[] rightPetalTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.55 * halfPetalSize, 0.18 * petalSize, petalSize);
+      double[] upperPetalTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 0.1 * petalSize, 0.86 * petalSize);
       double[] leftPetalBaseAlias = leftPetalBase;
       context.drawQuad(flowerCenter, leftPetalBaseAlias, leftPetalTip, upperPetalTip, basePetalColor, middlePetalColor, centerPetalColor, highlightPetalColor);
       context.drawQuad(flowerCenter, upperPetalTip, rightPetalTip, rightPetalBase, basePetalColor, highlightPetalColor, centerPetalColor, middlePetalColor);
    }
 
    private double b(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
-      return 0.78 + 0.34 * context.getCameraAlignment(need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.0, 0.0), need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 1.0, 0.0));
+      return 0.78 + 0.34 * context.getCameraAlignment(need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 0.0, 0.0), need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 1.0, 0.0));
    }
 
    private double a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, int flowerIndex, int petalIndex, double animationTime) {
@@ -143,7 +143,7 @@ public final class AuraSakuraRenderer implements need.clarity.modules.visual.cos
 
       double radiusScale = baseRadiusScale + radiusPulse;
       double radialDistance = baseRadius * radiusScale;
-      return need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(radialDistance * Math.cos(angle), 0.03 + petalProgress * (effectHeight + 0.25), radialDistance * Math.sin(angle));
+      return need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(radialDistance * Math.cos(angle), 0.03 + petalProgress * (effectHeight + 0.25), radialDistance * Math.sin(angle));
    }
 
    private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double[] cameraPosition, double effectRadius, double effectHeight, int flowerIndex, int petalIndex, double animationTime) {
@@ -210,10 +210,10 @@ public final class AuraSakuraRenderer implements need.clarity.modules.visual.cos
          double[] startPoint = ribbonPoints[segmentIndex];
          double[] endPoint = ribbonPoints[segmentIndex + 1];
          context.drawQuad(
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(startPoint[0], startPoint[1] + ribbonHalfWidth, startPoint[2]),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(startPoint[0], startPoint[1] - ribbonHalfWidth, startPoint[2]),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(endPoint[0], endPoint[1] - ribbonHalfWidth, endPoint[2]),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(endPoint[0], endPoint[1] + ribbonHalfWidth, endPoint[2]),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(startPoint[0], startPoint[1] + ribbonHalfWidth, startPoint[2]),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(startPoint[0], startPoint[1] - ribbonHalfWidth, startPoint[2]),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(endPoint[0], endPoint[1] - ribbonHalfWidth, endPoint[2]),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(endPoint[0], endPoint[1] + ribbonHalfWidth, endPoint[2]),
             segmentStartColor,
             segmentStartColor,
             segmentEndColor,

@@ -198,11 +198,11 @@ public final class ShockwaveKillEffectRenderer implements need.clarity.modules.v
             double z = shockwaveRadius * Math.sin(angle);
             double groundY = groundFunction.at(x, z) + 0.03;
             double upperRadius = shockwaveRadius + 0.12 * wallHeight;
-            lowerPoints[pointIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(x, groundY, z);
+            lowerPoints[pointIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(x, groundY, z);
             double upperX = upperRadius * Math.cos(angle);
             double upperY = groundY + wallHeight * heightVariation;
             double upperZ = upperRadius * Math.sin(angle);
-            upperPoints[pointIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(upperX, upperY, upperZ);
+            upperPoints[pointIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(upperX, upperY, upperZ);
             lowerVisibility[pointIndex] = KillEffectGeometry.distanceVisibility(
                cameraPosition,
                lowerPoints[pointIndex][0],
@@ -320,8 +320,8 @@ public final class ShockwaveKillEffectRenderer implements need.clarity.modules.v
          double groundY = groundFunction.at(x, z) + 0.03;
          double sparkTopY = groundY + sparkHeight;
          double extension = 0.16 * effectScale * (1.0 - ageProgress) + 0.05;
-         double[] basePoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(x, sparkTopY, z);
-         double[] tipPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(x, sparkTopY + extension, z);
+         double[] basePoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(x, sparkTopY, z);
+         double[] tipPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(x, sparkTopY + extension, z);
          double sparkRadius = 0.022 * effectScale;
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler sparkColors = (angleProgress, verticalProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(darkColor, primaryColor, verticalProgress),

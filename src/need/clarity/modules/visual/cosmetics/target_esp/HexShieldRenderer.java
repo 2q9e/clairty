@@ -112,11 +112,11 @@ public final class HexShieldRenderer implements need.clarity.modules.visual.cosm
       double clampedHeight = Math.max(-heightLimit, Math.min(heightLimit, height));
       double angle = arcDistance / radius;
       double scaledRadius = radius * shieldRadiusScale(clampedHeight / heightLimit) * radiusScale;
-      return need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(scaledRadius * Math.cos(angle), clampedHeight, scaledRadius * Math.sin(angle));
+      return need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(scaledRadius * Math.cos(angle), clampedHeight, scaledRadius * Math.sin(angle));
    }
 
    private void drawShieldEdgeRim(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, TargetEffectContext effectContext, double[] outerPoint, double[] innerPoint) {
-      double[] edgeMidpoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((outerPoint[0] + innerPoint[0]) * 0.5, 0.0, (outerPoint[2] + innerPoint[2]) * 0.5);
+      double[] edgeMidpoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3((outerPoint[0] + innerPoint[0]) * 0.5, 0.0, (outerPoint[2] + innerPoint[2]) * 0.5);
       double[] edgeVector = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(innerPoint, outerPoint);
       double[] edgeNormal = need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(edgeMidpoint), edgeVector);
       double normalLength = Math.sqrt(need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(edgeNormal, edgeNormal));
@@ -150,16 +150,16 @@ public final class HexShieldRenderer implements need.clarity.modules.visual.cosm
    private void drawShieldCap(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, TargetEffectContext effectContext, double height, double radius) {
       double outerRadius = radius * shieldRadiusScale(1.0) * 1.004;
       double[] previousPoint = null;
-      TargetEffectVertex centerVertex = effectContext.createVertex(need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, height, 0.0), -1);
+      TargetEffectVertex centerVertex = effectContext.createVertex(need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, height, 0.0), -1);
       int centerVertexIndex = effectContext.colorForWavePass(centerVertex, true);
 
       for (int segmentIndex = 0; segmentIndex <= 12; segmentIndex++) {
          double angle = (Math.PI * 2) * segmentIndex / 12.0;
-         double[] currentPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(outerRadius * Math.cos(angle), height, outerRadius * Math.sin(angle));
+         double[] currentPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(outerRadius * Math.cos(angle), height, outerRadius * Math.sin(angle));
          if (previousPoint != null) {
             TargetEffectVertex currentPointVertex = effectContext.createVertex(currentPoint, -1);
             TargetEffectVertex previousPointVertex = effectContext.createVertex(previousPoint, -1);
-            double[] triangleCenter = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, height, 0.0);
+            double[] triangleCenter = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, height, 0.0);
             int previousVertexIndex = effectContext.colorForWavePass(previousPointVertex, false);
             TargetEffectVertex currentPointVertexForIndex = currentPointVertex;
             int currentVertexIndex = effectContext.colorForWavePass(currentPointVertexForIndex, false);

@@ -102,12 +102,12 @@ final class TargetEffectMath {
       for (int cornerIndex = 0; cornerIndex < 4; cornerIndex++) {
          double horizontalOffset = horizontalSideSigns[cornerIndex] * halfWidth;
          double verticalOffset = crossSideSigns[cornerIndex] * halfWidth;
-         startCorners[cornerIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+         startCorners[cornerIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(
             startPoint[0] + perpendicularAxes[0][0] * horizontalOffset + perpendicularAxes[1][0] * verticalOffset,
             startPoint[1] + perpendicularAxes[0][1] * horizontalOffset + perpendicularAxes[1][1] * verticalOffset,
             startPoint[2] + perpendicularAxes[0][2] * horizontalOffset + perpendicularAxes[1][2] * verticalOffset
          );
-         endCorners[cornerIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+         endCorners[cornerIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(
             endPoint[0] + perpendicularAxes[0][0] * horizontalOffset + perpendicularAxes[1][0] * verticalOffset,
             endPoint[1] + perpendicularAxes[0][1] * horizontalOffset + perpendicularAxes[1][1] * verticalOffset,
             endPoint[2] + perpendicularAxes[0][2] * horizontalOffset + perpendicularAxes[1][2] * verticalOffset

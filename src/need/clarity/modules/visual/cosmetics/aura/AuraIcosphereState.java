@@ -105,7 +105,7 @@ final class AuraIcosphereState {
 
       vertex.f = rippleDisplacement;
       double vertexRadius = this.d * (radiusScale + 0.035 * vertex.f);
-      vertex.a = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(direction[0] * vertexRadius, direction[1] * vertexRadius, direction[2] * vertexRadius);
+      vertex.a = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(direction[0] * vertexRadius, direction[1] * vertexRadius, direction[2] * vertexRadius);
       if (this.i == null) {
          vertex.c = 0.5;
          vertex.d = false;

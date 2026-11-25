@@ -13,14 +13,14 @@ final class HatMeshPrimitives {
       }
 
       double rotationTime = animationTime;
-      double[] upperCenter = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, upperCenterY, 0.0);
-      double[] lowerCenter = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, -lowerCenterOffset, 0.0);
+      double[] upperCenter = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, upperCenterY, 0.0);
+      double[] lowerCenter = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, -lowerCenterOffset, 0.0);
 
       for (int segmentIndex = 0; segmentIndex < segmentCount; segmentIndex++) {
          double startAngle = (double)segmentIndex / segmentCount * (Math.PI * 2);
          double endAngle = (double)(segmentIndex + 1) / segmentCount * (Math.PI * 2);
-         double[] startVertex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(radiusX * Math.cos(startAngle), 0.0, radiusZ * Math.sin(startAngle));
-         double[] endVertex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(radiusX * Math.cos(endAngle), 0.0, radiusZ * Math.sin(endAngle));
+         double[] startVertex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(radiusX * Math.cos(startAngle), 0.0, radiusZ * Math.sin(startAngle));
+         double[] endVertex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(radiusX * Math.cos(endAngle), 0.0, radiusZ * Math.sin(endAngle));
 
          for (int sideIndex = 0; sideIndex < 2; sideIndex++) {
             double[] centerVertex;
@@ -227,7 +227,7 @@ final class HatMeshPrimitives {
    }
 
    static double[] pointOnRing(double radius, double angle, double height) {
-      return need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(radius * Math.cos(angle), height, radius * Math.sin(angle));
+      return need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(radius * Math.cos(angle), height, radius * Math.sin(angle));
    }
 
    static void pushRadialTransform(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double radius, double angle, double height) {

@@ -61,12 +61,12 @@ public final class BunnyEarsRenderer implements need.clarity.modules.visual.cosm
       renderContext.translate(0.075, -0.012, -0.01);
       renderContext.rotateZ(-0.1);
       double[][] earControlPoints = new double[4][];
-      earControlPoints[0] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.0, 0.0);
-      earControlPoints[1] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.012 + earSway, 0.2, -0.03);
-      earControlPoints[2] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+      earControlPoints[0] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 0.0, 0.0);
+      earControlPoints[1] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.012 + earSway, 0.2, -0.03);
+      earControlPoints[2] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(
          0.055 + earSway + 0.05 * animatedEarBend, 0.42, -0.05 - 0.02 * animatedEarBend
       );
-      earControlPoints[3] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+      earControlPoints[3] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(
          0.115 + 0.03 * animatedEarBend, 0.5 - 0.05 * animatedEarBend, 0.0
       );
       double[][] earCenterline = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(9, earControlPoints);

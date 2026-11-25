@@ -45,14 +45,14 @@ public final class UnicornHornRenderer implements need.clarity.modules.visual.co
          );
       };
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.0, 0.062, 0.56, 3, hornLength, hornWidth, 9, 12, hornColorSampler);
-      double[] lowerTailPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, -0.02, 0.0);
-      double[] upperTailPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.05, 0.0);
+      double[] lowerTailPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, -0.02, 0.0);
+      double[] upperTailPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 0.05, 0.0);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler lowerAccentSampler = (sampleAngle, sampleHeight) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(
          accentColor, 0.8 + 0.25 * Math.cos(sampleAngle * (Math.PI * 2)) + 0.1 * sampleHeight
       );
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, lowerTailPoint, upperTailPoint, 0.072, 0.066, 8, lowerAccentSampler, true);
-      lowerTailPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.05, 0.0);
-      upperTailPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.062, 0.0);
+      lowerTailPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 0.05, 0.0);
+      upperTailPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 0.062, 0.0);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler upperAccentSampler = (sampleAngle, sampleHeight) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(accentColor, 0.25), 0.9
       );

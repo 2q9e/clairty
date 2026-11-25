@@ -264,7 +264,7 @@ public final class SoulFlameRenderer implements need.clarity.modules.visual.cosm
 
          double sideOffset = curlOffset + lateralWave;
          double radiusOffset = risingOffset + radialWave;
-         ribbonPoints[pointIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+         ribbonPoints[pointIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(
             x + sideX * sideOffset + radialX * radiusOffset,
             baseY + FLAME_Y_OFFSET + actualHeight * progress,
             z + sideZ * sideOffset + radialZ * radiusOffset
@@ -272,8 +272,8 @@ public final class SoulFlameRenderer implements need.clarity.modules.visual.cosm
          ribbonWidths[pointIndex] = ribbonWidth * ribbonWidthEnvelope(progress);
       }
 
-      double[] sideNormal = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(sideX, 0.0, sideZ);
-      double[] radialNormal = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(radialX, 0.0, radialZ);
+      double[] sideNormal = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(sideX, 0.0, sideZ);
+      double[] radialNormal = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(radialX, 0.0, radialZ);
       this.drawPrimaryRibbon(
          context,
          ribbonPoints,
@@ -433,12 +433,12 @@ public final class SoulFlameRenderer implements need.clarity.modules.visual.cosm
          };
          double[] normalizedPerpendicular = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(perpendicular);
          double halfWidth = widths[pointIndex] * 0.5;
-         positiveEdges[pointIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+         positiveEdges[pointIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(
             centerline[pointIndex][0] + normalizedPerpendicular[0] * halfWidth,
             centerline[pointIndex][1] + normalizedPerpendicular[1] * halfWidth,
             centerline[pointIndex][2] + normalizedPerpendicular[2] * halfWidth
          );
-         negativeEdges[pointIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+         negativeEdges[pointIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(
             centerline[pointIndex][0] - normalizedPerpendicular[0] * halfWidth,
             centerline[pointIndex][1] - normalizedPerpendicular[1] * halfWidth,
             centerline[pointIndex][2] - normalizedPerpendicular[2] * halfWidth
@@ -488,7 +488,7 @@ public final class SoulFlameRenderer implements need.clarity.modules.visual.cosm
             + phaseAngle * 0.55;
          double radiusVariation = 1.16 + 0.1 * Math.sin(trailProgress * 5.0 + flareIndex * 1.7 + (context.animate ? animationTime * 0.9 : 0.0));
          double radius = baseRadius * radiusVariation;
-         trailPoints[pointIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+         trailPoints[pointIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(
             radius * Math.cos(angle),
             baseY + FLAME_Y_OFFSET + trailProgress * flareHeight,
             radius * Math.sin(angle)
@@ -525,17 +525,17 @@ public final class SoulFlameRenderer implements need.clarity.modules.visual.cosm
          0.95 * flareVisibility * targetVisibility * opacity
       );
       context.drawQuad(
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(tipX - sparkleSize, tipY, tipZ),
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(tipX, tipY - sparkleSize * 1.5, tipZ),
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(tipX + sparkleSize, tipY, tipZ),
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(tipX, tipY + sparkleSize * 1.5, tipZ),
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(tipX - sparkleSize, tipY, tipZ),
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(tipX, tipY - sparkleSize * 1.5, tipZ),
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(tipX + sparkleSize, tipY, tipZ),
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(tipX, tipY + sparkleSize * 1.5, tipZ),
          sparkleColor
       );
       context.drawQuad(
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(tipX, tipY, tipZ - sparkleSize),
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(tipX, tipY - sparkleSize * 1.5, tipZ),
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(tipX, tipY, tipZ + sparkleSize),
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(tipX, tipY + sparkleSize * 1.5, tipZ),
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(tipX, tipY, tipZ - sparkleSize),
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(tipX, tipY - sparkleSize * 1.5, tipZ),
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(tipX, tipY, tipZ + sparkleSize),
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(tipX, tipY + sparkleSize * 1.5, tipZ),
          sparkleColor
       );
    }
@@ -590,17 +590,17 @@ public final class SoulFlameRenderer implements need.clarity.modules.visual.cosm
             emberOpacity
          );
          context.drawQuad(
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(emberX - emberSize, emberY, emberZ),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(emberX, emberY - emberSize * 1.6, emberZ),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(emberX + emberSize, emberY, emberZ),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(emberX, emberY + emberSize * 1.6, emberZ),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(emberX - emberSize, emberY, emberZ),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(emberX, emberY - emberSize * 1.6, emberZ),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(emberX + emberSize, emberY, emberZ),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(emberX, emberY + emberSize * 1.6, emberZ),
             emberColor
          );
          context.drawQuad(
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(emberX, emberY, emberZ - emberSize),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(emberX, emberY - emberSize * 1.6, emberZ),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(emberX, emberY, emberZ + emberSize),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(emberX, emberY + emberSize * 1.6, emberZ),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(emberX, emberY, emberZ - emberSize),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(emberX, emberY - emberSize * 1.6, emberZ),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(emberX, emberY, emberZ + emberSize),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(emberX, emberY + emberSize * 1.6, emberZ),
             emberColor
          );
       }

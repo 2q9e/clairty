@@ -256,8 +256,8 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
       );
       double surfaceOrientationFade = 1.0
          - context.getCameraAlignment(
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.0, 0.0),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 1.0, 0.0)
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 0.0, 0.0),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 1.0, 0.0)
          );
       double contourOpacity = opacity
          * (0.07 + 0.2 * surfaceOrientationFade * surfaceOrientationFade)
@@ -271,7 +271,7 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
             double angle = vertexIndex % 14 / 14.0 * (Math.PI * 2);
             double firstOffset = Math.cos(angle) * contourRadius;
             double secondOffset = Math.sin(angle) * contourRadius;
-            contourVertices[vertexIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+            contourVertices[vertexIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(
                basis[0][0] * firstOffset + basis[1][0] * secondOffset,
                basis[0][1] * firstOffset + basis[1][1] * secondOffset,
                basis[0][2] * firstOffset + basis[1][2] * secondOffset
@@ -280,7 +280,7 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
 
          int contourColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(secondaryColor, contourOpacity);
          int transparentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(primaryColor, 0.0);
-         double[] origin = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.0, 0.0);
+         double[] origin = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 0.0, 0.0);
 
          for (int segmentIndex = 0; segmentIndex < 14; segmentIndex++) {
             context.drawTriangle(origin, contourVertices[segmentIndex], contourVertices[segmentIndex + 1], contourColor, transparentColor, transparentColor);
@@ -426,24 +426,24 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
                   particleOpacity
                );
                context.drawQuad(
-                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleX - particleWidth, particleY, particleZ),
-                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleX, particleY - particleHeight, particleZ),
-                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleX + particleWidth, particleY, particleZ),
-                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleX, particleY + particleHeight, particleZ),
+                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(particleX - particleWidth, particleY, particleZ),
+                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(particleX, particleY - particleHeight, particleZ),
+                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(particleX + particleWidth, particleY, particleZ),
+                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(particleX, particleY + particleHeight, particleZ),
                   particleColor
                );
                context.drawQuad(
-                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleX, particleY, particleZ - particleWidth),
-                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleX, particleY - particleHeight, particleZ),
-                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleX, particleY, particleZ + particleWidth),
-                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleX, particleY + particleHeight, particleZ),
+                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(particleX, particleY, particleZ - particleWidth),
+                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(particleX, particleY - particleHeight, particleZ),
+                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(particleX, particleY, particleZ + particleWidth),
+                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(particleX, particleY + particleHeight, particleZ),
                   particleColor
                );
                context.drawQuad(
-                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleX - particleHeight, particleY, particleZ),
-                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleX, particleY, particleZ - particleWidth),
-                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleX + particleHeight, particleY, particleZ),
-                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleX, particleY, particleZ + particleWidth),
+                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(particleX - particleHeight, particleY, particleZ),
+                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(particleX, particleY, particleZ - particleWidth),
+                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(particleX + particleHeight, particleY, particleZ),
+                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(particleX, particleY, particleZ + particleWidth),
                   need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleAlpha(particleColor, 0.6)
                );
             }

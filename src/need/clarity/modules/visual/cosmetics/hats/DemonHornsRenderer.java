@@ -47,13 +47,13 @@ public final class DemonHornsRenderer implements need.clarity.modules.visual.cos
       int primaryColor = renderContext.primaryColor;
       int secondaryColor = renderContext.secondaryColor;
       double[][] hornPathPoints = new double[4][];
-      double[] lowerHornPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.13, -0.03, 0.03);
+      double[] lowerHornPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.13, -0.03, 0.03);
       hornPathPoints[0] = lowerHornPoint;
-      double[] middleHornPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.2, 0.13, 0.02);
+      double[] middleHornPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.2, 0.13, 0.02);
       hornPathPoints[1] = middleHornPoint;
-      double[] upperHornPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.37, 0.27, 0.05);
+      double[] upperHornPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.37, 0.27, 0.05);
       hornPathPoints[2] = upperHornPoint;
-      double[] hornTipPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.22, 0.45, 0.13);
+      double[] hornTipPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.22, 0.45, 0.13);
       hornPathPoints[3] = hornTipPoint;
       double[][] hornPath = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(10, hornPathPoints);
       double[] tipPosition = hornPath[10];

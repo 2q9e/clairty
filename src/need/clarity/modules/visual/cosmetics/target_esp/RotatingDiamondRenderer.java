@@ -65,7 +65,7 @@ public final class RotatingDiamondRenderer implements need.clarity.modules.visua
 
       for (int vertexIndex = 0; vertexIndex < DIAMOND_FACE_COUNT; vertexIndex++) {
          double vertexAngle = startAngle + (Math.PI * 2) * vertexIndex / DIAMOND_FACE_COUNT;
-         vertices[vertexIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(radius * Math.cos(vertexAngle), 0.0, radius * Math.sin(vertexAngle));
+         vertices[vertexIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(radius * Math.cos(vertexAngle), 0.0, radius * Math.sin(vertexAngle));
       }
 
       return vertices;
@@ -73,8 +73,8 @@ public final class RotatingDiamondRenderer implements need.clarity.modules.visua
 
    private void drawDiamond(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double radius, double upperTipHeight, double lowerTipDepth, double opacity) {
       double[][] ringVertices = createRingVertices(radius, 0.0);
-      double[] upperApex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, upperTipHeight, 0.0);
-      double[] lowerApex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, -lowerTipDepth, 0.0);
+      double[] upperApex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, upperTipHeight, 0.0);
+      double[] lowerApex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, -lowerTipDepth, 0.0);
       int upperColor = context.primaryColor;
       int lowerColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(context.secondaryColor, context.primaryColor, 0.3);
 
@@ -99,7 +99,7 @@ public final class RotatingDiamondRenderer implements need.clarity.modules.visua
    private void drawPyramidFace(
       need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double[] pointA, double[] pointB, double[] apex, int baseColor, int sideColor, int faceIndex, double opacity, boolean isLowerFace
    ) {
-      double[] faceCentroid = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+      double[] faceCentroid = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(
          (pointA[0] + pointB[0] + apex[0]) / 3.0, (pointA[1] + pointB[1] + apex[1]) / 3.0, (pointA[2] + pointB[2] + apex[2]) / 3.0
       );
       double[] faceNormal = need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(
@@ -136,11 +136,11 @@ public final class RotatingDiamondRenderer implements need.clarity.modules.visua
 
       for (int cornerIndex = 0; cornerIndex < 4; cornerIndex++) {
          double cornerAngle = (Math.PI * 2) * cornerIndex / 4.0;
-         ringVertices[cornerIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(baseRadius * Math.cos(cornerAngle), 0.0, baseRadius * Math.sin(cornerAngle));
+         ringVertices[cornerIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(baseRadius * Math.cos(cornerAngle), 0.0, baseRadius * Math.sin(cornerAngle));
       }
 
-      double[] upperApex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, upperTipHeight, 0.0);
-      double[] lowerApex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, -lowerTipDepth, 0.0);
+      double[] upperApex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, upperTipHeight, 0.0);
+      double[] lowerApex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, -lowerTipDepth, 0.0);
       int upperColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.85), 0.95 * opacity);
       int lowerColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.secondaryColor, 0.75), 0.9 * opacity);
 
@@ -185,20 +185,20 @@ public final class RotatingDiamondRenderer implements need.clarity.modules.visua
          double shadowInnerHalfWidth = upperTipHeight * 0.1;
          double shadowOuterHalfWidth = upperTipHeight * 0.95;
          context.drawQuad(
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(-shadowInnerHalfWidth, shadowUpperY, 0.0),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(shadowInnerHalfWidth, shadowUpperY, 0.0),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(shadowOuterHalfWidth, shadowLowerY, 0.0),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(-shadowOuterHalfWidth, shadowLowerY, 0.0),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(-shadowInnerHalfWidth, shadowUpperY, 0.0),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(shadowInnerHalfWidth, shadowUpperY, 0.0),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(shadowOuterHalfWidth, shadowLowerY, 0.0),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(-shadowOuterHalfWidth, shadowLowerY, 0.0),
             shadowColor,
             shadowColor,
             shadowAccentColor,
             shadowAccentColor
          );
          context.drawQuad(
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, shadowUpperY, -shadowInnerHalfWidth),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, shadowUpperY, shadowInnerHalfWidth),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, shadowLowerY, shadowOuterHalfWidth),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, shadowLowerY, -shadowOuterHalfWidth),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, shadowUpperY, -shadowInnerHalfWidth),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, shadowUpperY, shadowInnerHalfWidth),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, shadowLowerY, shadowOuterHalfWidth),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, shadowLowerY, -shadowOuterHalfWidth),
             shadowColor,
             shadowColor,
             shadowAccentColor,
@@ -261,17 +261,17 @@ public final class RotatingDiamondRenderer implements need.clarity.modules.visua
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(ribbonBaseColor, ribbonBrightness), (0.55 + 0.4 * TargetEffectMath.animatedPulse(context, 3.1, ribbonIndex * 1.7)) * ageProgress
          );
          context.drawQuad(
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(ribbonX - ribbonHalfWidth, ribbonY, ribbonZ),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(ribbonX, ribbonY + ribbonHalfWidth * 1.5, ribbonZ),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(ribbonX + ribbonHalfWidth, ribbonY, ribbonZ),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(ribbonX, ribbonY - ribbonHalfWidth * 1.5, ribbonZ),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(ribbonX - ribbonHalfWidth, ribbonY, ribbonZ),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(ribbonX, ribbonY + ribbonHalfWidth * 1.5, ribbonZ),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(ribbonX + ribbonHalfWidth, ribbonY, ribbonZ),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(ribbonX, ribbonY - ribbonHalfWidth * 1.5, ribbonZ),
             ribbonColor
          );
          context.drawQuad(
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(ribbonX, ribbonY, ribbonZ - ribbonHalfWidth),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(ribbonX, ribbonY + ribbonHalfWidth * 1.5, ribbonZ),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(ribbonX, ribbonY, ribbonZ + ribbonHalfWidth),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(ribbonX, ribbonY - ribbonHalfWidth * 1.5, ribbonZ),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(ribbonX, ribbonY, ribbonZ - ribbonHalfWidth),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(ribbonX, ribbonY + ribbonHalfWidth * 1.5, ribbonZ),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(ribbonX, ribbonY, ribbonZ + ribbonHalfWidth),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(ribbonX, ribbonY - ribbonHalfWidth * 1.5, ribbonZ),
             ribbonColor
          );
       }

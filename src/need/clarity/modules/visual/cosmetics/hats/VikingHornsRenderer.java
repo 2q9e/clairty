@@ -54,11 +54,11 @@ public final class VikingHornsRenderer implements need.clarity.modules.visual.co
          context, -0.03, -0.017, 0.352, 4, upperBandStartAngle, helmetBandColors, false
       );
       double[][] centerlineControlPoints = new double[3][];
-      double[] centerlineStart = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, -0.03, -0.245);
+      double[] centerlineStart = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, -0.03, -0.245);
       centerlineControlPoints[0] = centerlineStart;
-      double[] centerlinePeak = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.13, 0.0);
+      double[] centerlinePeak = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 0.13, 0.0);
       centerlineControlPoints[1] = centerlinePeak;
-      double[] centerlineEnd = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, -0.03, 0.245);
+      double[] centerlineEnd = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, -0.03, 0.245);
       centerlineControlPoints[2] = centerlineEnd;
       double[][] centerlinePath = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(10, centerlineControlPoints);
       DoubleUnaryOperator centerlineRadius = pathProgress -> 0.018;
@@ -82,8 +82,8 @@ public final class VikingHornsRenderer implements need.clarity.modules.visual.co
          }
 
          context.setMirrorX(mirrorX);
-         double[] hornBaseStart = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.236, -0.065, 0.0);
-         double[] hornBaseEnd = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.3, -0.065, 0.0);
+         double[] hornBaseStart = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.236, -0.065, 0.0);
+         double[] hornBaseEnd = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.3, -0.065, 0.0);
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler hornBaseColors = (circumferenceU, surfaceV) ->
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(
                need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
@@ -95,13 +95,13 @@ public final class VikingHornsRenderer implements need.clarity.modules.visual.co
             context, hornBaseStart, hornBaseEnd, 0.068, 0.056, 8, hornBaseColors, true
          );
          double[][] hornControlPoints = new double[4][];
-         double[] hornPathStart = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.29, -0.065, 0.0);
+         double[] hornPathStart = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.29, -0.065, 0.0);
          hornControlPoints[0] = hornPathStart;
-         double[] hornInnerBend = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.54, -0.09, 0.0);
+         double[] hornInnerBend = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.54, -0.09, 0.0);
          hornControlPoints[1] = hornInnerBend;
-         double[] hornOuterBend = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.66, 0.05, 0.03);
+         double[] hornOuterBend = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.66, 0.05, 0.03);
          hornControlPoints[2] = hornOuterBend;
-         double[] hornTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.55, 0.34, 0.08);
+         double[] hornTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.55, 0.34, 0.08);
          hornControlPoints[3] = hornTip;
          double[][] hornPath = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(12, hornControlPoints);
          DoubleUnaryOperator hornRadiusByProgress = pathProgress -> 0.05 * Math.pow(1.0 - pathProgress, 0.75) + 0.005;

@@ -23,7 +23,7 @@ public final class ThornHaloRenderer implements need.clarity.modules.visual.cosm
    private static double[] a(int sampleIndex, double animationPhase) {
       double sampleAngle = sampleIndex / 48.0 * (Math.PI * 2);
       double ringRadius = 0.3 + 0.014 * Math.sin(5.0 * sampleAngle + animationPhase);
-      return need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(ringRadius * Math.cos(sampleAngle), 0.022 * Math.sin(3.0 * sampleAngle + animationPhase * 0.7), ringRadius * Math.sin(sampleAngle));
+      return need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(ringRadius * Math.cos(sampleAngle), 0.022 * Math.sin(3.0 * sampleAngle + animationPhase * 0.7), ringRadius * Math.sin(sampleAngle));
    }
 
    private static double a(int sampleIndex) {

@@ -70,10 +70,10 @@ final class AuraGeometryUtils {
          double perpendicularX = -deltaZ / lineLength * lineWidth * 0.5;
          double perpendicularZ = deltaX / lineLength * lineWidth * 0.5;
          renderContext.drawQuad(
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(startX + perpendicularX, lineY, startZ + perpendicularZ),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(startX - perpendicularX, lineY, startZ - perpendicularZ),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(endX - perpendicularX, lineY, endZ - perpendicularZ),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(endX + perpendicularX, lineY, endZ + perpendicularZ),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(startX + perpendicularX, lineY, startZ + perpendicularZ),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(startX - perpendicularX, lineY, startZ - perpendicularZ),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(endX - perpendicularX, lineY, endZ - perpendicularZ),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(endX + perpendicularX, lineY, endZ + perpendicularZ),
             startColor,
             startColor,
             endColor,
@@ -83,15 +83,15 @@ final class AuraGeometryUtils {
    }
 
    static void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double centerX, double centerZ, double radius, double ringY, int segmentCount, double startAngle, int centerColor, int edgeColor) {
-      double[] centerPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(centerX, ringY, centerZ);
+      double[] centerPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(centerX, ringY, centerZ);
 
       for (int segmentIndex = 0; segmentIndex < segmentCount; segmentIndex++) {
          double segmentStartAngle = startAngle + (Math.PI * 2) * segmentIndex / segmentCount;
          double segmentEndAngle = startAngle + (Math.PI * 2) * (segmentIndex + 1) / segmentCount;
       renderContext.drawTriangle(
             centerPoint,
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(centerX + radius * Math.cos(segmentStartAngle), ringY, centerZ + radius * Math.sin(segmentStartAngle)),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(centerX + radius * Math.cos(segmentEndAngle), ringY, centerZ + radius * Math.sin(segmentEndAngle)),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(centerX + radius * Math.cos(segmentStartAngle), ringY, centerZ + radius * Math.sin(segmentStartAngle)),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(centerX + radius * Math.cos(segmentEndAngle), ringY, centerZ + radius * Math.sin(segmentEndAngle)),
             centerColor,
             edgeColor,
             edgeColor
@@ -102,20 +102,20 @@ final class AuraGeometryUtils {
    static void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double centerX, double baseY, double centerZ, double height, double width, int foregroundColor, int highlightColor) {
       double halfWidth = width * 0.5;
       renderContext.drawQuad(
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(centerX - halfWidth, baseY, centerZ),
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(centerX + halfWidth, baseY, centerZ),
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(centerX + halfWidth * 0.4, baseY + height, centerZ),
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(centerX - halfWidth * 0.4, baseY + height, centerZ),
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(centerX - halfWidth, baseY, centerZ),
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(centerX + halfWidth, baseY, centerZ),
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(centerX + halfWidth * 0.4, baseY + height, centerZ),
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(centerX - halfWidth * 0.4, baseY + height, centerZ),
          foregroundColor,
          foregroundColor,
          highlightColor,
          highlightColor
       );
       renderContext.drawQuad(
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(centerX, baseY, centerZ - halfWidth),
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(centerX, baseY, centerZ + halfWidth),
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(centerX, baseY + height, centerZ + halfWidth * 0.4),
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(centerX, baseY + height, centerZ - halfWidth * 0.4),
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(centerX, baseY, centerZ - halfWidth),
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(centerX, baseY, centerZ + halfWidth),
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(centerX, baseY + height, centerZ + halfWidth * 0.4),
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(centerX, baseY + height, centerZ - halfWidth * 0.4),
          foregroundColor,
          foregroundColor,
          highlightColor,

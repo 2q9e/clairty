@@ -58,7 +58,7 @@ public final class CornerBracketsRenderer implements need.clarity.modules.visual
       for (byte xSign = -1; xSign <= 1; xSign += 2) {
          for (byte ySign = -1; ySign <= 1; ySign += 2) {
             for (byte zSign = -1; zSign <= 1; zSign += 2) {
-               double[] cornerPosition = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(xSign * outerXRadius, ySign * outerYRadius, zSign * outerZRadius);
+               double[] cornerPosition = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(xSign * outerXRadius, ySign * outerYRadius, zSign * outerZRadius);
                double cornerPulse = 0.8 + 0.2 * TargetEffectMath.animatedPulse(renderContext, 2.3, cornerIndex * 0.9) + 0.3 * activationPulse;
                double cornerOpacity = ageProgress * TargetEffectMath.cameraVisibility(cameraPosition, cornerPosition[0], cornerPosition[1], cornerPosition[2], cameraScale);
                cornerIndex++;
@@ -74,11 +74,11 @@ public final class CornerBracketsRenderer implements need.clarity.modules.visual
                   int centerHighlightColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(renderContext.primaryColor, 0.3 * cornerPulse * cornerOpacity);
                   int edgeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(renderContext.secondaryColor, 0.05 * cornerOpacity);
                   double[][] bracketEndpoints = new double[3][];
-                  double[] xEndpoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(cornerPosition[0] - xSign * horizontalBracketLength, cornerPosition[1], cornerPosition[2]);
+                  double[] xEndpoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(cornerPosition[0] - xSign * horizontalBracketLength, cornerPosition[1], cornerPosition[2]);
                   bracketEndpoints[0] = xEndpoint;
-                  double[] yEndpoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(cornerPosition[0], cornerPosition[1] - ySign * verticalBracketLength, cornerPosition[2]);
+                  double[] yEndpoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(cornerPosition[0], cornerPosition[1] - ySign * verticalBracketLength, cornerPosition[2]);
                   bracketEndpoints[1] = yEndpoint;
-                  double[] zEndpoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(cornerPosition[0], cornerPosition[1], cornerPosition[2] - zSign * depthBracketLength);
+                  double[] zEndpoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(cornerPosition[0], cornerPosition[1], cornerPosition[2] - zSign * depthBracketLength);
                   bracketEndpoints[2] = zEndpoint;
 
                   for (double[] bracketEndpoint : bracketEndpoints) {

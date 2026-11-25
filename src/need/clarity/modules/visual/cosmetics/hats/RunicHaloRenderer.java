@@ -79,8 +79,8 @@ public final class RunicHaloRenderer implements CosmeticRenderer {
       double edgeLength = Math.sqrt(edgeX * edgeX + edgeY * edgeY);
       double endpointExtension = 0.0065 / edgeLength;
       context.drawLine(
-         CosmeticGeometry.a(startX - edgeX * endpointExtension, startY - edgeY * endpointExtension, 0.0),
-         CosmeticGeometry.a(endX + edgeX * endpointExtension, endY + edgeY * endpointExtension, 0.0),
+         CosmeticGeometry.vector3(startX - edgeX * endpointExtension, startY - edgeY * endpointExtension, 0.0),
+         CosmeticGeometry.vector3(endX + edgeX * endpointExtension, endY + edgeY * endpointExtension, 0.0),
          e,
          e,
          CosmeticColorUtils.blendArgb(topColor, bottomColor, edge[1]),
@@ -130,10 +130,10 @@ public final class RunicHaloRenderer implements CosmeticRenderer {
          double insetHalfWidth = 0.052500000000000005;
          double insetHalfHeight = 0.0736;
          context.drawQuad(
-            CosmeticGeometry.a(-insetHalfWidth, -insetHalfHeight, 0.012),
-            CosmeticGeometry.a(insetHalfWidth, -insetHalfHeight, 0.012),
-            CosmeticGeometry.a(insetHalfWidth, insetHalfHeight, 0.012),
-            CosmeticGeometry.a(-insetHalfWidth, insetHalfHeight, 0.012),
+            CosmeticGeometry.vector3(-insetHalfWidth, -insetHalfHeight, 0.012),
+            CosmeticGeometry.vector3(insetHalfWidth, -insetHalfHeight, 0.012),
+            CosmeticGeometry.vector3(insetHalfWidth, insetHalfHeight, 0.012),
+            CosmeticGeometry.vector3(-insetHalfWidth, insetHalfHeight, 0.012),
             CosmeticColorUtils.withAlpha(insetColor, 0.05 + 0.06 * animationPulse),
             CosmeticColorUtils.withAlpha(insetColor, 0.05 + 0.06 * animationPulse),
             CosmeticColorUtils.withAlpha(insetColor, 0.1 + 0.14 * animationPulse),
@@ -153,16 +153,16 @@ public final class RunicHaloRenderer implements CosmeticRenderer {
          );
          CosmeticGeometry.a(
             context,
-            CosmeticGeometry.a(0.0, 0.0, 0.0),
-            CosmeticGeometry.a(0.0, 0.04, 0.0),
+            CosmeticGeometry.vector3(0.0, 0.0, 0.0),
+            CosmeticGeometry.vector3(0.0, 0.04, 0.0),
             0.017,
             4,
             accentSampler
          );
          CosmeticGeometry.a(
             context,
-            CosmeticGeometry.a(0.0, 0.0, 0.0),
-            CosmeticGeometry.a(0.0, -0.04, 0.0),
+            CosmeticGeometry.vector3(0.0, 0.0, 0.0),
+            CosmeticGeometry.vector3(0.0, -0.04, 0.0),
             0.017,
             4,
             accentSampler

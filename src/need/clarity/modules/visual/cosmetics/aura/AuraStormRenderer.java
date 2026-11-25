@@ -197,20 +197,20 @@ public final class AuraStormRenderer implements need.clarity.modules.visual.cosm
          int transparentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(context.primaryColor, 0.0);
          double strandHeight = widthScale * verticalExtent;
          context.drawQuad(
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(xPosition - strandHalfWidth, height, zPosition),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(xPosition + strandHalfWidth, height, zPosition),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(xPosition + strandHalfWidth + strandHeight, height + verticalExtent, zPosition),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(xPosition - strandHalfWidth + strandHeight, height + verticalExtent, zPosition),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(xPosition - strandHalfWidth, height, zPosition),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(xPosition + strandHalfWidth, height, zPosition),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(xPosition + strandHalfWidth + strandHeight, height + verticalExtent, zPosition),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(xPosition - strandHalfWidth + strandHeight, height + verticalExtent, zPosition),
             accentShade,
             accentShade,
             transparentColor,
             transparentColor
          );
          context.drawQuad(
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(xPosition, height, zPosition - strandHalfWidth),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(xPosition, height, zPosition + strandHalfWidth),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(xPosition + strandHeight, height + verticalExtent, zPosition + strandHalfWidth),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(xPosition + strandHeight, height + verticalExtent, zPosition - strandHalfWidth),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(xPosition, height, zPosition - strandHalfWidth),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(xPosition, height, zPosition + strandHalfWidth),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(xPosition + strandHeight, height + verticalExtent, zPosition + strandHalfWidth),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(xPosition + strandHeight, height + verticalExtent, zPosition - strandHalfWidth),
             accentShade,
             accentShade,
             transparentColor,
@@ -270,7 +270,7 @@ public final class AuraStormRenderer implements need.clarity.modules.visual.cosm
       for (int pointIndex = 0; pointIndex <= 10; pointIndex++) {
          double pointProgress = pointIndex / 10.0;
          double pointAngle = trailAngle + direction * pointProgress * (Math.PI * 2) * 0.55;
-         trailPoints[pointIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(trailRadius * Math.cos(pointAngle), trailHeight + 0.12 * (pointProgress - 0.5), trailRadius * Math.sin(pointAngle));
+         trailPoints[pointIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(trailRadius * Math.cos(pointAngle), trailHeight + 0.12 * (pointProgress - 0.5), trailRadius * Math.sin(pointAngle));
       }
 
       for (byte segmentIndex = 0; segmentIndex < 10; segmentIndex += 1) {
@@ -285,10 +285,10 @@ public final class AuraStormRenderer implements need.clarity.modules.visual.cosm
             double[] segmentStart = trailPoints[segmentIndex];
             double[] segmentEnd = trailPoints[segmentIndex + 1];
             context.drawQuad(
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(segmentStart[0], segmentStart[1] + startHalfWidth, segmentStart[2]),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(segmentStart[0], segmentStart[1] - startHalfWidth, segmentStart[2]),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(segmentEnd[0], segmentEnd[1] - endHalfWidth, segmentEnd[2]),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(segmentEnd[0], segmentEnd[1] + endHalfWidth, segmentEnd[2]),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(segmentStart[0], segmentStart[1] + startHalfWidth, segmentStart[2]),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(segmentStart[0], segmentStart[1] - startHalfWidth, segmentStart[2]),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(segmentEnd[0], segmentEnd[1] - endHalfWidth, segmentEnd[2]),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(segmentEnd[0], segmentEnd[1] + endHalfWidth, segmentEnd[2]),
                startColor,
                startColor,
                endColor,
@@ -301,8 +301,8 @@ public final class AuraStormRenderer implements need.clarity.modules.visual.cosm
    private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, AuraParticleSample particleSample, double bodyRadius, double particleHeight) {
       int cycleIndex = particleSample.cycleIndex();
       double flashOpacity = particleSample.flashOpacity();
-      double[] lightningStart = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleSample.xOffset() * 0.35, particleHeight - 0.12, particleSample.zOffset() * 0.35);
-      double[] lightningEnd = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleSample.xOffset(), 0.03, particleSample.zOffset());
+      double[] lightningStart = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(particleSample.xOffset() * 0.35, particleHeight - 0.12, particleSample.zOffset() * 0.35);
+      double[] lightningEnd = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(particleSample.xOffset(), 0.03, particleSample.zOffset());
       double[][] lightningPoints = new double[9][];
 
       for (int pointIndex = 0; pointIndex <= 8; pointIndex++) {
@@ -323,7 +323,7 @@ public final class AuraStormRenderer implements need.clarity.modules.visual.cosm
          double zJitter = (need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(cycleIndex * 53 + pointIndex * 2 + 1) - 0.5) * 0.36 * envelopeWithInteriorBoost;
          double xPosition = lightningStart[0] + (lightningEnd[0] - lightningStart[0]) * pointProgress;
          double xOffset = xJitter;
-         double[] point = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+         double[] point = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(
             xPosition + xOffset, lightningStart[1] + (lightningEnd[1] - lightningStart[1]) * pointProgress, lightningStart[2] + (lightningEnd[2] - lightningStart[2]) * pointProgress + zJitter
          );
          lightningPoints[pointIndex] = point;
@@ -337,7 +337,7 @@ public final class AuraStormRenderer implements need.clarity.modules.visual.cosm
 
       for (int branchPointIndex = 1; branchPointIndex <= 4; branchPointIndex++) {
          double branchProgress = branchPointIndex / 4.0;
-         branchPoints[branchPointIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+         branchPoints[branchPointIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(
             lightningPoints[3][0] + Math.cos(branchAngle) * 0.32 * branchProgress + (need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(cycleIndex * 53 + 41 + branchPointIndex) - 0.5) * 0.14,
             lightningPoints[3][1] - (lightningPoints[3][1] - 0.35) * branchProgress * 0.85,
             lightningPoints[3][2] + Math.sin(branchAngle) * 0.32 * branchProgress + (need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(cycleIndex * 53 + 51 + branchPointIndex) - 0.5) * 0.14
@@ -382,17 +382,17 @@ public final class AuraStormRenderer implements need.clarity.modules.visual.cosm
             }
 
             context.drawQuad(
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(segmentStart[0] - ribbonWidth, segmentStart[1], segmentStart[2]),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(segmentStart[0] + ribbonWidth, segmentStart[1], segmentStart[2]),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(segmentEnd[0] + ribbonWidth, segmentEnd[1], segmentEnd[2]),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(segmentEnd[0] - ribbonWidth, segmentEnd[1], segmentEnd[2]),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(segmentStart[0] - ribbonWidth, segmentStart[1], segmentStart[2]),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(segmentStart[0] + ribbonWidth, segmentStart[1], segmentStart[2]),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(segmentEnd[0] + ribbonWidth, segmentEnd[1], segmentEnd[2]),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(segmentEnd[0] - ribbonWidth, segmentEnd[1], segmentEnd[2]),
                ribbonColor
             );
             context.drawQuad(
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(segmentStart[0], segmentStart[1], segmentStart[2] - ribbonWidth),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(segmentStart[0], segmentStart[1], segmentStart[2] + ribbonWidth),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(segmentEnd[0], segmentEnd[1], segmentEnd[2] + ribbonWidth),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(segmentEnd[0], segmentEnd[1], segmentEnd[2] - ribbonWidth),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(segmentStart[0], segmentStart[1], segmentStart[2] - ribbonWidth),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(segmentStart[0], segmentStart[1], segmentStart[2] + ribbonWidth),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(segmentEnd[0], segmentEnd[1], segmentEnd[2] + ribbonWidth),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(segmentEnd[0], segmentEnd[1], segmentEnd[2] - ribbonWidth),
                ribbonColor
             );
          }

@@ -124,7 +124,7 @@ public final class RoyalCrownRenderer implements need.clarity.modules.visual.cos
          }
 
          double ornamentZ = 0.0;
-         double[] ornamentCenter = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(ornamentX, ornamentY, ornamentZ);
+         double[] ornamentCenter = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(ornamentX, ornamentY, ornamentZ);
          double ornamentSize;
          if (isPrimaryOrnament) {
             ornamentSize = 0.075;
@@ -137,7 +137,7 @@ public final class RoyalCrownRenderer implements need.clarity.modules.visual.cos
          HatMeshPrimitives.drawBillboardSpike(renderContext, ornamentCenter, ornamentSize, ornamentColor, ornamentTime);
          renderContext.popTransform();
          double orbCenterRadius = 0.29;
-         double[] orbStart = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(orbCenterRadius * Math.cos(crownAngle), 0.121, orbCenterRadius * Math.sin(crownAngle));
+         double[] orbStart = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(orbCenterRadius * Math.cos(crownAngle), 0.121, orbCenterRadius * Math.sin(crownAngle));
          double[] orbEnd = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(orbStart, 0.02 * Math.cos(crownAngle), 0.078, 0.02 * Math.sin(crownAngle));
          double crownQuarterProgress = ornamentIndex / 4.0;
          double orbTubeRadius = 0.03;
@@ -160,13 +160,13 @@ public final class RoyalCrownRenderer implements need.clarity.modules.visual.cos
          double angleCosine = Math.cos(crownAngle);
          double angleSine = Math.sin(crownAngle);
          double[][] crownControlPoints = new double[4][];
-         double[] crownBase = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.286 * angleCosine, 0.119, 0.286 * angleSine);
+         double[] crownBase = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.286 * angleCosine, 0.119, 0.286 * angleSine);
          crownControlPoints[0] = crownBase;
-         double[] crownPeakBase = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.292 * angleCosine, 0.215, 0.292 * angleSine);
+         double[] crownPeakBase = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.292 * angleCosine, 0.215, 0.292 * angleSine);
          crownControlPoints[1] = crownPeakBase;
-         double[] crownPeakTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.15 * angleCosine, 0.285, 0.15 * angleSine);
+         double[] crownPeakTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.15 * angleCosine, 0.285, 0.15 * angleSine);
          crownControlPoints[2] = crownPeakTip;
-         double[] crownCenterTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.285, 0.0);
+         double[] crownCenterTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 0.285, 0.0);
          crownControlPoints[3] = crownCenterTip;
          double[][] crownPath = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(6, crownControlPoints);
          byte crownSectionIndex = crownIndex;
@@ -183,7 +183,7 @@ public final class RoyalCrownRenderer implements need.clarity.modules.visual.cos
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.0, crownTopHeight, 0.0, 0.036, 8, 4, baseColorSampler);
       HatMeshPrimitives.drawBillboardSpike(
          renderContext,
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.012, crownTopHeight + 0.022, 0.028),
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.012, crownTopHeight + 0.022, 0.028),
          0.07,
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.7),
          HatMeshPrimitives.animationPulse(renderContext, 3.3, 0.5)
@@ -217,10 +217,10 @@ public final class RoyalCrownRenderer implements need.clarity.modules.visual.cos
             double upperAngleCosine = Math.cos(upperAngleProgress * (Math.PI * 2));
             double upperAngleSine = Math.sin(upperAngleProgress * (Math.PI * 2));
             context.drawQuad(
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(lowerRadius * lowerAngleCosine, lowerY, lowerRadius * lowerAngleSine),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(lowerRadius * upperAngleCosine, lowerY, lowerRadius * upperAngleSine),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(upperRadius * upperAngleCosine, upperY, upperRadius * upperAngleSine),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(upperRadius * lowerAngleCosine, upperY, upperRadius * lowerAngleSine),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(lowerRadius * lowerAngleCosine, lowerY, lowerRadius * lowerAngleSine),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(lowerRadius * upperAngleCosine, lowerY, lowerRadius * upperAngleSine),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(upperRadius * upperAngleCosine, upperY, upperRadius * upperAngleSine),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(upperRadius * lowerAngleCosine, upperY, upperRadius * lowerAngleSine),
                colorSampler.at(lowerAngleProgress, lowerHeightProgress),
                colorSampler.at(upperAngleProgress, lowerHeightProgress),
                colorSampler.at(upperAngleProgress, upperHeightProgress),
