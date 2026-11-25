@@ -14,57 +14,58 @@ public final class AuraOrbitMath {
    private AuraOrbitMath() {
    }
 
-   public static double a(double var0) {
-      return !(var0 > 0.5) ? 0.0 : Math.min(1.0, (var0 - 0.5) / 8.0);
+   public static double a(double motionAmount) {
+      return !(motionAmount > 0.5) ? 0.0 : Math.min(1.0, (motionAmount - 0.5) / 8.0);
    }
 
-   public static double a(double var0, double var2, double var4) {
-      if (var4 <= 0.0) {
-         return var0;
+   public static double a(double currentValue, double targetValue, double elapsedTime) {
+      if (elapsedTime <= 0.0) {
+         return currentValue;
       } else {
-         double var38;
-         if (var2 > var0) {
-            var38 = 0.12;
+         double responseTime;
+         if (targetValue > currentValue) {
+            responseTime = 0.12;
          } else {
-            var38 = 0.6;
+            responseTime = 0.6;
          }
 
-         double var18 = var0 + (var2 - var0) * (1.0 - Math.exp(-var4 / var38));
-         double var36;
-         if (var18 < 0.0) {
-            var36 = 0.0;
-         } else if (var18 > 1.0) {
-            var36 = 1.0;
+         double smoothedValue = currentValue + (targetValue - currentValue) * (1.0 - Math.exp(-elapsedTime / responseTime));
+         double clampedValue;
+         if (smoothedValue < 0.0) {
+            clampedValue = 0.0;
+         } else if (smoothedValue > 1.0) {
+            clampedValue = 1.0;
          } else {
-            var36 = var18;
+            clampedValue = smoothedValue;
          }
 
-         return var36;
+         return clampedValue;
       }
    }
 
-   public static AuraMotionParameters a(double var0, double var2) {
-      double var10000 = Math.max(0.0, Math.min(2.0, var2));
-      double var26 = Math.max(0.0, Math.min(1.0, var0));
-      double var41 = var10000;
-      double var20 = var26 * var41;
-      if (var20 <= 0.0) {
+   public static AuraMotionParameters a(double motionProgress, double speedScale) {
+      double clampedSpeedScale = Math.max(0.0, Math.min(2.0, speedScale));
+      double clampedMotionProgress = Math.max(0.0, Math.min(1.0, motionProgress));
+      double scaledMotionProgress = clampedMotionProgress * clampedSpeedScale;
+      if (scaledMotionProgress <= 0.0) {
          return e;
       } else {
-         double var47 = 1.0 + 1.5 * var20;
-         double var57 = 1.0 + 0.6 * var20;
-         double var65 = 1.0 + 0.1 * var20;
-         double var73 = 1.0 + 0.12 * var20;
-         return new AuraMotionParameters(var47, var57, var65, var73);
+         double turnMultiplier = 1.0 + 1.5 * scaledMotionProgress;
+         double clockMultiplier = 1.0 + 0.6 * scaledMotionProgress;
+         double radiusMultiplier = 1.0 + 0.1 * scaledMotionProgress;
+         double reachMultiplier = 1.0 + 0.12 * scaledMotionProgress;
+         return new AuraMotionParameters(turnMultiplier, clockMultiplier, radiusMultiplier, reachMultiplier);
       }
    }
 
    static {
-      double var1 = 1.0;
-      double var3 = 1.0;
-      double var5 = 1.0;
-      double var7 = 1.0;
-      AuraMotionParameters var0 = new AuraMotionParameters(var1, var3, var5, var7);
-      e = var0;
+      double defaultTurnMultiplier = 1.0;
+      double defaultClockMultiplier = 1.0;
+      double defaultRadiusMultiplier = 1.0;
+      double defaultReachMultiplier = 1.0;
+      AuraMotionParameters defaultMotionParameters = new AuraMotionParameters(
+         defaultTurnMultiplier, defaultClockMultiplier, defaultRadiusMultiplier, defaultReachMultiplier
+      );
+      e = defaultMotionParameters;
    }
 }
