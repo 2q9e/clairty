@@ -16,22 +16,30 @@ public final class ModelHands {
    private ModelHands() {
    }
 
-   public static boolean apply(ModelPart var0, PoseStack var1) {
-      boolean var2 = var0 == right;
-      if (!var2 && var0 != left) {
+   public static boolean apply(ModelPart modelPart, PoseStack poseStack) {
+      boolean isRightHand = modelPart == right;
+      if (!isRightHand && modelPart != left) {
          return false;
       } else {
-         double[] var3 = PlayerModel.handPose(var2);
-         if (var3 == null) {
+         double[] handPose = PlayerModel.handPose(isRightHand);
+         if (handPose == null) {
             return false;
          } else {
-            var1.translate(-var3[0], 1.501 - var3[1], -var3[2]);
-            Matrix3f var4 = new Matrix3f(
-               (float)var3[3], (float)var3[4], (float)var3[5], (float)var3[6], (float)var3[7], (float)var3[8], (float)var3[9], (float)var3[10], (float)var3[11]
+            poseStack.translate(-handPose[0], 1.501 - handPose[1], -handPose[2]);
+            Matrix3f handRotation = new Matrix3f(
+               (float)handPose[3],
+               (float)handPose[4],
+               (float)handPose[5],
+               (float)handPose[6],
+               (float)handPose[7],
+               (float)handPose[8],
+               (float)handPose[9],
+               (float)handPose[10],
+               (float)handPose[11]
             );
-            var1.mulPose(new Quaternionf().setFromNormalized(var4));
-            float var5 = var2 ? 1.0F : -1.0F;
-            var1.translate(var5 / 16.0F, -0.625F, 0.125F);
+            poseStack.mulPose(new Quaternionf().setFromNormalized(handRotation));
+            float handSideOffset = isRightHand ? 1.0F : -1.0F;
+            poseStack.translate(handSideOffset / 16.0F, -0.625F, 0.125F);
             return true;
          }
       }
@@ -39,12 +47,12 @@ public final class ModelHands {
 
    static {
       Hooks.bool0("ModelHands.active", () -> active);
-      Hooks.act1("ModelHands.setActive", var0 -> active = Boolean.TRUE.equals(var0));
-      Hooks.act1("ModelHands.setRight", var0 -> right = (ModelPart)var0);
-      Hooks.act1("ModelHands.setLeft", var0 -> left = (ModelPart)var0);
-      Hooks.bool1("ModelHands.apply", var0 -> {
-         Object[] var1 = (Object[])var0;
-         return apply((ModelPart)var1[0], (PoseStack)var1[1]);
+      Hooks.act1("ModelHands.setActive", enabled -> active = Boolean.TRUE.equals(enabled));
+      Hooks.act1("ModelHands.setRight", rightHand -> right = (ModelPart)rightHand);
+      Hooks.act1("ModelHands.setLeft", leftHand -> left = (ModelPart)leftHand);
+      Hooks.bool1("ModelHands.apply", arguments -> {
+         Object[] applyArguments = (Object[])arguments;
+         return apply((ModelPart)applyArguments[0], (PoseStack)applyArguments[1]);
       });
    }
 }
