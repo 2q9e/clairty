@@ -1,0 +1,67 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version '1.17.21'
+    id 'java'
+}
+
+group = project.maven_group
+version = project.mod_version
+
+base {
+    archivesName = 'clarity'
+}
+
+repositories {
+    maven { url = 'https://maven.fabricmc.net/' }
+    maven { url = 'https://libraries.minecraft.net/' }
+    mavenCentral()
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    implementation 'net.java.dev.jna:jna:5.18.1'
+    include 'net.java.dev.jna:jna:5.18.1'
+
+    // NanoVG and its platform natives are bundled in the source jar's metadata.
+    implementation files('src/META-INF/jars/lwjgl-nanovg-3.4.1.jar')
+}
+
+loom {
+    mods {
+        clarity {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs = ['src']
+            include '**/*.java'
+            // Retain the local diagnostic API and local-only module scanner. All
+            // other security/bootstrap classes include remote loading, fingerprint
+            // reporting, self-update, or native loader code and stay out of the jar.
+            exclude { details ->
+                details.path.startsWith('need/clarity/sec/') &&
+                    !(details.name in ['Diag.java', 'Telemetry.java', 'ModuleBootstrap.java'])
+            }
+            exclude 'need/clarity/util/HWIDUtil.java'
+        }
+        resources {
+            srcDirs = ['src']
+            exclude '**/*.java', 'META-INF/MANIFEST.MF', 'nativ/**'
+        }
+    }
+}
+
+java {
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.encoding = 'UTF-8'
+}

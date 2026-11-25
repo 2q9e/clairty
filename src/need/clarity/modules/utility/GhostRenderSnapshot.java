@@ -1,0 +1,92 @@
+package need.clarity.modules.utility;
+
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.WalkAnimationState;
+
+/** Interpolated render data for a server-updated ghost entity. */
+final class GhostRenderSnapshot {
+   double posX;
+   double posY;
+   double posZ;
+   float yRot;
+   float xRot;
+   float headYaw;
+   float previousYRot;
+   float previousXRot;
+   float previousHeadYaw;
+   double previousX;
+   double previousY;
+   double previousZ;
+   double serverX;
+   double serverY;
+   double serverZ;
+   float serverYaw;
+   float serverPitch;
+   float serverHeadYaw;
+   final WalkAnimationState walkAnimation;
+   boolean swinging;
+   int swingTicks;
+   float attackProgress;
+   float previousAttackProgress;
+   HumanoidArm attackArm;
+   int hurtTime;
+   boolean crouching;
+   boolean metadataFlag8;
+   boolean swimming;
+   boolean fallFlying;
+   Pose pose;
+   float swimAmount;
+   int tickCount;
+   long lastUpdatedNanos;
+   double lerpTargetX;
+   double lerpTargetY;
+   double lerpTargetZ;
+   int positionLerpSteps;
+   float targetYaw;
+   float targetPitch;
+   float targetHeadYaw;
+   int rotationLerpSteps;
+   float bodyYaw;
+   float previousBodyYaw;
+   double initialX;
+   double initialY;
+   double initialZ;
+   long createdAtNanos;
+
+   GhostRenderSnapshot(double x, double y, double z, float yaw, float pitch, float headYaw) {
+      this.walkAnimation = new WalkAnimationState();
+      this.attackArm = HumanoidArm.RIGHT;
+      this.pose = Pose.STANDING;
+      this.posX = x;
+      this.posY = y;
+      this.posZ = z;
+      this.yRot = yaw;
+      this.xRot = pitch;
+      this.headYaw = headYaw;
+      this.previousX = x;
+      this.previousY = y;
+      this.previousZ = z;
+      this.previousYRot = yaw;
+      this.previousXRot = pitch;
+      this.previousHeadYaw = headYaw;
+      this.serverX = x;
+      this.serverY = y;
+      this.serverZ = z;
+      this.serverYaw = yaw;
+      this.serverPitch = pitch;
+      this.serverHeadYaw = headYaw;
+      this.initialX = x;
+      this.initialY = y;
+      this.initialZ = z;
+      this.createdAtNanos = System.nanoTime();
+      this.lerpTargetX = x;
+      this.lerpTargetY = y;
+      this.lerpTargetZ = z;
+      this.targetYaw = yaw;
+      this.targetPitch = pitch;
+      this.targetHeadYaw = headYaw;
+      this.bodyYaw = yaw;
+      this.previousBodyYaw = yaw;
+   }
+}
