@@ -6,7 +6,7 @@ import net.minecraft.client.renderer.state.LevelRenderState;
 final class OvertickApiAdapter implements IOvertick {
    @Override
    public boolean isEnabled() {
-      Overtick overtick = Overtick.aj;
+      Overtick overtick = Overtick.instance;
       return overtick != null && overtick.isEnabled();
    }
 
@@ -17,7 +17,7 @@ final class OvertickApiAdapter implements IOvertick {
 
    @Override
    public void addGhostRenderStates(LevelRenderState renderState, float partialTick) {
-      Overtick overtick = Overtick.aj;
+      Overtick overtick = Overtick.instance;
       if (overtick != null) {
          overtick.addGhostRenderStates(renderState, partialTick);
       }
@@ -25,13 +25,13 @@ final class OvertickApiAdapter implements IOvertick {
 
    @Override
    public boolean isGhostState(Object renderState) {
-      Overtick overtick = Overtick.aj;
+      Overtick overtick = Overtick.instance;
       return overtick != null && overtick.isGhostState(renderState);
    }
 
    @Override
    public int ghostOpacityAlpha() {
-      Overtick overtick = Overtick.aj;
+      Overtick overtick = Overtick.instance;
       return overtick == null ? 255 : overtick.ghostOpacityAlpha();
    }
 }

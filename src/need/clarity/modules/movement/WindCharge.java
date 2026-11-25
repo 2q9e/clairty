@@ -257,21 +257,21 @@ public class WindCharge extends ModuleBase {
 
    private void restoreOvertickState() {
       if (this.enabledOvertickForRoutine) {
-         Overtick var3 = getOvertickModule();
-         if (var3 != null) {
+         Overtick overtick = getOvertickModule();
+         if (overtick != null) {
             try {
-               var3.a();
+               overtick.flushQueuedPackets();
             } catch (Throwable var6) {
             }
 
             try {
-               var3.b();
+               overtick.prepareForDisable();
             } catch (Throwable var5) {
             }
 
-            if (var3.isEnabled()) {
+            if (overtick.isEnabled()) {
                try {
-                  var3.setEnabled(false);
+                  overtick.setEnabled(false);
                } catch (Throwable var4) {
                }
             }
@@ -375,13 +375,13 @@ public class WindCharge extends ModuleBase {
                int var137 = this.phaseTicks + 1;
                this.phaseTicks = var137;
                boolean var8 = "Hold".equalsIgnoreCase(this.configuredMode());
-               Overtick var9 = getOvertickModule();
+               Overtick overtick = getOvertickModule();
                if (this.serverResponseReceived && !this.serverResponseHandled) {
                   this.jumpRequested = true;
                   this.serverResponseHandled = true;
                   this.phaseTicks = 0;
                } else if (var8) {
-                  if (var9 == null || !var9.c()) {
+                  if (overtick == null || !overtick.hasQueuedPackets()) {
                      this.serverResponseReceived = false;
                      this.serverResponseHandled = false;
                      this.restoreOvertickState();
