@@ -10,14 +10,23 @@ final class KillFx$Kill {
    final long t;
    final float seed;
 
-   KillFx$Kill(int var1, double var2, double var4, double var6, float var8, float var9, long var10, float var12) {
-      this.style = var1;
-      this.x = var2;
-      this.y = var4;
-      this.z = var6;
-      this.w = var8;
-      this.h = var9;
-      this.t = var10;
-      this.seed = var12;
+   KillFx$Kill(
+      int style,
+      double x,
+      double y,
+      double z,
+      float width,
+      float height,
+      long createdAtMillis,
+      float seed
+   ) {
+      this.style = style;
+      this.x = x;
+      this.y = y;
+      this.z = z;
+      this.w = width;
+      this.h = height;
+      this.t = createdAtMillis;
+      this.seed = seed;
    }
 }

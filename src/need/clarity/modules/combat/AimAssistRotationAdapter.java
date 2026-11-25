@@ -33,8 +33,8 @@ final class AimAssistRotationAdapter implements IRotation {
    }
 
    @Override
-   public void setSilentRotation(float var1, float var2) {
-      AimAssist.setSilentRotation(var1, var2);
+   public void setSilentRotation(float yaw, float pitch) {
+      AimAssist.setSilentRotation(yaw, pitch);
    }
 
    @Override
@@ -43,17 +43,17 @@ final class AimAssistRotationAdapter implements IRotation {
    }
 
    @Override
-   public void commitSnappedRotation(float var1, float var2) {
-      AimAssist.commitSnappedRotation(var1, var2);
+   public void commitSnappedRotation(float yaw, float pitch) {
+      AimAssist.commitSnappedRotation(yaw, pitch);
    }
 
    @Override
-   public void commitUseItemRotation(float var1, float var2) {
-      AimAssist.setUseItemRotation(var1, var2);
+   public void commitUseItemRotation(float yaw, float pitch) {
+      AimAssist.setUseItemRotation(yaw, pitch);
    }
 
    @Override
-   public Vec3 getRotationVector(float var1, float var2) {
-      return AimAssist.rotationVector(var1, var2);
+   public Vec3 getRotationVector(float yaw, float pitch) {
+      return AimAssist.rotationVector(yaw, pitch);
    }
 }

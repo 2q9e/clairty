@@ -20,21 +20,26 @@ public enum AuraElement {
    public final int h;
    private final Function<AuraElementSettings, need.clarity.modules.visual.cosmetics.CosmeticRenderer> i;
 
-   private AuraElement(String var3, int var4, int var5, Function<AuraElementSettings, need.clarity.modules.visual.cosmetics.CosmeticRenderer> var6) {
-      this.f = var3;
-      this.g = var4;
-      this.h = var5;
-      this.i = var6;
+   private AuraElement(
+      String displayName,
+      int primaryColor,
+      int secondaryColor,
+      Function<AuraElementSettings, need.clarity.modules.visual.cosmetics.CosmeticRenderer> rendererFactory
+   ) {
+      this.f = displayName;
+      this.g = primaryColor;
+      this.h = secondaryColor;
+      this.i = rendererFactory;
    }
 
-   public need.clarity.modules.visual.cosmetics.CosmeticRenderer a(AuraElementSettings var1) {
-      return this.i.apply(var1);
+   public need.clarity.modules.visual.cosmetics.CosmeticRenderer a(AuraElementSettings settings) {
+      return this.i.apply(settings);
    }
 
-   public static AuraElement a(String var0) {
-      for (AuraElement var6 : values()) {
-         if (var6.f.equalsIgnoreCase(var0)) {
-            return var6;
+   public static AuraElement a(String displayName) {
+      for (AuraElement element : values()) {
+         if (element.f.equalsIgnoreCase(displayName)) {
+            return element;
          }
       }
 
