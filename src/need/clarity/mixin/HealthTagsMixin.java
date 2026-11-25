@@ -21,13 +21,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class HealthTagsMixin {
    private static final Map<Class<?>, Field> NAME_TAG_FIELD = new ConcurrentHashMap<>();
 
-   private static Field findNameTagField(EntityRenderState var0) {
-      return NAME_TAG_FIELD.computeIfAbsent(var0.getClass(), var0x -> {
-         for (Class var1 = var0x; var1 != null && var1 != Object.class; var1 = var1.getSuperclass()) {
-            for (Field var5 : var1.getDeclaredFields()) {
-               if (Component.class.isAssignableFrom(var5.getType())) {
-                  var5.setAccessible(true);
-                  return var5;
+   private static Field findNameTagField(EntityRenderState renderState) {
+      return NAME_TAG_FIELD.computeIfAbsent(renderState.getClass(), renderStateClass -> {
+         for (Class currentType = renderStateClass; currentType != null && currentType != Object.class; currentType = currentType.getSuperclass()) {
+            for (Field candidateField : currentType.getDeclaredFields()) {
+               if (Component.class.isAssignableFrom(candidateField.getType())) {
+                  candidateField.setAccessible(true);
+                  return candidateField;
                }
             }
          }
@@ -40,22 +40,23 @@ public abstract class HealthTagsMixin {
       method = {"extractRenderState"},
       at = {@At("RETURN")}
    )
-   private void clarity$appendHealthTag(Entity var1, EntityRenderState var2, float var3, CallbackInfo var4) {
+   private void clarity$appendHealthTag(Entity entity, EntityRenderState renderState, float partialTick, CallbackInfo callbackInfo) {
       if (Modules.healthTagsEnabled()) {
-         if (var1 instanceof LivingEntity var5) {
-            Minecraft var6 = Minecraft.getInstance();
-            if (var1 != var6.player) {
-               Field var7 = findNameTagField(var2);
-               if (var7 != null) {
+         if (entity instanceof LivingEntity livingEntity) {
+            Minecraft minecraft = Minecraft.getInstance();
+            if (entity != minecraft.player) {
+               Field nameTagField = findNameTagField(renderState);
+               if (nameTagField != null) {
                   try {
-                     if (!(var7.get(var2) instanceof Component var9)) {
+                     if (!(nameTagField.get(renderState) instanceof Component currentNameTag)) {
                         return;
                      }
 
-                     int var12 = Modules.healthTagsColor(var5.getHealth(), var5.getMaxHealth()) & 16777215;
-                     MutableComponent var13 = Component.literal("  " + Modules.healthTagsDisplayHp(var5)).setStyle(Style.EMPTY.withColor(var12));
-                     var7.set(var2, var9.copy().append(var13));
-                  } catch (Exception var14) {
+                     int healthTagColor = Modules.healthTagsColor(livingEntity.getHealth(), livingEntity.getMaxHealth()) & 16777215;
+                     MutableComponent healthTag = Component.literal("  " + Modules.healthTagsDisplayHp(livingEntity))
+                        .setStyle(Style.EMPTY.withColor(healthTagColor));
+                     nameTagField.set(renderState, currentNameTag.copy().append(healthTag));
+                  } catch (Exception nameTagUpdateFailure) {
                   }
                }
             }
