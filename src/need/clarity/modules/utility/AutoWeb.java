@@ -18,8 +18,8 @@ import net.minecraft.world.phys.Vec3;
 public class AutoWeb extends ModuleBase {
    public static AutoWeb instance;
    private static final Field RIGHT_CLICK_DELAY_FIELD;
-   private int originalSelectedSlot = -1;
-   private int placementDelayTicks = 0;
+   private int originalHotbarSlot = -1;
+   private int ticksUntilNextPlacement = 0;
 
    public AutoWeb() {
       super("Auto Web", "Utility");
@@ -39,32 +39,25 @@ public class AutoWeb extends ModuleBase {
    }
 
    private int configuredPlaceDelay() {
-      int var8 = this.getSetting("Place Delay", 0);
-      return Math.max(0, var8);
+      int configuredDelay = this.getSetting("Place Delay", 0);
+      return Math.max(0, configuredDelay);
    }
 
    @Override
    public void onEnable() {
-      Minecraft var3 = Minecraft.getInstance();
-      int var11;
-      if (var3.player == null) {
-         var11 = -1;
-      } else {
-         var11 = InventoryHelper.getSelected(var3.player.getInventory());
-      }
-
-      this.originalSelectedSlot = var11;
-      this.placementDelayTicks = 0;
+      Minecraft minecraft = Minecraft.getInstance();
+      this.originalHotbarSlot = minecraft.player == null ? -1 : InventoryHelper.getSelected(minecraft.player.getInventory());
+      this.ticksUntilNextPlacement = 0;
    }
 
    @Override
    public void onDisable() {
-      Minecraft var3 = Minecraft.getInstance();
-      if (var3.player != null && this.originalSelectedSlot != -1) {
-         InventoryHelper.setSelected(var3.player.getInventory(), this.originalSelectedSlot);
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player != null && this.originalHotbarSlot != -1) {
+         InventoryHelper.setSelected(minecraft.player.getInventory(), this.originalHotbarSlot);
       }
 
-      this.originalSelectedSlot = -1;
+      this.originalHotbarSlot = -1;
       if (this.isSilentAimEnabled()) {
          AimAssist.clearSilentRotation();
       }
@@ -72,72 +65,76 @@ public class AutoWeb extends ModuleBase {
 
    @Override
    public void onTick() {
-      Minecraft var6 = Minecraft.getInstance();
-      if (var6.player != null && var6.level != null) {
-         if (this.placementDelayTicks > 0) {
-            int var86 = this.placementDelayTicks - 1;
-            this.placementDelayTicks = var86;
-         } else {
-            LivingEntity var7 = null;
-
-            try {
-               var7 = AimAssist.getTarget();
-            } catch (Throwable var91) {
-            }
-
-            if (var7 != null) {
-               if (!this.placeOnlyWhileFalling() || !(var7.getDeltaMovement().y > -0.1)) {
-                  BlockPos var90 = var7.blockPosition();
-                  if (var6.level.getBlockState(var90).canBeReplaced()) {
-                     int var9 = findWebSlot(var6);
-                     if (var9 >= 0) {
-                        if (this.shouldSwapSlot()) {
-                           if (this.originalSelectedSlot == -1) {
-                              this.originalSelectedSlot = InventoryHelper.getSelected(var6.player.getInventory());
-                           }
-
-                           InventoryHelper.setSelected(var6.player.getInventory(), var9);
-                        }
-
-                        BlockHitResult var10 = raycastAdjacentBlock(var6, var90);
-                        if (var10 != null) {
-                           if (this.isSilentAimEnabled()) {
-                              float[] var11 = rotationTo(var6.player.getEyePosition(), var10.getLocation());
-                              AimAssist.setSilentRotation(var11[0], var11[1]);
-                           }
-
-                           setRightClickDelay(var6, 0);
-                           if (var6.gameMode.useItemOn(var6.player, InteractionHand.MAIN_HAND, var10).consumesAction()) {
-                              var6.player.swing(InteractionHand.MAIN_HAND);
-                           }
-
-                           this.placementDelayTicks = this.configuredPlaceDelay();
-                        }
-                     }
-                  }
-               }
-            }
-         }
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player == null || minecraft.level == null) {
+         return;
       }
+
+      if (this.ticksUntilNextPlacement > 0) {
+         this.ticksUntilNextPlacement--;
+         return;
+      }
+
+      LivingEntity target = null;
+      try {
+         target = AimAssist.getTarget();
+      } catch (Throwable ignored) {
+      }
+
+      if (target == null || (this.placeOnlyWhileFalling() && target.getDeltaMovement().y > -0.1)) {
+         return;
+      }
+
+      BlockPos targetPosition = target.blockPosition();
+      if (!minecraft.level.getBlockState(targetPosition).canBeReplaced()) {
+         return;
+      }
+
+      int webHotbarSlot = findWebSlot(minecraft);
+      if (webHotbarSlot < 0) {
+         return;
+      }
+
+      if (this.shouldSwapSlot()) {
+         if (this.originalHotbarSlot == -1) {
+            this.originalHotbarSlot = InventoryHelper.getSelected(minecraft.player.getInventory());
+         }
+
+         InventoryHelper.setSelected(minecraft.player.getInventory(), webHotbarSlot);
+      }
+
+      BlockHitResult placementHit = raycastAdjacentBlock(minecraft, targetPosition);
+      if (placementHit == null) {
+         return;
+      }
+
+      if (this.isSilentAimEnabled()) {
+         float[] placementRotation = rotationTo(minecraft.player.getEyePosition(), placementHit.getLocation());
+         AimAssist.setSilentRotation(placementRotation[0], placementRotation[1]);
+      }
+
+      setRightClickDelay(minecraft, 0);
+      if (minecraft.gameMode.useItemOn(minecraft.player, InteractionHand.MAIN_HAND, placementHit).consumesAction()) {
+         minecraft.player.swing(InteractionHand.MAIN_HAND);
+      }
+
+      this.ticksUntilNextPlacement = this.configuredPlaceDelay();
    }
 
-   private static BlockHitResult raycastAdjacentBlock(Minecraft var0, BlockPos var1) {
-      double var9 = var0.player.blockInteractionRange() * var0.player.blockInteractionRange();
-      Vec3 var11 = var0.player.getEyePosition();
+   private static BlockHitResult raycastAdjacentBlock(Minecraft minecraft, BlockPos targetPosition) {
+      double interactionRange = minecraft.player.blockInteractionRange();
+      double interactionRangeSquared = interactionRange * interactionRange;
+      Vec3 eyePosition = minecraft.player.getEyePosition();
 
-      for (Direction var15 : Direction.values()) {
-         BlockPos var16 = var1.relative(var15);
-         if (var0.level.getBlockState(var16).isSolid()) {
-            Direction var17 = var15.getOpposite();
-            double var64 = var17.getStepX();
-            double var72 = var17.getStepY();
-            double var76 = var17.getStepZ();
-            Vec3 var43 = new Vec3(var64, var72, var76);
-            Vec3 var45 = Vec3.atCenterOf(var16);
-            Vec3 var57 = var43.scale(0.5);
-            Vec3 var19 = var45.add(var57);
-            if (!(var11.distanceToSqr(var19) > var9)) {
-               return new BlockHitResult(var19, var17, var16, false);
+      for (Direction targetFace : Direction.values()) {
+         BlockPos adjacentPosition = targetPosition.relative(targetFace);
+         if (minecraft.level.getBlockState(adjacentPosition).isSolid()) {
+            Direction placementFace = targetFace.getOpposite();
+            Vec3 faceNormal = new Vec3(placementFace.getStepX(), placementFace.getStepY(), placementFace.getStepZ());
+            Vec3 adjacentBlockCenter = Vec3.atCenterOf(adjacentPosition);
+            Vec3 hitLocation = adjacentBlockCenter.add(faceNormal.scale(0.5));
+            if (!(eyePosition.distanceToSqr(hitLocation) > interactionRangeSquared)) {
+               return new BlockHitResult(hitLocation, placementFace, adjacentPosition, false);
             }
          }
       }
@@ -145,48 +142,45 @@ public class AutoWeb extends ModuleBase {
       return null;
    }
 
-   private static int findWebSlot(Minecraft var0) {
-      Inventory var3 = var0.player.getInventory();
+   private static int findWebSlot(Minecraft minecraft) {
+      Inventory inventory = minecraft.player.getInventory();
 
-      for (int var4 = 0; var4 < 9; var4++) {
-         ItemStack var5 = var3.getItem(var4);
-         if (!var5.isEmpty() && var5.is(Items.COBWEB)) {
-            return var4;
+      for (int hotbarSlot = 0; hotbarSlot < 9; hotbarSlot++) {
+         ItemStack stack = inventory.getItem(hotbarSlot);
+         if (!stack.isEmpty() && stack.is(Items.COBWEB)) {
+            return hotbarSlot;
          }
       }
 
       return -1;
    }
 
-   private static float[] rotationTo(Vec3 var0, Vec3 var1) {
-      Vec3 var9 = var1.subtract(var0);
-      double var10 = Math.sqrt(var9.x * var9.x + var9.z * var9.z);
-      float[] var23 = new float[2];
-      float var43 = (float)(Math.atan2(var9.x * -1.0, var9.z) * 180.0 / Math.PI);
-      var23[0] = var43;
-      float var55 = (float)(Math.atan2(var9.y, var10) * -1.0 * 180.0 / Math.PI);
-      var23[1] = var55;
-      return var23;
+   private static float[] rotationTo(Vec3 eyePosition, Vec3 targetPosition) {
+      Vec3 direction = targetPosition.subtract(eyePosition);
+      double horizontalDistance = Math.sqrt(direction.x * direction.x + direction.z * direction.z);
+      float yaw = (float)(Math.atan2(-direction.x, direction.z) * 180.0 / Math.PI);
+      float pitch = (float)(Math.atan2(direction.y, horizontalDistance) * -180.0 / Math.PI);
+      return new float[]{yaw, pitch};
    }
 
-   private static void setRightClickDelay(Minecraft var0, int var1) {
+   private static void setRightClickDelay(Minecraft minecraft, int delayTicks) {
       if (RIGHT_CLICK_DELAY_FIELD != null) {
          try {
-            RIGHT_CLICK_DELAY_FIELD.setInt(var0, var1);
-         } catch (IllegalAccessException var2) {
+            RIGHT_CLICK_DELAY_FIELD.setInt(minecraft, delayTicks);
+         } catch (IllegalAccessException ignored) {
          }
       }
    }
 
    static {
-      Field var2 = null;
+      Field rightClickDelayField = null;
 
       try {
-         var2 = Minecraft.class.getDeclaredField("rightClickDelay");
-         var2.setAccessible(true);
-      } catch (NoSuchFieldException var3) {
+         rightClickDelayField = Minecraft.class.getDeclaredField("rightClickDelay");
+         rightClickDelayField.setAccessible(true);
+      } catch (NoSuchFieldException ignored) {
       }
 
-      RIGHT_CLICK_DELAY_FIELD = var2;
+      RIGHT_CLICK_DELAY_FIELD = rightClickDelayField;
    }
 }
