@@ -8,66 +8,60 @@ public final class PlayerModelMesh {
    final float[] c;
    final int[] d;
 
-   PlayerModelMesh(float[] var1, int[] var2) {
-      this.b = var2.length;
-      this.c = var1;
-      this.d = var2;
+   PlayerModelMesh(float[] positions, int[] colors) {
+      this.b = colors.length;
+      this.c = positions;
+      this.d = colors;
    }
 
    public int a() {
       return this.b;
    }
 
-   public void a(VertexConsumer var1, double[] var2, float var3) {
+   public void a(VertexConsumer vertexConsumer, double[] transform, float alpha) {
       if (this.b != 0) {
-         float var10 = (float)var2[0];
-         float var11 = (float)var2[1];
-         float var12 = (float)var2[2];
-         float var13 = (float)var2[3];
-         float var14 = (float)var2[4];
-         float var15 = (float)var2[5];
-         float var16 = (float)var2[6];
-         float var17 = (float)var2[7];
-         float var18 = (float)var2[8];
-         float var19 = (float)var2[9];
-         float var20 = (float)var2[10];
-         float var21 = (float)var2[11];
-         float[] var22 = this.c;
-         int[] var23 = this.d;
-         boolean var109;
-         if (var3 < 0.999F) {
-            var109 = true;
-         } else {
-            var109 = false;
-         }
+         float transform00 = (float)transform[0];
+         float transform01 = (float)transform[1];
+         float transform02 = (float)transform[2];
+         float translateX = (float)transform[3];
+         float transform10 = (float)transform[4];
+         float transform11 = (float)transform[5];
+         float transform12 = (float)transform[6];
+         float translateY = (float)transform[7];
+         float transform20 = (float)transform[8];
+         float transform21 = (float)transform[9];
+         float transform22 = (float)transform[10];
+         float translateZ = (float)transform[11];
+         float[] positions = this.c;
+         int[] colors = this.d;
+         boolean adjustColorAlpha = alpha < 0.999F;
 
-         boolean var24 = var109;
-         int var25 = 0;
+         int vertexIndex = 0;
 
-         for (byte var26 = 0; var25 < this.b; var26 += 3) {
-            float var27 = var22[var26];
-            float var28 = var22[var26 + 1];
-            float var29 = var22[var26 + 2];
-            int var30 = var23[var25];
-            if (var24) {
-               var30 = (int)((var30 >>> 24 & 0xFF) * var3) << 24 | var30 & 16777215;
+         for (byte positionOffset = 0; vertexIndex < this.b; positionOffset += 3) {
+            float vertexX = positions[positionOffset];
+            float vertexY = positions[positionOffset + 1];
+            float vertexZ = positions[positionOffset + 2];
+            int vertexColor = colors[vertexIndex];
+            if (adjustColorAlpha) {
+               vertexColor = (int)((vertexColor >>> 24 & 0xFF) * alpha) << 24 | vertexColor & 16777215;
             }
 
-            var1.addVertex(
-                  var10 * var27 + var11 * var28 + var12 * var29 + var13,
-                  var14 * var27 + var15 * var28 + var16 * var29 + var17,
-                  var18 * var27 + var19 * var28 + var20 * var29 + var21
+            vertexConsumer.addVertex(
+                  transform00 * vertexX + transform01 * vertexY + transform02 * vertexZ + translateX,
+                  transform10 * vertexX + transform11 * vertexY + transform12 * vertexZ + translateY,
+                  transform20 * vertexX + transform21 * vertexY + transform22 * vertexZ + translateZ
                )
-               .setColor(var30);
-            var25++;
+               .setColor(vertexColor);
+            vertexIndex++;
          }
       }
    }
 
    static {
-      float[] var3 = new float[0];
-      int[] var4 = new int[0];
-      PlayerModelMesh var0 = new PlayerModelMesh(var3, var4);
-      a = var0;
+      float[] emptyPositions = new float[0];
+      int[] emptyColors = new int[0];
+      PlayerModelMesh emptyMesh = new PlayerModelMesh(emptyPositions, emptyColors);
+      a = emptyMesh;
    }
 }
