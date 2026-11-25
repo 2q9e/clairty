@@ -96,7 +96,7 @@ final class HatMeshPrimitives {
          double[] upAxis = initialUpAxis;
          double[] cameraPosition = context.getCameraPositionInLocalSpace();
          if (cameraPosition != null) {
-            double[] viewDirection = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(cameraPosition, spikeTip));
+            double[] viewDirection = need.clarity.modules.visual.cosmetics.CosmeticGeometry.normalize(need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(cameraPosition, spikeTip));
             double[] referenceAxis;
             if (Math.abs(viewDirection[1]) > 0.95) {
                referenceAxis = new double[3];
@@ -116,7 +116,7 @@ final class HatMeshPrimitives {
                referenceAxis[2] = fallbackAxisZ;
             }
 
-            rightAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(referenceAxis, viewDirection));
+            rightAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.normalize(need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(referenceAxis, viewDirection));
             upAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(viewDirection, rightAxis);
             spikeTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(spikeTip, viewDirection[0] * spikeLength * 0.2, viewDirection[1] * spikeLength * 0.2, viewDirection[2] * spikeLength * 0.2);
          }
@@ -167,7 +167,7 @@ final class HatMeshPrimitives {
          double[] upAxis = initialUpAxis;
          double[] cameraPosition = context.getCameraPositionInLocalSpace();
          if (cameraPosition != null) {
-            double[] viewDirection = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(cameraPosition, beadCenter));
+            double[] viewDirection = need.clarity.modules.visual.cosmetics.CosmeticGeometry.normalize(need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(cameraPosition, beadCenter));
             double[] referenceAxis;
             if (Math.abs(viewDirection[1]) > 0.95) {
                referenceAxis = new double[3];
@@ -187,7 +187,7 @@ final class HatMeshPrimitives {
                referenceAxis[2] = fallbackAxisZ;
             }
 
-            rightAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(referenceAxis, viewDirection));
+            rightAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.normalize(need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(referenceAxis, viewDirection));
             upAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(viewDirection, rightAxis);
          }
 

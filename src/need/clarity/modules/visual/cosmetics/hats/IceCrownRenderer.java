@@ -88,7 +88,7 @@ public final class IceCrownRenderer implements need.clarity.modules.visual.cosme
          a(context, spikeBase, spikeDirection, spikeLength * animationScale, 0.034 + 0.05 * spikeLength, highlightColor, accentColor, spikeIndex / 6.0, time, spikeIndex);
          double branchAngle = spikeAngle + 0.27;
          double[] branchBase = HatMeshPrimitives.pointOnRing(0.27399999999999997, branchAngle, 0.054);
-         double[] branchDirection = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+         double[] branchDirection = need.clarity.modules.visual.cosmetics.CosmeticGeometry.normalize(
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(Math.cos(branchAngle) * 0.55 + negativeSinSpikeAngle * 0.3, 0.82, Math.sin(branchAngle) * 0.55 + cosSpikeAngle * 0.3)
          );
          double branchLength = (0.42 * spikeLength + 0.03) * animationScale;
@@ -161,7 +161,7 @@ public final class IceCrownRenderer implements need.clarity.modules.visual.cosme
       double animationTime,
       int spikeIndex
    ) {
-      double[] spikeAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(spikeDirection);
+      double[] spikeAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.normalize(spikeDirection);
       double[] referenceAxis;
       if (Math.abs(spikeAxis[1]) < 0.9) {
          referenceAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 1.0, 0.0);
@@ -169,7 +169,7 @@ public final class IceCrownRenderer implements need.clarity.modules.visual.cosme
          referenceAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(1.0, 0.0, 0.0);
       }
 
-      double[] radialAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(spikeAxis, referenceAxis));
+      double[] radialAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.normalize(need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(spikeAxis, referenceAxis));
       double[] tangentAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(spikeAxis, radialAxis);
       double facetRotation = need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(spikeIndex * 13 + 2) * (Math.PI * 2) / 6.0;
       double[] innerTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(spikeBase, spikeAxis[0] * spikeLength * 0.62, spikeAxis[1] * spikeLength * 0.62, spikeAxis[2] * spikeLength * 0.62);

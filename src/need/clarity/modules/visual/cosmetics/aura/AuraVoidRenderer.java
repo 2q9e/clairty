@@ -196,7 +196,7 @@ public final class AuraVoidRenderer implements need.clarity.modules.visual.cosme
             direction[1] - point[1] * projection,
             direction[2] - point[2] * projection
          };
-         double[] offsetDirection = CosmeticGeometry.a(offset);
+         double[] offsetDirection = CosmeticGeometry.normalize(offset);
          double halfWidth = halfWidths[pointIndex] * 0.5;
          positiveEdge[pointIndex] = CosmeticGeometry.vector3(
             path[pointIndex][0] + offsetDirection[0] * halfWidth,

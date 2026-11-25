@@ -157,7 +157,7 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
          double z = -1.0;
          normal[2] = z;
       } else {
-         normal = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(normalVector);
+         normal = need.clarity.modules.visual.cosmetics.CosmeticGeometry.normalize(normalVector);
       }
 
       double[] referenceAxis;
@@ -179,7 +179,7 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
          referenceAxis[2] = z;
       }
 
-      double[] firstBasis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+      double[] firstBasis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.normalize(
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(referenceAxis, normal)
       );
       double[][] basis = new double[][]{firstBasis, null, null};

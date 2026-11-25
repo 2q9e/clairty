@@ -75,7 +75,7 @@ public final class CosmeticGeometry {
       };
    }
 
-   public static double[] a(double[] vector) {
+   public static double[] normalize(double[] vector) {
       double length = Math.sqrt(b(vector, vector));
       if (length < 1.0E-12) {
          return new double[]{0.0, 1.0, 0.0};
@@ -100,7 +100,7 @@ public final class CosmeticGeometry {
          referenceAxis = new double[]{1.0, 0.0, 0.0};
       }
 
-      double[] firstPerpendicular = a(crossProduct(direction, referenceAxis));
+      double[] firstPerpendicular = normalize(crossProduct(direction, referenceAxis));
       double[] secondPerpendicular = crossProduct(direction, firstPerpendicular);
       return new double[][]{firstPerpendicular, secondPerpendicular};
    }
@@ -375,7 +375,7 @@ public final class CosmeticGeometry {
 
    public static void a(CosmeticRenderContext context, double[] start, double[] end, double startRadius, double endRadius,
       int segmentCount, CosmeticColorSampler colors, boolean capEnds) {
-      double[][] basis = perpendicularBasis(a(a(end, start)));
+      double[][] basis = perpendicularBasis(normalize(a(end, start)));
 
       for (int segment = 0; segment < segmentCount; segment++) {
          double startU = (double)segment / segmentCount;
@@ -402,7 +402,7 @@ public final class CosmeticGeometry {
    }
 
    public static void a(CosmeticRenderContext context, double[] start, double[] end, double radius, int segmentCount, CosmeticColorSampler colors) {
-      double[][] basis = perpendicularBasis(a(a(end, start)));
+      double[][] basis = perpendicularBasis(normalize(a(end, start)));
 
       for (int segment = 0; segment < segmentCount; segment++) {
          double startU = (double)segment / segmentCount;
@@ -425,7 +425,7 @@ public final class CosmeticGeometry {
          double[][] rightEdges = new double[pointCount][];
 
          for (int pointIndex = 0; pointIndex < pointCount; pointIndex++) {
-            double[] tangent = a(a(path[Math.min(pointIndex + 1, pointCount - 1)], path[Math.max(pointIndex - 1, 0)]));
+            double[] tangent = normalize(a(path[Math.min(pointIndex + 1, pointCount - 1)], path[Math.max(pointIndex - 1, 0)]));
             double projection = b(referenceUp, tangent);
             double[] sideVector = {
                referenceUp[0] - tangent[0] * projection,
@@ -437,7 +437,7 @@ public final class CosmeticGeometry {
             if (b(projectedUp, projectedUp) < 1.0E-10) {
                widthDirection = perpendicularBasis(tangent)[0];
             } else {
-               widthDirection = a(projectedUp);
+               widthDirection = normalize(projectedUp);
             }
 
             double halfWidth = (startWidth + (endWidth - startWidth) * pointIndex / (pointCount - 1.0)) * 0.5;
@@ -492,7 +492,7 @@ public final class CosmeticGeometry {
    }
 
    public static double[] a(double[][] points, int pointIndex) {
-      return a(a(points[Math.min(pointIndex + 1, points.length - 1)], points[Math.max(pointIndex - 1, 0)]));
+      return normalize(a(points[Math.min(pointIndex + 1, points.length - 1)], points[Math.max(pointIndex - 1, 0)]));
    }
 
    public static void a(CosmeticRenderContext context, double[][] path, DoubleUnaryOperator radiusAt, int radialSegments,
@@ -511,7 +511,7 @@ public final class CosmeticGeometry {
                previousNormal[1] - tangent[1] * projection,
                previousNormal[2] - tangent[2] * projection
             };
-            previousNormal = a(projectedNormal);
+            previousNormal = normalize(projectedNormal);
             normals[pointIndex] = previousNormal;
             binormals[pointIndex] = crossProduct(tangent, previousNormal);
          }
@@ -597,7 +597,7 @@ public final class CosmeticGeometry {
             if (b(projectedUp, projectedUp) < 1.0E-10) {
                normal = perpendicularBasis(tangent)[0];
             } else {
-               normal = a(projectedUp);
+               normal = normalize(projectedUp);
             }
 
             normals[pointIndex] = normal;
@@ -675,7 +675,7 @@ public final class CosmeticGeometry {
 
    public static void drawBranchingMesh(CosmeticRenderContext context, CosmeticMeshState state, double[] start,
       double[] direction, double length, double radius, CosmeticColorSampler3D colors) {
-      drawBranchingMeshRecursive(context, state, start, a(direction), length, radius, 0, 1, colors);
+      drawBranchingMeshRecursive(context, state, start, normalize(direction), length, radius, 0, 1, colors);
    }
 
    private static void drawBranchingMeshRecursive(CosmeticRenderContext context, CosmeticMeshState state, double[] start,
@@ -694,7 +694,7 @@ public final class CosmeticGeometry {
             currentDirection[1] + state.bendDirection[1] * state.bendStrength * segmentLength,
             currentDirection[2] + state.bendDirection[2] * state.bendStrength * segmentLength
          );
-         currentDirection = a(nextDirection);
+         currentDirection = normalize(nextDirection);
          directions[segment] = currentDirection;
          positions[segment] = addScaledVectors(positions[segment - 1], currentDirection, segmentLength, currentDirection, 0.0);
       }
@@ -716,12 +716,12 @@ public final class CosmeticGeometry {
             int pathSegment = Math.min((int)branchPositionAlongPath, segmentCount - 1);
             double pathSegmentFraction = branchPositionAlongPath - pathSegment;
             double[] branchStart = interpolateVector(positions[pathSegment], positions[pathSegment + 1], pathSegmentFraction);
-            double[] branchTangent = a(interpolateVector(directions[pathSegment], directions[pathSegment + 1], pathSegmentFraction));
+            double[] branchTangent = normalize(interpolateVector(directions[pathSegment], directions[pathSegment + 1], pathSegmentFraction));
             double[][] orientationBasis = buildOrientationBasis(branchTangent, state.orientationReferenceUp);
             double branchJitter = state.branchAzimuthJitter * (seededRandom(state.randomSeed * 977 + variationIndex * 31 + branchIndex * 7) - 0.5);
             double branchAzimuth = state.branchAzimuthOffsets[(branchIndex + variationIndex) % state.branchAzimuthOffsets.length] + branchJitter * 2.0;
             double sineTilt = Math.sin(state.branchSpreadAngleRadians);
-            double[] branchDirection = a(addScaledVectors(
+            double[] branchDirection = normalize(addScaledVectors(
                addScaledVectors(new double[3], branchTangent, Math.cos(state.branchSpreadAngleRadians), orientationBasis[0], sineTilt * Math.cos(branchAzimuth)),
                orientationBasis[1], sineTilt * Math.sin(branchAzimuth), orientationBasis[1], 0.0
             ));
@@ -734,7 +734,7 @@ public final class CosmeticGeometry {
          if (state.forkAtBranchTips) {
             double[][] endBasis = buildOrientationBasis(endDirection, state.orientationReferenceUp);
             for (int side = -1; side <= 1; side += 2) {
-               double[] forkDirection = a(addScaledVectors(
+               double[] forkDirection = normalize(addScaledVectors(
                   new double[3], endDirection, Math.cos(state.terminalForkHalfAngleRadians), endBasis[1], side * Math.sin(state.terminalForkHalfAngleRadians)
                ));
                double forkLength = length * state.branchLengthScale * 0.9;
@@ -762,7 +762,7 @@ public final class CosmeticGeometry {
       if (b(projectedUp, projectedUp) < 1.0E-10) {
          firstAxis = perpendicularBasis(direction)[0];
       } else {
-         firstAxis = a(projectedUp);
+         firstAxis = normalize(projectedUp);
       }
 
       double[] secondAxis = crossProduct(direction, firstAxis);

@@ -205,10 +205,10 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
             int primaryBranchSeed = this.settings.seed() * 5 + branchIndex * 101;
             int secondaryBranchSeed = seed + branchIndex * 7919;
             double[][] branchPoints = a(branchStart, branchEnd, 6, jitterAmplitude, primaryBranchSeed, secondaryBranchSeed);
-            double[] sideVector = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+            double[] sideVector = need.clarity.modules.visual.cosmetics.CosmeticGeometry.normalize(
                need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(direction, need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 1.0, 0.0))
             );
-            double[] forwardVector = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(direction, sideVector));
+            double[] forwardVector = need.clarity.modules.visual.cosmetics.CosmeticGeometry.normalize(need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(direction, sideVector));
             double[] branchOpacitySamples = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.visibilitySamplesAlongPath(surfaceOrigin, branchPoints, timeScale);
             double[] fadedOpacitySamples = new double[branchPoints.length];
 

@@ -82,7 +82,7 @@ public final class AuraIcosphereRenderer implements need.clarity.modules.visual.
          double directionSumZ = topology.f[adjacentFaceIndices[0]][2] + topology.f[adjacentFaceIndices[1]][2];
          directionSum[2] = directionSumZ;
          double[] edgeTangent = need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(directionSum), need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(secondFaceCenter.a, firstFaceCenter.a)
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.normalize(directionSum), need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(secondFaceCenter.a, firstFaceCenter.a)
          );
          double edgeTangentLength = Math.sqrt(need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(edgeTangent, edgeTangent));
          if (!(edgeTangentLength < 1.0E-9)) {

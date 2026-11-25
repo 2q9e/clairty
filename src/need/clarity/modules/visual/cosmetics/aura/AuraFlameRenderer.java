@@ -280,7 +280,7 @@ public final class AuraFlameRenderer implements need.clarity.modules.visual.cosm
             sideAxis[1] - surfaceNormal[1] * axisProjection,
             sideAxis[2] - surfaceNormal[2] * axisProjection
          };
-         double[] normalizedSideAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(projectedSideAxis);
+         double[] normalizedSideAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.normalize(projectedSideAxis);
          double halfWidth = ribbonHalfWidths[pointIndex] * 0.5;
          positiveEdgePoints[pointIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(
             centerlinePoints[pointIndex][0] + normalizedSideAxis[0] * halfWidth,

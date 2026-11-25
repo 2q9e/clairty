@@ -67,7 +67,7 @@ final class TargetEffectMath {
          referenceAxis[2] = fallbackAxisZ;
       }
 
-      double[] firstTangent = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(direction, referenceAxis));
+      double[] firstTangent = need.clarity.modules.visual.cosmetics.CosmeticGeometry.normalize(need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(direction, referenceAxis));
       double[][] tangentBasis = new double[][]{firstTangent, null};
       double[] secondTangent = need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(direction, firstTangent);
       tangentBasis[1] = secondTangent;
@@ -75,7 +75,7 @@ final class TargetEffectMath {
    }
 
    static void drawPrismSegment(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double[] startPoint, double[] endPoint, double halfWidth, int startColor, int endColor, boolean drawEndCap) {
-      double[][] perpendicularAxes = perpendicularBasis(need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(endPoint, startPoint)));
+      double[][] perpendicularAxes = perpendicularBasis(need.clarity.modules.visual.cosmetics.CosmeticGeometry.normalize(need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(endPoint, startPoint)));
       double[][] startCorners = new double[4][];
       double[][] endCorners = new double[4][];
       double[] firstSideSigns = new double[4];

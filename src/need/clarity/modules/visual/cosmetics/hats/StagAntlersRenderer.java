@@ -33,7 +33,7 @@ public final class StagAntlersRenderer implements need.clarity.modules.visual.co
       forwardVector[1] = forwardY;
       double forwardZ = 0.9;
       forwardVector[2] = forwardZ;
-      meshState.bendDirection = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(forwardVector);
+      meshState.bendDirection = need.clarity.modules.visual.cosmetics.CosmeticGeometry.normalize(forwardVector);
       double[] sideAxis = new double[3];
       double sideAxisX = 0.0;
       sideAxis[0] = sideAxisX;

@@ -140,7 +140,7 @@ public final class LaurelWreathRenderer implements need.clarity.modules.visual.c
          double leafFraction = (leafIndex + 0.5) / 15.0;
          double[] leafCenter = a(leafFraction);
          double tangentStep = 0.03333333333333333;
-         double[] leafTangent = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+         double[] leafTangent = need.clarity.modules.visual.cosmetics.CosmeticGeometry.normalize(
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(a(Math.min(1.0, leafFraction + tangentStep)), a(Math.max(0.0, leafFraction - tangentStep)))
          );
          double leafAngle = Math.toRadians(165.0 - 143.0 * leafFraction);
@@ -191,7 +191,7 @@ public final class LaurelWreathRenderer implements need.clarity.modules.visual.c
 
                double raisedNormalY = normalY + normalLift;
                leafNormalCandidate[1] = raisedNormalY;
-               double[] normalizedLeafNormal = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(leafNormalCandidate);
+               double[] normalizedLeafNormal = need.clarity.modules.visual.cosmetics.CosmeticGeometry.normalize(leafNormalCandidate);
                double leafScale;
                if (leafPartIndex == 2) {
                   leafScale = 0.78;
@@ -199,8 +199,8 @@ public final class LaurelWreathRenderer implements need.clarity.modules.visual.c
                   leafScale = 1.0;
                }
 
-               double[] leafWidthDirection = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(normalizedLeafNormal, leafAxis));
-               double[] leafNormal = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(leafWidthDirection, normalizedLeafNormal));
+               double[] leafWidthDirection = need.clarity.modules.visual.cosmetics.CosmeticGeometry.normalize(need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(normalizedLeafNormal, leafAxis));
+               double[] leafNormal = need.clarity.modules.visual.cosmetics.CosmeticGeometry.normalize(need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(leafWidthDirection, normalizedLeafNormal));
                if (leafNormal[1] < 0.0) {
                   double[] flippedNormal = new double[3];
                   double flippedNormalX = -leafNormal[0];

@@ -431,7 +431,7 @@ public final class SoulFlameRenderer implements need.clarity.modules.visual.cosm
             sideNormal[1] - tangent[1] * normalProjection,
             sideNormal[2] - tangent[2] * normalProjection
          };
-         double[] normalizedPerpendicular = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(perpendicular);
+         double[] normalizedPerpendicular = need.clarity.modules.visual.cosmetics.CosmeticGeometry.normalize(perpendicular);
          double halfWidth = widths[pointIndex] * 0.5;
          positiveEdges[pointIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(
             centerline[pointIndex][0] + normalizedPerpendicular[0] * halfWidth,

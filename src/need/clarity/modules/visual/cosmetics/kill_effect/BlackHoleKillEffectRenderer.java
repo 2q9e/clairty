@@ -34,7 +34,7 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
       if (direction == null) {
          normalizedDirection = new double[]{0.0, 0.0, -1.0};
       } else {
-         normalizedDirection = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(direction);
+         normalizedDirection = need.clarity.modules.visual.cosmetics.CosmeticGeometry.normalize(direction);
       }
 
       double[] referenceAxis;
@@ -44,7 +44,7 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
          referenceAxis = new double[]{0.0, 1.0, 0.0};
       }
 
-      double[] firstBasisAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+      double[] firstBasisAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.normalize(
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(referenceAxis, normalizedDirection)
       );
       double[] secondBasisAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(normalizedDirection, firstBasisAxis);
@@ -510,7 +510,7 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
             double[] centerlinePoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(armCenterline, vertexIndex);
             double[] upDirection = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 1.0, 0.0);
             double[] tangentDirection = centerlinePoint;
-            double[] outwardDirection = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(upDirection, tangentDirection));
+            double[] outwardDirection = need.clarity.modules.visual.cosmetics.CosmeticGeometry.normalize(need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(upDirection, tangentDirection));
             double progressAlongArm = vertexIndex / 20.0;
             double halfWidth = 0.05 * blackHoleRadius * (1.0 - 0.5 * progressAlongArm) * (0.6 + 0.4 * rampAnimation(progressAlongArm));
             positiveEdge[vertexIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(armCenterline[vertexIndex][0] + outwardDirection[0] * halfWidth, armCenterline[vertexIndex][1], armCenterline[vertexIndex][2] + outwardDirection[2] * halfWidth);
