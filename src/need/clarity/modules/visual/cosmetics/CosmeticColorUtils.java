@@ -6,75 +6,75 @@ public final class CosmeticColorUtils {
    private CosmeticColorUtils() {
    }
 
-   public static int a(int var0) {
-      return var0 >>> 24 & 0xFF;
+   public static int a(int color) {
+      return color >>> 24 & 0xFF;
    }
 
-   public static int b(int var0) {
-      return var0 >>> 16 & 0xFF;
+   public static int b(int color) {
+      return color >>> 16 & 0xFF;
    }
 
-   public static int c(int var0) {
-      return var0 >>> 8 & 0xFF;
+   public static int c(int color) {
+      return color >>> 8 & 0xFF;
    }
 
-   public static int d(int var0) {
-      return var0 & 0xFF;
+   public static int d(int color) {
+      return color & 0xFF;
    }
 
-   public static int a(int var0, int var1, int var2, int var3) {
-      return e(var0) << 24 | e(var1) << 16 | e(var2) << 8 | e(var3);
+   public static int a(int alpha, int red, int green, int blue) {
+      return e(alpha) << 24 | e(red) << 16 | e(green) << 8 | e(blue);
    }
 
-   public static int e(int var0) {
-      int var4;
-      if (var0 < 0) {
-         var4 = 0;
+   public static int e(int channel) {
+      int clampedChannel;
+      if (channel < 0) {
+         clampedChannel = 0;
       } else {
-         var4 = Math.min(var0, 255);
+         clampedChannel = Math.min(channel, 255);
       }
 
-      return var4;
+      return clampedChannel;
    }
 
-   public static double a(double var0) {
-      double var7;
-      if (var0 < 0.0) {
-         var7 = 0.0;
+   public static double a(double value) {
+      double clampedValue;
+      if (value < 0.0) {
+         clampedValue = 0.0;
       } else {
-         var7 = Math.min(var0, 1.0);
+         clampedValue = Math.min(value, 1.0);
       }
 
-      return var7;
+      return clampedValue;
    }
 
-   public static int a(int var0, int var1, double var2) {
-      double var81 = a(var2);
+   public static int a(int startColor, int endColor, double blendAmount) {
+      double clampedBlendAmount = a(blendAmount);
       return a(
-         (int)(a(var0) + (a(var1) - a(var0)) * var81),
-         (int)(b(var0) + (b(var1) - b(var0)) * var81),
-         (int)(c(var0) + (c(var1) - c(var0)) * var81),
-         (int)(d(var0) + (d(var1) - d(var0)) * var81)
+         (int)(a(startColor) + (a(endColor) - a(startColor)) * clampedBlendAmount),
+         (int)(b(startColor) + (b(endColor) - b(startColor)) * clampedBlendAmount),
+         (int)(c(startColor) + (c(endColor) - c(startColor)) * clampedBlendAmount),
+         (int)(d(startColor) + (d(endColor) - d(startColor)) * clampedBlendAmount)
       );
    }
 
-   public static int a(int var0, double var1) {
-      return a((int)(a(var0) * var1), b(var0), c(var0), d(var0));
+   public static int a(int color, double alphaScale) {
+      return a((int)(a(color) * alphaScale), b(color), c(color), d(color));
    }
 
-   public static int b(int var0, double var1) {
-      return a((int)(255.0 * a(var1)), b(var0), c(var0), d(var0));
+   public static int b(int color, double alpha) {
+      return a((int)(255.0 * a(alpha)), b(color), c(color), d(color));
    }
 
-   public static int c(int var0, double var1) {
-      return a(a(var0), (int)(b(var0) * var1), (int)(c(var0) * var1), (int)(d(var0) * var1));
+   public static int c(int color, double brightnessScale) {
+      return a(a(color), (int)(b(color) * brightnessScale), (int)(c(color) * brightnessScale), (int)(d(color) * brightnessScale));
    }
 
-   public static int d(int var0, double var1) {
-      return a(var0, var0 & 0xFF000000 | 16777215, var1);
+   public static int d(int color, double blendAmount) {
+      return a(color, color & 0xFF000000 | 16777215, blendAmount);
    }
 
-   public static int e(int var0, double var1) {
-      return a(var0, var0 & 0xFF000000, var1);
+   public static int e(int color, double blendAmount) {
+      return a(color, color & 0xFF000000, blendAmount);
    }
 }
