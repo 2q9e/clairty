@@ -4,43 +4,43 @@ import need.clarity.modules.ModuleBase;
 import net.minecraft.client.Minecraft;
 
 public class NoBob extends ModuleBase {
-   public static NoBob a;
-   private Boolean b;
+   public static NoBob instance;
+   private Boolean previousViewBobbing;
 
    public NoBob() {
       super("No Bob", "Visual");
-      a = this;
+      instance = this;
       if (this.isEnabled()) {
-         this.a();
+         this.disableViewBobbing();
       }
    }
 
    @Override
    public void onEnable() {
-      this.a();
+      this.disableViewBobbing();
    }
 
    @Override
    public void onDisable() {
-      this.b();
+      this.restoreViewBobbing();
    }
 
-   private void a() {
-      Minecraft var3 = Minecraft.getInstance();
-      if (var3 != null && var3.options != null) {
-         if (this.b == null) {
-            this.b = (Boolean)var3.options.bobView().get();
+   private void disableViewBobbing() {
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft != null && minecraft.options != null) {
+         if (this.previousViewBobbing == null) {
+            this.previousViewBobbing = (Boolean)minecraft.options.bobView().get();
          }
 
-         var3.options.bobView().set(false);
+         minecraft.options.bobView().set(false);
       }
    }
 
-   private void b() {
-      Minecraft var3 = Minecraft.getInstance();
-      if (var3 != null && var3.options != null && this.b != null) {
-         var3.options.bobView().set(this.b);
-         this.b = null;
+   private void restoreViewBobbing() {
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft != null && minecraft.options != null && this.previousViewBobbing != null) {
+         minecraft.options.bobView().set(this.previousViewBobbing);
+         this.previousViewBobbing = null;
       }
    }
 }
