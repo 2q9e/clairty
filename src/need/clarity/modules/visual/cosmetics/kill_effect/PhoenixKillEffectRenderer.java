@@ -239,7 +239,7 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
             double verticalBob = 0.03 * bodyScale * Math.cos(orbitAngle) * movementBlend * (1.0 - endFade);
             double wingSpread = 1.3 - 1.6 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((ageProgress - 0.5) / 0.5);
             double detailOpacity = revealProgress * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((ageProgress - 0.8) / 0.2));
-            double contextVisibility = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(referencePosition, bodyPosition[0], bodyPosition[1], bodyPosition[2], renderScale);
+            double contextVisibility = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.distanceVisibility(referencePosition, bodyPosition[0], bodyPosition[1], bodyPosition[2], renderScale);
             drawGroundHalo(renderContext, bodyPosition, bodyScale, groundLevel, ageProgress, shadowColor, primaryColor, contextVisibility);
             drawFlameRing(renderContext, bodyPosition, bodyScale, groundLevel, groundFacingDirection, ageProgress, detailOpacity * contextVisibility, shadowColor, primaryColor);
             renderContext.pushTransform();
@@ -297,7 +297,7 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
             centerlinePoints[pointIndex] = offsetVector(offsetVector(startPoint, forwardDirection, length * progress), curveDirection, curveAmount * length * progress * progress);
          }
 
-         double visibility = opacity * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(referencePosition, centerlinePoints[segmentCount / 2][0], centerlinePoints[segmentCount / 2][1], centerlinePoints[segmentCount / 2][2], renderScale);
+         double visibility = opacity * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.distanceVisibility(referencePosition, centerlinePoints[segmentCount / 2][0], centerlinePoints[segmentCount / 2][1], centerlinePoints[segmentCount / 2][2], renderScale);
          if (!(visibility < 0.01)) {
             double[][] leftEdgePoints = new double[segmentCount + 1][];
             double[][] rightEdgePoints = new double[segmentCount + 1][];
@@ -473,7 +473,7 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
    ) {
       int pointCount = pathPoints.length;
       if (!(opacity < 0.01)) {
-         double visibility = opacity * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(referencePosition, pathPoints[pointCount / 2][0], pathPoints[pointCount / 2][1], pathPoints[pointCount / 2][2], renderScale);
+         double visibility = opacity * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.distanceVisibility(referencePosition, pathPoints[pointCount / 2][0], pathPoints[pointCount / 2][1], pathPoints[pointCount / 2][2], renderScale);
          if (!(visibility < 0.01)) {
             double[][] leftEdgePoints = new double[pointCount][];
             double[][] rightEdgePoints = new double[pointCount][];
@@ -754,7 +754,7 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
             double particleOpacity = 0.95
                * Math.pow(Math.sin(Math.PI * particleProgress), 0.8)
                * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((opacity - 0.85) / 0.15))
-               * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(referencePosition, particleX, particleY, particleZ, visibility);
+               * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.distanceVisibility(referencePosition, particleX, particleY, particleZ, visibility);
             if (!(particleOpacity < 0.04)) {
                double particleWidth = particleBaseSize * (0.6 + 0.8 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(particleSeed + 7)) * (1.0 - 0.5 * particleProgress);
                double particleHeight = particleWidth * 1.7;
@@ -795,7 +795,7 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
             double sparkOpacity = 0.85
                * Math.sin(Math.PI * sparkProgress)
                * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((opacity - 0.85) / 0.15))
-               * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(referencePosition, sparkX, sparkY, sparkZ, visibility);
+               * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.distanceVisibility(referencePosition, sparkX, sparkY, sparkZ, visibility);
             if (!(sparkOpacity < 0.04)) {
                double sparkAngle = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(sparkSeed + 6) * (Math.PI * 2)
                   + (3.0 + 4.0 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(sparkSeed + 7)) * sparkProgress;

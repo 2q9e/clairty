@@ -9,13 +9,13 @@ final class KillEffectGeometry {
    private KillEffectGeometry() {
    }
 
-   static double a(double[] cameraPosition, double pointX, double pointY, double pointZ, double distanceScale) {
-      if (cameraPosition == null) {
+   static double distanceVisibility(double[] referencePosition, double pointX, double pointY, double pointZ, double distanceScale) {
+      if (referencePosition == null) {
          return 1.0;
       } else {
-         double offsetX = cameraPosition[0] - pointX;
-         double offsetY = cameraPosition[1] - pointY;
-         double offsetZ = cameraPosition[2] - pointZ;
+         double offsetX = referencePosition[0] - pointX;
+         double offsetY = referencePosition[1] - pointY;
+         double offsetZ = referencePosition[2] - pointZ;
          return need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((Math.sqrt(offsetX * offsetX + offsetY * offsetY + offsetZ * offsetZ) * distanceScale - 0.3) / 0.55);
       }
    }
@@ -111,7 +111,7 @@ final class KillEffectGeometry {
       double[] resolvedValues = new double[samplePositions.length];
 
       for (int positionIndex = 0; positionIndex < samplePositions.length; positionIndex++) {
-         resolvedValues[positionIndex] = a(
+         resolvedValues[positionIndex] = distanceVisibility(
             cameraPosition, samplePositions[positionIndex][0], samplePositions[positionIndex][1], samplePositions[positionIndex][2], distanceScale
          );
       }

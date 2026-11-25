@@ -203,14 +203,14 @@ public final class ShockwaveKillEffectRenderer implements need.clarity.modules.v
             double upperY = groundY + wallHeight * heightVariation;
             double upperZ = upperRadius * Math.sin(angle);
             upperPoints[pointIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(upperX, upperY, upperZ);
-            lowerVisibility[pointIndex] = KillEffectGeometry.a(
+            lowerVisibility[pointIndex] = KillEffectGeometry.distanceVisibility(
                cameraPosition,
                lowerPoints[pointIndex][0],
                lowerPoints[pointIndex][1],
                lowerPoints[pointIndex][2],
                renderScale
             );
-            upperVisibility[pointIndex] = KillEffectGeometry.a(
+            upperVisibility[pointIndex] = KillEffectGeometry.distanceVisibility(
                cameraPosition,
                upperPoints[pointIndex][0],
                upperPoints[pointIndex][1],

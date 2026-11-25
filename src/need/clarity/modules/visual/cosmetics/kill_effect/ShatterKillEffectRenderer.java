@@ -274,7 +274,7 @@ public final class ShatterKillEffectRenderer implements need.clarity.modules.vis
                double cubeCenterY = currentY + cubeExtent;
                double bobX = verticalOffset * Math.sin(age * 71.0 + blockIndex * 1.7);
                double bobZ = verticalOffset * Math.cos(age * 63.0 + blockIndex * 2.3);
-               double drawAlpha = 0.85 * effectAlpha * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(transform, currentX, cubeCenterY, currentZ, renderScale);
+               double drawAlpha = 0.85 * effectAlpha * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.distanceVisibility(transform, currentX, cubeCenterY, currentZ, renderScale);
                if (!(drawAlpha < 0.01)) {
                   double heightColorMix = (row + 0.5) / rows;
                   int primaryColor = renderContext.primaryColor;

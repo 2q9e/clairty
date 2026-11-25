@@ -236,7 +236,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
    }
 
    private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double[] opacitySamples, double timeScale, double maximumHeight, double scale, double pulse) {
-      double opacity = 0.32 * pulse * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(opacitySamples, 0.0, 0.5 * maximumHeight, 0.0, timeScale);
+      double opacity = 0.32 * pulse * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.distanceVisibility(opacitySamples, 0.0, 0.5 * maximumHeight, 0.0, timeScale);
       if (!(opacity < 0.01)) {
          int secondaryColor = context.secondaryColor;
          int primaryColor = context.primaryColor;
@@ -359,7 +359,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
             double sparkOpacity = 0.9
                * Math.pow(Math.sin(Math.PI * sparkProgress), 0.8)
                * effectProgress
-               * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(opacitySamples, sparkX, sparkHeight, sparkZ, timeScale);
+               * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.distanceVisibility(opacitySamples, sparkX, sparkHeight, sparkZ, timeScale);
             if (!(sparkOpacity < 0.04)) {
                double sparkSize = 0.035 * scale * (1.0 - 0.5 * sparkProgress);
                int sparkColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(innerColor, outerColor, sparkProgress), sparkOpacity);

@@ -213,7 +213,7 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
    ) {
       double[] cameraDirection = renderContext.getCameraPositionInLocalSpace();
       double[][] orientationBasis = createOrientationBasis(cameraDirection);
-      double groundVisibility = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(cameraDirection, 0.0, 0.0, 0.0, groundOffset);
+      double groundVisibility = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.distanceVisibility(cameraDirection, 0.0, 0.0, 0.0, groundOffset);
       int primaryRgb = renderContext.primaryColor;
       int secondaryRgb = renderContext.secondaryColor;
       int dimSecondaryRgb = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(renderContext.secondaryColor, 0.75);
@@ -294,7 +294,7 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
             diskLayerPoints[layerIndex][layerSegment] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(layerRadius * Math.cos(segmentAngle), 0.0, layerRadius * Math.sin(segmentAngle));
             double rippleAmount = 0.5 + 0.5 * Math.sin(2.0 * segmentAngle - rotationDirection * phase * (8.0 / (0.5 + layerFractions[layerIndex])) + 5.0 * layerFractions[layerIndex]);
             double waveModulation = 0.72 + 0.28 * Math.cos(segmentAngle - diskRipplePhase);
-            double groundFade = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(cameraDirection, diskLayerPoints[layerIndex][layerSegment][0], diskLayerPoints[layerIndex][layerSegment][1], diskLayerPoints[layerIndex][layerSegment][2], groundOffset);
+            double groundFade = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.distanceVisibility(cameraDirection, diskLayerPoints[layerIndex][layerSegment][0], diskLayerPoints[layerIndex][layerSegment][1], diskLayerPoints[layerIndex][layerSegment][2], groundOffset);
             int[] layerSegmentColors = diskLayerColors[layerIndex];
             double baseBrightness = 0.65;
             double rippleBrightness = 0.65 * rippleAmount;
@@ -346,7 +346,7 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
          double shadowAmount = Math.pow(sampledOcclusion - surfaceOcclusionValue, 2.5) * 0.85;
          return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(-16448760, shadowRgb, shadowAmount),
-            0.97 * visibility * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(cameraDirection, surfacePoint[0], surfacePoint[1], surfacePoint[2], groundOffset)
+            0.97 * visibility * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.distanceVisibility(cameraDirection, surfacePoint[0], surfacePoint[1], surfacePoint[2], groundOffset)
          );
       };
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.0, 0.0, 0.0, diskRadius, 12, 6, blackHoleSurfaceSampler);
@@ -518,7 +518,7 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
             double vertexOpacity = 0.6
                * visibility
                * Math.sin(Math.PI * Math.pow(progressAlongArm, 0.7))
-               * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(cameraDirection, armCenterline[vertexIndex][0], armCenterline[vertexIndex][1], armCenterline[vertexIndex][2], groundOffset);
+               * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.distanceVisibility(cameraDirection, armCenterline[vertexIndex][0], armCenterline[vertexIndex][1], armCenterline[vertexIndex][2], groundOffset);
             int vertexRgb = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(primaryRgb, dimSecondaryRgb, progressAlongArm);
             double vertexOpacityCopy = vertexOpacity;
             int vertexColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(vertexRgb, vertexOpacityCopy);
@@ -568,7 +568,7 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
          double particleOpacity = 0.9
             * visibility
             * Math.pow(Math.sin(Math.PI * progress), 0.9)
-            * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(cameraDirection, particlePosition[0], particlePosition[1], particlePosition[2], groundOffset);
+            * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.distanceVisibility(cameraDirection, particlePosition[0], particlePosition[1], particlePosition[2], groundOffset);
          if (!(particleOpacity < 0.03)) {
             double[] radialDirection = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(Math.cos(angle), 0.0, Math.sin(angle));
             double[] innerPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particlePosition[0] - tangentDirection[0] * particleLength, particlePosition[1], particlePosition[2] - tangentDirection[2] * particleLength);

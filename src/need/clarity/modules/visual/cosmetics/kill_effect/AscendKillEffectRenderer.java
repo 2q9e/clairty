@@ -212,7 +212,7 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
          double brightness = opacity
             * 0.34
             * Math.pow(1.0 - heightProgress, 1.6)
-            * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(
+            * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.distanceVisibility(
                transform, sampleRadius * Math.cos(angle), 0.0, sampleRadius * Math.sin(angle), normalizedScale
             );
          return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
@@ -228,7 +228,7 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
          double brightness = opacity
             * angularBrightness
             * (0.62 + 0.38 * (1.0 - radialProgress))
-            * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(
+            * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.distanceVisibility(
                transform, sampleRadius * Math.cos(angle), 0.0, sampleRadius * Math.sin(angle), normalizedScale
             );
          int color = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
@@ -245,7 +245,7 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
          double brightness = opacity
             * 0.55
             * angularBrightness
-            * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(
+            * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.distanceVisibility(
                transform, spokeRadius * Math.cos(angle), 0.0, spokeRadius * Math.sin(angle), normalizedScale
             );
          int color = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(secondaryColor, primaryColor, 0.45);
@@ -261,7 +261,7 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
          );
       double contourOpacity = opacity
          * (0.07 + 0.2 * surfaceOrientationFade * surfaceOrientationFade)
-         * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(transform, 0.0, 0.0, 0.0, normalizedScale);
+         * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.distanceVisibility(transform, 0.0, 0.0, 0.0, normalizedScale);
       if (contourOpacity > 0.01 && plumeTopOffset > 0.05) {
          double[][] basis = a(transform);
          double contourRadius = Math.min(1.05 * radius, plumeTopOffset);
@@ -302,7 +302,7 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
       double plumeOpacity = 0.85
          * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(ageProgress / 0.06)
          * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((ageProgress - 0.62) / 0.33))
-         * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(
+         * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.distanceVisibility(
             transform, 0.0, 0.5 * this.m.height(), 0.0, normalizedScale
          );
       double plumeBaseY = groundY + 0.03;
@@ -410,7 +410,7 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
                * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((particleAge - 0.6) / 0.4))
                * c(stageIndex, ageProgress)
                * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((ageProgress - 0.8) / 0.2))
-               * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(
+               * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.distanceVisibility(
                   transform, particleX, particleY, particleZ, normalizedScale
                );
             if (!(particleOpacity < 0.04)) {
