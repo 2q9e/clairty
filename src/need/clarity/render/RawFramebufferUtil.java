@@ -17,77 +17,77 @@ public final class RawFramebufferUtil {
    private RawFramebufferUtil() {
    }
 
-   public static void copy(RenderTarget var0, RenderTarget var1, boolean var2) {
+   public static void copy(RenderTarget sourceTarget, RenderTarget destinationTarget, boolean copyDepth) {
       RenderSystem.assertOnRenderThread();
-      if (isUsable(var0) && isUsable(var1)) {
-         CommandEncoder var4 = RenderSystem.getDevice().createCommandEncoder();
-         int var5 = Math.min(var0.width, var1.width);
-         int var6 = Math.min(var0.height, var1.height);
-         GpuTexture var7 = var0.getColorTexture();
-         GpuTexture var8 = var1.getColorTexture();
-         if (var7 != null && var8 != null) {
-            var4.copyTextureToTexture(var7, var8, 0, 0, 0, 0, 0, var5, var6);
+      if (isUsable(sourceTarget) && isUsable(destinationTarget)) {
+         CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
+         int copyWidth = Math.min(sourceTarget.width, destinationTarget.width);
+         int copyHeight = Math.min(sourceTarget.height, destinationTarget.height);
+         GpuTexture sourceColorTexture = sourceTarget.getColorTexture();
+         GpuTexture destinationColorTexture = destinationTarget.getColorTexture();
+         if (sourceColorTexture != null && destinationColorTexture != null) {
+            commandEncoder.copyTextureToTexture(sourceColorTexture, destinationColorTexture, 0, 0, 0, 0, 0, copyWidth, copyHeight);
          }
 
-         if (var2) {
-            GpuTexture var9 = var0.getDepthTexture();
-            GpuTexture var10 = var1.getDepthTexture();
-            if (var9 != null && var10 != null) {
-               var4.copyTextureToTexture(var9, var10, 0, 0, 0, 0, 0, var5, var6);
+         if (copyDepth) {
+            GpuTexture sourceDepthTexture = sourceTarget.getDepthTexture();
+            GpuTexture destinationDepthTexture = destinationTarget.getDepthTexture();
+            if (sourceDepthTexture != null && destinationDepthTexture != null) {
+               commandEncoder.copyTextureToTexture(sourceDepthTexture, destinationDepthTexture, 0, 0, 0, 0, 0, copyWidth, copyHeight);
             }
          }
       }
    }
 
-   public static void clear(RenderTarget var0) {
+   public static void clear(RenderTarget target) {
       RenderSystem.assertOnRenderThread();
-      if (isUsable(var0)) {
-         CommandEncoder var2 = RenderSystem.getDevice().createCommandEncoder();
-         GpuTexture var3 = var0.getColorTexture();
-         if (var3 != null && !var3.isClosed()) {
-            var2.clearColorTexture(var3, 0);
+      if (isUsable(target)) {
+         CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
+         GpuTexture colorTexture = target.getColorTexture();
+         if (colorTexture != null && !colorTexture.isClosed()) {
+            commandEncoder.clearColorTexture(colorTexture, 0);
          }
       }
    }
 
-   public static void clearColorAndDepth(RenderTarget var0) {
+   public static void clearColorAndDepth(RenderTarget target) {
       RenderSystem.assertOnRenderThread();
-      if (isUsable(var0)) {
-         CommandEncoder var2 = RenderSystem.getDevice().createCommandEncoder();
-         GpuTexture var3 = var0.getColorTexture();
-         GpuTexture var4 = var0.getDepthTexture();
-         if (var3 != null && !var3.isClosed()) {
-            if (var4 != null && !var4.isClosed()) {
-               var2.clearColorAndDepthTextures(var3, 0, var4, 1.0);
+      if (isUsable(target)) {
+         CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
+         GpuTexture colorTexture = target.getColorTexture();
+         GpuTexture depthTexture = target.getDepthTexture();
+         if (colorTexture != null && !colorTexture.isClosed()) {
+            if (depthTexture != null && !depthTexture.isClosed()) {
+               commandEncoder.clearColorAndDepthTextures(colorTexture, 0, depthTexture, 1.0);
             } else {
-               var2.clearColorTexture(var3, 0);
+               commandEncoder.clearColorTexture(colorTexture, 0);
             }
          }
       }
    }
 
-   public static boolean bindDirect(RenderTarget var0) {
+   public static boolean bindDirect(RenderTarget target) {
       RenderSystem.assertOnRenderThread();
-      if (!isUsable(var0)) {
+      if (!isUsable(target)) {
          return false;
       } else {
-         int var1 = GL11.glGetInteger(36006);
-         int var3 = getGlId(var0.getColorTexture());
-         GpuTexture var4 = var0.getDepthTexture();
-         int var5 = var4 != null && !var4.isClosed() ? getGlId(var4) : 0;
-         if (var3 == 0 || !GL11.glIsTexture(var3) || var5 != 0 && !GL11.glIsTexture(var5)) {
+         int previousDrawFramebuffer = GL11.glGetInteger(36006);
+         int colorTextureId = getGlId(target.getColorTexture());
+         GpuTexture depthTexture = target.getDepthTexture();
+         int depthTextureId = depthTexture != null && !depthTexture.isClosed() ? getGlId(depthTexture) : 0;
+         if (colorTextureId == 0 || !GL11.glIsTexture(colorTextureId) || depthTextureId != 0 && !GL11.glIsTexture(depthTextureId)) {
             if (!loggedBadTexture) {
                loggedBadTexture = true;
             }
 
             return false;
          } else {
-            for (int var6 = 0; var6 < 2; var6++) {
+            for (int attempt = 0; attempt < 2; attempt++) {
                ensureFbo();
-               attach(var3, var5);
+               attach(colorTextureId, depthTextureId);
                if (GL30.glCheckFramebufferStatus(36160) == 36053) {
                   GL11.glDrawBuffer(36064);
-                  GL11.glViewport(0, 0, var0.width, var0.height);
+                  GL11.glViewport(0, 0, target.width, target.height);
                   return true;
                }
 
@@ -98,27 +98,27 @@ public final class RawFramebufferUtil {
                deleteFbo();
             }
 
-            GL30.glBindFramebuffer(36160, GL30.glIsFramebuffer(var1) ? var1 : 0);
+            GL30.glBindFramebuffer(36160, GL30.glIsFramebuffer(previousDrawFramebuffer) ? previousDrawFramebuffer : 0);
             return false;
          }
       }
    }
 
-   private static void attach(int var0, int var1) {
+   private static void attach(int colorTextureId, int depthTextureId) {
       GL30.glBindFramebuffer(36160, fbo);
-      GL30.glFramebufferTexture2D(36160, 36064, 3553, var0, 0);
-      GL30.glFramebufferTexture2D(36160, 36096, 3553, var1, 0);
+      GL30.glFramebufferTexture2D(36160, 36064, 3553, colorTextureId, 0);
+      GL30.glFramebufferTexture2D(36160, 36096, 3553, depthTextureId, 0);
    }
 
    public static void invalidate() {
       if (fbo != 0) {
-         int var0 = GL11.glGetInteger(36006);
-         int var1 = GL11.glGetInteger(36010);
+         int previousDrawFramebuffer = GL11.glGetInteger(36006);
+         int previousReadFramebuffer = GL11.glGetInteger(36010);
          GL30.glBindFramebuffer(36160, fbo);
          GL30.glFramebufferTexture2D(36160, 36064, 3553, 0, 0);
          GL30.glFramebufferTexture2D(36160, 36096, 3553, 0, 0);
-         GL30.glBindFramebuffer(36009, var0 == fbo ? 0 : var0);
-         GL30.glBindFramebuffer(36008, var1 == fbo ? 0 : var1);
+         GL30.glBindFramebuffer(36009, previousDrawFramebuffer == fbo ? 0 : previousDrawFramebuffer);
+         GL30.glBindFramebuffer(36008, previousReadFramebuffer == fbo ? 0 : previousReadFramebuffer);
       }
    }
 
@@ -145,16 +145,16 @@ public final class RawFramebufferUtil {
       GL30.glBindFramebuffer(36160, 0);
    }
 
-   public static int getColorTextureId(RenderTarget var0) {
-      return var0 == null ? 0 : getGlId(var0.getColorTexture());
+   public static int getColorTextureId(RenderTarget target) {
+      return target == null ? 0 : getGlId(target.getColorTexture());
    }
 
-   public static int getDepthTextureId(RenderTarget var0) {
-      return var0 == null ? 0 : getGlId(var0.getDepthTexture());
+   public static int getDepthTextureId(RenderTarget target) {
+      return target == null ? 0 : getGlId(target.getDepthTexture());
    }
 
-   private static boolean isUsable(RenderTarget var0) {
-      return var0 != null && var0.width > 0 && var0.height > 0 && var0.getColorTexture() != null;
+   private static boolean isUsable(RenderTarget target) {
+      return target != null && target.width > 0 && target.height > 0 && target.getColorTexture() != null;
    }
 
    private static void ensureFbo() {
@@ -163,16 +163,16 @@ public final class RawFramebufferUtil {
       }
    }
 
-   public static int getGlId(GpuTexture var0) {
-      if (var0 == null || var0.isClosed()) {
+   public static int getGlId(GpuTexture texture) {
+      if (texture == null || texture.isClosed()) {
          return 0;
-      } else if (var0 instanceof GlTexture var3) {
-         return var3.glId();
+      } else if (texture instanceof GlTexture glTexture) {
+         return glTexture.glId();
       } else {
          try {
-            Method var1 = var0.getClass().getMethod("glId");
-            return (Integer)var1.invoke(var0);
-         } catch (Exception var2) {
+            Method glIdMethod = texture.getClass().getMethod("glId");
+            return (Integer)glIdMethod.invoke(texture);
+         } catch (Exception reflectionFailure) {
             return 0;
          }
       }
