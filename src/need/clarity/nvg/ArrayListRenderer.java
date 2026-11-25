@@ -166,32 +166,32 @@ public final class ArrayListRenderer {
       INSTANCE.fbValid = false;
    }
 
-   private boolean hasStateChanged(ArrayList var1, float var2, float var3) {
-      return (int)var2 != this.fbW || (int)var3 != this.fbH ? true : buildEnabledHash() != this.lastEnabledHash;
+   private boolean hasStateChanged(ArrayList arrayList, float framebufferWidth, float framebufferHeight) {
+      return (int)framebufferWidth != this.fbW || (int)framebufferHeight != this.fbH ? true : buildEnabledHash() != this.lastEnabledHash;
    }
 
    private static int buildEnabledHash() {
-      List var4 = ModuleRegistry.all();
-      int var5 = 0;
-      int var6 = 0;
+      List modules = ModuleRegistry.all();
+      int enabledModulesHash = 0;
+      int enabledModuleIndex = 0;
 
-      for (int var7 = 0; var7 < var4.size(); var7++) {
-         ModuleBase var8 = (ModuleBase)var4.get(var7);
-         if (var8.isEnabled() && !(var8 instanceof ArrayList)) {
-            var5 ^= var8.getName().hashCode() * 31 + var6;
-            String var9 = VisualSettingLookup.lookupVisualSetting(var8.getName());
-            if (var9 != null) {
-               var5 ^= var9.hashCode() * 17 + var6 * 7;
+      for (int moduleIndex = 0; moduleIndex < modules.size(); moduleIndex++) {
+         ModuleBase module = (ModuleBase)modules.get(moduleIndex);
+         if (module.isEnabled() && !(module instanceof ArrayList)) {
+            enabledModulesHash ^= module.getName().hashCode() * 31 + enabledModuleIndex;
+            String visualSetting = VisualSettingLookup.lookupVisualSetting(module.getName());
+            if (visualSetting != null) {
+               enabledModulesHash ^= visualSetting.hashCode() * 17 + enabledModuleIndex * 7;
             }
 
-            var6++;
+            enabledModuleIndex++;
          }
       }
 
-      return var5 ^ ClarityConfig.valuesHash("ArrayList") * 131;
+      return enabledModulesHash ^ ClarityConfig.valuesHash("ArrayList") * 131;
    }
 
-   private boolean checkAnimationsSettled(ArrayList var1) {
+   private boolean checkAnimationsSettled(ArrayList arrayList) {
       return ArrayList.areAnimationsSettled();
    }
 
@@ -199,68 +199,68 @@ public final class ArrayListRenderer {
       if (this.vg == 0L) {
          this.vg = NanoVGGL3.nvgCreate(3);
          if (this.vg == 0L) {
-            String var21 = "[clarity/ArrayList] nvgCreate failed";
-            IllegalStateException var16 = new IllegalStateException(var21);
-            throw var16;
+            String failureMessage = "[clarity/ArrayList] nvgCreate failed";
+            IllegalStateException contextCreationFailure = new IllegalStateException(failureMessage);
+            throw contextCreationFailure;
          } else {
             ClarityFonts.loadAll(this.vg);
          }
       }
    }
 
-   private void ensureFramebuffer(int var1, int var2, Minecraft var3) {
-      if (this.fb == null || this.fbW != var1 || this.fbH != var2) {
+   private void ensureFramebuffer(int framebufferWidth, int framebufferHeight, Minecraft minecraft) {
+      if (this.fb == null || this.fbW != framebufferWidth || this.fbH != framebufferHeight) {
          if (this.fb != null) {
             NanoVGGL3.nvgluDeleteFramebuffer(this.vg, this.fb);
             this.fb = null;
          }
 
-         this.fb = NanoVGGL3.nvgluCreateFramebuffer(this.vg, var1, var2, 0);
+         this.fb = NanoVGGL3.nvgluCreateFramebuffer(this.vg, framebufferWidth, framebufferHeight, 0);
          if (this.fb == null) {
-            String var56 = "[clarity/ArrayList] nvgluCreateFramebuffer failed at " + var1 + "×" + var2;
-            IllegalStateException var38 = new IllegalStateException(var56);
-            throw var38;
+            String failureMessage = "[clarity/ArrayList] nvgluCreateFramebuffer failed at " + framebufferWidth + "×" + framebufferHeight;
+            IllegalStateException framebufferCreationFailure = new IllegalStateException(failureMessage);
+            throw framebufferCreationFailure;
          } else {
-            this.fbW = var1;
-            this.fbH = var2;
+            this.fbW = framebufferWidth;
+            this.fbH = framebufferHeight;
             this.fbValid = false;
-            int var10000 = GL33C.glGetInteger(36006);
+            int previousFramebuffer = GL33C.glGetInteger(36006);
             NanoVGGL3.nvgluBindFramebuffer(this.vg, this.fb);
             GL33C.glClearColor(0.0F, 0.0F, 0.0F, 0.0F);
             GL33C.glClearStencil(0);
             GL33C.glClear(17408);
-            int var49 = var10000;
-            GL33C.glBindFramebuffer(36160, var49);
-            this.registerBridge(var3);
+            GL33C.glBindFramebuffer(36160, previousFramebuffer);
+            this.registerBridge(minecraft);
          }
       }
    }
 
-   private void registerBridge(Minecraft var1) {
-      int var3 = this.fb.texture();
-      int var26 = this.fbW;
-      int var29 = this.fbH;
-      ArrayListRenderer$BridgeGlTexture var12 = new ArrayListRenderer$BridgeGlTexture(var3, var26, var29);
-      this.bridgeView = RenderSystem.getDevice().createTextureView(var12);
-      GpuSampler var10000 = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
-      GpuTextureView var28 = this.bridgeView;
-      GpuSampler var30 = var10000;
-      ArrayListRenderer$BridgeTexture var16 = new ArrayListRenderer$BridgeTexture(var12, var28, var30);
-      TextureManager var18 = var1.getTextureManager();
-      Identifier var22 = OVERLAY_ID;
-      var18.register(var22, var16);
+   private void registerBridge(Minecraft minecraft) {
+      int framebufferTextureId = this.fb.texture();
+      int framebufferWidth = this.fbW;
+      int framebufferHeight = this.fbH;
+      ArrayListRenderer$BridgeGlTexture bridgeGlTexture = new ArrayListRenderer$BridgeGlTexture(
+         framebufferTextureId, framebufferWidth, framebufferHeight
+      );
+      this.bridgeView = RenderSystem.getDevice().createTextureView(bridgeGlTexture);
+      GpuSampler sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
+      GpuTextureView textureView = this.bridgeView;
+      ArrayListRenderer$BridgeTexture bridgeTexture = new ArrayListRenderer$BridgeTexture(bridgeGlTexture, textureView, sampler);
+      TextureManager textureManager = minecraft.getTextureManager();
+      Identifier overlayId = OVERLAY_ID;
+      textureManager.register(overlayId, bridgeTexture);
    }
 
    static {
-      Hooks.act1("ArrayListRenderer.render", var0 -> {
-         Object[] var7 = (Object[])var0;
-         render((GuiGraphics)var7[0], (Float)var7[1], (Float)var7[2], (Float)var7[3], (Float)var7[4]);
+      Hooks.act1("ArrayListRenderer.render", hookArguments -> {
+         Object[] arguments = (Object[])hookArguments;
+         render((GuiGraphics)arguments[0], (Float)arguments[1], (Float)arguments[2], (Float)arguments[3], (Float)arguments[4]);
       });
-      ArrayListRenderer var2 = new ArrayListRenderer();
-      INSTANCE = var2;
+      ArrayListRenderer renderer = new ArrayListRenderer();
+      INSTANCE = renderer;
    }
 
-   private static int wuxjkwucvgtqxpfe(int var0, int var1) {
-      return var1 ^ var0;
+   private static int wuxjkwucvgtqxpfe(int leftOperand, int rightOperand) {
+      return rightOperand ^ leftOperand;
    }
 }
