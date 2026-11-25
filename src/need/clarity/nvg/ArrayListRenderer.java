@@ -62,9 +62,9 @@ public final class ArrayListRenderer {
 
       try {
          INSTANCE.ensureContext();
-         int guiScale = need.clarity.modules.visual.HudScalePolicy.c();
-         int framebufferWidth = Math.max(1, (int)(screenWidth * guiScale));
-         int framebufferHeight = Math.max(1, (int)(screenHeight * guiScale));
+         int supersampleFactor = need.clarity.modules.visual.HudScalePolicy.getSupersampleFactor();
+         int framebufferWidth = Math.max(1, (int)(screenWidth * supersampleFactor));
+         int framebufferHeight = Math.max(1, (int)(screenHeight * supersampleFactor));
          INSTANCE.ensureFramebuffer(framebufferWidth, framebufferHeight, minecraft);
          int backdropStrength = HudElements.backdropStrength();
 
@@ -102,8 +102,8 @@ public final class ArrayListRenderer {
                GL33C.glPixelStorei(3315, 0);
                GL33C.glBindSampler(0, 0);
 
-               float framebufferScale = need.clarity.modules.visual.HudScalePolicy.a(screenWidth, screenHeight);
-               float pixelScale = framebufferScale * guiScale;
+               float framebufferScale = need.clarity.modules.visual.HudScalePolicy.getFramebufferScale(screenHeight);
+               float pixelScale = framebufferScale * supersampleFactor;
                float logicalWidth = screenWidth / framebufferScale;
                float logicalHeight = screenHeight / framebufferScale;
                NanoVG.nvgBeginFrame(INSTANCE.vg, INSTANCE.fbW, INSTANCE.fbH, 1.0F);

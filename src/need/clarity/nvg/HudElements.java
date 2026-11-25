@@ -85,7 +85,7 @@ public final class HudElements {
    }
 
    public static boolean enabled() {
-      HUD var1 = HUD.a;
+      HUD var1 = HUD.instance;
       TargetHud var2 = TargetHud.a;
       Nametags var3 = Nametags.a;
       ItemTags var4 = ItemTags.a;
@@ -955,14 +955,14 @@ public final class HudElements {
    }
 
    private static void drawInfo(long var0, Minecraft var2) {
-      HUD var16 = HUD.a;
+      HUD var16 = HUD.instance;
       if (var16 != null && var16.isEnabled()) {
-         float var17 = var16.v();
+         float var17 = var16.getScaleFactor();
          NanoVG.nvgSave(var0);
          NanoVG.nvgScale(var0, var17, var17);
          ArrayList var57 = new ArrayList();
          ArrayList var18 = var57;
-         if (var16.c()) {
+         if (var16.isFpsVisible()) {
             String[] var251 = new String[2];
             String var6 = "FPS";
             var251[0] = var6;
@@ -971,7 +971,7 @@ public final class HudElements {
             var57.add(var251);
          }
 
-         if (var16.d()) {
+         if (var16.isPingVisible()) {
             String[] var253 = new String[2];
             String var420 = "Ping";
             var253[0] = var420;
@@ -980,7 +980,7 @@ public final class HudElements {
             var57.add(var253);
          }
 
-         if (var16.e()) {
+         if (var16.isCoordinatesVisible()) {
             String[] var255 = new String[2];
             String var424 = "XYZ";
             var255[0] = var424;
@@ -996,7 +996,7 @@ public final class HudElements {
             var57.add(var255);
          }
 
-         boolean var19 = var16.a();
+         boolean var19 = var16.isWatermarkEnabled();
          if (!var19 && var57.isEmpty()) {
             NanoVG.nvgRestore(var0);
          } else {
@@ -1006,13 +1006,13 @@ public final class HudElements {
             float var23 = 13.0F;
             float var24 = 12.0F;
             float var25 = 4.0F;
-            float var26 = var16.q();
-            float var27 = var16.o();
-            var16.p();
-            float var29 = var16.r();
+            float var26 = var16.getItemGap();
+            float var27 = var16.getHorizontalPadding();
+            var16.getVerticalPadding();
+            float var29 = var16.getCornerRadius();
             float var248;
             if (var19) {
-               var248 = ClarityDraw.textWidth(var0, "inter-sb", var23, 0.0F, var16.b());
+               var248 = ClarityDraw.textWidth(var0, "inter-sb", var23, 0.0F, var16.getWatermarkText());
             } else {
                var248 = 0.0F;
             }
@@ -1087,13 +1087,13 @@ public final class HudElements {
             int var346 = var550 - 1;
             float var552 = var10000 + Math.max(0, var346) * var26;
             float var554 = 30.0F;
-            int var40 = Math.round((float)var16.m());
-            int var41 = Math.round((float)var16.n());
+            int var40 = Math.round((float)var16.getHudX());
+            int var41 = Math.round((float)var16.getHudY());
             HudLayout.report("HUD", var40 * var17, var41 * var17, var552 * var17, var554 * var17);
-            if (var16.i()) {
+            if (var16.isBackgroundEnabled()) {
                int var42 = mix(ThemeColors.getSurfaceRgb(), var20, 0.02F);
                boolean var242;
-               if (var16.f()
+               if (var16.isBlurEnabled()
                   && fillBlurRRect(var0, var40, var41, var552, var554, var29, var29, var29, var29, 0.0F, 0.0F, CANVAS_W / var17, CANVAS_H / var17, 1.0F)) {
                   var242 = true;
                } else {
@@ -1104,20 +1104,20 @@ public final class HudElements {
                float var404 = var41;
                int var494;
                if (var242) {
-                  var494 = tintA(var42, var16.h());
+                  var494 = tintA(var42, var16.getBlurTint());
                } else {
                   var494 = 0xFF000000 | var42;
                }
 
                ClarityDraw.fillRRect(var0, var356, var404, var552, var554, var29, var494);
-               if (var16.j()) {
+               if (var16.isBorderEnabled()) {
                   float var10001 = var40;
                   float var10002 = var41;
                   int var524 = mix(ThemeColors.getBorderRgb(), var20, 0.1F);
                   ClarityDraw.strokeRRect(var0, var10001, var10002, var552, var554, var29, 1.0F, 0xFF000000 | var524);
                }
 
-               if (var16.l()) {
+               if (var16.isHighlightEnabled()) {
                   int var189 = ThemeColors.getSurfaceRgb();
                   int var320;
                   if (ThemeColors.isLight()) {
@@ -1143,7 +1143,7 @@ public final class HudElements {
             boolean var45 = true;
             if (var19 && var249 > 0.005F) {
                int var10004 = tintA(var20, var249);
-               String var526 = var16.b();
+               String var526 = var16.getWatermarkText();
                ClarityDraw.text(var0, "inter-sb", var23, 0.0F, var10004, 17, var556, var555, var526);
                var556 += var248 * var249;
                var45 = false;
@@ -1154,7 +1154,7 @@ public final class HudElements {
                if (!(var47 <= 0.005F)) {
                   if (!var45) {
                      var556 += var26;
-                     if (var16.k()) {
+                     if (var16.areSeparatorsEnabled()) {
                         ClarityDraw.fillRRect(var0, Math.round(var556 - var26 * 0.5F), var555 - 7.0F, 1.0F, 14.0F, 0.5F, var558);
                      }
                   }
@@ -1261,9 +1261,9 @@ public final class HudElements {
 
    public static int backdropStrength() {
       int strength = 0;
-      HUD hud = HUD.a;
-      if (hud != null && hud.isEnabled() && hud.i() && hud.f()) {
-         strength = Math.max(strength, hud.g());
+      HUD hud = HUD.instance;
+      if (hud != null && hud.isEnabled() && hud.isBackgroundEnabled() && hud.isBlurEnabled()) {
+         strength = Math.max(strength, hud.getBlurStrength());
       }
 
       TargetHud targetHud = TargetHud.a;

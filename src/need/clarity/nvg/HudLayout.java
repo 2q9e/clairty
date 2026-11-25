@@ -186,7 +186,7 @@ public final class HudLayout {
    }
 
    private static float gridStep(String var0) {
-      return "HUD".equals(var0) && HUD.a != null ? 10.0F * HUD.a.v() : 10.0F;
+      return "HUD".equals(var0) && HUD.instance != null ? 10.0F * HUD.instance.getScaleFactor() : 10.0F;
    }
 
    private static float[] cursor() {
@@ -485,8 +485,8 @@ public final class HudLayout {
       switch (OpaqueControlFlow.transformSwitchKey(var244)) {
          case 253141169:
             float var110;
-            if (HUD.a != null) {
-               var110 = HUD.a.v();
+            if (HUD.instance != null) {
+               var110 = HUD.instance.getScaleFactor();
             } else {
                var110 = 1.0F;
             }

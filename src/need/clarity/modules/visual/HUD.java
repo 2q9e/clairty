@@ -3,100 +3,100 @@ package need.clarity.modules.visual;
 import need.clarity.modules.ModuleBase;
 
 public class HUD extends ModuleBase {
-   public static HUD a;
+   public static HUD instance;
 
    public HUD() {
       super("HUD", "Visual");
-      a = this;
+      instance = this;
    }
 
-   public boolean a() {
+   public boolean isWatermarkEnabled() {
       return this.getSetting("Watermark", true);
    }
 
-   public String b() {
+   public String getWatermarkText() {
       return this.getSetting("Watermark Text", "Clarity");
    }
 
-   public boolean c() {
+   public boolean isFpsVisible() {
       return this.getSetting("FPS", true);
    }
 
-   public boolean d() {
+   public boolean isPingVisible() {
       return this.getSetting("Ping", true);
    }
 
-   public boolean e() {
+   public boolean isCoordinatesVisible() {
       return this.getSetting("Coords", true);
    }
 
-   public boolean f() {
+   public boolean isBlurEnabled() {
       return this.getSetting("Blur", false);
    }
 
-   public int g() {
+   public int getBlurStrength() {
       int var10 = this.getSetting("Blur Strength", 2);
       int var7 = Math.min(4, var10);
       return Math.max(1, var7);
    }
 
-   public float h() {
+   public float getBlurTint() {
       return Math.max(0.0F, Math.min(1.0F, this.getSetting("Blur Tint", 0.45F)));
    }
 
-   public boolean i() {
+   public boolean isBackgroundEnabled() {
       return this.getSetting("Background", true);
    }
 
-   public boolean j() {
+   public boolean isBorderEnabled() {
       return this.getSetting("Border", true);
    }
 
-   public boolean k() {
+   public boolean areSeparatorsEnabled() {
       return this.getSetting("Separators", true);
    }
 
-   public boolean l() {
+   public boolean isHighlightEnabled() {
       return this.getSetting("Highlight", true);
    }
 
-   public int m() {
+   public int getHudX() {
       return this.getSetting("X", 12);
    }
 
-   public int n() {
+   public int getHudY() {
       return this.getSetting("Y", 12);
    }
 
-   public float o() {
+   public float getHorizontalPadding() {
       return this.getSetting("Padding X", 13.0F);
    }
 
-   public float p() {
+   public float getVerticalPadding() {
       return this.getSetting("Padding Y", 6.0F);
    }
 
-   public float q() {
+   public float getItemGap() {
       return this.getSetting("Item Gap", 13.0F);
    }
 
-   public float r() {
+   public float getCornerRadius() {
       return this.getSetting("Corner Radius", 5.0F);
    }
 
-   public boolean s() {
+   public boolean isAutoScaleEnabled() {
       return this.getSetting("Auto Scale", true);
    }
 
-   public float t() {
+   public float getOverlayScale() {
       return this.getSetting("Overlay Scale", 1.0F);
    }
 
-   public String u() {
+   public String getSupersampleMode() {
       return this.getSetting("Supersample", "2x");
    }
 
-   public float v() {
+   public float getScaleFactor() {
       return Math.max(0.5F, Math.min(1.5F, this.getSetting("Scale", 1.0F)));
    }
 }
