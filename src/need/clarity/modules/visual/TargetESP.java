@@ -127,7 +127,7 @@ public class TargetESP extends ModuleBase {
                } else if ("Image".equals(targetMode)) {
                   this.renderImageTargetEffect(poseStack, tickDelta, target);
                } else {
-                  need.clarity.modules.visual.cosmetics.target_esp.TargetEffectStyle effectStyle = need.clarity.modules.visual.cosmetics.target_esp.TargetEffectStyle.a(targetMode);
+                  need.clarity.modules.visual.cosmetics.target_esp.TargetEffectStyle effectStyle = need.clarity.modules.visual.cosmetics.target_esp.TargetEffectStyle.findByDisplayName(targetMode);
                   if (effectStyle != null) {
                      this.renderCosmeticTargetEffect(poseStack, tickDelta, target, effectStyle);
                   } else {
@@ -235,9 +235,9 @@ public class TargetESP extends ModuleBase {
       boolean throughWalls = this.getSetting("Through Walls", true);
       int primaryRgb = ThemeColors.resolveRgb(this.getSetting("Color", ""), -50373, false) & 16777215;
       int secondaryRgb = ThemeColors.resolveRgb(this.getSetting("Second Color", ""), -24005, true) & 16777215;
-      if (effectStyle.a() && this.getSetting("Natural Colors", true)) {
-         primaryRgb = effectStyle.k;
-         secondaryRgb = effectStyle.l;
+      if (effectStyle.hasPresetColors() && this.getSetting("Natural Colors", true)) {
+         primaryRgb = effectStyle.defaultPrimaryColor;
+         secondaryRgb = effectStyle.defaultSecondaryColor;
       }
 
       int primaryColor = this.applyHitFlashColor(primaryRgb);
@@ -276,7 +276,7 @@ public class TargetESP extends ModuleBase {
       Vec3 cameraPosition = ClarityRenderUtils.getCameraPos();
       renderContext.cameraPosition = new double[]{cameraPosition.x, cameraPosition.y, cameraPosition.z};
       renderContext.setTransform(targetTransform, scale);
-      effectStyle.a(effectSettings).a(renderContext);
+      effectStyle.createRenderer(effectSettings).a(renderContext);
       batch.end();
    }
 

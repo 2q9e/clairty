@@ -13,20 +13,10 @@ public enum TargetEffectStyle {
    HOLOGRAM_SCAN("Hologram Scan", need.clarity.modules.visual.cosmetics.target_esp.HologramScanRenderer::new),
    SOUL_FLAME("Soul Flame", need.clarity.modules.visual.cosmetics.target_esp.SoulFlameRenderer::new, 11860223, 2788607);
 
-   public static final TargetEffectStyle a = CORNER_BRACKETS;
-   public static final TargetEffectStyle b = HEX_SHIELD;
-   public static final TargetEffectStyle c = ROTATING_DIAMOND;
-   public static final TargetEffectStyle d = CHEVRON_LOCK_ON;
-   public static final TargetEffectStyle e = ORBITING_TRIANGLES;
-   public static final TargetEffectStyle f = SPINNING_RING;
-   public static final TargetEffectStyle g = LIGHT_PILLAR;
-   public static final TargetEffectStyle h = HOLOGRAM_SCAN;
-   public static final TargetEffectStyle i = SOUL_FLAME;
-
-   public final String j;
-   public final int k;
-   public final int l;
-   private final Function<TargetEffectSettings, need.clarity.modules.visual.cosmetics.CosmeticRenderer> m;
+   public final String displayName;
+   public final int defaultPrimaryColor;
+   public final int defaultSecondaryColor;
+   private final Function<TargetEffectSettings, need.clarity.modules.visual.cosmetics.CosmeticRenderer> rendererFactory;
 
    private TargetEffectStyle(String displayName, Function<TargetEffectSettings, need.clarity.modules.visual.cosmetics.CosmeticRenderer> rendererFactory) {
       this(displayName, rendererFactory, 0, 0);
@@ -38,26 +28,26 @@ public enum TargetEffectStyle {
       int primaryColor,
       int secondaryColor
    ) {
-      this.j = displayName;
-      this.m = rendererFactory;
-      this.k = primaryColor;
-      this.l = secondaryColor;
+      this.displayName = displayName;
+      this.rendererFactory = rendererFactory;
+      this.defaultPrimaryColor = primaryColor;
+      this.defaultSecondaryColor = secondaryColor;
    }
 
-   public boolean a() {
-      return this.k != 0 || this.l != 0;
+   public boolean hasPresetColors() {
+      return this.defaultPrimaryColor != 0 || this.defaultSecondaryColor != 0;
    }
 
-   public need.clarity.modules.visual.cosmetics.CosmeticRenderer a(TargetEffectSettings settings) {
-      return this.m.apply(settings);
+   public need.clarity.modules.visual.cosmetics.CosmeticRenderer createRenderer(TargetEffectSettings settings) {
+      return this.rendererFactory.apply(settings);
    }
 
-   public static TargetEffectStyle a(String displayName) {
+   public static TargetEffectStyle findByDisplayName(String displayName) {
       if (displayName == null) {
          return null;
       } else {
          for (TargetEffectStyle style : values()) {
-            if (style.j.equalsIgnoreCase(displayName)) {
+            if (style.displayName.equalsIgnoreCase(displayName)) {
                return style;
             }
          }
