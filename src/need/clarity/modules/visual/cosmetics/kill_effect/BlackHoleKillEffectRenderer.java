@@ -22,7 +22,7 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
    private final KillEffectSettings settings;
 
    public BlackHoleKillEffectRenderer() {
-      this(need.clarity.modules.visual.cosmetics.kill_effect.KillEffectSettings.a());
+      this(need.clarity.modules.visual.cosmetics.kill_effect.KillEffectSettings.defaults());
    }
 
    public BlackHoleKillEffectRenderer(KillEffectSettings settings) {
@@ -91,10 +91,10 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
 
    @Override
    public void render(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
-      double animationProgress = this.settings.b();
-      double phase = this.settings.h();
+      double animationProgress = this.settings.ageProgress();
+      double phase = this.settings.age();
       if (!(animationProgress >= 1.0)) {
-         double effectScale = this.settings.g();
+         double effectScale = this.settings.height();
          double blackHoleRadius = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(Math.pow(effectScale / 1.8, 0.6), 0.55, 2.6);
          double groundOffset;
          if (renderContext.getRenderScale() > 1.0E-6) {
@@ -103,10 +103,10 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
             groundOffset = 1.0;
          }
 
-         KillEffectGroundFunction groundFunction = this.settings.m();
-         double rotationOffset = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(this.settings.l() * 71 + 5) * (Math.PI * 2);
+         KillEffectGroundFunction groundFunction = this.settings.ground();
+         double rotationOffset = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(this.settings.seed() * 71 + 5) * (Math.PI * 2);
          double rotationDirection;
-         if (need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(this.settings.l() * 71 + 6) < 0.5) {
+         if (need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(this.settings.seed() * 71 + 6) < 0.5) {
             rotationDirection = -1.0;
          } else {
             rotationDirection = 1.0;
@@ -549,7 +549,7 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
       int primaryRgb
    ) {
       for (int particleIndex = 0; particleIndex < 20; particleIndex++) {
-         int randomSeed = this.settings.l() * 97 + particleIndex * 19;
+         int randomSeed = this.settings.seed() * 97 + particleIndex * 19;
          double angularSpeed = 0.35 + 0.45 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(randomSeed + 1);
          double phaseOffset = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(randomSeed + 2);
          double startingAngle = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(randomSeed + 3) * (Math.PI * 2);
@@ -604,7 +604,7 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
             drawBlackHoleAnnulus(renderContext, orientationBasis, burstInnerRadius, burstOuterRadius, 24, burstColorSampler);
 
             for (int burstParticle = 0; burstParticle < 8; burstParticle++) {
-               int randomSeed = this.settings.l() * 83 + burstParticle * 31;
+               int randomSeed = this.settings.seed() * 83 + burstParticle * 31;
                double azimuth = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(randomSeed + 1) * (Math.PI * 2);
                double elevation = Math.asin(2.0 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(randomSeed + 2) - 1.0);
                double[] direction = new double[3];

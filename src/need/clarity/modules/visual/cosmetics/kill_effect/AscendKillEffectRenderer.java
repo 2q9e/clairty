@@ -16,7 +16,7 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
    private final KillEffectSettings m;
 
    public AscendKillEffectRenderer() {
-      this(need.clarity.modules.visual.cosmetics.kill_effect.KillEffectSettings.a());
+      this(need.clarity.modules.visual.cosmetics.kill_effect.KillEffectSettings.defaults());
    }
 
    public AscendKillEffectRenderer(KillEffectSettings settings) {
@@ -46,7 +46,7 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
    }
 
    private double[] a(int stageIndex, double ageProgress, double easedAgeProgress, double radius, double groundY) {
-      double entityHeight = this.m.g();
+      double entityHeight = this.m.height();
       double verticalProgress = b(stageIndex, easedAgeProgress);
       double centerY = groundY + (k[stageIndex] + (l[stageIndex] - k[stageIndex]) * verticalProgress) * entityHeight;
       double stageActivation = c(stageIndex, ageProgress);
@@ -68,7 +68,7 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
    }
 
    private double d(int stageIndex, double ageProgress) {
-      int seed = this.m.l() * 47 + stageIndex * 13;
+      int seed = this.m.seed() * 47 + stageIndex * 13;
       double rotationDirection = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(seed + 2) < 0.5 ? -1.0 : 1.0;
       double initialRotation = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(seed + 1) * (Math.PI * 2);
       double rotationRate = rotationDirection * (0.8 + 0.6 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(seed + 3));
@@ -77,12 +77,12 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
 
    @Override
    public void render(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
-      double ageProgress = this.m.b();
-      double particleProgress = this.m.h();
+      double ageProgress = this.m.ageProgress();
+      double particleProgress = this.m.age();
       if (!(ageProgress >= 1.0)) {
-         double entityWidth = this.m.f();
-         double entityHeight = this.m.g();
-         KillEffectGroundFunction groundFunction = this.m.m();
+         double entityWidth = this.m.width();
+         double entityHeight = this.m.height();
+         KillEffectGroundFunction groundFunction = this.m.ground();
          double scaleFactor;
          if (context.getRenderScale() > 1.0E-6) {
             scaleFactor = context.getRenderScale();
@@ -109,7 +109,7 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
             }
 
             if (!(stageActivation < 0.01) && !(stageGeometry[1] < 0.001)) {
-               int seed = this.m.l() * 47 + stageIndex * 13;
+               int seed = this.m.seed() * 47 + stageIndex * 13;
                double tiltDirection;
                if (need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(seed + 4) < 0.5) {
                   tiltDirection = -1.0;
@@ -303,7 +303,7 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
          * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(ageProgress / 0.06)
          * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((ageProgress - 0.62) / 0.33))
          * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(
-            transform, 0.0, 0.5 * this.m.g(), 0.0, normalizedScale
+            transform, 0.0, 0.5 * this.m.height(), 0.0, normalizedScale
          );
       double plumeBaseY = groundY + 0.03;
       if (!(plumeOpacity < 0.01) && !(plumeTopY <= plumeBaseY + 0.1)) {
@@ -368,13 +368,13 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
       double ageProgress,
       int secondaryColor
    ) {
-      double entityHeight = this.m.g();
+      double entityHeight = this.m.height();
       double particleScale = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(
          Math.sqrt(effectRadius / 0.67), 0.6, 3.5
       );
 
       for (int particleIndex = 0; particleIndex < 20; particleIndex++) {
-         int seed = this.m.l() * 53 + particleIndex * 17;
+         int seed = this.m.seed() * 53 + particleIndex * 17;
          int stageIndex = particleIndex % 4;
          double particleAge = a(stageIndex, ageProgress)
             - (0.03 + 0.3 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(seed + 1));

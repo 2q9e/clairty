@@ -228,7 +228,7 @@ public class KillEffect extends ModuleBase {
             effectPrimaryColor,
             effectSecondaryColor,
             opacity,
-            settings.h(),
+            settings.age(),
             true
          );
          renderContext.cameraPosition = new double[]{cameraPosition.x, cameraPosition.y, cameraPosition.z};

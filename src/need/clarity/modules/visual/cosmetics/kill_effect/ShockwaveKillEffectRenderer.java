@@ -13,7 +13,7 @@ public final class ShockwaveKillEffectRenderer implements need.clarity.modules.v
    }
 
    public ShockwaveKillEffectRenderer() {
-      this(KillEffectSettings.a());
+      this(KillEffectSettings.defaults());
    }
 
    public ShockwaveKillEffectRenderer(KillEffectSettings settings) {
@@ -22,11 +22,11 @@ public final class ShockwaveKillEffectRenderer implements need.clarity.modules.v
 
    @Override
    public void render(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
-      double ageProgress = this.d.b();
-      double elapsedTime = this.d.h();
-      int segmentCount = this.d.k();
-      double effectSize = this.d.j();
-      KillEffectGroundFunction groundFunction = this.d.m();
+      double ageProgress = this.d.ageProgress();
+      double elapsedTime = this.d.age();
+      int segmentCount = this.d.segmentCount();
+      double effectSize = this.d.reach();
+      KillEffectGroundFunction groundFunction = this.d.ground();
       double unusedValue = Math.PI * 2;
       unusedValue = 0.03;
       double effectScale = KillEffectGeometry.a(effectSize / 5.0, 0.6, 3.0);
@@ -37,7 +37,7 @@ public final class ShockwaveKillEffectRenderer implements need.clarity.modules.v
       int primaryColor = context.primaryColor;
       int secondaryColor = context.secondaryColor;
       double shockwaveThickness = (0.07 + 0.1 * (1.0 - ageProgress)) * effectScale;
-      double rotationOffset = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(this.d.l() * 977 + 3) * (Math.PI * 2);
+      double rotationOffset = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(this.d.seed() * 977 + 3) * (Math.PI * 2);
       if (!(fadeProgress < 0.004) || !(ageProgress > 0.5)) {
          this.a(context, groundFunction, ageProgress, effectScale, shockwaveRadius, darkColor, primaryColor);
          if (!(shockwaveRadius <= 0.04)) {
@@ -258,7 +258,7 @@ public final class ShockwaveKillEffectRenderer implements need.clarity.modules.v
       int primaryColor
    ) {
       for (int debrisIndex = 0; debrisIndex < 16; debrisIndex++) {
-         int seed = this.d.l() * 131 + debrisIndex * 7;
+         int seed = this.d.seed() * 131 + debrisIndex * 7;
          double angle = rotationOffset
             + (Math.PI * 2) * (debrisIndex + 0.7 * (need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(seed + 1) - 0.5))
                / 16.0;
@@ -305,10 +305,10 @@ public final class ShockwaveKillEffectRenderer implements need.clarity.modules.v
       int primaryColor
    ) {
       double ageEase = 1.0 - Math.pow(1.0 - ageProgress, 2.0);
-      double rotationOffset = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(this.d.l() * 313 + 9) * (Math.PI * 2);
+      double rotationOffset = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(this.d.seed() * 313 + 9) * (Math.PI * 2);
 
       for (int sparkIndex = 0; sparkIndex < 12; sparkIndex++) {
-         int seed = this.d.l() * 313 + sparkIndex * 11;
+         int seed = this.d.seed() * 313 + sparkIndex * 11;
          double angle = rotationOffset + (Math.PI * 2) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(seed + 1);
          double radius = shockwaveRadius * (0.55 + 0.45 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(seed + 2));
          double x = radius * Math.cos(angle);

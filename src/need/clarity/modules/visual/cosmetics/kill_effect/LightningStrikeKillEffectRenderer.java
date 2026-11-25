@@ -17,7 +17,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
    private final KillEffectSettings settings;
 
    public LightningStrikeKillEffectRenderer() {
-      this(need.clarity.modules.visual.cosmetics.kill_effect.KillEffectSettings.a());
+      this(need.clarity.modules.visual.cosmetics.kill_effect.KillEffectSettings.defaults());
    }
 
    public LightningStrikeKillEffectRenderer(KillEffectSettings settings) {
@@ -97,13 +97,13 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
 
    @Override
    public void render(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
-      double effectAge = this.settings.b();
-      double strikeProgress = this.settings.h();
-      double effectScale = this.settings.i();
+      double effectAge = this.settings.ageProgress();
+      double strikeProgress = this.settings.age();
+      double effectScale = this.settings.life();
       if (!(effectAge >= 1.0)) {
-         double maximumHeight = this.settings.g();
-         double spread = this.settings.c();
-         KillEffectGroundFunction groundFunction = this.settings.m();
+         double maximumHeight = this.settings.height();
+         double spread = this.settings.heightScale();
+         KillEffectGroundFunction groundFunction = this.settings.ground();
          double timeScale;
          if (context.getRenderScale() > 1.0E-6) {
             timeScale = context.getRenderScale();
@@ -116,10 +116,10 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
          double pulseDuration = Math.min(0.42, 0.45 * effectScale);
          double pulse = a(strikeProgress, pulseDuration);
          double lifetimeFade = 1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((effectAge - 0.72) / 0.28);
-         double rotation = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(this.settings.l() * 61 + 3) * (Math.PI * 2);
+         double rotation = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(this.settings.seed() * 61 + 3) * (Math.PI * 2);
          int segmentIndex = (int)Math.floor(Math.min(Math.max(strikeProgress, 0.0), pulseDuration) * 24.0);
-         int primarySeed = this.settings.l() * 7 + 1000;
-         int secondarySeedBase = this.settings.l() * 13;
+         int primarySeed = this.settings.seed() * 7 + 1000;
+         int secondarySeedBase = this.settings.seed() * 13;
          int segmentSeedOffset = segmentIndex * 1013;
          int seed = secondarySeedBase + segmentSeedOffset + 77;
          int primaryColor = context.primaryColor;
@@ -127,8 +127,8 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
          int secondaryColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.secondaryColor, 0.7);
          int outerColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.secondaryColor, 0.85);
          double configuredStrikeHeight = 13.0 + 4.0 * spread;
-         double strikeAngle = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(this.settings.l() * 61 + 1) * (Math.PI * 2);
-         double strikeRadius = 1.6 + 1.6 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(this.settings.l() * 61 + 2);
+         double strikeAngle = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(this.settings.seed() * 61 + 1) * (Math.PI * 2);
+         double strikeRadius = 1.6 + 1.6 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(this.settings.seed() * 61 + 2);
          double groundLevel = groundFunction.at(0.0, 0.0);
          double startX = strikeRadius * Math.cos(strikeAngle);
          double strikeHeight = configuredStrikeHeight;
@@ -179,7 +179,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
       double timeScale
    ) {
       for (int branchIndex = 0; branchIndex < 5; branchIndex++) {
-         int branchSeed = this.settings.l() * 43 + branchIndex * 19;
+         int branchSeed = this.settings.seed() * 43 + branchIndex * 19;
          if (!(need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(seed + branchIndex * 31 + 5) > 0.8)) {
             int pathIndexOffset = 2 * branchIndex;
             int pathIndex = 3 + pathIndexOffset;
@@ -202,7 +202,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
 
             double[] branchEnd = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(branchStart[0] + direction[0] * branchLength, branchStart[1] + direction[1] * branchLength, branchStart[2] + direction[2] * branchLength);
             double jitterAmplitude = 0.3 * branchLength / 3.0;
-            int primaryBranchSeed = this.settings.l() * 5 + branchIndex * 101;
+            int primaryBranchSeed = this.settings.seed() * 5 + branchIndex * 101;
             int secondaryBranchSeed = seed + branchIndex * 7919;
             double[][] branchPoints = a(branchStart, branchEnd, 6, jitterAmplitude, primaryBranchSeed, secondaryBranchSeed);
             double[] sideVector = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
@@ -282,7 +282,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
          int primaryColor = context.primaryColor;
 
          for (int arcIndex = 0; arcIndex < 9; arcIndex++) {
-            int arcSeed = this.settings.l() * 29 + arcIndex * 13;
+            int arcSeed = this.settings.seed() * 29 + arcIndex * 13;
             double arcAngle = rotation + (Math.PI * 2) * (arcIndex + 0.4 * (need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(arcSeed + 1) - 0.5)) / 9.0;
             double arcRadius = (1.3 + 1.7 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(arcSeed + 2)) * scale * arcExpansion;
             double cosAngle = Math.cos(arcAngle);
@@ -345,7 +345,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
       double timeScale
    ) {
       for (int sparkIndex = 0; sparkIndex < 10; sparkIndex++) {
-         int sparkSeed = this.settings.l() * 53 + sparkIndex * 13;
+         int sparkSeed = this.settings.seed() * 53 + sparkIndex * 13;
          double rawSparkDelay = 0.06 + 0.3 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(sparkSeed + 1);
          double sparkDuration = 0.5 + 0.7 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(sparkSeed + 2);
          double sparkStartProgress = rawSparkDelay;
