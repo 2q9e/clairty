@@ -11,27 +11,26 @@ public final class PerPacketEvents {
    private PerPacketEvents() {
    }
 
-   public static void register(Consumer<EventPacketReceive> var0) {
-      LISTENERS.add(var0);
+   public static void register(Consumer<EventPacketReceive> listener) {
+      LISTENERS.add(listener);
    }
 
-   public static void unregister(Consumer<EventPacketReceive> var0) {
-      LISTENERS.remove(var0);
+   public static void unregister(Consumer<EventPacketReceive> listener) {
+      LISTENERS.remove(listener);
    }
 
-   public static EventPacketReceive fire(EventPacketReceive var0) {
-      for (Consumer var4 : LISTENERS) {
+   public static EventPacketReceive fire(EventPacketReceive event) {
+      for (Consumer<EventPacketReceive> listener : LISTENERS) {
          try {
-            var4.accept(var0);
-         } catch (Throwable var5) {
+            listener.accept(event);
+         } catch (Throwable ignored) {
          }
       }
 
-      return var0;
+      return event;
    }
 
    static {
-      ArrayList var0 = new ArrayList();
-      LISTENERS = var0;
+      LISTENERS = new ArrayList<>();
    }
 }
