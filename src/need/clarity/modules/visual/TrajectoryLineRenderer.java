@@ -9,9 +9,9 @@ final class TrajectoryLineRenderer {
    private TrajectoryLineRenderer() {
    }
 
-   static void a(PoseStack var0, List<Vec3> var1, int var2, float var3) {
-      for (int var10 = 0; var10 < var1.size() - 1; var10++) {
-         ClarityRenderUtils.drawWorldLine(var0, (Vec3)var1.get(var10), (Vec3)var1.get(var10 + 1), var2, var3, true);
+   static void render(PoseStack poseStack, List<Vec3> points, int argb, float lineWidth) {
+      for (int index = 0; index < points.size() - 1; index++) {
+         ClarityRenderUtils.drawWorldLine(poseStack, points.get(index), points.get(index + 1), argb, lineWidth, true);
       }
    }
 }

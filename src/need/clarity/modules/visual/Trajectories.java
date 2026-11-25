@@ -1,6 +1,7 @@
 package need.clarity.modules.visual;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.ArrayList;
 import java.util.List;
 import need.clarity.WorldRenderEvent;
 import need.clarity.WorldRenderEvent$Listener;
@@ -9,7 +10,6 @@ import need.clarity.util.ClarityRenderUtils;
 import need.clarity.util.ClarityRenderUtils$ESPEntry;
 import need.clarity.util.ThemeColors;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
@@ -20,254 +20,215 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public class Trajectories extends ModuleBase {
-   public static Trajectories a;
-   private static final int b = 300;
-   private static final double c = 0.08;
-   private final WorldRenderEvent$Listener d = this::a;
-   private boolean e = false;
+   public static Trajectories instance;
+   private static final int MAX_SIMULATION_TICKS = 300;
+   private static final double BOX_HALF_SIZE = 0.08;
+   private final WorldRenderEvent$Listener renderListener = this::renderTrajectories;
+   private boolean renderListenerRegistered;
 
    public Trajectories() {
       super("Trajectories", "Visual");
-      a = this;
+      instance = this;
       if (this.isEnabled()) {
-         this.g();
+         this.registerWorldRenderListener();
       }
    }
 
    @Override
    public void onEnable() {
-      this.g();
+      this.registerWorldRenderListener();
    }
 
    @Override
    public void onDisable() {
-      this.h();
+      this.unregisterWorldRenderListener();
    }
 
-   private void g() {
-      if (!this.e) {
-         this.e = true;
-         WorldRenderEvent.register(this.d);
+   private void registerWorldRenderListener() {
+      if (!this.renderListenerRegistered) {
+         this.renderListenerRegistered = true;
+         WorldRenderEvent.register(this.renderListener);
       }
    }
 
-   private void h() {
-      if (this.e) {
-         this.e = false;
-         WorldRenderEvent.unregister(this.d);
+   private void unregisterWorldRenderListener() {
+      if (this.renderListenerRegistered) {
+         this.renderListenerRegistered = false;
+         WorldRenderEvent.unregister(this.renderListener);
       }
    }
 
-   private void a(PoseStack var1, float var2) {
-      if (this.isEnabled()) {
-         Minecraft var21 = Minecraft.getInstance();
-         if (var21 != null && var21.level != null && var21.player != null) {
-            LocalPlayer var4 = var21.player;
-            ProjectileFlightParameters var23 = this.a(var4, var2);
-            if (var23 != null) {
-            List<Vec3> var24 = this.a(var21, var23);
-               if (var24.size() >= 2) {
-                  String var25 = a();
-                  boolean var55;
-                  if (!"Boxes".equals(var25) && !"Both".equals(var25)) {
-                     var55 = false;
-                  } else {
-                     var55 = true;
-                  }
+   private void renderTrajectories(PoseStack poseStack, float partialTick) {
+      if (!this.isEnabled()) {
+         return;
+      }
 
-                  boolean var81;
-                  if (!"Line".equals(var25) && !"Both".equals(var25)) {
-                     var81 = false;
-                  } else {
-                     var81 = true;
-                  }
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft == null || minecraft.level == null || minecraft.player == null) {
+         return;
+      }
 
-                  float var28 = c();
-                  float var29 = e();
-                  if (var55) {
-                     int var30 = a(b(), var28);
-                     java.util.ArrayList var65 = new java.util.ArrayList();
-                     java.util.ArrayList var31 = var65;
+      LocalPlayer player = minecraft.player;
+      ProjectileFlightParameters parameters = this.getFlightParameters(player, partialTick);
+      if (parameters == null) {
+         return;
+      }
 
-                     for (Vec3 var33 : var24) {
-                        double var102 = var33.x - 0.08;
-                        double var109 = var33.y - 0.08;
-                        double var114 = var33.z - 0.08;
-                        double var119 = var33.x + 0.08;
-                        double var124 = var33.y + 0.08;
-                        double var129 = var33.z + 0.08;
-                        AABB var97 = new AABB(var102, var109, var114, var119, var124, var129);
-                        ClarityRenderUtils$ESPEntry var92 = new ClarityRenderUtils$ESPEntry(var97, var30);
-                        var31.add(var92);
-                     }
+      List<Vec3> trajectoryPoints = this.simulateTrajectory(minecraft, parameters);
+      if (trajectoryPoints.size() < 2) {
+         return;
+      }
 
-                     float var10 = 1.0F;
-                     ClarityRenderUtils.drawEspBoxes(var1, var31, false, var30, true, true, false, var10);
-                  }
+      String renderMode = renderMode();
+      boolean renderBoxes = "Boxes".equals(renderMode) || "Both".equals(renderMode);
+      boolean renderLine = "Line".equals(renderMode) || "Both".equals(renderMode);
+      float boxOpacity = boxOpacity();
+      float lineOpacity = lineOpacity();
 
-                  if (var81) {
-                     int var131 = a(d(), var29);
-                     float var132 = f();
-                     TrajectoryLineRenderer.a(var1, var24, var131, var132);
-                  }
-               }
-            }
+      if (renderBoxes) {
+         int boxColor = withOpacity(boxColorArgb(), boxOpacity);
+         List<ClarityRenderUtils$ESPEntry> boxEntries = new ArrayList<>();
+         for (Vec3 point : trajectoryPoints) {
+            AABB bounds = new AABB(
+               point.x - BOX_HALF_SIZE,
+               point.y - BOX_HALF_SIZE,
+               point.z - BOX_HALF_SIZE,
+               point.x + BOX_HALF_SIZE,
+               point.y + BOX_HALF_SIZE,
+               point.z + BOX_HALF_SIZE
+            );
+            boxEntries.add(new ClarityRenderUtils$ESPEntry(bounds, boxColor));
          }
+
+         ClarityRenderUtils.drawEspBoxes(poseStack, boxEntries, false, boxColor, true, true, false, 1.0F);
+      }
+
+      if (renderLine) {
+         int lineColor = withOpacity(lineColorArgb(), lineOpacity);
+         TrajectoryLineRenderer.render(poseStack, trajectoryPoints, lineColor, lineWidth());
       }
    }
 
-   private List<Vec3> a(Minecraft var1, ProjectileFlightParameters var2) {
-      java.util.ArrayList<Vec3> var3 = new java.util.ArrayList<>();
-      java.util.ArrayList<Vec3> var7 = var3;
-      Vec3 var8 = var2.a;
-      Vec3 var9 = var2.b.scale(var2.c);
-      var3.add(var8);
+   private List<Vec3> simulateTrajectory(Minecraft minecraft, ProjectileFlightParameters parameters) {
+      List<Vec3> points = new ArrayList<>();
+      Vec3 position = parameters.startPosition;
+      Vec3 velocity = parameters.initialDirection.scale(parameters.initialSpeed);
+      points.add(position);
 
-      for (int var10 = 0; var10 < 300; var10++) {
-         var8 = var8.add(var9);
-         var9 = var9.scale(var2.e).add(0.0, -var2.d, 0.0);
-         BlockPos var10000 = BlockPos.containing(var8);
-         ClientLevel var31 = var1.level;
-         BlockPos var53 = var10000;
-         if (!var31.getBlockState(var53).isAir()) {
-            var7.add(var8);
+      for (int tick = 0; tick < MAX_SIMULATION_TICKS; tick++) {
+         position = position.add(velocity);
+         velocity = velocity.scale(parameters.dragPerTick).add(0.0, -parameters.gravityPerTick, 0.0);
+         BlockPos blockPosition = BlockPos.containing(position);
+         if (!minecraft.level.getBlockState(blockPosition).isAir()) {
+            points.add(position);
             break;
          }
 
-         if (var10 % 2 == 0) {
-            var7.add(var8);
+         if (tick % 2 == 0) {
+            points.add(position);
          }
       }
 
-      return var7;
+      return points;
    }
 
-   private ProjectileFlightParameters a(Player var1, float var2) {
-      ItemStack var11 = var1.getMainHandItem();
-      ItemStack var12 = var1.getOffhandItem();
-      ItemStack var13 = null;
-      InteractionHand var14 = InteractionHand.MAIN_HAND;
-      if (this.a(var1, var11)) {
-         var13 = var11;
-      } else if (this.a(var1, var12)) {
-         var13 = var12;
-         var14 = InteractionHand.OFF_HAND;
-      } else if (a(var11)) {
-         var13 = var11;
-      } else if (a(var12)) {
-         var13 = var12;
-         var14 = InteractionHand.OFF_HAND;
+   private ProjectileFlightParameters getFlightParameters(Player player, float partialTick) {
+      ItemStack mainHandStack = player.getMainHandItem();
+      ItemStack offHandStack = player.getOffhandItem();
+      ItemStack projectileStack = null;
+      InteractionHand usingHand = InteractionHand.MAIN_HAND;
+
+      if (isChargedProjectile(player, mainHandStack)) {
+         projectileStack = mainHandStack;
+      } else if (isChargedProjectile(player, offHandStack)) {
+         projectileStack = offHandStack;
+         usingHand = InteractionHand.OFF_HAND;
+      } else if (isThrowableProjectile(mainHandStack)) {
+         projectileStack = mainHandStack;
+      } else if (isThrowableProjectile(offHandStack)) {
+         projectileStack = offHandStack;
+         usingHand = InteractionHand.OFF_HAND;
       }
 
-      if (var13 == null) {
+      if (projectileStack == null) {
          return null;
-      } else {
-         Vec3 var15 = var1.getViewVector(var2).normalize();
-         double var16 = var1.getEyeHeight();
-         double var79 = var1.xOld + (var1.getX() - var1.xOld) * var2;
-         double var106 = var1.yOld + (var1.getY() - var1.yOld) * var2 + var16 - 0.1;
-         double var135 = var1.zOld + (var1.getZ() - var1.zOld) * var2;
-         Vec3 var39 = new Vec3(var79, var106, var135);
-         if (var13.is(Items.BOW)) {
-            double var114 = Math.min((double)a(var1, var14), 1.0) * 3.0;
-            double var143 = 0.05;
-            double var163 = 0.99;
-            return new ProjectileFlightParameters(var39, var15, var114, var143, var163);
-         } else if (var13.is(Items.CROSSBOW)) {
-            double var108 = 3.15;
-            double var137 = 0.05;
-            double var157 = 0.99;
-            return new ProjectileFlightParameters(var39, var15, var108, var137, var157);
-         } else if (var13.is(Items.TRIDENT)) {
-            double var110 = 2.5;
-            double var139 = 0.05;
-            double var159 = 0.99;
-            return new ProjectileFlightParameters(var39, var15, var110, var139, var159);
-         } else {
-            double var112 = 1.5;
-            double var141 = 0.03;
-            double var161 = 0.99;
-            return new ProjectileFlightParameters(var39, var15, var112, var141, var161);
-         }
       }
+
+      Vec3 direction = player.getViewVector(partialTick).normalize();
+      double eyeHeight = player.getEyeHeight();
+      double startX = player.xOld + (player.getX() - player.xOld) * partialTick;
+      double startY = player.yOld + (player.getY() - player.yOld) * partialTick + eyeHeight - 0.1;
+      double startZ = player.zOld + (player.getZ() - player.zOld) * partialTick;
+      Vec3 startPosition = new Vec3(startX, startY, startZ);
+
+      if (projectileStack.is(Items.BOW)) {
+         double speed = Math.min(bowDrawStrength(player, usingHand), 1.0) * 3.0;
+         return new ProjectileFlightParameters(startPosition, direction, speed, 0.05, 0.99);
+      }
+      if (projectileStack.is(Items.CROSSBOW)) {
+         return new ProjectileFlightParameters(startPosition, direction, 3.15, 0.05, 0.99);
+      }
+      if (projectileStack.is(Items.TRIDENT)) {
+         return new ProjectileFlightParameters(startPosition, direction, 2.5, 0.05, 0.99);
+      }
+      return new ProjectileFlightParameters(startPosition, direction, 1.5, 0.03, 0.99);
    }
 
-   private boolean a(Player var1, ItemStack var2) {
-      if (var2.isEmpty()) {
+   private static boolean isChargedProjectile(Player player, ItemStack stack) {
+      if (stack.isEmpty()) {
          return false;
-      } else {
-         return var2.is(Items.BOW) ? var1.isUsingItem() : var2.is(Items.CROSSBOW) || var2.is(Items.TRIDENT);
       }
+      return stack.is(Items.BOW) ? player.isUsingItem() : stack.is(Items.CROSSBOW) || stack.is(Items.TRIDENT);
    }
 
-   private static boolean a(ItemStack var0) {
-      if (var0.isEmpty()) {
-         return false;
-      } else {
-         boolean var19;
-         if (!var0.is(Items.SNOWBALL)
-            && !var0.is(Items.EGG)
-            && !var0.is(Items.ENDER_PEARL)
-            && !var0.is(Items.SPLASH_POTION)
-            && !var0.is(Items.LINGERING_POTION)
-            && !var0.is(Items.EXPERIENCE_BOTTLE)
-            && !var0.is(Items.WIND_CHARGE)) {
-            var19 = false;
-         } else {
-            var19 = true;
-         }
+   private static boolean isThrowableProjectile(ItemStack stack) {
+      return !stack.isEmpty()
+         && (stack.is(Items.SNOWBALL)
+            || stack.is(Items.EGG)
+            || stack.is(Items.ENDER_PEARL)
+            || stack.is(Items.SPLASH_POTION)
+            || stack.is(Items.LINGERING_POTION)
+            || stack.is(Items.EXPERIENCE_BOTTLE)
+            || stack.is(Items.WIND_CHARGE));
+   }
 
-         return var19;
+   private static float bowDrawStrength(Player player, InteractionHand hand) {
+      if (player.isUsingItem() && player.getUsedItemHand() == hand) {
+         float drawDurationSeconds = player.getTicksUsingItem() / 20.0F;
+         return Math.min((drawDurationSeconds * drawDurationSeconds + drawDurationSeconds * 2.0F) / 3.0F, 1.0F);
       }
+      return 0.15F;
    }
 
-   private static float a(Player var0, InteractionHand var1) {
-      if (var0.isUsingItem() && var0.getUsedItemHand() == var1) {
-         float var6 = var0.getTicksUsingItem() / 20.0F;
-         return Math.min((var6 * var6 + var6 * 2.0F) / 3.0F, 1.0F);
-      } else {
-         return 0.15F;
-      }
+   public static String renderMode() {
+      return instance.getSetting("Render", "Both");
    }
 
-   public static String a() {
-      return a.getSetting("Render", "Both");
+   public static int boxColorArgb() {
+      return ThemeColors.resolveArgb(instance.getSetting("Box Color", ""), -16733441, true);
    }
 
-   public static int b() {
-      return ThemeColors.resolveArgb(a.getSetting("Box Color", ""), -16733441, true);
+   public static float boxOpacity() {
+      return instance.getSetting("Box Opacity", 1.0F);
    }
 
-   public static float c() {
-      return a.getSetting("Box Opacity", 1.0F);
+   public static int lineColorArgb() {
+      return ThemeColors.resolveArgb(instance.getSetting("Line Color", ""), -16733441, false);
    }
 
-   public static int d() {
-      return ThemeColors.resolveArgb(a.getSetting("Line Color", ""), -16733441, false);
+   public static float lineOpacity() {
+      return instance.getSetting("Line Opacity", 1.0F);
    }
 
-   public static float e() {
-      return a.getSetting("Line Opacity", 1.0F);
+   public static float lineWidth() {
+      return instance.getSetting("Line Width", 2.0F);
    }
 
-   public static float f() {
-      return a.getSetting("Line Width", 2.0F);
+   private static int withOpacity(int rgb, float opacity) {
+      return Math.round(clampUnitInterval(opacity) * 255.0F) << 24 | rgb & 0xFFFFFF;
    }
 
-   private static int a(int var0, float var1) {
-      return Math.round(a(var1) * 255.0F) << 24 | var0 & 16777215;
-   }
-
-   private static float a(float var0) {
-      float var6;
-      if (var0 < 0.0F) {
-         var6 = 0.0F;
-      } else if (var0 > 1.0F) {
-         var6 = 1.0F;
-      } else {
-         var6 = var0;
-      }
-
-      return var6;
+   private static float clampUnitInterval(float value) {
+      return Math.max(0.0F, Math.min(1.0F, value));
    }
 }
