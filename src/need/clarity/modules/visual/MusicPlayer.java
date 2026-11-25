@@ -8,14 +8,15 @@ import net.minecraft.client.Minecraft;
 import org.lwjgl.glfw.GLFW;
 
 public class MusicPlayer extends ModuleBase {
-   public static MusicPlayer a;
-   private boolean b;
-   private boolean c;
-   private boolean d;
+   public static MusicPlayer instance;
+
+   private boolean nextKeyWasDown;
+   private boolean previousKeyWasDown;
+   private boolean playPauseKeyWasDown;
 
    public MusicPlayer() {
       super("Music Player", "Visual");
-      a = this;
+      instance = this;
    }
 
    @Override
@@ -26,201 +27,181 @@ public class MusicPlayer extends ModuleBase {
    @Override
    public void onDisable() {
       MediaBridge.stop();
-      this.d = false;
-      this.c = false;
-      this.b = false;
+      this.playPauseKeyWasDown = false;
+      this.previousKeyWasDown = false;
+      this.nextKeyWasDown = false;
    }
 
    @Override
    public void onTick() {
       MediaBridge.ensureStarted();
-      Minecraft var5 = Minecraft.getInstance();
-      if (var5 != null && var5.player != null && var5.screen == null) {
-         boolean var6 = a(var5, this.a());
-         boolean var7 = a(var5, this.b());
-         boolean var8 = a(var5, this.c());
-         if (var6 && !this.b) {
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft != null && minecraft.player != null && minecraft.screen == null) {
+         boolean nextKeyDown = isConfiguredKeyDown(minecraft, this.nextKey());
+         boolean previousKeyDown = isConfiguredKeyDown(minecraft, this.previousKey());
+         boolean playPauseKeyDown = isConfiguredKeyDown(minecraft, this.playPauseKey());
+
+         if (nextKeyDown && !this.nextKeyWasDown) {
             MediaBridge.next();
          }
-
-         if (var7 && !this.c) {
+         if (previousKeyDown && !this.previousKeyWasDown) {
             MediaBridge.previous();
          }
-
-         if (var8 && !this.d) {
+         if (playPauseKeyDown && !this.playPauseKeyWasDown) {
             MediaBridge.playPause();
          }
 
-         this.b = var6;
-         this.c = var7;
-         this.d = var8;
+         this.nextKeyWasDown = nextKeyDown;
+         this.previousKeyWasDown = previousKeyDown;
+         this.playPauseKeyWasDown = playPauseKeyDown;
       } else {
-         this.d = true;
-         this.c = true;
-         this.b = true;
+         this.playPauseKeyWasDown = true;
+         this.previousKeyWasDown = true;
+         this.nextKeyWasDown = true;
       }
    }
 
-   private static boolean a(Minecraft var0, String var1) {
-      if (var1 != null && !var1.isEmpty() && !"NONE".equalsIgnoreCase(var1)) {
-         long var5 = var0.getWindow().handle();
-         int var7 = KeybindHandler.mouseButtonIndex(var1);
-         if (var7 >= 0) {
-            boolean var31;
-            if (GLFW.glfwGetMouseButton(var5, var7) == 1) {
-               var31 = true;
-            } else {
-               var31 = false;
-            }
-
-            return var31;
-         } else {
-            int var8 = KeybindHandler.glfwKeyCode(var1);
-            if (var8 == -1) {
-               return false;
-            } else {
-               boolean var27;
-               if (GLFW.glfwGetKey(var5, var8) == 1) {
-                  var27 = true;
-               } else {
-                  var27 = false;
-               }
-
-               return var27;
-            }
-         }
-      } else {
+   private static boolean isConfiguredKeyDown(Minecraft minecraft, String configuredKey) {
+      if (configuredKey == null || configuredKey.isEmpty() || "NONE".equalsIgnoreCase(configuredKey)) {
          return false;
       }
+
+      long windowHandle = minecraft.getWindow().handle();
+      int mouseButton = KeybindHandler.mouseButtonIndex(configuredKey);
+      if (mouseButton >= 0) {
+         return GLFW.glfwGetMouseButton(windowHandle, mouseButton) == 1;
+      }
+
+      int glfwKeyCode = KeybindHandler.glfwKeyCode(configuredKey);
+      return glfwKeyCode != -1 && GLFW.glfwGetKey(windowHandle, glfwKeyCode) == 1;
    }
 
-   public String a() {
+   public String nextKey() {
       return this.getSetting("Next Key", "NONE");
    }
 
-   public String b() {
+   public String previousKey() {
       return this.getSetting("Previous Key", "NONE");
    }
 
-   public String c() {
+   public String playPauseKey() {
       return this.getSetting("Play/Pause Key", "NONE");
    }
 
-   public String d() {
+   public String anchor() {
       return this.getSetting("Anchor", "Top Left");
    }
 
-   public int e() {
+   public int xOffset() {
       return this.getSetting("X Offset", 12);
    }
 
-   public int f() {
+   public int yOffset() {
       return this.getSetting("Y Offset", 12);
    }
 
-   public float g() {
+   public float scale() {
       return Math.max(0.5F, Math.min(2.0F, this.getSetting("Scale", 1.0F)));
    }
 
-   public float h() {
+   public float opacity() {
       return Math.max(0.1F, Math.min(1.0F, this.getSetting("Opacity", 1.0F)));
    }
 
-   public String i() {
+   public String layout() {
       return this.getSetting("Layout", "Card");
    }
 
-   public float j() {
+   public float width() {
       return Math.max(160.0F, Math.min(420.0F, this.getSetting("Width", 260.0F)));
    }
 
-   public float k() {
+   public float cornerRadius() {
       return Math.max(0.0F, this.getSetting("Corner Radius", 10.0F));
    }
 
-   public boolean l() {
+   public boolean showArt() {
       return this.getSetting("Show Art", true);
    }
 
-   public boolean m() {
+   public boolean showArtist() {
       return this.getSetting("Show Artist", true);
    }
 
-   public boolean n() {
+   public boolean showProgressBar() {
       return this.getSetting("Show Progress Bar", true);
    }
 
-   public boolean o() {
+   public boolean showTimes() {
       return this.getSetting("Show Times", true);
    }
 
-   public String p() {
+   public String timeMode() {
       return this.getSetting("Time Mode", "Elapsed / Remaining");
    }
 
-   public boolean q() {
+   public boolean scrollLongTitles() {
       return this.getSetting("Scroll Long Titles", true);
    }
 
-   public boolean r() {
+   public boolean showSource() {
       return this.getSetting("Show Source", false);
    }
 
-   public boolean s() {
+   public boolean hideWhenIdle() {
       return this.getSetting("Hide When Idle", true);
    }
 
-   public boolean t() {
+   public boolean hideWhenPaused() {
       return this.getSetting("Hide When Paused", false);
    }
 
-   public boolean u() {
+   public boolean dimWhenPaused() {
       return this.getSetting("Dim When Paused", true);
    }
 
-   public boolean v() {
+   public boolean backgroundEnabled() {
       return this.getSetting("Background", true);
    }
 
-   public float w() {
+   public float backgroundOpacity() {
       return Math.max(0.0F, Math.min(1.0F, this.getSetting("Background Opacity", 0.92F)));
    }
 
-   public boolean x() {
+   public boolean borderEnabled() {
       return this.getSetting("Border", true);
    }
 
-   public boolean y() {
+   public boolean highlightEnabled() {
       return this.getSetting("Highlight", true);
    }
 
-   public boolean z() {
+   public boolean blurEnabled() {
       return this.getSetting("Blur", false);
    }
 
-   public int A() {
-      int var10 = this.getSetting("Blur Strength", 2);
-      int var7 = Math.min(4, var10);
-      return Math.max(1, var7);
+   public int blurStrength() {
+      int strength = this.getSetting("Blur Strength", 2);
+      return Math.max(1, Math.min(4, strength));
    }
 
-   public float B() {
+   public float blurTint() {
       return Math.max(0.0F, Math.min(1.0F, this.getSetting("Blur Tint", 0.45F)));
    }
 
-   public boolean C() {
+   public boolean useThemeColors() {
       return this.getSetting("Theme Colors", true);
    }
 
-   public int D() {
-      return ThemeColors.resolveRgb(this.getSetting("Accent Color", ""), -14829228, false) & 16777215;
+   public int accentColorRgb() {
+      return ThemeColors.resolveRgb(this.getSetting("Accent Color", ""), -14829228, false) & 0xFFFFFF;
    }
 
-   public int E() {
-      return ThemeColors.resolveRgb(this.getSetting("Text Color", ""), -1184272, false) & 16777215;
+   public int textColorRgb() {
+      return ThemeColors.resolveRgb(this.getSetting("Text Color", ""), -1184272, false) & 0xFFFFFF;
    }
 
-   public int F() {
-      return ThemeColors.resolveRgb(this.getSetting("Background Color", ""), -15328474, false) & 16777215;
+   public int backgroundColorRgb() {
+      return ThemeColors.resolveRgb(this.getSetting("Background Color", ""), -15328474, false) & 0xFFFFFF;
    }
 }

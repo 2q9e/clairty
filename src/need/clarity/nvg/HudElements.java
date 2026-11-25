@@ -96,7 +96,7 @@ public final class HudElements {
          return true;
       } else if (KeybindList.a != null && KeybindList.a.isEnabled()) {
          return true;
-      } else if (MusicPlayer.a != null && MusicPlayer.a.isEnabled()) {
+      } else if (MusicPlayer.instance != null && MusicPlayer.instance.isEnabled()) {
          return true;
       } else {
          boolean var38;
@@ -1276,9 +1276,9 @@ public final class HudElements {
          strength = Math.max(strength, keybindList.D());
       }
 
-      MusicPlayer musicPlayer = MusicPlayer.a;
-      if (musicPlayer != null && musicPlayer.isEnabled() && musicPlayer.v() && musicPlayer.z() && MUSIC_ANIM > 0.01F) {
-         strength = Math.max(strength, musicPlayer.A());
+      MusicPlayer musicPlayer = MusicPlayer.instance;
+      if (musicPlayer != null && musicPlayer.isEnabled() && musicPlayer.backgroundEnabled() && musicPlayer.blurEnabled() && MUSIC_ANIM > 0.01F) {
+         strength = Math.max(strength, musicPlayer.blurStrength());
       }
 
       if (Notifications.shouldRenderBlur()) {
@@ -1521,7 +1521,7 @@ public final class HudElements {
    private static void drawMusicPlayer(long var0, Minecraft var2, float var3, float var4) {
       int var884 = 1244933222;
       var884 = 2117265694;
-      MusicPlayer var20 = MusicPlayer.a;
+      MusicPlayer var20 = MusicPlayer.instance;
       if (var20 == null) {
          var884 = 1752639799;
       } else {
@@ -1548,7 +1548,7 @@ public final class HudElements {
                   label549: {
                      if (var445) {
                         var884 = 338832631;
-                        if (var20.s()) {
+                        if (var20.hideWhenIdle()) {
                            var884 = 1135068909;
                            break label549;
                         }
@@ -1570,7 +1570,7 @@ public final class HudElements {
                      }
 
                      var884 = 389662239;
-                     if (!var20.t()) {
+                     if (!var20.hideWhenPaused()) {
                         var884 = 299189734;
                         break label540;
                      }
@@ -1739,10 +1739,10 @@ public final class HudElements {
             float var860;
             float var862;
             label487: {
-               var860 = var20.g();
-               var862 = var20.h() * MUSIC_ANIM;
-               var26 = "Compact".equals(var20.i());
-               var27 = var20.C();
+               var860 = var20.scale();
+               var862 = var20.opacity() * MUSIC_ANIM;
+               var26 = "Compact".equals(var20.layout());
+               var27 = var20.useThemeColors();
                if (!var445) {
                   var884 = 1154624506;
                   if (!var21.playing) {
@@ -1767,7 +1767,7 @@ public final class HudElements {
             label481: {
                if (var449) {
                   var884 = 1604559438;
-                  if (var20.u()) {
+                  if (var20.dimWhenPaused()) {
                      var884 = 660621242;
                      var443 = 0.62F;
                      var884 = 1574390822;
@@ -1794,7 +1794,7 @@ public final class HudElements {
                var884 = 1811766131;
             } else {
                var884 = 364962670;
-               var448 = var20.D();
+               var448 = var20.accentColorRgb();
                var884 = 1811766131;
             }
 
@@ -1807,7 +1807,7 @@ public final class HudElements {
                var884 = 254577153;
             } else {
                var884 = 1818441763;
-               var433 = var20.E();
+               var433 = var20.textColorRgb();
                var884 = 254577153;
             }
 
@@ -1821,7 +1821,7 @@ public final class HudElements {
                var884 = 1542176380;
             } else {
                var884 = 2036892467;
-               var446 = var20.F();
+               var446 = var20.backgroundColorRgb();
                var884 = 1542176380;
             }
 
@@ -1887,7 +1887,7 @@ public final class HudElements {
                }
 
                var36 = var140;
-               if (var20.r()) {
+               if (var20.showSource()) {
                   var884 = 1335522024;
                   if (var21.app != null) {
                      var884 = 1050783312;
@@ -1921,7 +1921,7 @@ public final class HudElements {
 
             boolean var442;
             label466: {
-               if (var20.m()) {
+               if (var20.showArtist()) {
                   var884 = 553523126;
                   if (!var36.isEmpty()) {
                      var884 = 1319472749;
@@ -1943,7 +1943,7 @@ public final class HudElements {
 
             boolean var422;
             label460: {
-               if (var20.n()) {
+               if (var20.showProgressBar()) {
                   var884 = 1719930907;
                   if (!var445) {
                      var884 = 186442702;
@@ -1965,7 +1965,7 @@ public final class HudElements {
 
             boolean var444;
             label454: {
-               if (var20.o()) {
+               if (var20.showTimes()) {
                   var884 = 646695919;
                   if (!var445) {
                      var884 = 373649123;
@@ -2164,7 +2164,7 @@ public final class HudElements {
             }
 
             float var440;
-            if (var20.l()) {
+            if (var20.showArt()) {
                var884 = 280315754;
                if (var26) {
                   var884 = 1303641887;
@@ -2191,7 +2191,7 @@ public final class HudElements {
             float var550;
             label432: {
                var48 = Math.max(var440, var863);
-               var49 = var20.j() * var860;
+               var49 = var20.width() * var860;
                var189 = var40 * 2.0F + var48;
                if (var26) {
                   var884 = 1062818386;
@@ -2214,9 +2214,9 @@ public final class HudElements {
             }
 
             float var50 = var189 + var550;
-            float var51 = var20.e();
-            float var52 = var20.f();
-            String var53 = var20.d();
+            float var51 = var20.xOffset();
+            float var52 = var20.yOffset();
+            String var53 = var20.anchor();
             byte var54 = -1;
             int var886 = var53.hashCode() ^ 1755654862;
             switch (OpaqueControlFlow.transformSwitchKey(var886)) {
@@ -2296,12 +2296,12 @@ public final class HudElements {
             float var864 = Math.round(var865);
             float var866 = Math.round(var867);
             HudLayout.report("Music Player", var864, var866, var49, var50);
-            float var868 = var20.k() * var860;
-            if (var20.v()) {
+            float var868 = var20.cornerRadius() * var860;
+            if (var20.backgroundEnabled()) {
                boolean var229;
                label423: {
                   var884 = 1658528796;
-                  if (var20.z()) {
+                  if (var20.blurEnabled()) {
                      var884 = 221893719;
                      if (fillBlurRRect(var0, var864, var866, var49, var50, var868, var862)) {
                         var884 = 2140205607;
@@ -2324,20 +2324,20 @@ public final class HudElements {
                float var822;
                if (var229) {
                   var884 = 749276905;
-                  var822 = var20.B();
+                  var822 = var20.blurTint();
                   var884 = 401840273;
                   var884 = 1910296404;
                   var884 = 348066590;
                } else {
                   var884 = 903599418;
-                  var822 = var20.w();
+                  var822 = var20.backgroundOpacity();
                   var884 = 348066590;
                }
 
                float var790 = var822 * var862;
                int var757 = tintA(var446, var790);
                ClarityDraw.fillRRect(var0, var864, var866, var49, var50, var868, var757);
-               if (var20.x()) {
+               if (var20.borderEnabled()) {
                   var884 = 370052046;
                   ClarityDraw.strokeRRect(var0, var864, var866, var49, var50, var868, 1.0F, tintA(mix(var34, var448, 0.1F), var862));
                   var884 = 346700305;
@@ -2345,7 +2345,7 @@ public final class HudElements {
                   var884 = 346700305;
                }
 
-               if (var20.y()) {
+               if (var20.highlightEnabled()) {
                   var884 = 1503494834;
                   int var238 = ThemeColors.getSurfaceRgb();
                   int var529;
@@ -2405,7 +2405,7 @@ public final class HudElements {
 
             float var872 = var864 + var49 - var40 - var870;
             float var57 = var871 + (var48 - var863) * 0.5F;
-            drawScrollText(var0, "inter-sb", var41, tintA(var433, var862 * var443), var870, var57 + var44 * 0.5F, var872, var44, var35, var20.q());
+            drawScrollText(var0, "inter-sb", var41, tintA(var433, var862 * var443), var870, var57 + var44 * 0.5F, var872, var44, var35, var20.scrollLongTitles());
             if (var26) {
                var884 = 286985908;
                float var874 = var57 + var44 + var45 * 0.5F;
@@ -2413,7 +2413,7 @@ public final class HudElements {
                if (var444) {
                   var884 = 500626536;
                   String var383;
-                  if ("Elapsed / Total".equals(var20.p())) {
+                  if ("Elapsed / Total".equals(var20.timeMode())) {
                      var884 = 1799993899;
                      if (var21.durSec > 0.0) {
                         var884 = 1625563493;
@@ -2591,7 +2591,7 @@ public final class HudElements {
             if (var444) {
                var884 = 1165570184;
                String var441;
-               if ("Elapsed / Total".equals(var20.p())) {
+               if ("Elapsed / Total".equals(var20.timeMode())) {
                   var884 = 106568521;
                   if (var21.durSec > 0.0) {
                      var884 = 462717517;
