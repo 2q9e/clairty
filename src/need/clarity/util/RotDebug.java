@@ -15,8 +15,8 @@ public final class RotDebug {
    // $VF: Handled exception range with multiple entry points by splitting it
    // $VF: Duplicated exception handlers to handle obfuscated exceptions
    public static boolean enabled() {
-      int var17 = 963981319;
-      var17 = 798484201;
+      int controlFlowStateKey = 963981319;
+      controlFlowStateKey = 798484201;
 
       label97: {
          label98: {
@@ -25,18 +25,18 @@ public final class RotDebug {
                   label100: {
                      label64: {
                         try {
-                           Object var2 = ClarityConfig.getSetting("Kill Aura", "Debug Pitch");
-                           if (var2 instanceof Boolean) {
-                              var17 = 1651111755;
-                              if (!(Boolean)var2) {
+                           Object debugSettingValue = ClarityConfig.getSetting("Kill Aura", "Debug Pitch");
+                           if (debugSettingValue instanceof Boolean) {
+                              controlFlowStateKey = 1651111755;
+                              if (!(Boolean)debugSettingValue) {
                                  break label100;
                               }
 
-                              var17 = 2103450446;
+                              controlFlowStateKey = 2103450446;
                               break label64;
                            }
-                        } catch (Throwable var20) {
-                           switch (OpaqueControlFlow.transformStateKey(var17)) {
+                        } catch (Throwable settingReadFailure) {
+                           switch (OpaqueControlFlow.transformStateKey(controlFlowStateKey)) {
                               case -1629975173:
                                  break label98;
                               case -352265613:
@@ -50,14 +50,14 @@ public final class RotDebug {
                            }
                         }
 
-                        var17 = 2103450446;
+                        controlFlowStateKey = 2103450446;
                      }
 
-                     boolean var13;
+                     boolean enabled;
                      try {
-                        var13 = true;
-                     } catch (Throwable var19) {
-                        switch (OpaqueControlFlow.transformStateKey(var17)) {
+                        enabled = true;
+                     } catch (Throwable defaultEnableFailure) {
+                        switch (OpaqueControlFlow.transformStateKey(controlFlowStateKey)) {
                            case -1629975173:
                               break label98;
                            case -352265613:
@@ -71,20 +71,20 @@ public final class RotDebug {
                         }
                      }
 
-                     var17 = 973672093;
-                     var17 = 322647586;
-                     var17 = 1581162708;
-                     return var13;
+                     controlFlowStateKey = 973672093;
+                     controlFlowStateKey = 322647586;
+                     controlFlowStateKey = 1581162708;
+                     return enabled;
                   }
 
-                  var17 = 1943736751;
+                  controlFlowStateKey = 1943736751;
 
                   try {
-                     boolean var26 = false;
-                     var17 = 1581162708;
-                     return var26;
-                  } catch (Throwable var18) {
-                     switch (OpaqueControlFlow.transformStateKey(var17)) {
+                     boolean disabled = false;
+                     controlFlowStateKey = 1581162708;
+                     return disabled;
+                  } catch (Throwable disabledStateFailure) {
+                     switch (OpaqueControlFlow.transformStateKey(controlFlowStateKey)) {
                         case -1629975173:
                            break label98;
                         case -352265613:
@@ -99,59 +99,59 @@ public final class RotDebug {
                   }
                }
 
-               var17 = 1833026348 ^ var17;
-               return (byte)(270653539 ^ var17) != 0;
+               controlFlowStateKey = 1833026348 ^ controlFlowStateKey;
+               return (byte)(270653539 ^ controlFlowStateKey) != 0;
             }
 
-            var17 = dhkgkgcqmazxhozf(var17, 1917333289);
-            return (byte)(270653539 ^ var17) != 0;
+            controlFlowStateKey = dhkgkgcqmazxhozf(controlFlowStateKey, 1917333289);
+            return (byte)(270653539 ^ controlFlowStateKey) != 0;
          }
 
-         var17 = dhkgkgcqmazxhozf(var17, 1677380045);
-         return (byte)(270653539 ^ var17) != 0;
+         controlFlowStateKey = dhkgkgcqmazxhozf(controlFlowStateKey, 1677380045);
+         return (byte)(270653539 ^ controlFlowStateKey) != 0;
       }
 
-      var17 = dhkgkgcqmazxhozf(var17, 1068908171);
-      return (byte)(270653539 ^ var17) != 0;
+      controlFlowStateKey = dhkgkgcqmazxhozf(controlFlowStateKey, 1068908171);
+      return (byte)(270653539 ^ controlFlowStateKey) != 0;
    }
 
-   public static String callers(int var0, int var1) {
-      Throwable var2 = new Throwable();
-      StackTraceElement[] var4 = var2.getStackTrace();
-      StringBuilder var9 = new StringBuilder();
-      StringBuilder var5 = var9;
+   public static String callers(int startFrame, int frameLimit) {
+      Throwable stackTraceCapture = new Throwable();
+      StackTraceElement[] stackTrace = stackTraceCapture.getStackTrace();
+      StringBuilder callChainBuilder = new StringBuilder();
+      StringBuilder resultBuilder = callChainBuilder;
 
-      for (int var6 = var0; var6 < var4.length && var6 < var0 + var1; var6++) {
-         String var7 = var4[var6].getClassName();
-         String var52 = var7.substring(var7.lastIndexOf(46) + 1);
-         if (var5.length() > 0) {
-            var5.append(" <- ");
+      for (int frameIndex = startFrame; frameIndex < stackTrace.length && frameIndex < startFrame + frameLimit; frameIndex++) {
+         String className = stackTrace[frameIndex].getClassName();
+         String simpleClassName = className.substring(className.lastIndexOf(46) + 1);
+         if (resultBuilder.length() > 0) {
+            resultBuilder.append(" <- ");
          }
 
-         var5.append(var52).append('.').append(var4[var6].getMethodName()).append(':').append(var4[var6].getLineNumber());
+         resultBuilder.append(simpleClassName).append('.').append(stackTrace[frameIndex].getMethodName()).append(':').append(stackTrace[frameIndex].getLineNumber());
       }
 
-      return var5.toString();
+      return resultBuilder.toString();
    }
 
-   public static void report(String var0) {
+   public static void report(String message) {
       try {
-         long var6 = System.currentTimeMillis();
-         if (var6 - last < 1000L) {
+         long currentTimeMillis = System.currentTimeMillis();
+         if (currentTimeMillis - last < 1000L) {
             return;
          }
 
-         last = var6;
-         String var8 = "[Clarity rot] " + var0;
-         Minecraft var9 = Minecraft.getInstance();
-         if (var9 != null && var9.player != null) {
-            var9.player.displayClientMessage(Component.literal(var8), false);
+         last = currentTimeMillis;
+         String prefixedMessage = "[Clarity rot] " + message;
+         Minecraft minecraft = Minecraft.getInstance();
+         if (minecraft != null && minecraft.player != null) {
+            minecraft.player.displayClientMessage(Component.literal(prefixedMessage), false);
          }
-      } catch (Throwable var10) {
+      } catch (Throwable reportingFailure) {
       }
    }
 
-   private static int dhkgkgcqmazxhozf(int var0, int var1) {
-      return var1 ^ var0;
+   private static int dhkgkgcqmazxhozf(int state, int xorMask) {
+      return xorMask ^ state;
    }
 }
