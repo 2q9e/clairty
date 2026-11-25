@@ -29,35 +29,35 @@ public final class PlayerESPRenderer {
    public static void initIfNeeded() {
       if (!initialized && !initFailed) {
          try {
-            String var1 = "hand";
-            String var2 = "esp_outline";
-            Shader var5 = new Shader(var1, var2);
-            espOutlineShader = var5;
+            String shaderCategory = "hand";
+            String shaderName = "esp_outline";
+            Shader shader = new Shader(shaderCategory, shaderName);
+            espOutlineShader = shader;
             initialized = true;
-         } catch (Exception var6) {
+         } catch (Exception shaderInitializationFailure) {
             initFailed = true;
          }
       }
    }
 
-   public static void render(PoseStack var0, List<ClarityRenderUtils$ESPEntry> var1, float var2) {
-      if (!var1.isEmpty()) {
-         boolean var11 = PlayerESP.throughWalls();
-         boolean var12 = "Corners".equals(PlayerESP.boxStyle());
-         boolean var35;
+   public static void render(PoseStack poseStack, List<ClarityRenderUtils$ESPEntry> entries, float partialTick) {
+      if (!entries.isEmpty()) {
+         boolean throughWalls = PlayerESP.throughWalls();
+         boolean cornerStyle = "Corners".equals(PlayerESP.boxStyle());
+         boolean drawFill;
          if (!"3D".equals(PlayerESP.mode()) && !PlayerESP.fillEnabled()) {
-            var35 = false;
+            drawFill = false;
          } else {
-            var35 = true;
+            drawFill = true;
          }
 
-         boolean var14 = PlayerESP.outlineEnabled();
-         int var10001 = PlayerESP.fillColorArgb();
-         int var32 = Math.round(clamp01(PlayerESP.fillOpacity()) * 255.0F) << 24;
-         int var40 = var10001 & 16777215;
-         int var17 = var32 | var40;
-         float var10 = PlayerESP.outlineThickness();
-         ClarityRenderUtils.drawEspBoxes(var0, var1, var35, var17, var14, var11, var12, var10);
+         boolean drawOutline = PlayerESP.outlineEnabled();
+         int fillColorArgb = PlayerESP.fillColorArgb();
+         int fillAlpha = Math.round(clamp01(PlayerESP.fillOpacity()) * 255.0F) << 24;
+         int fillRgb = fillColorArgb & 16777215;
+         int fillColorWithOpacity = fillAlpha | fillRgb;
+         float outlineThickness = PlayerESP.outlineThickness();
+         ClarityRenderUtils.drawEspBoxes(poseStack, entries, drawFill, fillColorWithOpacity, drawOutline, throughWalls, cornerStyle, outlineThickness);
       }
    }
 
@@ -97,22 +97,22 @@ public final class PlayerESPRenderer {
    }
 
    private static void renderOutline() {
-      RenderTarget var6 = Minecraft.getInstance().getMainRenderTarget();
-      TextureTarget var7 = PlayerESPMaskCapture.getMaskFbo();
-      if (var6 != null && var7 != null && espOutlineShader != null) {
-         if (RawFramebufferUtil.bindDirect(var6)) {
+      RenderTarget mainRenderTarget = Minecraft.getInstance().getMainRenderTarget();
+      TextureTarget maskFramebuffer = PlayerESPMaskCapture.getMaskFbo();
+      if (mainRenderTarget != null && maskFramebuffer != null && espOutlineShader != null) {
+         if (RawFramebufferUtil.bindDirect(mainRenderTarget)) {
             GLCompat.enableBlend();
             GLCompat.defaultBlendFunc();
             GLCompat.disableDepthTest();
             GLCompat.activeTexture(33984);
-            GLCompat.bindTexture(var7.getColorTexture());
-            int var8 = PlayerESP.fillColorArgb();
+            GLCompat.bindTexture(maskFramebuffer.getColorTexture());
+            int fillColorArgb = PlayerESP.fillColorArgb();
             espOutlineShader.bind();
             espOutlineShader.setUniform1i("PlayerMask", 0);
             espOutlineShader.setUniform1f("outlineThickness", PlayerESP.outlineThickness());
             espOutlineShader.setUniformBool("outlineEnabled", PlayerESP.outlineEnabled());
             espOutlineShader.setUniformBool("fillEnabled", PlayerESP.fillEnabled());
-            espOutlineShader.setUniform3f("fillColor", red(var8), green(var8), blue(var8));
+            espOutlineShader.setUniform3f("fillColor", red(fillColorArgb), green(fillColorArgb), blue(fillColorArgb));
             espOutlineShader.setUniform1f("fillOpacity", PlayerESP.fillOpacity());
             drawFullScreenQuad();
             espOutlineShader.unbind();
@@ -120,38 +120,38 @@ public final class PlayerESPRenderer {
       }
    }
 
-   private static float clamp01(float var0) {
-      float var6;
-      if (var0 < 0.0F) {
-         var6 = 0.0F;
-      } else if (var0 > 1.0F) {
-         var6 = 1.0F;
+   private static float clamp01(float value) {
+      float clampedValue;
+      if (value < 0.0F) {
+         clampedValue = 0.0F;
+      } else if (value > 1.0F) {
+         clampedValue = 1.0F;
       } else {
-         var6 = var0;
+         clampedValue = value;
       }
 
-      return var6;
+      return clampedValue;
    }
 
-   private static float red(int var0) {
-      return (var0 >> 16 & 0xFF) / 255.0F;
+   private static float red(int argbColor) {
+      return (argbColor >> 16 & 0xFF) / 255.0F;
    }
 
-   private static float green(int var0) {
-      return (var0 >> 8 & 0xFF) / 255.0F;
+   private static float green(int argbColor) {
+      return (argbColor >> 8 & 0xFF) / 255.0F;
    }
 
-   private static float blue(int var0) {
-      return (var0 & 0xFF) / 255.0F;
+   private static float blue(int argbColor) {
+      return (argbColor & 0xFF) / 255.0F;
    }
 
    private static void drawFullScreenQuad() {
       RenderSystem.assertOnRenderThread();
-      BufferBuilder var4 = Tesselator.getInstance().begin(Mode.QUADS, DefaultVertexFormat.POSITION);
-      var4.addVertex(-1.0F, -1.0F, 0.0F);
-      var4.addVertex(1.0F, -1.0F, 0.0F);
-      var4.addVertex(1.0F, 1.0F, 0.0F);
-      var4.addVertex(-1.0F, 1.0F, 0.0F);
-      RawShaderDrawUtil.draw(var4.buildOrThrow());
+      BufferBuilder bufferBuilder = Tesselator.getInstance().begin(Mode.QUADS, DefaultVertexFormat.POSITION);
+      bufferBuilder.addVertex(-1.0F, -1.0F, 0.0F);
+      bufferBuilder.addVertex(1.0F, -1.0F, 0.0F);
+      bufferBuilder.addVertex(1.0F, 1.0F, 0.0F);
+      bufferBuilder.addVertex(-1.0F, 1.0F, 0.0F);
+      RawShaderDrawUtil.draw(bufferBuilder.buildOrThrow());
    }
 }
