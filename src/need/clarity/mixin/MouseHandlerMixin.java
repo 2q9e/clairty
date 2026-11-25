@@ -24,12 +24,12 @@ public class MouseHandlerMixin {
          target = "Lnet/minecraft/client/player/LocalPlayer;turn(DD)V"
       )}
    )
-   private void clarity$freecamRedirectTurn(LocalPlayer var1, double var2, double var4, Operation<Void> var6) {
+   private void clarity$freecamRedirectTurn(LocalPlayer player, double yawDelta, double pitchDelta, Operation<Void> originalTurn) {
       if (!FreecamApi.isActive()) {
-         var6.call(new Object[]{var1, var2, var4});
+         originalTurn.call(new Object[]{player, yawDelta, pitchDelta});
       } else {
-         FreecamApi.setCameraYaw(Mth.wrapDegrees(FreecamApi.getCameraYaw() + (float)(var2 * 0.15)));
-         FreecamApi.setCameraPitch(Mth.clamp(FreecamApi.getCameraPitch() + (float)(var4 * 0.15), -90.0F, 90.0F));
+         FreecamApi.setCameraYaw(Mth.wrapDegrees(FreecamApi.getCameraYaw() + (float)(yawDelta * 0.15)));
+         FreecamApi.setCameraPitch(Mth.clamp(FreecamApi.getCameraPitch() + (float)(pitchDelta * 0.15), -90.0F, 90.0F));
       }
    }
 
@@ -38,14 +38,14 @@ public class MouseHandlerMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void clarity$zoomScroll(long var1, double var3, double var5, CallbackInfo var7) {
-      Minecraft var8 = Minecraft.getInstance();
-      if (var8 != null) {
-         if (Modules.hudLayoutIsEditing() && var8.screen == null) {
-            var7.cancel();
-         } else if (var8.screen == null) {
-            if (Modules.zoomActive() && var5 != 0.0) {
-               Modules.zoomScroll(var5);
+   private void clarity$zoomScroll(long windowHandle, double horizontalScroll, double verticalScroll, CallbackInfo callbackInfo) {
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft != null) {
+         if (Modules.hudLayoutIsEditing() && minecraft.screen == null) {
+            callbackInfo.cancel();
+         } else if (minecraft.screen == null) {
+            if (Modules.zoomActive() && verticalScroll != 0.0) {
+               Modules.zoomScroll(verticalScroll);
             }
          }
       }
@@ -56,25 +56,25 @@ public class MouseHandlerMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void onMouseButton(long var1, MouseButtonInfo var3, int var4, CallbackInfo var5) {
-      Minecraft var6 = Minecraft.getInstance();
-      if (var6.player != null) {
-         int var7 = var3.button();
+   private void onMouseButton(long windowHandle, MouseButtonInfo buttonInfo, int action, CallbackInfo callbackInfo) {
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player != null) {
+         int button = buttonInfo.button();
          if (Modules.hudLayoutIsEditing()) {
-            if (var6.screen == null) {
-               Modules.hudLayoutOnMouseButton(var7, var4);
-               var5.cancel();
+            if (minecraft.screen == null) {
+               Modules.hudLayoutOnMouseButton(button, action);
+               callbackInfo.cancel();
                return;
             }
 
             Modules.hudLayoutExitNoGrab();
          }
 
-         if (var6.screen == null) {
-            if (var4 == 1) {
-               KeybindHandler.onMouseEvent(var7, true);
-            } else if (var4 == 0) {
-               KeybindHandler.onMouseEvent(var7, false);
+         if (minecraft.screen == null) {
+            if (action == 1) {
+               KeybindHandler.onMouseEvent(button, true);
+            } else if (action == 0) {
+               KeybindHandler.onMouseEvent(button, false);
             }
          }
       }
