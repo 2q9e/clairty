@@ -7,63 +7,63 @@ import java.util.Iterator;
 import java.util.List;
 
 final class Fingerprint$FilesLines {
-   static long count(String var0, String var1) {
-      long var7 = 0L;
-      Iterator var9 = read(var0).iterator();
+   static long count(String filePath, String searchText) {
+      long matchingLineCount = 0L;
+      Iterator lineIterator = read(filePath).iterator();
 
-      while (var9.hasNext()) {
-         if (((String)var9.next()).contains(var1)) {
-            var7++;
+      while (lineIterator.hasNext()) {
+         if (((String)lineIterator.next()).contains(searchText)) {
+            matchingLineCount++;
          }
       }
 
-      return var7;
+      return matchingLineCount;
    }
 
    // $VF: Handled exception range with multiple entry points by splitting it
    // $VF: Duplicated exception handlers to handle obfuscated exceptions
-   static List<String> read(String var0) {
-      ArrayList var1 = new ArrayList();
-      ArrayList var4 = var1;
+   static List<String> read(String filePath) {
+      ArrayList lines = new ArrayList();
+      ArrayList resultLines = lines;
 
-      Throwable var24;
+      Throwable deferredFailure;
       try {
          label49: {
-            FileReader var2 = new FileReader(var0);
-            BufferedReader var8 = new BufferedReader(var2);
-            BufferedReader var5 = var8;
+            FileReader fileReader = new FileReader(filePath);
+            BufferedReader bufferedReader = new BufferedReader(fileReader);
+            BufferedReader readerToClose = bufferedReader;
 
             try {
                while (true) {
-                  String var10 = var5.readLine();
-                  if (var10 == null) {
+                  String lineText = readerToClose.readLine();
+                  if (lineText == null) {
                      break;
                   }
 
-                  var4.add(var10);
+                  resultLines.add(lineText);
                }
-            } catch (Throwable var26) {
-               var24 = var26;
+            } catch (Throwable lineReadFailure) {
+               deferredFailure = lineReadFailure;
 
                try {
-                  var5.close();
-               } catch (Throwable var27) {
-                  var26.addSuppressed(var27);
+                  readerToClose.close();
+               } catch (Throwable readerCloseFailure) {
+                  lineReadFailure.addSuppressed(readerCloseFailure);
                }
                break label49;
             }
 
-            var5.close();
-            return var4;
+            readerToClose.close();
+            return resultLines;
          }
-      } catch (Throwable var28) {
-         return var4;
+      } catch (Throwable fileReadFailure) {
+         return resultLines;
       }
 
       try {
-         throw var24;
-      } catch (Throwable var25) {
-         return var4;
+         throw deferredFailure;
+      } catch (Throwable deferredReadFailure) {
+         return resultLines;
       }
    }
 }
