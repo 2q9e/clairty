@@ -27,71 +27,62 @@ public final class ScanFx {
       scans.clear();
    }
 
-   public static void spawn(double var0, double var2, double var4, float var6, float var7) {
-      ClientLevel var25 = Minecraft.getInstance().level;
-      if (var25 != null) {
-         float var471 = Math.max(2.0F, Math.min(40.0F, var6));
-         int var26 = (int)Math.ceil(var471);
-         int var27 = (int)Math.floor(var0);
-         int var28 = (int)Math.floor(var2);
-         int var29 = (int)Math.floor(var4);
-         ArrayList<float[]> var30 = new ArrayList<>();
-         MutableBlockPos var85 = new MutableBlockPos();
-         MutableBlockPos var31 = var85;
-         MutableBlockPos var86 = new MutableBlockPos();
-         MutableBlockPos var32 = var86;
-         int[][] var88 = new int[6][];
-         int[] var340 = new int[]{1, 0, 0};
-         var88[0] = var340;
-         int[] var342 = new int[]{-1, 0, 0};
-         var88[1] = var342;
-         int[] var344 = new int[]{0, 1, 0};
-         var88[2] = var344;
-         int[] var346 = new int[]{0, -1, 0};
-         var88[3] = var346;
-         int[] var348 = new int[]{0, 0, 1};
-         var88[4] = var348;
-         int[] var350 = new int[]{0, 0, -1};
-         var88[5] = var350;
-         int[][] var33 = var88;
-         double var34 = (double)var471 * var471;
+   public static void spawn(double originX, double originY, double originZ, float requestedRange, float speed) {
+      ClientLevel level = Minecraft.getInstance().level;
+      if (level != null) {
+         float scanRange = Math.max(2.0F, Math.min(40.0F, requestedRange));
+         int blockRadius = (int)Math.ceil(scanRange);
+         int centerBlockX = (int)Math.floor(originX);
+         int centerBlockY = (int)Math.floor(originY);
+         int centerBlockZ = (int)Math.floor(originZ);
+         ArrayList<float[]> blockSamples = new ArrayList<>();
+         MutableBlockPos blockPos = new MutableBlockPos();
+         MutableBlockPos adjacentBlockPos = new MutableBlockPos();
+         int[][] neighborOffsets = new int[][]{{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
+         double scanRangeSquared = (double)scanRange * scanRange;
 
-         for (int var36 = -var26; var36 <= var26; var36++) {
-            for (int var37 = -var26; var37 <= var26; var37++) {
-               for (int var38 = -var26; var38 <= var26; var38++) {
-                  if (!((var36 + 0.5) * (var36 + 0.5) + (var37 + 0.5) * (var37 + 0.5) + (var38 + 0.5) * (var38 + 0.5) > var34)) {
-                     var31.set(var27 + var36, var28 + var37, var29 + var38);
-                     BlockState var42 = var25.getBlockState(var31);
-                     if (!var42.isAir()) {
-                        int var43 = 0;
+         for (int offsetX = -blockRadius; offsetX <= blockRadius; offsetX++) {
+            for (int offsetY = -blockRadius; offsetY <= blockRadius; offsetY++) {
+               for (int offsetZ = -blockRadius; offsetZ <= blockRadius; offsetZ++) {
+                  if (!((offsetX + 0.5) * (offsetX + 0.5)
+                     + (offsetY + 0.5) * (offsetY + 0.5)
+                     + (offsetZ + 0.5) * (offsetZ + 0.5) > scanRangeSquared)) {
+                     blockPos.set(centerBlockX + offsetX, centerBlockY + offsetY, centerBlockZ + offsetZ);
+                     BlockState blockState = level.getBlockState(blockPos);
+                     if (!blockState.isAir()) {
+                        int exposedFaceMask = 0;
 
-                        for (int var44 = 0; var44 < 6; var44++) {
-                           int[] var45 = var33[var44];
-                           var32.set(var31.getX() + var45[0], var31.getY() + var45[1], var31.getZ() + var45[2]);
-                           if (!var25.getBlockState(var32).canOcclude()) {
-                              var43 |= 1 << var44;
+                        for (int faceIndex = 0; faceIndex < 6; faceIndex++) {
+                           int[] neighborOffset = neighborOffsets[faceIndex];
+                           adjacentBlockPos.set(
+                              blockPos.getX() + neighborOffset[0],
+                              blockPos.getY() + neighborOffset[1],
+                              blockPos.getZ() + neighborOffset[2]
+                           );
+                           if (!level.getBlockState(adjacentBlockPos).canOcclude()) {
+                              exposedFaceMask |= 1 << faceIndex;
                            }
                         }
 
-                        if (var43 != 0) {
-                           VoxelShape var476 = var42.getShape(var25, var31);
-                           if (!var476.isEmpty()) {
-                              AABB var477 = var476.bounds();
-                              float var46 = (float)(var31.getX() + var477.minX);
-                              float var47 = (float)(var31.getY() + var477.minY);
-                              float var48 = (float)(var31.getZ() + var477.minZ);
-                              float var49 = (float)(var31.getX() + var477.maxX);
-                              float var50 = (float)(var31.getY() + var477.maxY);
-                              float var51 = (float)(var31.getZ() + var477.maxZ);
-                              double var52 = (var46 + var49) * 0.5 - var0;
-                              double var54 = (var47 + var50) * 0.5 - var2;
-                              double var56 = (var48 + var51) * 0.5 - var4;
-                              float[] var249 = new float[]{var46, var47, var48, var49, var50, var51, 0.0F, 0.0F};
-                              float var410 = (float)Math.sqrt(var52 * var52 + var54 * var54 + var56 * var56);
-                              var249[6] = var410;
-                              float var412 = var43;
-                              var249[7] = var412;
-                              var30.add(var249);
+                        if (exposedFaceMask != 0) {
+                           VoxelShape blockShape = blockState.getShape(level, blockPos);
+                           if (!blockShape.isEmpty()) {
+                              AABB shapeBounds = blockShape.bounds();
+                              float minX = (float)(blockPos.getX() + shapeBounds.minX);
+                              float minY = (float)(blockPos.getY() + shapeBounds.minY);
+                              float minZ = (float)(blockPos.getZ() + shapeBounds.minZ);
+                              float maxX = (float)(blockPos.getX() + shapeBounds.maxX);
+                              float maxY = (float)(blockPos.getY() + shapeBounds.maxY);
+                              float maxZ = (float)(blockPos.getZ() + shapeBounds.maxZ);
+                              double centerOffsetX = (minX + maxX) * 0.5 - originX;
+                              double centerOffsetY = (minY + maxY) * 0.5 - originY;
+                              double centerOffsetZ = (minZ + maxZ) * 0.5 - originZ;
+                              float[] blockSample = new float[]{minX, minY, minZ, maxX, maxY, maxZ, 0.0F, 0.0F};
+                              blockSample[6] = (float)Math.sqrt(
+                                 centerOffsetX * centerOffsetX + centerOffsetY * centerOffsetY + centerOffsetZ * centerOffsetZ
+                              );
+                              blockSample[7] = exposedFaceMask;
+                              blockSamples.add(blockSample);
                            }
                         }
                      }
@@ -100,24 +91,24 @@ public final class ScanFx {
             }
          }
 
-         var30.sort((float[] var0x, float[] var1x) -> Float.compare(var0x[6], var1x[6]));
-         int var472 = Math.min(var30.size(), 14000);
-         float[] var473 = new float[var472 * 7];
-         float[] var474 = new float[var472];
+         blockSamples.sort((firstSample, secondSample) -> Float.compare(firstSample[6], secondSample[6]));
+         int blockCount = Math.min(blockSamples.size(), MAX_BLOCKS);
+         float[] packedBoundsAndFaces = new float[blockCount * 7];
+         float[] blockDistances = new float[blockCount];
 
-         for (byte var475 = 0; var475 < var472; var475 += 1) {
-            float[] var41 = var30.get(var475);
-            int var369 = var475 * 7;
-            System.arraycopy(var41, 0, var473, var369, 6);
-            var473[var475 * 7 + 6] = var41[7];
-            var474[var475] = var41[6];
+         for (byte blockIndex = 0; blockIndex < blockCount; blockIndex += 1) {
+            float[] blockSample = blockSamples.get(blockIndex);
+            int packedOffset = blockIndex * 7;
+            System.arraycopy(blockSample, 0, packedBoundsAndFaces, packedOffset, 6);
+            packedBoundsAndFaces[blockIndex * 7 + 6] = blockSample[7];
+            blockDistances[blockIndex] = blockSample[6];
          }
 
-         List var10000 = scans;
-         float var468 = Math.max(1.0F, var7);
-         long var469 = System.nanoTime();
-         ScanFx$Scan var260 = new ScanFx$Scan(var0, var2, var4, var471, var468, var469, var473, var474, var472);
-         var10000.add(var260);
+         float clampedSpeed = Math.max(1.0F, speed);
+         long createdAtNanos = System.nanoTime();
+         scans.add(new ScanFx$Scan(
+            originX, originY, originZ, scanRange, clampedSpeed, createdAtNanos, packedBoundsAndFaces, blockDistances, blockCount
+         ));
       }
    }
 
@@ -125,96 +116,108 @@ public final class ScanFx {
       return scans.isEmpty();
    }
 
-   public static void render(float var0, float var1, boolean var2, float[] var3, float[] var4) {
+   public static void render(float partialTick, float opacity, boolean throughWalls, float[] primaryColor, float[] secondaryColor) {
       if (!scans.isEmpty()) {
-         Minecraft var19 = Minecraft.getInstance();
-         if (var19.level == null) {
+         Minecraft minecraft = Minecraft.getInstance();
+         if (minecraft.level == null) {
             scans.clear();
          } else {
-            Vec3 var20 = ClarityRenderUtils.getCameraPos();
-            long var21 = System.nanoTime();
-            float var23 = 0.0F;
+            Vec3 cameraPosition = ClarityRenderUtils.getCameraPos();
+            long currentTimeNanos = System.nanoTime();
+            float maximumScanRange = 0.0F;
             WorldFx.begin();
-            Iterator var24 = scans.iterator();
+            Iterator<ScanFx$Scan> scanIterator = scans.iterator();
 
-            while (var24.hasNext()) {
-               ScanFx$Scan var25 = (ScanFx$Scan)var24.next();
-               float var27 = (float)(var21 - var25.t) / 1.0E9F * var25.speed;
-               if (var27 > var25.range + 8.0F) {
-                  var24.remove();
+            while (scanIterator.hasNext()) {
+               ScanFx$Scan scan = scanIterator.next();
+               float scanProgress = (float)(currentTimeNanos - scan.t) / 1.0E9F * scan.speed;
+               if (scanProgress > scan.range + 8.0F) {
+                  scanIterator.remove();
                } else {
-                  var23 = Math.max(var23, var25.range);
-                  float var28 = (float)(var25.x - var20.x);
-                  float var29 = (float)(var25.y - var20.y);
-                  float var30 = (float)(var25.z - var20.z);
-                  int var10000 = lowerBound(var25.dist, var25.n, var27 - 8.0F);
-                  int var32 = 0;
+                  maximumScanRange = Math.max(maximumScanRange, scan.range);
+                  float scanOffsetX = (float)(scan.x - cameraPosition.x);
+                  float scanOffsetY = (float)(scan.y - cameraPosition.y);
+                  float scanOffsetZ = (float)(scan.z - cameraPosition.z);
+                  int firstVisibleBlock = lowerBound(scan.dist, scan.n, scanProgress - 8.0F);
+                  int renderedBlockCount = 0;
 
-                  for (int var33 = var10000;
-                     var33 < var25.n && var25.dist[var33] <= var27 + 1.2F && var32 < 2600 && !(var25.dist[var33] > var25.range);
-                     var33++
+                  for (int blockIndex = firstVisibleBlock;
+                     blockIndex < scan.n
+                        && scan.dist[blockIndex] <= scanProgress + 1.2F
+                        && renderedBlockCount < MAX_DRAWN
+                        && !(scan.dist[blockIndex] > scan.range);
+                     blockIndex++
                   ) {
-                     int var34 = var33 * 7;
+                     int packedOffset = blockIndex * 7;
                      faces(
-                        var25.bx[var34],
-                        var25.bx[var34 + 1],
-                        var25.bx[var34 + 2],
-                        var25.bx[var34 + 3],
-                        var25.bx[var34 + 4],
-                        var25.bx[var34 + 5],
-                        (int)var25.bx[var34 + 6],
+                        scan.bx[packedOffset],
+                        scan.bx[packedOffset + 1],
+                        scan.bx[packedOffset + 2],
+                        scan.bx[packedOffset + 3],
+                        scan.bx[packedOffset + 4],
+                        scan.bx[packedOffset + 5],
+                        (int)scan.bx[packedOffset + 6],
                         0.004F,
-                        var20,
-                        var28,
-                        var29,
-                        var30,
-                        var27
+                        cameraPosition,
+                        scanOffsetX,
+                        scanOffsetY,
+                        scanOffsetZ,
+                        scanProgress
                      );
-                     var32++;
+                     renderedBlockCount++;
                   }
 
-                  double var199 = var25.x - var25.range;
-                  double var245 = var25.y - var25.range;
-                  double var283 = var25.z - var25.range;
-                  double var302 = var25.x + var25.range;
-                  double var313 = var25.y + var25.range;
-                  double var324 = var25.z + var25.range;
-                  AABB var104 = new AABB(var199, var245, var283, var302, var313, var324);
+                  AABB scanBounds = new AABB(
+                     scan.x - scan.range,
+                     scan.y - scan.range,
+                     scan.z - scan.range,
+                     scan.x + scan.range,
+                     scan.y + scan.range,
+                     scan.z + scan.range
+                  );
 
-                  for (Entity var35 : var19.level.getEntities((Entity)null, var104, var1x -> {
-                     boolean var8;
-                     if (var1x instanceof LivingEntity && var1x != var19.player && var1x.isAlive()) {
-                        var8 = true;
-                     } else {
-                        var8 = false;
-                     }
-
-                     return var8;
-                  })) {
-                     Vec3 var36 = var35.getPosition(var0);
-                     AABB var37 = var35.getBoundingBox().move(var36.x - var35.getX(), var36.y - var35.getY(), var36.z - var35.getZ()).inflate(0.04);
-                     float var335 = (float)var37.minX;
-                     float var10001 = (float)var37.minY;
-                     float var10002 = (float)var37.minZ;
-                     float var10003 = (float)var37.maxX;
-                     float var10004 = (float)var37.maxY;
-                     float var10005 = (float)var37.maxZ;
-                     float var293 = 0.0F;
-                     faces(var335, var10001, var10002, var10003, var10004, var10005, 63, var293, var20, var28, var29, var30, var27);
+                  for (Entity entity : minecraft.level.getEntities(
+                     (Entity)null,
+                     scanBounds,
+                     candidate -> candidate instanceof LivingEntity && candidate != minecraft.player && candidate.isAlive()
+                  )) {
+                     Vec3 entityPosition = entity.getPosition(partialTick);
+                     AABB entityBounds = entity.getBoundingBox()
+                        .move(
+                           entityPosition.x - entity.getX(),
+                           entityPosition.y - entity.getY(),
+                           entityPosition.z - entity.getZ()
+                        )
+                        .inflate(0.04);
+                     faces(
+                        (float)entityBounds.minX,
+                        (float)entityBounds.minY,
+                        (float)entityBounds.minZ,
+                        (float)entityBounds.maxX,
+                        (float)entityBounds.maxY,
+                        (float)entityBounds.maxZ,
+                        63,
+                        0.0F,
+                        cameraPosition,
+                        scanOffsetX,
+                        scanOffsetY,
+                        scanOffsetZ,
+                        scanProgress
+                     );
                   }
                }
             }
 
             if (!WorldFx.isEmpty()) {
-               float var331 = var23;
-               float var332 = (float)(var21 / 1.0E9 % 3600.0);
-               WorldFx.flush("scan", var2, var5 -> {
-                  var5.setUniform3f("uColor1", var3[0], var3[1], var3[2]);
-                  var5.setUniform3f("uColor2", var4[0], var4[1], var4[2]);
-                  var5.setUniform1f("uRange", var331);
-                  var5.setUniform1f("uTrail", 1.6F);
-                  var5.setUniform1f("uOpacity", var1);
-                  var5.setUniform1f("uTime", var332);
+               float rangeUniform = maximumScanRange;
+               float timeUniform = (float)(currentTimeNanos / 1.0E9 % 3600.0);
+               WorldFx.flush("scan", throughWalls, shader -> {
+                  shader.setUniform3f("uColor1", primaryColor[0], primaryColor[1], primaryColor[2]);
+                  shader.setUniform3f("uColor2", secondaryColor[0], secondaryColor[1], secondaryColor[2]);
+                  shader.setUniform1f("uRange", rangeUniform);
+                  shader.setUniform1f("uTrail", 1.6F);
+                  shader.setUniform1f("uOpacity", opacity);
+                  shader.setUniform1f("uTime", timeUniform);
                });
             }
          }
@@ -222,100 +225,132 @@ public final class ScanFx {
    }
 
    static void faces(
-      float var0,
-      float var1,
-      float var2,
-      float var3,
-      float var4,
-      float var5,
-      int var6,
-      float var7,
-      Vec3 var8,
-      float var9,
-      float var10,
-      float var11,
-      float var12
+      float minX,
+      float minY,
+      float minZ,
+      float maxX,
+      float maxY,
+      float maxZ,
+      int visibleFaceMask,
+      float faceOffset,
+      Vec3 cameraPosition,
+      float scanOffsetX,
+      float scanOffsetY,
+      float scanOffsetZ,
+      float scanProgress
    ) {
-      float var28 = (float)var8.x;
-      float var29 = (float)var8.y;
-      float var30 = (float)var8.z;
-      float var178 = var0 - var28;
-      float var181 = var3 - var28;
-      float var179 = var1 - var29;
-      float var182 = var4 - var29;
-      float var180 = var2 - var30;
-      float var183 = var5 - var30;
-      float var31 = var181 - var178;
-      float var32 = var182 - var179;
-      float var33 = var183 - var180;
-      if ((var6 & 1) != 0) {
-         quad(var181 + var7, var179, var180, 0.0F, var32, 0.0F, 0.0F, 0.0F, var33, var32, var33, var9, var10, var11, var12);
+      float minRelativeX = minX - (float)cameraPosition.x;
+      float maxRelativeX = maxX - (float)cameraPosition.x;
+      float minRelativeY = minY - (float)cameraPosition.y;
+      float maxRelativeY = maxY - (float)cameraPosition.y;
+      float minRelativeZ = minZ - (float)cameraPosition.z;
+      float maxRelativeZ = maxZ - (float)cameraPosition.z;
+      float sizeX = maxRelativeX - minRelativeX;
+      float sizeY = maxRelativeY - minRelativeY;
+      float sizeZ = maxRelativeZ - minRelativeZ;
+      if ((visibleFaceMask & 1) != 0) {
+         quad(
+            maxRelativeX + faceOffset, minRelativeY, minRelativeZ,
+            0.0F, sizeY, 0.0F, 0.0F, 0.0F, sizeZ, sizeY, sizeZ,
+            scanOffsetX, scanOffsetY, scanOffsetZ, scanProgress
+         );
       }
 
-      if ((var6 & 2) != 0) {
-         quad(var178 - var7, var179, var180, 0.0F, var32, 0.0F, 0.0F, 0.0F, var33, var32, var33, var9, var10, var11, var12);
+      if ((visibleFaceMask & 2) != 0) {
+         quad(
+            minRelativeX - faceOffset, minRelativeY, minRelativeZ,
+            0.0F, sizeY, 0.0F, 0.0F, 0.0F, sizeZ, sizeY, sizeZ,
+            scanOffsetX, scanOffsetY, scanOffsetZ, scanProgress
+         );
       }
 
-      if ((var6 & 4) != 0) {
-         quad(var178, var182 + var7, var180, var31, 0.0F, 0.0F, 0.0F, 0.0F, var33, var31, var33, var9, var10, var11, var12);
+      if ((visibleFaceMask & 4) != 0) {
+         quad(
+            minRelativeX, maxRelativeY + faceOffset, minRelativeZ,
+            sizeX, 0.0F, 0.0F, 0.0F, 0.0F, sizeZ, sizeX, sizeZ,
+            scanOffsetX, scanOffsetY, scanOffsetZ, scanProgress
+         );
       }
 
-      if ((var6 & 8) != 0) {
-         quad(var178, var179 - var7, var180, var31, 0.0F, 0.0F, 0.0F, 0.0F, var33, var31, var33, var9, var10, var11, var12);
+      if ((visibleFaceMask & 8) != 0) {
+         quad(
+            minRelativeX, minRelativeY - faceOffset, minRelativeZ,
+            sizeX, 0.0F, 0.0F, 0.0F, 0.0F, sizeZ, sizeX, sizeZ,
+            scanOffsetX, scanOffsetY, scanOffsetZ, scanProgress
+         );
       }
 
-      if ((var6 & 16) != 0) {
-         quad(var178, var179, var183 + var7, var31, 0.0F, 0.0F, 0.0F, var32, 0.0F, var31, var32, var9, var10, var11, var12);
+      if ((visibleFaceMask & 16) != 0) {
+         quad(
+            minRelativeX, minRelativeY, maxRelativeZ + faceOffset,
+            sizeX, 0.0F, 0.0F, 0.0F, sizeY, 0.0F, sizeX, sizeY,
+            scanOffsetX, scanOffsetY, scanOffsetZ, scanProgress
+         );
       }
 
-      if ((var6 & 32) != 0) {
-         quad(var178, var179, var180 - var7, var31, 0.0F, 0.0F, 0.0F, var32, 0.0F, var31, var32, var9, var10, var11, var12);
+      if ((visibleFaceMask & 32) != 0) {
+         quad(
+            minRelativeX, minRelativeY, minRelativeZ - faceOffset,
+            sizeX, 0.0F, 0.0F, 0.0F, sizeY, 0.0F, sizeX, sizeY,
+            scanOffsetX, scanOffsetY, scanOffsetZ, scanProgress
+         );
       }
    }
 
    static void quad(
-      float var0,
-      float var1,
-      float var2,
-      float var3,
-      float var4,
-      float var5,
-      float var6,
-      float var7,
-      float var8,
-      float var9,
-      float var10,
-      float var11,
-      float var12,
-      float var13,
-      float var14
+      float x,
+      float y,
+      float z,
+      float edgeOneX,
+      float edgeOneY,
+      float edgeOneZ,
+      float edgeTwoX,
+      float edgeTwoY,
+      float edgeTwoZ,
+      float textureWidth,
+      float textureHeight,
+      float scanOffsetX,
+      float scanOffsetY,
+      float scanOffsetZ,
+      float scanProgress
    ) {
-      WorldFx.vertex(var0, var1, var2, 0.0F, 0.0F, var11, var12, var13, var14, var9, var10);
-      WorldFx.vertex(var0 + var3, var1 + var4, var2 + var5, 1.0F, 0.0F, var11, var12, var13, var14, var9, var10);
-      WorldFx.vertex(var0 + var3 + var6, var1 + var4 + var7, var2 + var5 + var8, 1.0F, 1.0F, var11, var12, var13, var14, var9, var10);
-      WorldFx.vertex(var0, var1, var2, 0.0F, 0.0F, var11, var12, var13, var14, var9, var10);
-      WorldFx.vertex(var0 + var3 + var6, var1 + var4 + var7, var2 + var5 + var8, 1.0F, 1.0F, var11, var12, var13, var14, var9, var10);
-      WorldFx.vertex(var0 + var6, var1 + var7, var2 + var8, 0.0F, 1.0F, var11, var12, var13, var14, var9, var10);
+      WorldFx.vertex(x, y, z, 0.0F, 0.0F, scanOffsetX, scanOffsetY, scanOffsetZ, scanProgress, textureWidth, textureHeight);
+      WorldFx.vertex(
+         x + edgeOneX, y + edgeOneY, z + edgeOneZ, 1.0F, 0.0F,
+         scanOffsetX, scanOffsetY, scanOffsetZ, scanProgress, textureWidth, textureHeight
+      );
+      WorldFx.vertex(
+         x + edgeOneX + edgeTwoX, y + edgeOneY + edgeTwoY, z + edgeOneZ + edgeTwoZ, 1.0F, 1.0F,
+         scanOffsetX, scanOffsetY, scanOffsetZ, scanProgress, textureWidth, textureHeight
+      );
+      WorldFx.vertex(x, y, z, 0.0F, 0.0F, scanOffsetX, scanOffsetY, scanOffsetZ, scanProgress, textureWidth, textureHeight);
+      WorldFx.vertex(
+         x + edgeOneX + edgeTwoX, y + edgeOneY + edgeTwoY, z + edgeOneZ + edgeTwoZ, 1.0F, 1.0F,
+         scanOffsetX, scanOffsetY, scanOffsetZ, scanProgress, textureWidth, textureHeight
+      );
+      WorldFx.vertex(
+         x + edgeTwoX, y + edgeTwoY, z + edgeTwoZ, 0.0F, 1.0F,
+         scanOffsetX, scanOffsetY, scanOffsetZ, scanProgress, textureWidth, textureHeight
+      );
    }
 
-   private static int lowerBound(float[] var0, int var1, float var2) {
-      int var5 = 0;
-      int var6 = var1;
+   private static int lowerBound(float[] sortedDistances, int length, float targetDistance) {
+      int low = 0;
+      int high = length;
 
-      while (var5 < var6) {
-         int var7 = var5 + var6 >>> 1;
-         if (var0[var7] < var2) {
-            var5 = var7 + 1;
+      while (low < high) {
+         int middle = low + high >>> 1;
+         if (sortedDistances[middle] < targetDistance) {
+            low = middle + 1;
          } else {
-            var6 = var7;
+            high = middle;
          }
       }
 
-      return var5;
+      return low;
    }
 
    static {
-      ArrayList var0 = new ArrayList();
-      scans = var0;
+      scans = new ArrayList<>();
    }
 }
