@@ -1,46 +1,45 @@
 package need.clarity.modules.visual.cosmetics.target_esp;
 
 final class TargetEffectContext {
-   final int a;
-   final int b;
-   final double c;
-   final double d;
-   final double e;
-   final double f;
-   final double g;
-   final boolean h;
-   final double[] i;
-
+   final int primaryColor;
+   final int secondaryColor;
+   final double animationTime;
+   final double renderScale;
+   final double shieldHalfHeight;
+   final double cameraEdgeVisibility;
+   final double ageProgress;
+   final boolean animate;
+   final double[] cameraPosition;
    TargetEffectContext(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double outerRadius, double shieldHalfHeight, double ageProgress) {
-      this.a = renderContext.primaryColor;
-      this.b = renderContext.secondaryColor;
-      this.h = renderContext.animate;
+      this.primaryColor = renderContext.primaryColor;
+      this.secondaryColor = renderContext.secondaryColor;
+      this.animate = renderContext.animate;
       double wavePhase;
-      if (this.h) {
+      if (this.animate) {
          wavePhase = renderContext.animationTime;
       } else {
          wavePhase = 0.0;
       }
 
-      this.c = wavePhase;
-      this.d = renderContext.getRenderScale();
-      this.e = shieldHalfHeight;
-      this.g = ageProgress;
-      this.i = renderContext.getCameraPositionInLocalSpace();
+      this.animationTime = wavePhase;
+      this.renderScale = renderContext.getRenderScale();
+      this.shieldHalfHeight = shieldHalfHeight;
+      this.ageProgress = ageProgress;
+      this.cameraPosition = renderContext.getCameraPositionInLocalSpace();
       double cameraEdgeFactor;
-      if (this.i != null && Math.hypot(this.i[0], this.i[2]) < outerRadius * 0.98) {
+      if (this.cameraPosition != null && Math.hypot(this.cameraPosition[0], this.cameraPosition[2]) < outerRadius * 0.98) {
          cameraEdgeFactor = 0.55;
       } else {
          cameraEdgeFactor = 1.0;
       }
 
-      this.f = cameraEdgeFactor;
+      this.cameraEdgeVisibility = cameraEdgeFactor;
    }
 
-   TargetEffectVertex a(double[] point, int noiseSeed) {
+   TargetEffectVertex createVertex(double[] point, int noiseSeed) {
       TargetEffectVertex vertex = new TargetEffectVertex();
-      vertex.a = noiseSeed;
-      vertex.b = point[1] / this.e;
+      vertex.noiseSeed = noiseSeed;
+      vertex.normalizedHeight = point[1] / this.shieldHalfHeight;
       double radialDistance = Math.hypot(point[0], point[2]);
       double radialDirectionX;
       if (radialDistance < 1.0E-9) {
@@ -56,14 +55,14 @@ final class TargetEffectContext {
          radialDirectionZ = point[2] / radialDistance;
       }
 
-      if (this.i == null) {
-         vertex.c = 0.5;
-         vertex.d = false;
-         vertex.h = 1.0;
+      if (this.cameraPosition == null) {
+         vertex.viewFacingFactor = 0.5;
+         vertex.backFacing = false;
+         vertex.cameraVisibility = 1.0;
       } else {
-         double viewDeltaX = this.i[0] - point[0];
-         double viewDeltaY = this.i[1] - point[1];
-         double viewDeltaZ = this.i[2] - point[2];
+         double viewDeltaX = this.cameraPosition[0] - point[0];
+         double viewDeltaY = this.cameraPosition[1] - point[1];
+         double viewDeltaZ = this.cameraPosition[2] - point[2];
          double viewDistance = Math.sqrt(viewDeltaX * viewDeltaX + viewDeltaY * viewDeltaY + viewDeltaZ * viewDeltaZ);
          double viewAlignment;
          if (viewDistance < 1.0E-9) {
@@ -72,7 +71,7 @@ final class TargetEffectContext {
             viewAlignment = (viewDeltaX * radialDirectionX + viewDeltaZ * radialDirectionZ) / viewDistance;
          }
 
-         vertex.c = 1.0 - Math.abs(viewAlignment);
+         vertex.viewFacingFactor = 1.0 - Math.abs(viewAlignment);
          boolean backFacing;
          if (viewAlignment < 0.0) {
             backFacing = true;
@@ -80,76 +79,76 @@ final class TargetEffectContext {
             backFacing = false;
          }
 
-         vertex.d = backFacing;
-         vertex.h = TargetEffectMath.cameraVisibility(this.i, point[0], point[1], point[2], this.d);
+         vertex.backFacing = backFacing;
+         vertex.cameraVisibility = TargetEffectMath.cameraVisibility(this.cameraPosition, point[0], point[1], point[2], this.renderScale);
       }
 
-      if (this.h) {
-         double waveCenterY = -this.e + 2.0 * this.e * (this.c * 0.32 % 1.0);
+      if (this.animate) {
+         double waveCenterY = -this.shieldHalfHeight + 2.0 * this.shieldHalfHeight * (this.animationTime * 0.32 % 1.0);
          double vertexY = point[1];
          double waveCenterCopy = waveCenterY;
-         double verticalWaveDistance = (vertexY - waveCenterCopy) / (0.16 * this.e + 0.08);
-         vertex.e = Math.exp(-verticalWaveDistance * verticalWaveDistance);
+         double verticalWaveDistance = (vertexY - waveCenterCopy) / (0.16 * this.shieldHalfHeight + 0.08);
+         vertex.waveHighlight = Math.exp(-verticalWaveDistance * verticalWaveDistance);
          double vertexAngle = Math.atan2(point[2], point[0]);
-         double orbitalPhase = this.c * 0.28;
+         double orbitalPhase = this.animationTime * 0.28;
          double normalizedAngle = vertexAngle / (Math.PI * 2);
          double orbitalHighlight = Math.exp(-TargetEffectMath.wrapUnitInterval(orbitalPhase - normalizedAngle) / 0.12);
-         vertex.f = orbitalHighlight;
+         vertex.orbitalHighlight = orbitalHighlight;
          if (noiseSeed >= 0) {
             double pulseHighlight = Math.pow(
                0.5
                   + 0.5
                      * Math.sin(
-                        this.c * (0.9 + 1.6 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(noiseSeed * 7 + 2))
+                        this.animationTime * (0.9 + 1.6 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(noiseSeed * 7 + 2))
                            + 6.283 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(noiseSeed * 7 + 3)
                      ),
                9.0
             );
-            vertex.g = pulseHighlight;
+            vertex.pulseHighlight = pulseHighlight;
          }
       }
 
       return vertex;
    }
 
-   private int a(TargetEffectVertex vertex, double alpha) {
-      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(this.b, this.a, 0.5 + 0.5 * vertex.b), alpha);
+   private int blendBaseColor(TargetEffectVertex vertex, double alpha) {
+      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(this.secondaryColor, this.primaryColor, 0.5 + 0.5 * vertex.normalizedHeight), alpha);
    }
 
-   int a(TargetEffectVertex vertex, TargetEffectVertex modulationVertex) {
-      int baseColor = this.a(vertex, 0.1 + 0.3 * vertex.c);
-      double sparkleFactor = 0.85 + 0.3 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(modulationVertex.a * 7 + 1);
-      double highlightIntensity = 0.05 + 0.2 * vertex.c * vertex.c + 0.22 * vertex.e + 0.24 * vertex.f + 0.4 * modulationVertex.g;
+   int colorForGridFace(TargetEffectVertex vertex, TargetEffectVertex modulationVertex) {
+      int baseColor = this.blendBaseColor(vertex, 0.1 + 0.3 * vertex.viewFacingFactor);
+      double sparkleFactor = 0.85 + 0.3 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(modulationVertex.noiseSeed * 7 + 1);
+      double highlightIntensity = 0.05 + 0.2 * vertex.viewFacingFactor * vertex.viewFacingFactor + 0.22 * vertex.waveHighlight + 0.24 * vertex.orbitalHighlight + 0.4 * modulationVertex.pulseHighlight;
       double sparkleFactorCopy = sparkleFactor;
       double shimmerIntensity = highlightIntensity * sparkleFactorCopy;
       double facingAlpha;
-      if (vertex.d) {
+      if (vertex.backFacing) {
          facingAlpha = 0.6;
       } else {
          facingAlpha = 1.0;
       }
 
-      double cameraEdgeFactor = this.f;
-      double combinedVisibility = facingAlpha * cameraEdgeFactor * vertex.h * this.g;
+      double cameraEdgeFactor = this.cameraEdgeVisibility;
+      double combinedVisibility = facingAlpha * cameraEdgeFactor * vertex.cameraVisibility * this.ageProgress;
       double finalOpacity = shimmerIntensity * combinedVisibility;
       return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(baseColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(this.a, 0.6), Math.min(1.0, vertex.f * 0.5 + vertex.e * 0.4)),
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(baseColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(this.primaryColor, 0.6), Math.min(1.0, vertex.orbitalHighlight * 0.5 + vertex.waveHighlight * 0.4)),
          Math.min(0.8, finalOpacity)
       );
    }
 
-   int a(TargetEffectVertex vertex) {
-      int baseColor = this.a(vertex, 0.35 + 0.3 * vertex.c);
-      double colorIntensity = 0.34 + 0.4 * Math.pow(vertex.c, 1.5) + 0.4 * vertex.e + 0.35 * vertex.f;
+   int colorForSurfaceVertex(TargetEffectVertex vertex) {
+      int baseColor = this.blendBaseColor(vertex, 0.35 + 0.3 * vertex.viewFacingFactor);
+      double colorIntensity = 0.34 + 0.4 * Math.pow(vertex.viewFacingFactor, 1.5) + 0.4 * vertex.waveHighlight + 0.35 * vertex.orbitalHighlight;
       double facingAlpha;
-      if (vertex.d) {
+      if (vertex.backFacing) {
          facingAlpha = 0.65;
       } else {
          facingAlpha = 1.0;
       }
 
-      double cameraEdgeFactor = this.f;
-      double combinedVisibility = facingAlpha * cameraEdgeFactor * vertex.h * this.g;
+      double cameraEdgeFactor = this.cameraEdgeVisibility;
+      double combinedVisibility = facingAlpha * cameraEdgeFactor * vertex.cameraVisibility * this.ageProgress;
       double computedOpacity = colorIntensity * combinedVisibility;
       double maximumOpacity = 0.95;
       double boundedOpacity = computedOpacity;
@@ -157,7 +156,7 @@ final class TargetEffectContext {
       return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(baseColor, finalOpacity);
    }
 
-   int a(TargetEffectVertex vertex, boolean highlightPass) {
+   int colorForWavePass(TargetEffectVertex vertex, boolean highlightPass) {
       double baseAlpha;
       if (highlightPass) {
          baseAlpha = 0.35;
@@ -165,7 +164,7 @@ final class TargetEffectContext {
          baseAlpha = 0.15;
       }
 
-      int baseColor = this.a(vertex, baseAlpha);
+      int baseColor = this.blendBaseColor(vertex, baseAlpha);
       double effectAlpha;
       if (highlightPass) {
          effectAlpha = 0.05;
@@ -173,16 +172,16 @@ final class TargetEffectContext {
          effectAlpha = 0.2;
       }
 
-      double waveAlpha = 0.25 * vertex.e;
+      double waveAlpha = 0.25 * vertex.waveHighlight;
       double verticalVisibility;
-      if (Math.abs(vertex.b) > 0.9) {
+      if (Math.abs(vertex.normalizedHeight) > 0.9) {
          verticalVisibility = 0.0;
       } else {
          verticalVisibility = 1.0;
       }
 
       double visibleWaveAlpha = waveAlpha * verticalVisibility;
-      double finalOpacity = (effectAlpha + visibleWaveAlpha) * (this.f * vertex.h * this.g);
+      double finalOpacity = (effectAlpha + visibleWaveAlpha) * (this.cameraEdgeVisibility * vertex.cameraVisibility * this.ageProgress);
       return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(baseColor, Math.min(0.5, finalOpacity));
    }
 }

@@ -17,7 +17,7 @@ public final class HexShieldRenderer implements need.clarity.modules.visual.cosm
       this.g = effectSettings;
    }
 
-   static TargetEffectGrid a(double outerRadius, double shieldHeight) {
+   static TargetEffectGrid createGrid(double outerRadius, double shieldHeight) {
       double circumference = (Math.PI * 2) * outerRadius;
       double candidateArcLength = Math.max(0.26, Math.sqrt(circumference * shieldHeight / 79.672));
 
@@ -57,10 +57,10 @@ public final class HexShieldRenderer implements need.clarity.modules.visual.cosm
       double ageProgress = this.g.ageProgress();
       double outerRadius = this.g.horizontalExtent() + 0.3;
       double shieldHalfHeight = this.g.verticalExtent() + 0.15;
-      TargetEffectGrid grid = a(outerRadius, shieldHalfHeight * 2.0);
-      int columnCount = grid.d();
-      int rowCount = grid.e();
-      double angularStep = grid.f();
+      TargetEffectGrid grid = createGrid(outerRadius, shieldHalfHeight * 2.0);
+      int columnCount = grid.columns();
+      int rowCount = grid.rows();
+      double angularStep = grid.cell();
       double hexRadius = angularStep / b;
       double rowStep = 2.0 * shieldHalfHeight / rowCount;
       double rowStaggerScale = rowStep / (1.5 * hexRadius);
@@ -93,11 +93,11 @@ public final class HexShieldRenderer implements need.clarity.modules.visual.cosm
             }
 
             double[] tileCenter = a(gridContext, columnCenterX, rowCenterY, outerRadius, shieldHalfHeight, 1.0);
-            TargetEffectVertex centerVertex = gridContext.a(tileCenter, tileIndex);
+            TargetEffectVertex centerVertex = gridContext.createVertex(tileCenter, tileIndex);
             int[] vertexIndices = new int[6];
 
             for (int vertexIndex = 0; vertexIndex < 6; vertexIndex++) {
-               vertexIndices[vertexIndex] = gridContext.a(gridContext.a(innerHexVertices[vertexIndex], tileIndex), centerVertex);
+               vertexIndices[vertexIndex] = gridContext.colorForGridFace(gridContext.createVertex(innerHexVertices[vertexIndex], tileIndex), centerVertex);
             }
 
             context.drawQuad(innerHexVertices[0], innerHexVertices[1], innerHexVertices[2], innerHexVertices[3], vertexIndices[0], vertexIndices[1], vertexIndices[2], vertexIndices[3]);
@@ -138,11 +138,11 @@ public final class HexShieldRenderer implements need.clarity.modules.visual.cosm
          normalOffset[1] = offsetY;
          double offsetZ = edgeNormal[2] * normalOffsetScale;
          normalOffset[2] = offsetZ;
-         TargetEffectVertex outerVertex = effectContext.a(outerPoint, -1);
-         TargetEffectVertex innerVertex = effectContext.a(innerPoint, -1);
+         TargetEffectVertex outerVertex = effectContext.createVertex(outerPoint, -1);
+         TargetEffectVertex innerVertex = effectContext.createVertex(innerPoint, -1);
          TargetEffectVertex outerVertexForIndex = outerVertex;
-         int outerVertexIndex = effectContext.a(outerVertexForIndex);
-         int innerVertexIndex = effectContext.a(innerVertex);
+         int outerVertexIndex = effectContext.colorForSurfaceVertex(outerVertexForIndex);
+         int innerVertexIndex = effectContext.colorForSurfaceVertex(innerVertex);
          renderContext.drawQuad(
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(outerPoint, normalOffset[0], normalOffset[1], normalOffset[2]),
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(outerPoint, -normalOffset[0], -normalOffset[1], -normalOffset[2]),
@@ -159,19 +159,19 @@ public final class HexShieldRenderer implements need.clarity.modules.visual.cosm
    private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, TargetEffectContext effectContext, double height, double radius) {
       double outerRadius = radius * a(1.0) * 1.004;
       double[] previousPoint = null;
-      TargetEffectVertex centerVertex = effectContext.a(need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, height, 0.0), -1);
-      int centerVertexIndex = effectContext.a(centerVertex, true);
+      TargetEffectVertex centerVertex = effectContext.createVertex(need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, height, 0.0), -1);
+      int centerVertexIndex = effectContext.colorForWavePass(centerVertex, true);
 
       for (int segmentIndex = 0; segmentIndex <= 12; segmentIndex++) {
          double angle = (Math.PI * 2) * segmentIndex / 12.0;
          double[] currentPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(outerRadius * Math.cos(angle), height, outerRadius * Math.sin(angle));
          if (previousPoint != null) {
-            TargetEffectVertex currentPointVertex = effectContext.a(currentPoint, -1);
-            TargetEffectVertex previousPointVertex = effectContext.a(previousPoint, -1);
+            TargetEffectVertex currentPointVertex = effectContext.createVertex(currentPoint, -1);
+            TargetEffectVertex previousPointVertex = effectContext.createVertex(previousPoint, -1);
             double[] triangleCenter = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, height, 0.0);
-            int previousVertexIndex = effectContext.a(previousPointVertex, false);
+            int previousVertexIndex = effectContext.colorForWavePass(previousPointVertex, false);
             TargetEffectVertex currentPointVertexForIndex = currentPointVertex;
-            int currentVertexIndex = effectContext.a(currentPointVertexForIndex, false);
+            int currentVertexIndex = effectContext.colorForWavePass(currentPointVertexForIndex, false);
             renderContext.drawTriangle(triangleCenter, previousPoint, currentPoint, centerVertexIndex, previousVertexIndex, currentVertexIndex);
             this.a(renderContext, effectContext, previousPoint, currentPoint);
          }
