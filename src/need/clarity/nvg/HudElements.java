@@ -2,13 +2,11 @@ package need.clarity.nvg;
 
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.textures.GpuTexture;
-import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -57,7 +55,6 @@ import org.lwjgl.nanovg.NanoVG;
 import org.lwjgl.nanovg.NanoVGGL3;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.system.MemoryStack;
-import need.clarity.util.OpaqueControlFlow;
 
 public final class HudElements {
    private static final NVGColor SCRATCH_COLOR = NVGColor.create();
@@ -127,564 +124,90 @@ public final class HudElements {
       }
    }
 
-   private static void drawTracerArrows(long var0, Minecraft var2, float var3, float var4) {
-      int var398 = 1404893343;
-      var398 = 1990349647;
-      if (Tracers.isArrowStyleActive()) {
-         var398 = 266800081;
-         if (var2.level != null) {
-            var398 = 941911086;
-            if (var2.player != null) {
-               var398 = 1899253582;
-               Tracers var19 = Tracers.getInstance();
-               int var20 = ClarityImages.get(var0, var19.getArrowTextureKey());
-               if (var20 <= 0) {
-                  var398 = 1208860021;
-                  return;
-               }
+   private static void drawTracerArrows(long nanoVgContext, Minecraft minecraft, float canvasWidth, float canvasHeight) {
+      if (!Tracers.isArrowStyleActive() || minecraft.level == null || minecraft.player == null) {
+         return;
+      }
 
-               var398 = 399414478;
-               float var21 = var2.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-               Camera var22 = var2.gameRenderer.getMainCamera();
-               if (var22 == null) {
-                  var398 = 666040799;
-                  return;
-               }
+      Tracers tracers = Tracers.getInstance();
+      int arrowImage = ClarityImages.get(nanoVgContext, tracers.getArrowTextureKey());
+      if (arrowImage <= 0) {
+         return;
+      }
 
-               var398 = 1822969092;
-               Vec3 var23 = ClarityRenderUtils.getCameraPos();
-               double var24 = Math.toRadians(var22.yRot());
-               double var26 = Math.toRadians(var22.xRot());
-               double var28 = Math.cos(var26);
-               double var30 = Math.sin(var26);
-               double var32 = Math.cos(var24);
-               double var34 = Math.sin(var24);
-               new Vec3(-var34 * var28, -var30, var32 * var28);
-               double var283 = -var32;
-               double var348 = 0.0;
-               double var371 = -var34;
-               Vec3 var112 = new Vec3(var283, var348, var371);
-               Vec3 var37 = var112;
-               double var289 = -var34 * var30;
-               double var375 = var32 * var30;
-               Vec3 var113 = new Vec3(var289, var28, var375);
-               double var247 = 1.0;
-               Vec3 var38 = var113.scale(var247);
-               Window var39 = var2.getWindow();
-               int var250 = var39.getGuiScaledWidth();
-               int var40 = Math.max(1, var250);
-               int var252 = var39.getGuiScaledHeight();
-               int var41 = Math.max(1, var252);
-               float var42 = ((var40 - 15) / 2 + 7.5F) / var40 * var3;
-               float var43 = ((var41 - 15) / 2 + 7.5F) / var41 * var4;
-               float var44 = var19.getArrowDistance();
-               float var45 = var19.getArrowImageScale() * var19.getArrowScale();
-               float var46 = var19.getArrowScale();
-               Iterator var47 = var19.getHudMarkers(var21).iterator();
-               var398 = 831795219;
+      float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+      Camera camera = minecraft.gameRenderer.getMainCamera();
+      if (camera == null) {
+         return;
+      }
 
-               label459:
-               while (var47.hasNext() != ((831795219 ^ var398) != 0)) {
-                  label513: {
-                     label501: {
-                        label502: {
-                           label503: {
-                              label504: {
-                                 label397:
-                                 if (OpaqueControlFlow.transformStateKey(var398) == -1935572839) {
-                                    var398 ^= 288855498;
-                                    TracerMarker var48 = (TracerMarker)var47.next();
-                                    Vec3 var49 = null;
-                                    if (OpaqueControlFlow.transformStateKey(var398) != 85798601) {
-                                       break label504;
-                                    }
+      Vec3 cameraPosition = ClarityRenderUtils.getCameraPos();
+      double yawRadians = Math.toRadians(camera.yRot());
+      double pitchRadians = Math.toRadians(camera.xRot());
+      double cosPitch = Math.cos(pitchRadians);
+      double sinPitch = Math.sin(pitchRadians);
+      double cosYaw = Math.cos(yawRadians);
+      double sinYaw = Math.sin(yawRadians);
+      Vec3 cameraRight = new Vec3(-cosYaw, 0.0, -sinYaw);
+      Vec3 cameraUp = new Vec3(-sinYaw * sinPitch, cosPitch, cosYaw * sinPitch);
 
-                                    var398 ^= 511866580;
+      Window window = minecraft.getWindow();
+      int scaledWindowWidth = Math.max(1, window.getGuiScaledWidth());
+      int scaledWindowHeight = Math.max(1, window.getGuiScaledHeight());
+      float crosshairCenterX = ((scaledWindowWidth - 15) / 2 + 7.5F) / scaledWindowWidth * canvasWidth;
+      float crosshairCenterY = ((scaledWindowHeight - 15) / 2 + 7.5F) / scaledWindowHeight * canvasHeight;
+      float arrowDistance = tracers.getArrowDistance();
+      float imageOffset = tracers.getArrowImageScale() * tracers.getArrowScale();
+      float imageScale = tracers.getArrowScale();
 
-                                    label469: {
-                                       try {
-                                          Vec3 var153 = var2.gameRenderer.projectPointToScreen(var48.pos());
-                                          if (OpaqueControlFlow.transformStateKey(var398) != -250701719) {
-                                             break label504;
-                                          }
+      for (TracerMarker marker : tracers.getHudMarkers(partialTick)) {
+         Vec3 projectedPosition = null;
+         try {
+            projectedPosition = minecraft.gameRenderer.projectPointToScreen(marker.pos());
+         } catch (Throwable ignored) {
+            // Fall back to the camera-relative direction if projection is unavailable.
+         }
 
-                                          var398 ^= 1828825402;
-                                          var49 = var153;
-                                          if (OpaqueControlFlow.transformStateKey(var398) != -1727802950) {
-                                             break label503;
-                                          }
+         double directionX;
+         double directionY;
+         double projectedX;
+         double projectedY;
+         boolean hasUsableProjection = projectedPosition != null
+            && projectedPosition.z > 0.0
+            && projectedPosition.z < 1.0
+            && Double.isFinite(projectedPosition.x)
+            && Double.isFinite(projectedPosition.y);
+         if (hasUsableProjection) {
+            projectedX = (projectedPosition.x * 0.5 + 0.5) * canvasWidth;
+            projectedY = (1.0 - (projectedPosition.y * 0.5 + 0.5)) * canvasHeight;
+            directionX = projectedX - crosshairCenterX;
+            directionY = projectedY - crosshairCenterY;
+         } else {
+            directionX = 0.0;
+            directionY = 0.0;
+         }
 
-                                          var398 ^= 139013850;
-                                       } catch (Throwable var404) {
-                                          var398 = switch (OpaqueControlFlow.transformStateKey(var398)) {
-                                             case -1727802950 -> 525325807;
-                                             case -250701719 -> 1917746389;
-                                             default -> 0;
-                                          };
-                                          if (OpaqueControlFlow.transformStateKey(var398) != 1669168834) {
-                                             break label504;
-                                          }
-
-                                          var398 ^= 675031131;
-                                          break label469;
-                                       }
-
-                                       if (OpaqueControlFlow.transformStateKey(var398) != -615864470) {
-                                          break label504;
-                                       }
-
-                                       label440:
-                                       while (true) {
-                                          switch (OpaqueControlFlow.transformSwitchKey(var398)) {
-                                             case 18632674:
-                                                var398 ^= 833372860;
-                                             case 544935592:
-                                                break label440;
-                                             case 647256242:
-                                                break;
-                                             case 1777505897:
-                                             default:
-                                                break label504;
-                                          }
-                                       }
-
-                                       try {
-                                          if (OpaqueControlFlow.transformSwitchKey(var398) != 249410041) {
-                                             throw null;
-                                          }
-
-                                          throw new IllegalAccessException();
-                                       } catch (IllegalAccessException var403) {
-                                          switch (OpaqueControlFlow.transformStateKey(var398)) {
-                                             case -1222995277:
-                                                var398 = xorStateKeys(var398, 384256795);
-                                                break;
-                                             case 1445507723:
-                                                var398 ^= 180424476;
-                                                break;
-                                             default:
-                                                throw new RuntimeException("Error in hash");
-                                          }
-                                       }
-
-                                       if (OpaqueControlFlow.transformStateKey(var398) != 2148971) {
-                                          break label397;
-                                       }
-
-                                       label433:
-                                       while (true) {
-                                          switch (OpaqueControlFlow.transformSwitchKey(var398)) {
-                                             case 168268033:
-                                                var398 ^= 72851150;
-                                                break label433;
-                                             case 537679750:
-                                             default:
-                                                break label513;
-                                             case 805990127:
-                                                break;
-                                             case 1695217893:
-                                                break label433;
-                                          }
-                                       }
-                                    }
-
-                                    double var388;
-                                    double var390;
-                                    label472: {
-                                       if (var49 != null) {
-                                          if (OpaqueControlFlow.transformStateKey(var398) != 580664347) {
-                                             break label397;
-                                          }
-
-                                          var398 ^= 852965430;
-                                          double var423;
-                                          if (((var423 = var49.z - 0.0) == 0.0 ? 0 : (var423 < 0.0 ? -1 : 1)) > (1451540405 ^ var398)) {
-                                             if (OpaqueControlFlow.transformStateKey(var398) != -1272578646) {
-                                                break label504;
-                                             }
-
-                                             var398 ^= 1723633992;
-                                             double var424;
-                                             if (((var424 = var49.z - 1.0) == 0.0 ? 0 : (var424 < 0.0 ? -1 : 1)) < (808988413 ^ var398)) {
-                                                if (OpaqueControlFlow.transformStateKey(var398) != -2118027287) {
-                                                   break label501;
-                                                }
-
-                                                var398 ^= 466842377;
-                                                if (Double.isFinite(var49.x) != ((736845300 ^ var398) != 0)) {
-                                                   if (OpaqueControlFlow.transformStateKey(var398) != 1599795105) {
-                                                      break label502;
-                                                   }
-
-                                                   var398 ^= 1497998037;
-                                                   if (Double.isFinite(var49.y) != ((1923284769 ^ var398) != 0)) {
-                                                      if (OpaqueControlFlow.transformStateKey(var398) != -1793591029) {
-                                                         break label513;
-                                                      }
-
-                                                      var398 ^= 1380762329;
-                                                      double var10000 = (var49.x * 0.5 + 0.5) * var3;
-                                                      double var54 = (1.0 - (var49.y * 0.5 + 0.5)) * var4;
-                                                      double var58 = var10000 - var42;
-                                                      double var62 = var54 - var43;
-                                                      double var64 = Math.hypot(var58, var62);
-                                                      double var425;
-                                                      if (((var425 = var64 - 0.25) == 0.0 ? 0 : (var425 < 0.0 ? -1 : 1)) < (552484344 ^ var398)) {
-                                                         if (OpaqueControlFlow.transformStateKey(var398) == 124907457) {
-                                                            var398 ^= 670741638;
-                                                            if (OpaqueControlFlow.transformStateKey(var398) != 950291440) {
-                                                               break label513;
-                                                            }
-
-                                                            label340:
-                                                            while (true) {
-                                                               switch (OpaqueControlFlow.transformSwitchKey(var398)) {
-                                                                  case 111364082:
-                                                                     var398 ^= 1559755138;
-                                                                     break label340;
-                                                                  case 260762162:
-                                                                     break;
-                                                                  case 1036753389:
-                                                                     break label340;
-                                                                  case 1999484437:
-                                                                  default:
-                                                                     break label503;
-                                                               }
-                                                            }
-
-                                                            try {
-                                                               if (OpaqueControlFlow.transformSwitchKey(var398) != 34140427) {
-                                                                  throw null;
-                                                               }
-
-                                                               throw new IOException();
-                                                            } catch (IOException var399) {
-                                                               var398 = switch (OpaqueControlFlow.transformStateKey(var398)) {
-                                                                  case -551843870 -> 2056025030;
-                                                                  case 340164842 -> 1676137255;
-                                                                  default -> throw new RuntimeException("Error in hash");
-                                                               };
-                                                               if (OpaqueControlFlow.transformStateKey(var398) == 192420305) {
-                                                                  var398 = xorStateKeys(var398, 284898089);
-                                                                  continue;
-                                                               }
-                                                               break label513;
-                                                            }
-                                                         }
-                                                         break label397;
-                                                      }
-
-                                                      var398 ^= 911856822;
-                                                      var388 = var58 / var64;
-                                                      var390 = var62 / var64;
-                                                      if (OpaqueControlFlow.transformStateKey(var398) != -1245754768) {
-                                                         break label397;
-                                                      }
-
-                                                      var398 = 18029143 ^ var398;
-
-                                                      try {
-                                                         if (OpaqueControlFlow.transformSwitchKey(var398) != 231702692) {
-                                                            throw null;
-                                                         }
-
-                                                         throw new IOException();
-                                                      } catch (IOException var401) {
-                                                         switch (OpaqueControlFlow.transformStateKey(var398)) {
-                                                            case -1958452910:
-                                                               var398 = xorStateKeys(var398, 1659092687);
-                                                               break;
-                                                            case -1121478456:
-                                                               var398 = 607109628 ^ var398;
-                                                               break;
-                                                            default:
-                                                               throw new RuntimeException("Error in hash");
-                                                         }
-                                                      }
-
-                                                      if (OpaqueControlFlow.transformStateKey(var398) != -1671850199) {
-                                                         break label504;
-                                                      }
-
-                                                      var398 = xorStateKeys(var398, 524744304);
-                                                      break label472;
-                                                   }
-
-                                                   var398 ^= 1223835867;
-                                                } else {
-                                                   var398 = xorStateKeys(var398, 297525774);
-                                                }
-                                             } else {
-                                                label404:
-                                                while (true) {
-                                                   switch (OpaqueControlFlow.transformSwitchKey(var398)) {
-                                                      case 225241906:
-                                                         var398 ^= 174625031;
-                                                         break label404;
-                                                      case 939176433:
-                                                         break;
-                                                      case 1427694150:
-                                                         break label404;
-                                                      case 1615754287:
-                                                      default:
-                                                         do {
-                                                            while (OpaqueControlFlow.transformStateKey(var398) != -1958452910) {
-                                                            }
-                                                         } while (
-                                                            OpaqueControlFlow.transformStateKey(var398) != (2103686919 ^ var398)
-                                                               || OpaqueControlFlow.transformStateKey(var398) != 1033359097
-                                                               || OpaqueControlFlow.transformStateKey(var398) != (1635079501 ^ var398)
-                                                         );
-
-                                                         return;
-                                                   }
-                                                }
-                                             }
-                                          } else {
-                                             var398 ^= 1825833039;
-                                          }
-                                       } else {
-                                          label420:
-                                          while (true) {
-                                             switch (OpaqueControlFlow.transformSwitchKey(var398)) {
-                                                case 30676959:
-                                                default:
-                                                   break label502;
-                                                case 39957214:
-                                                   var398 ^= 1577269369;
-                                                   break label420;
-                                                case 1410156308:
-                                                   break;
-                                                case 1468751965:
-                                                   break label420;
-                                             }
-                                          }
-                                       }
-
-                                       Vec3 var393 = var48.pos().subtract(var23);
-                                       double var395 = var393.dot(var37);
-                                       double var56 = var393.dot(var38);
-                                       double var60 = Math.hypot(var395, var56);
-                                       double var426;
-                                       if (((var426 = var60 - 1.0E-6) == 0.0 ? 0 : (var426 < 0.0 ? -1 : 1)) < (978370554 ^ var398)) {
-                                          if (OpaqueControlFlow.transformStateKey(var398) != -762970159) {
-                                             break label504;
-                                          }
-
-                                          var398 ^= 1009099749;
-                                          if (OpaqueControlFlow.transformStateKey(var398) != 866705656) {
-                                             break label503;
-                                          }
-
-                                          var398 = xorStateKeys(var398, 1823749670);
-
-                                          try {
-                                             if (OpaqueControlFlow.transformSwitchKey(var398) != 248916751) {
-                                                throw null;
-                                             }
-
-                                             throw new IllegalAccessException();
-                                          } catch (IllegalAccessException var402) {
-                                             switch (OpaqueControlFlow.transformStateKey(var398)) {
-                                                case -1146054301:
-                                                   var398 = xorStateKeys(var398, 1629488577);
-                                                   break;
-                                                case 1443451339:
-                                                   var398 = 2090286292 ^ var398;
-                                                   break;
-                                                default:
-                                                   return;
-                                             }
-                                          }
-
-                                          if (OpaqueControlFlow.transformStateKey(var398) == -1297041560) {
-                                             while (true) {
-                                                switch (OpaqueControlFlow.transformSwitchKey(var398)) {
-                                                   case 189192765:
-                                                      var398 ^= 667035390;
-                                                   case 538763383:
-                                                      continue label459;
-                                                   case 742704012:
-                                                      break;
-                                                   case 2106462998:
-                                                   default:
-                                                      break label397;
-                                                }
-                                             }
-                                          }
-                                          break label397;
-                                       }
-
-                                       var398 = xorStateKeys(var398, 2093850781);
-                                       var388 = var395 / var60;
-                                       var390 = -var56 / var60;
-                                       if (OpaqueControlFlow.transformStateKey(var398) != 887683898) {
-                                          do {
-                                             while (OpaqueControlFlow.transformStateKey(var398) != 887683898) {
-                                             }
-                                          } while (OpaqueControlFlow.transformStateKey(var398) != (406690094 ^ var398));
-
-                                          throw new RuntimeException("double");
-                                       }
-
-                                       var398 = 1783684082 ^ var398;
-                                    }
-
-                                    float var422 = (float)Math.atan2(var388, -var390);
-                                    double var52 = var44 + var45;
-                                    float var343 = (float)(var42 + var388 * var52);
-                                    float var363 = (float)(var43 + var390 * var52);
-                                    float var381 = var422;
-                                    int var383 = var48.argb();
-                                    ClarityImages.draw(var0, var20, var343, var363, var46, var381, var383);
-                                    if (OpaqueControlFlow.transformStateKey(var398) == 1718494377) {
-                                       var398 = 827368885 ^ var398;
-
-                                       try {
-                                          if (OpaqueControlFlow.transformSwitchKey(var398) != 157348275) {
-                                             throw null;
-                                          }
-
-                                          throw new IllegalAccessException();
-                                       } catch (IllegalAccessException var400) {
-                                          switch (OpaqueControlFlow.transformStateKey(var398)) {
-                                             case -320141056:
-                                                var398 = xorStateKeys(var398, 58492527);
-                                                break;
-                                             case 1772541986:
-                                                var398 = 1406483531 ^ var398;
-                                                break;
-                                             default:
-                                                return;
-                                          }
-                                       }
-
-                                       if (OpaqueControlFlow.transformStateKey(var398) != -149996936) {
-                                          break label513;
-                                       }
-
-                                       while (true) {
-                                          switch (OpaqueControlFlow.transformSwitchKey(var398)) {
-                                             case 122358431:
-                                                break;
-                                             case 198553288:
-                                                var398 ^= 796251996;
-                                                continue label459;
-                                             case 1552052414:
-                                             default:
-                                                break label501;
-                                             case 2113786171:
-                                                continue label459;
-                                          }
-                                       }
-                                    }
-                                    break label504;
-                                 }
-
-                                 do {
-                                    while (OpaqueControlFlow.transformStateKey(var398) != (1074327262 ^ var398)) {
-                                    }
-                                 } while (
-                                    OpaqueControlFlow.transformStateKey(var398) != (938169556 ^ var398)
-                                       || OpaqueControlFlow.transformStateKey(var398) != (2008704089 ^ var398)
-                                       || OpaqueControlFlow.transformStateKey(var398) != (1422157109 ^ var398)
-                                       || OpaqueControlFlow.transformStateKey(var398) != 580664347
-                                       || OpaqueControlFlow.transformStateKey(var398) != (1964380784 ^ var398)
-                                       || OpaqueControlFlow.transformStateKey(var398) != -1245754768
-                                       || OpaqueControlFlow.transformStateKey(var398) != (169872755 ^ var398)
-                                       || OpaqueControlFlow.transformStateKey(var398) != (2062236090 ^ var398)
-                                       || OpaqueControlFlow.transformStateKey(var398) != (1640294154 ^ var398)
-                                       || OpaqueControlFlow.transformStateKey(var398) != (1506623463 ^ var398)
-                                       || OpaqueControlFlow.transformStateKey(var398) != (1529465301 ^ var398)
-                                       || OpaqueControlFlow.transformStateKey(var398) != 1698850851
-                                       || OpaqueControlFlow.transformStateKey(var398) != (1902119869 ^ var398)
-                                 );
-
-                                 return;
-                              }
-
-                              do {
-                                 while (OpaqueControlFlow.transformStateKey(var398) != (1496352360 ^ var398)) {
-                                 }
-                              } while (
-                                 OpaqueControlFlow.transformStateKey(var398) != (2000713373 ^ var398)
-                                    || OpaqueControlFlow.transformStateKey(var398) != 340164842
-                                    || OpaqueControlFlow.transformStateKey(var398) != (815745477 ^ var398)
-                                    || OpaqueControlFlow.transformStateKey(var398) != (1642419326 ^ var398)
-                                    || OpaqueControlFlow.transformStateKey(var398) != (1489807336 ^ var398)
-                                    || OpaqueControlFlow.transformStateKey(var398) != (1628661265 ^ var398)
-                                    || OpaqueControlFlow.transformStateKey(var398) != (275397304 ^ var398)
-                                    || OpaqueControlFlow.transformStateKey(var398) != -615864470
-                                    || OpaqueControlFlow.transformStateKey(var398) != (591696783 ^ var398)
-                                    || OpaqueControlFlow.transformStateKey(var398) != -1671850199
-                                    || OpaqueControlFlow.transformStateKey(var398) != (201753336 ^ var398)
-                                    || OpaqueControlFlow.transformStateKey(var398) != (1627401055 ^ var398)
-                                    || OpaqueControlFlow.transformStateKey(var398) != (453988469 ^ var398)
-                                    || OpaqueControlFlow.transformStateKey(var398) != (816323644 ^ var398)
-                                    || OpaqueControlFlow.transformStateKey(var398) != (2137032843 ^ var398)
-                                    || OpaqueControlFlow.transformStateKey(var398) != (1709179062 ^ var398)
-                                    || OpaqueControlFlow.transformStateKey(var398) != (788411237 ^ var398)
-                              );
-
-                              return;
-                           }
-
-                           do {
-                              while (OpaqueControlFlow.transformStateKey(var398) != -1727802950) {
-                              }
-                           } while (
-                              OpaqueControlFlow.transformStateKey(var398) != (2119700332 ^ var398)
-                                 || OpaqueControlFlow.transformStateKey(var398) != 866705656
-                                 || OpaqueControlFlow.transformStateKey(var398) != (312346477 ^ var398)
-                           );
-
-                           return;
-                        }
-
-                        do {
-                           while (OpaqueControlFlow.transformStateKey(var398) != (1791173569 ^ var398)) {
-                           }
-                        } while (OpaqueControlFlow.transformStateKey(var398) != 1599795105 || OpaqueControlFlow.transformStateKey(var398) != (1792177891 ^ var398));
-
-                        return;
-                     }
-
-                     do {
-                        while (OpaqueControlFlow.transformStateKey(var398) != (1557634267 ^ var398)) {
-                        }
-                     } while (OpaqueControlFlow.transformStateKey(var398) != -1222995277 || OpaqueControlFlow.transformStateKey(var398) != (1809819312 ^ var398));
-
-                     throw new RuntimeException("double");
-                  }
-
-                  do {
-                     while (OpaqueControlFlow.transformStateKey(var398) != (1475135257 ^ var398)) {
-                     }
-                  } while (
-                     OpaqueControlFlow.transformStateKey(var398) != (776851966 ^ var398)
-                        || OpaqueControlFlow.transformStateKey(var398) != (62047451 ^ var398)
-                        || OpaqueControlFlow.transformStateKey(var398) != (1767222843 ^ var398)
-                        || OpaqueControlFlow.transformStateKey(var398) != (853611790 ^ var398)
-                        || OpaqueControlFlow.transformStateKey(var398) != (1444575393 ^ var398)
-                        || OpaqueControlFlow.transformStateKey(var398) != (1941809045 ^ var398)
-                        || OpaqueControlFlow.transformStateKey(var398) != (1223044285 ^ var398)
-                        || OpaqueControlFlow.transformStateKey(var398) != -149996936
-                        || OpaqueControlFlow.transformStateKey(var398) != (1003268059 ^ var398)
-                  );
-
-                  return;
-               }
-
-               var398 = xorStateKeys(var398, 1622994244);
-               return;
+         double directionLength = Math.hypot(directionX, directionY);
+         if (!hasUsableProjection || directionLength < 0.25) {
+            Vec3 cameraRelativePosition = marker.pos().subtract(cameraPosition);
+            double horizontalDirection = cameraRelativePosition.dot(cameraRight);
+            double verticalDirection = cameraRelativePosition.dot(cameraUp);
+            directionLength = Math.hypot(horizontalDirection, verticalDirection);
+            if (directionLength < 1.0E-6) {
+               continue;
             }
 
-            var398 = 320851987;
+            directionX = horizontalDirection / directionLength;
+            directionY = -verticalDirection / directionLength;
          } else {
-            var398 = 320851987;
+            directionX /= directionLength;
+            directionY /= directionLength;
          }
-      } else {
-         var398 = 320851987;
+
+         float rotation = (float)Math.atan2(directionX, -directionY);
+         float markerX = (float)(crosshairCenterX + directionX * (arrowDistance + imageOffset));
+         float markerY = (float)(crosshairCenterY + directionY * (arrowDistance + imageOffset));
+         ClarityImages.draw(nanoVgContext, arrowImage, markerX, markerY, imageScale, rotation, marker.argb());
       }
    }
 
@@ -2254,770 +1777,536 @@ public final class HudElements {
       NanoVG.nvgStroke(nanoVgContext);
    }
 
-   private static void drawNotifications(long var0, Minecraft var2, float var3, float var4) {
-      Notifications var19 = Notifications.instance;
-      if (var19 != null && var19.isEnabled()) {
-         boolean var20 = HudLayout.isEditing();
-         List var487;
-         if (var20) {
-            var487 = Notifications.previewEntries();
+   private static void drawNotifications(long nanoVgContext, Minecraft minecraft, float screenWidth, float screenHeight) {
+      Notifications notifications = Notifications.instance;
+      if (notifications == null || !notifications.isEnabled()) {
+         return;
+      }
+
+      boolean editingLayout = HudLayout.isEditing();
+      List<NotificationEntry> entries = editingLayout ? Notifications.previewEntries() : Notifications.activeEntries();
+      if (entries.isEmpty()) {
+         return;
+      }
+
+      float previewLeft = Float.MAX_VALUE;
+      float previewTop = Float.MAX_VALUE;
+      float previewRight = -Float.MAX_VALUE;
+      float previewBottom = -Float.MAX_VALUE;
+      String position = notifications.position();
+      boolean centered = position.endsWith("Center");
+      boolean alignedRight = position.endsWith("Right");
+      boolean alignedBottom = position.startsWith("Bottom");
+      String style = notifications.style();
+      String animation = notifications.animation();
+      boolean compact = notifications.compact();
+      boolean showStatusBar = notifications.showStatusBar();
+      boolean showProgressBar = notifications.showProgressBar();
+      float scale = notifications.scale();
+      float notificationOpacity = notifications.opacity();
+      float horizontalOffset = notifications.xOffset();
+      float verticalOffset = notifications.yOffset();
+      int accentRgb = ThemeColors.getAccentRgb();
+      boolean useThemeColors = notifications.useThemeColors();
+      int enabledRgb = useThemeColors ? accentRgb : notifications.enabledColor();
+      int disabledRgb = useThemeColors ? blendRgb(accentRgb, 0, 0.45F) : notifications.disabledColor();
+      long currentTimeMillis = System.currentTimeMillis();
+      int surfaceRgb = ThemeColors.getSurfaceRgb();
+      int borderRgb = ThemeColors.getBorderRgb();
+      int textRgb = ThemeColors.getTextRgb();
+      boolean isLightTheme = ThemeColors.isLight();
+      boolean classicStyle = "Classic".equals(style);
+      boolean minimalStyle = "Minimal".equals(style);
+      boolean modernStyle = "Modern".equals(style);
+      boolean switchStyle = "Switch".equals(style);
+      boolean blurStyle = "Blur".equals(style);
+      byte blurImageId = blurStyle ? (byte)backdropImage(nanoVgContext) : 0;
+      float titleFontSize = (minimalStyle ? 12.0F : 13.0F) * scale;
+      float statusFontSize = 11.0F * scale;
+      float notificationHeight;
+      if (minimalStyle) {
+         notificationHeight = 26.0F * scale;
+      } else if (switchStyle) {
+         notificationHeight = 34.0F * scale;
+      } else if (classicStyle) {
+         notificationHeight = (compact ? 28.0F : 40.0F) * scale;
+      } else {
+         notificationHeight = (compact ? 30.0F : 42.0F) * scale;
+      }
+
+      float notificationSpacing = (minimalStyle ? 5.0F : 6.0F) * scale;
+      boolean showSecondaryStatusLine = !compact && !minimalStyle && !switchStyle;
+
+      for (int reverseIndex = entries.size() - 1, visibleIndex = 0; reverseIndex >= 0; reverseIndex--, visibleIndex++) {
+         NotificationEntry entry = entries.get(reverseIndex);
+         float ageMillis = (float)(currentTimeMillis - entry.createdAtMillis);
+         float entranceProgress = Math.min(1.0F, ageMillis / 220.0F);
+         float remainingMillis = (float)entry.durationMillis - ageMillis;
+         if (remainingMillis < 260.0F) {
+            entranceProgress = Math.min(entranceProgress, Math.max(0.0F, remainingMillis / 260.0F));
+         }
+
+         float easedProgress = 1.0F - (1.0F - entranceProgress) * (1.0F - entranceProgress);
+         float alpha = easedProgress * notificationOpacity;
+         if (alpha <= 0.005F) {
+            continue;
+         }
+
+         int statusRgb = entry.enabled ? enabledRgb : disabledRgb;
+         String status = entry.status;
+         float titleWidth = ClarityDraw.textWidth(nanoVgContext, "inter-sb", titleFontSize, 0.0F, entry.title);
+         float inlineStatusWidth = ClarityDraw.textWidth(nanoVgContext, "inter-sb", titleFontSize, 0.0F, entry.title + "  " + status);
+         float statusWidth = ClarityDraw.textWidth(nanoVgContext, "inter-med", statusFontSize, 0.0F, status);
+         float statusBarWidth = notificationHeight - 16.0F * scale;
+         float notificationWidth;
+         if (minimalStyle) {
+            notificationWidth = inlineStatusWidth + 38.0F * scale;
+         } else if (switchStyle) {
+            notificationWidth = titleWidth + 14.0F * scale + 16.0F * scale + 32.0F * scale + 12.0F * scale;
+         } else if (classicStyle) {
+            float minimumWidth = (compact ? 110.0F : 150.0F) * scale;
+            float textWidth;
+            if (showSecondaryStatusLine) {
+               textWidth = Math.max(titleWidth, statusWidth);
+            } else {
+               textWidth = inlineStatusWidth;
+            }
+
+            float leadingInset = (showStatusBar ? 24.0F : 12.0F) * scale;
+            float contentWidth = textWidth + leadingInset + 14.0F * scale;
+            notificationWidth = Math.max(minimumWidth, contentWidth);
          } else {
-            var487 = Notifications.activeEntries();
+            float minimumWidth = (compact ? 130.0F : 160.0F) * scale;
+            float textWidth;
+            if (showSecondaryStatusLine) {
+               textWidth = Math.max(titleWidth, statusWidth);
+            } else {
+               textWidth = inlineStatusWidth;
+            }
+
+            float contentWidth = textWidth + 8.0F * scale + statusBarWidth + 9.0F * scale + 14.0F * scale;
+            notificationWidth = Math.max(minimumWidth, contentWidth);
          }
 
-         List var21 = var487;
-         if (!var487.isEmpty()) {
-            float var22 = Float.MAX_VALUE;
-            float var23 = Float.MAX_VALUE;
-            float var24 = -Float.MAX_VALUE;
-            float var25 = -Float.MAX_VALUE;
-            String var26 = var19.position();
-            boolean var27 = var26.endsWith("Center");
-            boolean var28 = var26.endsWith("Right");
-            boolean var29 = var26.startsWith("Bottom");
-            String var30 = var19.style();
-            String var31 = var19.animation();
-            boolean var32 = var19.compact();
-            boolean var33 = var19.showStatusBar();
-            boolean var34 = var19.showProgressBar();
-            float var35 = var19.scale();
-            float var36 = var19.opacity();
-            float var37 = var19.xOffset();
-            float var38 = var19.yOffset();
-            int var41 = ThemeColors.getAccentRgb();
-            boolean var42 = var19.useThemeColors();
-            int var485;
-            if (var42) {
-               var485 = var41;
-            } else {
-               var485 = var19.enabledColor();
-            }
+         float baseX;
+         if (centered) {
+            baseX = (screenWidth - notificationWidth) * 0.5F;
+         } else if (alignedRight) {
+            baseX = screenWidth - notificationWidth - horizontalOffset;
+         } else {
+            baseX = horizontalOffset;
+         }
 
-            int var43 = var485;
-            int var483;
-            if (var42) {
-               float var7 = 0.45F;
-               var483 = blendRgb(var41, 0, var7);
-            } else {
-               var483 = var19.disabledColor();
-            }
+         float slideDistance = "Slide".equals(animation) ? (1.0F - easedProgress) * 40.0F * scale : 0.0F;
+         float animatedXOffset = centered ? 0.0F : slideDistance;
+         float panelX = Math.round(baseX + animatedXOffset);
+         float stackOffset = visibleIndex * (notificationHeight + notificationSpacing);
+         float baseY = alignedBottom
+            ? screenHeight - notificationHeight - verticalOffset - stackOffset
+            : verticalOffset + stackOffset;
+         float animatedYOffset = centered ? slideDistance : 0.0F;
+         float panelY = Math.round(baseY + animatedYOffset);
+         float centerY = panelY + notificationHeight * 0.5F;
+         if (editingLayout) {
+            float previewX = Math.round(baseX);
+            float previewY = Math.round(baseY);
+            previewLeft = Math.min(previewLeft, previewX);
+            previewTop = Math.min(previewTop, previewY);
+            previewRight = Math.max(previewRight, previewX + notificationWidth);
+            previewBottom = Math.max(previewBottom, previewY + notificationHeight);
+         }
 
-            int var44 = var483;
-            long var45 = System.currentTimeMillis();
-            int var47 = ThemeColors.getSurfaceRgb();
-            int var48 = ThemeColors.getBorderRgb();
-            int var49 = ThemeColors.getTextRgb();
-            boolean var50 = ThemeColors.isLight();
-            boolean var51 = "Classic".equals(var30);
-            boolean var52 = "Minimal".equals(var30);
-            boolean var53 = "Modern".equals(var30);
-            boolean var54 = "Switch".equals(var30);
-            boolean var55 = "Blur".equals(var30);
-            int var160;
-            if (var55) {
-               var160 = backdropImage(var0);
-            } else {
-               var160 = 0;
-            }
+         if (minimalStyle) {
+            float cornerRadius = notificationHeight * 0.5F;
+            float backgroundDarken = isLightTheme ? 0.0F : 0.25F;
+            int backgroundRgb = blendRgb(surfaceRgb, 0, backgroundDarken);
+            ClarityDraw.fillRRect(
+               nanoVgContext,
+               panelX,
+               panelY,
+               notificationWidth,
+               notificationHeight,
+               cornerRadius,
+               withAlpha(backgroundRgb, 0.92F * alpha)
+            );
+            int outlineRgb = blendRgb(borderRgb, statusRgb, 0.25F);
+            ClarityDraw.strokeRRect(
+               nanoVgContext,
+               panelX,
+               panelY,
+               notificationWidth,
+               notificationHeight,
+               cornerRadius,
+               1.0F,
+               withAlpha(outlineRgb, alpha)
+            );
+            float dotRadius = 4.0F * scale;
+            float dotCenterX = panelX + 11.0F * scale;
+            ClarityDraw.fillRRect(
+               nanoVgContext,
+               dotCenterX - dotRadius,
+               centerY - dotRadius,
+               dotRadius * 2.0F,
+               dotRadius * 2.0F,
+               dotRadius,
+               withAlpha(statusRgb, alpha)
+            );
+            float textX = panelX + 22.0F * scale;
+            float baselineY = centerY - titleFontSize * 0.5F;
+            ClarityDraw.text(nanoVgContext, "inter-sb", titleFontSize, 0.0F, withAlpha(textRgb, alpha), 9, textX, baselineY, entry.title);
+            float titleAndSpaceWidth = ClarityDraw.textWidth(nanoVgContext, "inter-sb", titleFontSize, 0.0F, entry.title + "  ");
+            ClarityDraw.text(
+               nanoVgContext,
+               "inter-med",
+               titleFontSize,
+               0.0F,
+               withAlpha(statusRgb, alpha),
+               9,
+               textX + titleAndSpaceWidth,
+               baselineY,
+               status
+            );
+            continue;
+         }
 
-            byte var56 = (byte)var160;
-            float var486;
-            if (var52) {
-               var486 = 12.0F;
-            } else {
-               var486 = 13.0F;
-            }
-
-            float var57 = var486 * var35;
-            float var58 = 11.0F * var35;
-            float var1187;
-            if (var52) {
-               var1187 = 26.0F * var35;
-            } else if (var54) {
-               var1187 = 34.0F * var35;
-            } else if (var51) {
-               float var490;
-               if (var32) {
-                  var490 = 28.0F;
-               } else {
-                  var490 = 40.0F;
+         float cornerRadius = (switchStyle ? 10.0F : blurStyle ? 12.0F : 10.0F) * scale;
+         if (blurStyle) {
+            if (blurImageId > 0) {
+               try (MemoryStack paintStack = MemoryStack.stackPush()) {
+                  NVGPaint imagePaint = NVGPaint.malloc(paintStack);
+                  NanoVG.nvgImagePattern(
+                     nanoVgContext,
+                     0.0F,
+                     0.0F,
+                     screenWidth,
+                     screenHeight,
+                     0.0F,
+                     blurImageId,
+                     alpha,
+                     imagePaint
+                  );
+                  NanoVG.nvgBeginPath(nanoVgContext);
+                  NanoVG.nvgRoundedRect(nanoVgContext, panelX, panelY, notificationWidth, notificationHeight, cornerRadius);
+                  NanoVG.nvgFillPaint(nanoVgContext, imagePaint);
+                  NanoVG.nvgFill(nanoVgContext);
                }
 
-               var1187 = var490 * var35;
+               float blurDarken = isLightTheme ? 0.0F : 0.35F;
+               int blurTintRgb = blendRgb(surfaceRgb, 0, blurDarken);
+               ClarityDraw.fillRRect(
+                  nanoVgContext,
+                  panelX,
+                  panelY,
+                  notificationWidth,
+                  notificationHeight,
+                  cornerRadius,
+                  withAlpha(blurTintRgb, notifications.blurTint() * alpha)
+               );
             } else {
-               float var479;
-               if (var32) {
-                  var479 = 30.0F;
-               } else {
-                  var479 = 42.0F;
-               }
-
-               var1187 = var479 * var35;
+               int fallbackBlurRgb = blendRgb(surfaceRgb, 0, 0.2F);
+               ClarityDraw.fillRRect(
+                  nanoVgContext,
+                  panelX,
+                  panelY,
+                  notificationWidth,
+                  notificationHeight,
+                  cornerRadius,
+                  withAlpha(fallbackBlurRgb, 0.72F * alpha)
+               );
             }
 
-            float var473;
-            if (var52) {
-               var473 = 5.0F;
+            ClarityDraw.strokeRRect(
+               nanoVgContext,
+               panelX,
+               panelY,
+               notificationWidth,
+               notificationHeight,
+               cornerRadius,
+               1.0F,
+               withAlpha(16777215, 0.16F * alpha)
+            );
+            ClarityDraw.topHighlight(
+               nanoVgContext,
+               panelX,
+               panelY,
+               notificationWidth,
+               notificationHeight,
+               cornerRadius,
+               withAlpha(16777215, 0.22F * alpha)
+            );
+            ClarityDraw.fillRRectLinear(
+               nanoVgContext,
+               panelX,
+               panelY,
+               notificationWidth,
+               notificationHeight,
+               cornerRadius,
+               panelX,
+               panelY,
+               panelX + notificationWidth * 0.5F,
+               panelY,
+               withAlpha(statusRgb, 0.16F * alpha),
+               withAlpha(statusRgb, 0.0F)
+            );
+         } else if (modernStyle) {
+            int modernBackgroundRgb = blendRgb(surfaceRgb, statusRgb, 0.07F);
+            int modernBorderRgb = blendRgb(borderRgb, statusRgb, 0.35F);
+            ClarityDraw.fillRRect(
+               nanoVgContext,
+               panelX,
+               panelY,
+               notificationWidth,
+               notificationHeight,
+               cornerRadius,
+               withAlpha(modernBackgroundRgb, alpha)
+            );
+            ClarityDraw.strokeRRect(
+               nanoVgContext,
+               panelX,
+               panelY,
+               notificationWidth,
+               notificationHeight,
+               cornerRadius,
+               1.0F,
+               withAlpha(modernBorderRgb, alpha)
+            );
+            ClarityDraw.fillRRectLinear(
+               nanoVgContext,
+               panelX,
+               panelY,
+               notificationWidth,
+               notificationHeight,
+               cornerRadius,
+               panelX,
+               panelY,
+               panelX + notificationWidth * 0.55F,
+               panelY,
+               withAlpha(statusRgb, 0.2F * alpha),
+               withAlpha(statusRgb, 0.0F)
+            );
+            int highlightTargetRgb = isLightTheme ? 0 : 16777215;
+            int highlightRgb = blendRgb(surfaceRgb, highlightTargetRgb, 0.12F);
+            ClarityDraw.topHighlight(
+               nanoVgContext,
+               panelX,
+               panelY,
+               notificationWidth,
+               notificationHeight,
+               cornerRadius,
+               withAlpha(highlightRgb, 0.5F * alpha)
+            );
+         } else {
+            int backgroundDarken = isLightTheme ? 0 : 16777215;
+            int panelBackgroundRgb = blendRgb(surfaceRgb, accentRgb, 0.02F);
+            ClarityDraw.fillRRect(
+               nanoVgContext,
+               panelX,
+               panelY,
+               notificationWidth,
+               notificationHeight,
+               cornerRadius,
+               withAlpha(panelBackgroundRgb, alpha)
+            );
+            int panelBorderRgb = blendRgb(borderRgb, accentRgb, 0.1F);
+            ClarityDraw.strokeRRect(
+               nanoVgContext,
+               panelX,
+               panelY,
+               notificationWidth,
+               notificationHeight,
+               cornerRadius,
+               1.0F,
+               withAlpha(panelBorderRgb, alpha)
+            );
+            int highlightRgb = blendRgb(surfaceRgb, backgroundDarken, 0.12F);
+            ClarityDraw.topHighlight(
+               nanoVgContext,
+               panelX,
+               panelY,
+               notificationWidth,
+               notificationHeight,
+               cornerRadius,
+               withAlpha(highlightRgb, 0.66F * alpha)
+            );
+         }
+
+         if (classicStyle) {
+            float statusBarInset = (compact ? 7.0F : 10.0F) * scale;
+            if (showStatusBar) {
+               ClarityDraw.fillRRect(
+                  nanoVgContext,
+                  panelX + 10.0F * scale,
+                  panelY + statusBarInset,
+                  4.0F * scale,
+                  notificationHeight - statusBarInset * 2.0F,
+                  2.0F * scale,
+                  withAlpha(statusRgb, alpha)
+               );
+            }
+
+            float titleX = panelX + (compact ? 24.0F : 12.0F) * scale;
+            if (compact) {
+               float baselineY = centerY - titleFontSize * 0.5F;
+               ClarityDraw.text(nanoVgContext, "inter-sb", titleFontSize, 0.0F, withAlpha(accentRgb, alpha), 9, titleX, baselineY, entry.title);
+               float titleAndSpaceWidth = ClarityDraw.textWidth(nanoVgContext, "inter-sb", titleFontSize, 0.0F, entry.title + "  ");
+               ClarityDraw.text(
+                  nanoVgContext,
+                  "inter-med",
+                  titleFontSize,
+                  0.0F,
+                  withAlpha(statusRgb, alpha),
+                  9,
+                  titleX + titleAndSpaceWidth,
+                  baselineY,
+                  status
+               );
             } else {
-               var473 = 6.0F;
+               ClarityDraw.text(
+                  nanoVgContext,
+                  "inter-sb",
+                  titleFontSize,
+                  0.0F,
+                  withAlpha(accentRgb, alpha),
+                  9,
+                  titleX,
+                  panelY + 8.0F * scale,
+                  entry.title
+               );
+               ClarityDraw.text(
+                  nanoVgContext,
+                  "inter-med",
+                  statusFontSize,
+                  0.0F,
+                  withAlpha(statusRgb, alpha),
+                  9,
+                  titleX,
+                  panelY + 23.0F * scale,
+                  status
+               );
             }
-
-            float var59 = var473 * var35;
-            int var60 = var487.size() - 1;
-
-            for (int var61 = 0; var60 >= 0; var61++) {
-               NotificationEntry var62 = (NotificationEntry)var21.get(var60);
-               float var63 = (float)(var45 - var62.createdAtMillis);
-               float var64 = Math.min(1.0F, var63 / 220.0F);
-               float var65 = (float)var62.durationMillis - var63;
-               if (var65 < 260.0F) {
-                  var64 = Math.min(var64, Math.max(0.0F, var65 / 260.0F));
-               }
-
-               float var66 = 1.0F - (1.0F - var64) * (1.0F - var64);
-               float var67 = var66 * var36;
-               if (!(var67 <= 0.005F)) {
-                  boolean var68 = var62.enabled;
-                  int var468;
-                  if (var68) {
-                     var468 = var43;
-                  } else {
-                     var468 = var44;
-                  }
-
-                  String var70 = var62.status;
-                  float var71 = ClarityDraw.textWidth(var0, "inter-sb", var57, 0.0F, var62.title);
-                  float var72 = ClarityDraw.textWidth(var0, "inter-sb", var57, 0.0F, var62.title + "  " + var70);
-                  float var73 = ClarityDraw.textWidth(var0, "inter-med", var58, 0.0F, var70);
-                  boolean var484;
-                  if (!var32 && !var52 && !var54) {
-                     var484 = true;
-                  } else {
-                     var484 = false;
-                  }
-
-                  float var75 = var1187 - 16.0F * var35;
-                  float var1188;
-                  if (var52) {
-                     var1188 = var72 + 38.0F * var35;
-                  } else if (var54) {
-                     var1188 = var71 + 14.0F * var35 + 16.0F * var35 + 32.0F * var35 + 12.0F * var35;
-                  } else if (var51) {
-                     float var462;
-                     if (var32) {
-                        var462 = 110.0F * var35;
-                     } else {
-                        var462 = 150.0F * var35;
-                     }
-
-                     float var622;
-                     if (var484) {
-                        var622 = Math.max(var71, var73);
-                     } else {
-                        var622 = var72;
-                     }
-
-                     float var737;
-                     if (var33) {
-                        var737 = 24.0F;
-                     } else {
-                        var737 = 12.0F;
-                     }
-
-                     float var734 = var737 * var35;
-                     float var621 = var622 + var734 + 14.0F * var35;
-                     var1188 = Math.max(var462, var621);
-                  } else {
-                     float var455;
-                     if (var32) {
-                        var455 = 130.0F * var35;
-                     } else {
-                        var455 = 160.0F * var35;
-                     }
-
-                     float var615;
-                     if (var484) {
-                        var615 = Math.max(var71, var73);
-                     } else {
-                        var615 = var72;
-                     }
-
-                     float var726 = 8.0F * var35;
-                     float var614 = var615 + var726 + var75 + 9.0F * var35 + 14.0F * var35;
-                     var1188 = Math.max(var455, var614);
-                  }
-
-                  float var226;
-                  if (var27) {
-                     var226 = (var3 - var1188) * 0.5F;
-                  } else if (var28) {
-                     var226 = var3 - var1188 - var37;
-                  } else {
-                     var226 = var37;
-                  }
-
-                  float var229;
-                  if ("Slide".equals(var31)) {
-                     var229 = (1.0F - var66) * 40.0F * var35;
-                  } else {
-                     var229 = 0.0F;
-                  }
-
-                  float var602;
-                  if (var27) {
-                     var602 = 0.0F;
-                  } else if (var28) {
-                     var602 = var229;
-                  } else {
-                     var602 = var229;
-                  }
-
-                  float var78 = Math.round(var226 + var602);
-                  float var79 = var61 * (var1187 + var59);
-                  float var239;
-                  if (var29) {
-                     var239 = var4 - var1187 - var38 - var79;
-                  } else {
-                     var239 = var38 + var79;
-                  }
-
-                  float var598;
-                  if (var27) {
-                     if (var29) {
-                        var598 = var229;
-                     } else {
-                        var598 = var229;
-                     }
-                  } else {
-                     var598 = 0.0F;
-                  }
-
-                  float var81 = Math.round(var239 + var598);
-                  float var82 = var81 + var1187 * 0.5F;
-                  if (var20) {
-                     float var83 = Math.round(var226);
-                     float var84 = Math.round(var239);
-                     var22 = Math.min(var22, var83);
-                     var23 = Math.min(var23, var84);
-                     var24 = Math.max(var24, var83 + var1188);
-                     var25 = Math.max(var25, var84 + var1187);
-                  }
-
-                  if (var52) {
-                     float var1190 = var1187 * 0.5F;
-                     float var1157;
-                     if (var50) {
-                        var1157 = 0.0F;
-                     } else {
-                        var1157 = 0.25F;
-                     }
-
-                     int var1032 = withAlpha(blendRgb(var47, 0, var1157), 0.92F * var67);
-                     ClarityDraw.fillRRect(var0, var78, var81, var1188, var1187, var1190, var1032);
-                     ClarityDraw.strokeRRect(var0, var78, var81, var1188, var1187, var1190, 1.0F, withAlpha(blendRgb(var48, var468, 0.25F), var67));
-                     float var1198 = 4.0F * var35;
-                     ClarityDraw.fillRRect(
-                        var0, var78 + 11.0F * var35 - var1198, var82 - var1198, var1198 * 2.0F, var1198 * 2.0F, var1198, withAlpha(var468, var67)
-                     );
-                     float var1205 = var82 - var57 * 0.5F;
-                     float var1210 = var78 + 22.0F * var35;
-                     int var10004 = withAlpha(var49, var67);
-                     String var1155 = var62.title;
-                     ClarityDraw.text(var0, "inter-sb", var57, 0.0F, var10004, 9, var1210, var1205, var1155);
-                     float var1213 = ClarityDraw.textWidth(var0, "inter-sb", var57, 0.0F, var62.title + "  ");
-                     var10004 = withAlpha(var468, var67);
-                     float var1038 = var1210 + var1213;
-                     ClarityDraw.text(var0, "inter-med", var57, 0.0F, var10004, 9, var1038, var1205, var70);
-                  } else {
-                     float var491;
-                     if (var54) {
-                        var491 = 10.0F;
-                     } else if (var55) {
-                        var491 = 12.0F;
-                     } else {
-                        var491 = 10.0F;
-                     }
-
-                     float var1189 = var491 * var35;
-                     if (var55) {
-                        if (var56 > 0) {
-                           MemoryStack var1191 = MemoryStack.stackPush();
-
-                           try {
-                              NVGPaint var85 = NVGPaint.malloc(var1191);
-                              NanoVG.nvgImagePattern(var0, 0.0F, 0.0F, var3, var4, 0.0F, var56, var67, var85);
-                              NanoVG.nvgBeginPath(var0);
-                              NanoVG.nvgRoundedRect(var0, var78, var81, var1188, var1187, var1189);
-                              NanoVG.nvgFillPaint(var0, var85);
-                              NanoVG.nvgFill(var0);
-                           } catch (Throwable var1216) {
-                              if (var1191 != null) {
-                                 try {
-                                    var1191.close();
-                                 } catch (Throwable var1215) {
-                                    var1216.addSuppressed(var1215);
-                                 }
-                              }
-
-                              throw var1216;
-                           }
-
-                           if (var1191 != null) {
-                              var1191.close();
-                           }
-
-                           float var1105;
-                           if (var50) {
-                              var1105 = 0.0F;
-                           } else {
-                              var1105 = 0.35F;
-                           }
-
-                           int var979 = withAlpha(blendRgb(var47, 0, var1105), var19.blurTint() * var67);
-                           ClarityDraw.fillRRect(var0, var78, var81, var1188, var1187, var1189, var979);
-                        } else {
-                           float var1138 = 0.2F;
-                           ClarityDraw.fillRRect(var0, var78, var81, var1188, var1187, var1189, withAlpha(blendRgb(var47, 0, var1138), 0.72F * var67));
-                        }
-
-                        float var1108 = 0.16F * var67;
-                        ClarityDraw.strokeRRect(var0, var78, var81, var1188, var1187, var1189, 1.0F, withAlpha(16777215, var1108));
-                        float var1046 = 0.22F * var67;
-                        ClarityDraw.topHighlight(var0, var78, var81, var1188, var1187, var1189, withAlpha(16777215, var1046));
-                        ClarityDraw.fillRRectLinear(
-                           var0,
-                           var78,
-                           var81,
-                           var1188,
-                           var1187,
-                           var1189,
-                           var78,
-                           var81,
-                           var78 + var1188 * 0.5F,
-                           var81,
-                           withAlpha(var468, 0.16F * var67),
-                           withAlpha(var468, 0.0F)
-                        );
-                     } else if (var53) {
-                        ClarityDraw.fillRRect(var0, var78, var81, var1188, var1187, var1189, withAlpha(blendRgb(var47, var468, 0.07F), var67));
-                        ClarityDraw.strokeRRect(var0, var78, var81, var1188, var1187, var1189, 1.0F, withAlpha(blendRgb(var48, var468, 0.35F), var67));
-                        ClarityDraw.fillRRectLinear(
-                           var0,
-                           var78,
-                           var81,
-                           var1188,
-                           var1187,
-                           var1189,
-                           var78,
-                           var81,
-                           var78 + var1188 * 0.55F,
-                           var81,
-                           withAlpha(var468, 0.2F * var67),
-                           withAlpha(var468, 0.0F)
-                        );
-                        int var590;
-                        if (var50) {
-                           var590 = 0;
-                        } else {
-                           var590 = 16777215;
-                        }
-
-                        float var708 = 0.12F;
-                        int var1196 = blendRgb(var47, var590, var708);
-                        ClarityDraw.topHighlight(var0, var78, var81, var1188, var1187, var1189, withAlpha(var1196, 0.5F * var67));
-                     } else {
-                        ClarityDraw.fillRRect(var0, var78, var81, var1188, var1187, var1189, withAlpha(blendRgb(var47, var41, 0.02F), var67));
-                        ClarityDraw.strokeRRect(var0, var78, var81, var1188, var1187, var1189, 1.0F, withAlpha(blendRgb(var48, var41, 0.1F), var67));
-                        int var637;
-                        if (var50) {
-                           var637 = 0;
-                        } else {
-                           var637 = 16777215;
-                        }
-
-                        float var712 = 0.12F;
-                        int var1197 = blendRgb(var47, var637, var712);
-                        ClarityDraw.topHighlight(var0, var78, var81, var1188, var1187, var1189, withAlpha(var1197, 0.66F * var67));
-                     }
-
-                     if (var51) {
-                        float var372;
-                        if (var33) {
-                           var372 = 24.0F;
-                        } else {
-                           var372 = 12.0F;
-                        }
-
-                        float var1195 = var372 * var35;
-                        if (var33) {
-                           float var488;
-                           if (var32) {
-                              var488 = 7.0F * var35;
-                           } else {
-                              var488 = 10.0F * var35;
-                           }
-
-                           ClarityDraw.fillRRect(
-                              var0, var78 + 10.0F * var35, var81 + var488, 4.0F * var35, var1187 - var488 * 2.0F, 2.0F * var35, withAlpha(var468, var67)
-                           );
-                        }
-
-                        if (var32) {
-                           float var1204 = var82 - var57 * 0.5F;
-                           int var1218 = withAlpha(var41, var67);
-                           float var1010 = var78 + var1195;
-                           String var1136 = var62.title;
-                           ClarityDraw.text(var0, "inter-sb", var57, 0.0F, var1218, 9, var1010, var1204, var1136);
-                           float var1209 = ClarityDraw.textWidth(var0, "inter-sb", var57, 0.0F, var62.title + "  ");
-                           var1218 = withAlpha(var468, var67);
-                           float var1013 = var78 + var1195 + var1209;
-                           ClarityDraw.text(var0, "inter-med", var57, 0.0F, var1218, 9, var1013, var1204, var70);
-                        } else {
-                           int var1220 = withAlpha(var41, var67);
-                           float var1006 = var78 + var1195;
-                           float var1067 = var81 + 8.0F * var35;
-                           String var1131 = var62.title;
-                           ClarityDraw.text(var0, "inter-sb", var57, 0.0F, var1220, 9, var1006, var1067, var1131);
-                           var1220 = withAlpha(var468, var67);
-                           float var1008 = var78 + var1195;
-                           float var1070 = var81 + 23.0F * var35;
-                           ClarityDraw.text(var0, "inter-med", var58, 0.0F, var1220, 9, var1008, var1070, var70);
-                        }
-                     } else if (var54) {
-                        int var1222 = withAlpha(var49, var67);
-                        float var985 = var78 + 14.0F * var35;
-                        float var1051 = var82 - var57 * 0.5F;
-                        String var1116 = var62.title;
-                        ClarityDraw.text(var0, "inter-sb", var57, 0.0F, var1222, 9, var985, var1051, var1116);
-                        float var1192 = 32.0F * var35;
-                        float var1200 = 18.0F * var35;
-                        float var1206 = var78 + var1188 - var1192 - 12.0F * var35;
-                        float var87 = var82 - var1200 * 0.5F;
-                        float var88 = Math.min(1.0F, var63 / 300.0F);
-                        float var1214 = 1.0F - (1.0F - var88) * (1.0F - var88) * (1.0F - var88);
-                        float var489;
-                        if (var68) {
-                           var489 = var1214;
-                        } else {
-                           var489 = 1.0F - var1214;
-                        }
-
-                        float var672 = 0.1F;
-                        int var10000 = blendRgb(blendRgb(var48, 0, var672), var468, var489);
-                        float var935 = var1200 * 0.5F;
-                        int var988 = withAlpha(var10000, var67);
-                        ClarityDraw.fillRRect(var0, var1206, var87, var1192, var1200, var935, var988);
-                        float var91 = var1200 - 4.0F * var35;
-                        float var679 = var1206 + 2.0F * var35 + var489 * (var1192 - var1200);
-                        float var759 = var87 + 2.0F * var35;
-                        float var937 = var91 * 0.5F;
-                        int var991 = withAlpha(16777215, var67);
-                        ClarityDraw.fillRRect(var0, var679, var759, var91, var91, var937, var991);
-                     } else {
-                        float var1194 = var78 + 8.0F * var35 + var75 * 0.5F;
-                        statusIcon(var0, var1194, var82, var75, var68, var468, var67, var35);
-                        float var1202 = var78 + 8.0F * var35 + var75 + 9.0F * var35;
-                        if (var32) {
-                           float var1208 = var82 - var57 * 0.5F;
-                           int var1223 = withAlpha(var49, var67);
-                           String var1119 = var62.title;
-                           ClarityDraw.text(var0, "inter-sb", var57, 0.0F, var1223, 9, var1202, var1208, var1119);
-                           float var1212 = ClarityDraw.textWidth(var0, "inter-sb", var57, 0.0F, var62.title + "  ");
-                           var1223 = withAlpha(var468, var67);
-                           float var998 = var1202 + var1212;
-                           ClarityDraw.text(var0, "inter-med", var57, 0.0F, var1223, 9, var998, var1208, var70);
-                        } else {
-                           int var1225 = withAlpha(var49, var67);
-                           float var1061 = var81 + 8.0F * var35;
-                           String var1124 = var62.title;
-                           ClarityDraw.text(var0, "inter-sb", var57, 0.0F, var1225, 9, var1202, var1061, var1124);
-                           var1225 = withAlpha(var468, var67);
-                           float var1063 = var81 + 24.0F * var35;
-                           ClarityDraw.text(var0, "inter-med", var58, 0.0F, var1225, 9, var1202, var1063, var70);
-                        }
-                     }
-
-                     if (var34) {
-                        float var1193 = Math.max(0.0F, Math.min(1.0F, var65 / (float)var62.durationMillis));
-                        float var1201 = 2.0F * var35;
-                        float var1207 = var78 + var1189 * 0.6F;
-                        float var1211 = (var1188 - var1189 * 1.2F) * var1193;
-                        if (var1211 > 1.0F) {
-                           ClarityDraw.fillRRect(
-                              var0, var1207, var81 + var1187 - var1201 - 2.0F * var35, var1211, var1201, var1201 * 0.5F, withAlpha(var468, var67 * 0.85F)
-                           );
-                        }
-                     }
-                  }
-               }
-
-               var60 += -1;
-            }
-
-            if (var20 && var22 < var24) {
-               HudLayout.report("Notifications", var22, var23, var24 - var22, var25 - var23);
+         } else if (switchStyle) {
+            ClarityDraw.text(
+               nanoVgContext,
+               "inter-sb",
+               titleFontSize,
+               0.0F,
+               withAlpha(textRgb, alpha),
+               9,
+               panelX + 14.0F * scale,
+               centerY - titleFontSize * 0.5F,
+               entry.title
+            );
+            float switchWidth = 32.0F * scale;
+            float switchHeight = 18.0F * scale;
+            float switchX = panelX + notificationWidth - switchWidth - 12.0F * scale;
+            float switchY = centerY - switchHeight * 0.5F;
+            float toggleProgress = Math.min(1.0F, ageMillis / 300.0F);
+            float easedToggleProgress = 1.0F - (1.0F - toggleProgress) * (1.0F - toggleProgress) * (1.0F - toggleProgress);
+            float toggleValue = entry.enabled ? easedToggleProgress : 1.0F - easedToggleProgress;
+            int switchBackgroundRgb = blendRgb(blendRgb(borderRgb, 0, 0.1F), statusRgb, toggleValue);
+            ClarityDraw.fillRRect(
+               nanoVgContext,
+               switchX,
+               switchY,
+               switchWidth,
+               switchHeight,
+               switchHeight * 0.5F,
+               withAlpha(switchBackgroundRgb, alpha)
+            );
+            float knobSize = switchHeight - 4.0F * scale;
+            float knobX = switchX + 2.0F * scale + toggleValue * (switchWidth - switchHeight);
+            ClarityDraw.fillRRect(
+               nanoVgContext,
+               knobX,
+               switchY + 2.0F * scale,
+               knobSize,
+               knobSize,
+               knobSize * 0.5F,
+               withAlpha(16777215, alpha)
+            );
+         } else {
+            float statusIconX = panelX + 8.0F * scale + statusBarWidth * 0.5F;
+            statusIcon(nanoVgContext, statusIconX, centerY, statusBarWidth, entry.enabled, statusRgb, alpha, scale);
+            float textX = panelX + 8.0F * scale + statusBarWidth + 9.0F * scale;
+            if (compact) {
+               float baselineY = centerY - titleFontSize * 0.5F;
+               ClarityDraw.text(nanoVgContext, "inter-sb", titleFontSize, 0.0F, withAlpha(textRgb, alpha), 9, textX, baselineY, entry.title);
+               float titleAndSpaceWidth = ClarityDraw.textWidth(nanoVgContext, "inter-sb", titleFontSize, 0.0F, entry.title + "  ");
+               ClarityDraw.text(
+                  nanoVgContext,
+                  "inter-med",
+                  titleFontSize,
+                  0.0F,
+                  withAlpha(statusRgb, alpha),
+                  9,
+                  textX + titleAndSpaceWidth,
+                  baselineY,
+                  status
+               );
+            } else {
+               ClarityDraw.text(
+                  nanoVgContext,
+                  "inter-sb",
+                  titleFontSize,
+                  0.0F,
+                  withAlpha(textRgb, alpha),
+                  9,
+                  textX,
+                  panelY + 8.0F * scale,
+                  entry.title
+               );
+               ClarityDraw.text(
+                  nanoVgContext,
+                  "inter-med",
+                  statusFontSize,
+                  0.0F,
+                  withAlpha(statusRgb, alpha),
+                  9,
+                  textX,
+                  panelY + 24.0F * scale,
+                  status
+               );
             }
          }
+
+         if (showProgressBar) {
+            float remainingRatio = Math.max(0.0F, Math.min(1.0F, remainingMillis / (float)entry.durationMillis));
+            float progressHeight = 2.0F * scale;
+            float progressX = panelX + cornerRadius * 0.6F;
+            float progressWidth = (notificationWidth - cornerRadius * 1.2F) * remainingRatio;
+            float progressY = panelY + notificationHeight - progressHeight - 2.0F * scale;
+            if (progressWidth > 1.0F) {
+               ClarityDraw.fillRRect(
+                  nanoVgContext,
+                  progressX,
+                  progressY,
+                  progressWidth,
+                  progressHeight,
+                  progressHeight * 0.5F,
+                  withAlpha(statusRgb, alpha * 0.85F)
+               );
+            }
+         }
+
+      }
+
+      if (editingLayout && previewLeft < previewRight) {
+         HudLayout.report("Notifications", previewLeft, previewTop, previewRight - previewLeft, previewBottom - previewTop);
       }
    }
 
-   // $VF: Handled exception range with multiple entry points by splitting it
-   // $VF: Duplicated exception handlers to handle obfuscated exceptions
-   static float bottomCenterClear(Minecraft var0, float var1) {
-      int var38 = 452736668;
-      var38 = 1180926275;
-      float var10000 = var0.getWindow().getWidth() / Math.max(1.0F, var1);
-      float var16 = var0.getWindow().getGuiScale();
-      float var30 = 0.01F;
-      float var35 = var10000;
-      float var31 = Math.max(var30, var35);
-      float var6 = var16 / var31;
-      byte var7 = 0;
-      var38 = 855985418;
-
-      label218: {
-         label198: {
-            label206: {
-               label196: {
-                  label195: {
-                     label194: {
-                        label193: {
-                           label192: {
-                              label191: {
-                                 label190: {
-                                    byte var28;
-                                    label189: {
-                                       label188: {
-                                          label187: {
-                                             label186: {
-                                                try {
-                                                   if (var0.gameMode != null) {
-                                                      var38 = 120171644;
-                                                      if (!var0.gameMode.canHurtPlayer()) {
-                                                         break label186;
-                                                      }
-
-                                                      var38 = 707925830;
-                                                      var28 = 1;
-                                                      break label188;
-                                                   }
-                                                } catch (Throwable var43) {
-                                                   switch (OpaqueControlFlow.transformStateKey(var38)) {
-                                                      case -1742051247:
-                                                         break label195;
-                                                      case -37741175:
-                                                         break label191;
-                                                      case 290347649:
-                                                         break label194;
-                                                      case 961373152:
-                                                         break label193;
-                                                      case 1368439345:
-                                                         break label192;
-                                                      case 1871392544:
-                                                         break label190;
-                                                      default:
-                                                         throw new RuntimeException("Error in hash");
-                                                   }
-                                                }
-
-                                                var38 = 573164368;
-                                                break label187;
-                                             }
-
-                                             var38 = 573164368;
-                                          }
-
-                                          try {
-                                             var28 = 0;
-                                             var38 = 1069024177;
-                                             break label189;
-                                          } catch (Throwable var42) {
-                                             switch (OpaqueControlFlow.transformStateKey(var38)) {
-                                                case -1742051247:
-                                                   break label195;
-                                                case -37741175:
-                                                   break label191;
-                                                case 290347649:
-                                                   break label194;
-                                                case 961373152:
-                                                   break label193;
-                                                case 1368439345:
-                                                   break label192;
-                                                case 1871392544:
-                                                   break label190;
-                                                default:
-                                                   throw new RuntimeException("Error in hash");
-                                             }
-                                          }
-                                       }
-
-                                       var38 = 340272027;
-                                       var38 = 1894835743;
-                                       var38 = 1069024177;
-                                    }
-
-                                    try {
-                                       var38 = 233924068;
-                                       var7 = var28;
-                                       var38 = 1322754501;
-                                       break label206;
-                                    } catch (Throwable var41) {
-                                       switch (OpaqueControlFlow.transformStateKey(var38)) {
-                                          case -1742051247:
-                                             break label195;
-                                          case -37741175:
-                                             break label191;
-                                          case 290347649:
-                                             break label194;
-                                          case 961373152:
-                                             break label193;
-                                          case 1368439345:
-                                             break label192;
-                                          case 1871392544:
-                                             break;
-                                          default:
-                                             throw new RuntimeException("Error in hash");
-                                       }
-                                    }
-                                 }
-
-                                 var38 = xorStateKeys(var38, 501085983);
-                                 break label196;
-                              }
-
-                              var38 = xorStateKeys(var38, 798265674);
-                              break label196;
-                           }
-
-                           var38 = 975078845 ^ var38;
-                           break label196;
-                        }
-
-                        var38 = 386219655 ^ var38;
-                        break label196;
-                     }
-
-                     var38 = 839211435 ^ var38;
-                     break label196;
-                  }
-
-                  var38 = 589946865 ^ var38;
-               }
-
-               if (OpaqueControlFlow.transformStateKey(var38) != -2124113960) {
-                  break label218;
-               }
-
-               var38 ^= 1555967576;
-               break label198;
-            }
-
-            var38 = 1030307419;
-            var38 = 899269386;
-            var38 = 1284684963;
-         }
-
-         float var24 = 22.0F;
-         if (var7 != (1284684963 ^ var38)) {
-            if (OpaqueControlFlow.transformStateKey(var38) != 1687545114) {
-               break label218;
-            }
-
-            var38 = 63276993 ^ var38;
-            float var33 = 38.0F;
-            if (OpaqueControlFlow.transformStateKey(var38) == 2059000594) {
-               var38 = xorStateKeys(var38, 647687222);
-
-               label125: {
-                  label124: {
-                     label123: {
-                        try {
-                           if (OpaqueControlFlow.transformSwitchKey(var38) != 218020095) {
-                              throw null;
-                           }
-                        } catch (NullPointerException var40) {
-                           switch (OpaqueControlFlow.transformStateKey(var38)) {
-                              case 1315879587:
-                                 break label124;
-                              case 1927456576:
-                                 break label123;
-                              default:
-                                 return 0.0F;
-                           }
-                        }
-
-                        try {
-                           throw new IOException();
-                        } catch (IOException var39) {
-                           switch (OpaqueControlFlow.transformStateKey(var38)) {
-                              case 1315879587:
-                                 break label124;
-                              case 1927456576:
-                                 break;
-                              default:
-                                 return 0.0F;
-                           }
-                        }
-                     }
-
-                     var38 = 257291743 ^ var38;
-                     break label125;
-                  }
-
-                  var38 = 1757705827 ^ var38;
-               }
-
-               if (OpaqueControlFlow.transformStateKey(var38) != 139266488) {
-                  do {
-                     while (OpaqueControlFlow.transformStateKey(var38) != (1381641312 ^ var38)) {
-                     }
-                  } while (OpaqueControlFlow.transformStateKey(var38) != 139266488 || OpaqueControlFlow.transformStateKey(var38) != (1607620160 ^ var38));
-
-                  return 0.0F;
-               }
-
-               var38 = 1882264054 ^ var38;
-               return (var24 + var33) * var6;
-            }
-         } else {
-            var38 = xorStateKeys(var38, 1350175234);
-            float var56 = 4.0F;
-            if (OpaqueControlFlow.transformStateKey(var38) == -414862072) {
-               var38 = 1842349664 ^ var38;
-               return (var24 + var56) * var6;
-            }
-         }
-
-         do {
-            while (OpaqueControlFlow.transformStateKey(var38) != (491612170 ^ var38)) {
-            }
-         } while (
-            OpaqueControlFlow.transformStateKey(var38) != (1642312299 ^ var38)
-               || OpaqueControlFlow.transformStateKey(var38) != -414862072
-               || OpaqueControlFlow.transformStateKey(var38) != (1337417164 ^ var38)
-         );
-
-         return 0.0F;
+   static float bottomCenterClear(Minecraft minecraft, float canvasWidth) {
+      float framebufferToCanvasScale = minecraft.getWindow().getWidth() / Math.max(1.0F, canvasWidth);
+      float guiScale = minecraft.getWindow().getGuiScale();
+      float canvasScale = guiScale / Math.max(0.01F, framebufferToCanvasScale);
+      boolean survivalLikeGameMode = false;
+      try {
+         survivalLikeGameMode = minecraft.gameMode != null && minecraft.gameMode.canHurtPlayer();
+      } catch (Throwable ignored) {
       }
 
-      do {
-         while (OpaqueControlFlow.transformStateKey(var38) != (424618162 ^ var38)) {
-         }
-      } while (
-         OpaqueControlFlow.transformStateKey(var38) != (2030600413 ^ var38)
-            || OpaqueControlFlow.transformStateKey(var38) != (1422865641 ^ var38)
-            || OpaqueControlFlow.transformStateKey(var38) != -673073952
-            || OpaqueControlFlow.transformStateKey(var38) != (982559783 ^ var38)
-            || OpaqueControlFlow.transformStateKey(var38) != (568608232 ^ var38)
-            || OpaqueControlFlow.transformStateKey(var38) != 961373152
-            || OpaqueControlFlow.transformStateKey(var38) != (1927286894 ^ var38)
-            || OpaqueControlFlow.transformStateKey(var38) != (412062986 ^ var38)
-            || OpaqueControlFlow.transformStateKey(var38) != (335895185 ^ var38)
-            || OpaqueControlFlow.transformStateKey(var38) != (841806382 ^ var38)
-            || OpaqueControlFlow.transformStateKey(var38) != (324188470 ^ var38)
-      );
-
-      return 0.0F;
+      float reservedHeight = survivalLikeGameMode ? 60.0F : 26.0F;
+      return reservedHeight * canvasScale;
    }
 
    private static void drawTarget(long nanoVgContext, Minecraft minecraft, float screenWidth, float screenHeight) {
@@ -3272,7 +2561,4 @@ public final class HudElements {
       keybindAnimations = new HashMap<>();
    }
 
-   private static int xorStateKeys(int stateKey, int mask) {
-      return mask ^ stateKey;
-   }
 }
