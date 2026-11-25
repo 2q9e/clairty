@@ -7,80 +7,22 @@ public record KillEffectInstance(
    double z,
    double width,
    double height,
-   double start,
-   double life,
+   double startTimeSeconds,
+   double lifetimeSeconds,
    double reach,
-   int segs,
+   int segmentCount,
    int seed
 ) {
-   public double a(double elapsed) {
-      return elapsed - this.start;
+   public double elapsedSinceStart(double currentTimeSeconds) {
+      return currentTimeSeconds - this.startTimeSeconds;
    }
 
-   public boolean b(double elapsed) {
-      return elapsed - this.start >= this.life;
+   public boolean isExpiredAt(double currentTimeSeconds) {
+      return this.elapsedSinceStart(currentTimeSeconds) >= this.lifetimeSeconds;
    }
 
-   public KillEffectSettings a(double elapsed, KillEffectGroundFunction renderer) {
-      double age = Math.max(0.0, this.a(elapsed));
-      return new KillEffectSettings(this.width, this.height, age, this.life, this.reach, this.segs, this.seed, renderer);
-   }
-
-   // Preserve the names used by the decompiled callers alongside the record's
-   // semantic component accessors.
-   public KillEffectStyle c() {
-      return this.style;
-   }
-
-   public double d() {
-      return this.x;
-   }
-
-   public double e() {
-      return this.y;
-   }
-
-   public double f() {
-      return this.z;
-   }
-
-   public double g() {
-      return this.width;
-   }
-
-   public double h() {
-      return this.height;
-   }
-
-   public double i() {
-      return this.start;
-   }
-
-   public double j() {
-      return this.life;
-   }
-
-   public double k() {
-      return this.reach;
-   }
-
-   public int l() {
-      return this.segs;
-   }
-
-   public int m() {
-      return this.seed;
-   }
-
-   public final String a() {
-      return this.toString();
-   }
-
-   public final int b() {
-      return this.hashCode();
-   }
-
-   public final boolean a(Object other) {
-      return this.equals(other);
+   public KillEffectSettings toSettingsAt(double currentTimeSeconds, KillEffectGroundFunction groundFunction) {
+      double age = Math.max(0.0, this.elapsedSinceStart(currentTimeSeconds));
+      return new KillEffectSettings(this.width, this.height, age, this.lifetimeSeconds, this.reach, this.segmentCount, this.seed, groundFunction);
    }
 }

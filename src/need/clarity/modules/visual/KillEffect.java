@@ -61,7 +61,7 @@ public class KillEffect extends ModuleBase {
    public void onDisable() {
       this.unregisterWorldRenderListener();
       this.lastKnownHealthByEntityId.clear();
-      this.timeline.a();
+      this.timeline.clear();
       this.groundHeightByColumn.clear();
       this.activeLevel = null;
       KillFx.clear();
@@ -91,7 +91,7 @@ public class KillEffect extends ModuleBase {
       if (minecraft.level != this.activeLevel) {
          this.activeLevel = minecraft.level;
          this.lastKnownHealthByEntityId.clear();
-         this.timeline.a();
+         this.timeline.clear();
          ScanFx.clear();
       }
 
@@ -145,7 +145,7 @@ public class KillEffect extends ModuleBase {
       int segmentCount = this.getSetting("Points", 64);
       long startTimeNanos = System.nanoTime();
       Vec3 position = entity.position();
-      int seed = KillEffectTimeline.a(entity.getId(), startTimeNanos / 1_000_000L);
+      int seed = KillEffectTimeline.mixSeed(entity.getId(), startTimeNanos / 1_000_000L);
       KillEffectInstance killEffectInstance = new KillEffectInstance(
          style,
          position.x,
@@ -159,7 +159,7 @@ public class KillEffect extends ModuleBase {
          segmentCount,
          seed
       );
-      this.timeline.a(killEffectInstance);
+      this.timeline.add(killEffectInstance);
    }
 
    private void renderKillEffects(PoseStack poseStack, float partialTick) {
@@ -199,8 +199,8 @@ public class KillEffect extends ModuleBase {
       KillFx.render(scale, opacity, throughWalls, naturalColors, ShapeFx.rgb(primaryRgb), ShapeFx.rgb(secondaryRgb));
 
       double currentTimeSeconds = System.nanoTime() / 1.0E9;
-      this.timeline.a(currentTimeSeconds);
-      if (this.timeline.b()) {
+      this.timeline.removeExpired(currentTimeSeconds);
+      if (this.timeline.isEmpty()) {
          return;
       }
 
@@ -210,11 +210,11 @@ public class KillEffect extends ModuleBase {
       this.groundHeightByColumn.clear();
       ClarityRenderUtils$CosmeticBatch cosmeticBatch = ClarityRenderUtils.beginCosmetics(poseStack, cosmeticRenderMode);
 
-      for (KillEffectInstance effect : this.timeline.d()) {
+      for (KillEffectInstance effect : this.timeline.effects()) {
          CosmeticEntityPose entityPose = CosmeticEntityPose.fromBodyPose(effect.x(), effect.y(), effect.z(), 0.0, effect.height());
          CosmeticTransform transform = CosmeticAnchor.FEET.createTransform(entityPose);
          KillEffectGroundFunction groundFunction = this.createGroundFunction(minecraft, transform, scale);
-         KillEffectSettings settings = effect.a(currentTimeSeconds, groundFunction);
+         KillEffectSettings settings = effect.toSettingsAt(currentTimeSeconds, groundFunction);
          KillEffectStyle style = effect.style();
          int effectPrimaryColor = primaryRgb;
          int effectSecondaryColor = secondaryRgb;
