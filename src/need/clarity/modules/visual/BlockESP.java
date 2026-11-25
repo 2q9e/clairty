@@ -105,7 +105,7 @@ public class BlockESP extends ModuleBase {
                if (!var20 && !var31) {
                   return false;
                } else {
-                  var3.getValue().a();
+                  var3.getValue().cancelScan();
                   return true;
                }
             };
@@ -121,7 +121,7 @@ public class BlockESP extends ModuleBase {
                      Set<Block> var107 = this.d;
                      BlockEspChunkScanner var68 = new BlockEspChunkScanner(var100, var107, var7);
                      this.b.put(var58, var68);
-                     var68.a(c);
+                     var68.scanAsync(c);
                   }
                }
             }
@@ -170,7 +170,7 @@ public class BlockESP extends ModuleBase {
          Iterator<BlockEspChunkScanner> var29 = this.b.values().iterator();
 
          while (var29.hasNext()) {
-            for (BlockEspBlock var248 : var29.next().b()) {
+            for (BlockEspBlock var248 : var29.next().getScannedBlocks()) {
                double var192 = var248.box().minX + 0.5;
                double var229 = var248.box().minY + 0.5;
                double var243 = var248.box().minZ + 0.5;
@@ -216,7 +216,7 @@ public class BlockESP extends ModuleBase {
    }
 
    private void j() {
-      this.b.values().forEach(BlockEspChunkScanner::a);
+      this.b.values().forEach(BlockEspChunkScanner::cancelScan);
       this.b.clear();
    }
 
