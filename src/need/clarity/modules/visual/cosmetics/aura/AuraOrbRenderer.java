@@ -8,7 +8,7 @@ public final class AuraOrbRenderer implements need.clarity.modules.visual.cosmet
    private final AuraOrbitSettings e;
 
    public AuraOrbRenderer() {
-      this(need.clarity.modules.visual.cosmetics.aura.AuraOrbitSettings.a());
+      this(need.clarity.modules.visual.cosmetics.aura.AuraOrbitSettings.defaults());
    }
 
    public AuraOrbRenderer(AuraOrbitSettings orbitSettings) {
@@ -21,8 +21,8 @@ public final class AuraOrbRenderer implements need.clarity.modules.visual.cosmet
 
    @Override
    public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
-      int orbCount = this.e.a(12);
-      int detailTier = this.e.b(orbCount);
+      int orbCount = this.e.clampOrbitCount(12);
+      int detailTier = this.e.qualityTierForCount(orbCount);
       byte outerOrbSegments;
       if (detailTier == 2) {
          outerOrbSegments = 8;
@@ -67,8 +67,8 @@ public final class AuraOrbRenderer implements need.clarity.modules.visual.cosmet
       }
 
       double elapsedAnimationTime = animationTime;
-      double orbitRadius = this.e.f();
-      double orbitDirection = this.e.b();
+      double orbitRadius = this.e.radius();
+      double orbitDirection = this.e.rotationDirectionSign();
 
       for (int orbIndex = 0; orbIndex < orbCount; orbIndex++) {
          int primaryColor;
@@ -87,7 +87,7 @@ public final class AuraOrbRenderer implements need.clarity.modules.visual.cosmet
          }
 
          int secondTrailColor = secondaryColor;
-         double orbitAngle = this.e.a(orbIndex, orbCount);
+         double orbitAngle = this.e.angleForIndex(orbIndex, orbCount);
          double[] orbPosition = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(orbitRadius * Math.sin(orbitAngle), a(orbitAngle, elapsedAnimationTime), orbitRadius * Math.cos(orbitAngle));
          double cameraVisibility = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(renderContext.getCameraPositionInLocalSpace(), orbPosition[0], orbPosition[1], orbPosition[2], renderContext.getRenderScale());
          if (!(cameraVisibility <= 0.02)) {

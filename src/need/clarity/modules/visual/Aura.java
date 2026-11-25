@@ -150,23 +150,23 @@ public class Aura extends ModuleBase {
          ? 0.0
          : Math.min(0.1, (renderTimeNanos - this.lastRenderTimeNanos) / 1.0E9);
       this.lastRenderTimeNanos = renderTimeNanos;
-      need.clarity.modules.visual.cosmetics.aura.AuraMotionParameters motion = need.clarity.modules.visual.cosmetics.aura.AuraOrbitMath.a(
+      need.clarity.modules.visual.cosmetics.aura.AuraMotionParameters motion = need.clarity.modules.visual.cosmetics.aura.AuraOrbitMath.motionParameters(
          this.horizontalSpeed, this.getSetting("Speed Reaction", 1.0F).floatValue()
       );
       if (animate) {
-         this.orbitPhase += renderDeltaSeconds * speed * motion.c();
+         this.orbitPhase += renderDeltaSeconds * speed * motion.turn();
          if (this.orbitPhase > 10000.0 || this.orbitPhase < -10000.0) {
             this.orbitPhase %= 1.0;
          }
 
-         this.rotationDegrees += renderDeltaSeconds * motion.d();
+         this.rotationDegrees += renderDeltaSeconds * motion.clock();
          if (this.rotationDegrees > 100000.0) {
             this.rotationDegrees %= 3600.0;
          }
       }
 
       int elementCount = this.getSetting("Count", 5);
-      double orbitRadius = this.getSetting("Radius", 1.0F).floatValue() * motion.e();
+      double orbitRadius = this.getSetting("Radius", 1.0F).floatValue() * motion.radius();
       AuraOrbitSettings orbitSettings = new AuraOrbitSettings(elementCount, orbitRadius, this.orbitPhase, speed);
       double playerX = player.xOld + (player.getX() - player.xOld) * tickDelta;
       double playerY = player.yOld + (player.getY() - player.yOld) * tickDelta;
@@ -197,7 +197,7 @@ public class Aura extends ModuleBase {
             playerY + heightOffset,
             playerZ,
             player.getBbHeight(),
-            scale * (float)motion.e(),
+            scale * (float)motion.radius(),
             this.getSetting("Radius", 1.0F),
             elementCount,
             ShapeFx.rgb(primaryColor),
@@ -239,18 +239,18 @@ public class Aura extends ModuleBase {
          new AuraIcosphereRenderer(sphereSettings).a(renderContext);
       } else if (lightningArcs) {
          int arcCount = this.getSetting("Arc Count", 6);
-         double arcReach = this.getSetting("Arc Reach", 1.2F).floatValue() * motion.f();
+         double arcReach = this.getSetting("Arc Reach", 1.2F).floatValue() * motion.reach();
          int crackleRate = this.getSetting("Crackle Rate", 20).intValue();
          need.clarity.modules.visual.cosmetics.aura.AuraParticleSettings particleSettings = new need.clarity.modules.visual.cosmetics.aura.AuraParticleSettings(
             arcCount, arcReach, crackleRate, 600
          );
          new need.clarity.modules.visual.cosmetics.aura.AuraParticleOrbitRenderer(particleSettings).a(renderContext);
       } else if (groundRunes) {
-         double circleRadius = this.getSetting("Circle Radius", 1.5F).floatValue() * motion.e();
+         double circleRadius = this.getSetting("Circle Radius", 1.5F).floatValue() * motion.radius();
          AuraCircleSettings circleSettings = new AuraCircleSettings(circleRadius, this.orbitPhase);
          new AuraCircleRenderer(circleSettings).a(renderContext);
       } else if (elemental) {
-         double elementRadius = this.getSetting("Radius", 1.0F).floatValue() * motion.e();
+         double elementRadius = this.getSetting("Radius", 1.0F).floatValue() * motion.radius();
          AuraElementSettings elementSettings = new AuraElementSettings(elementRadius, player.getBbHeight());
          element.a(elementSettings).a(renderContext);
       }
@@ -269,10 +269,10 @@ public class Aura extends ModuleBase {
       if (this.lastMotionSampleTimeNanos == 0L || !(elapsedSeconds < 0.002)) {
          if (this.lastMotionSampleTimeNanos != 0L && elapsedSeconds <= 0.25) {
             double distance = Math.hypot(interpolatedX - this.lastMotionSampleX, interpolatedZ - this.lastMotionSampleZ);
-            if (distance <= 10.0) {
-               this.horizontalSpeed = need.clarity.modules.visual.cosmetics.aura.AuraOrbitMath.a(
+            if (distance <= need.clarity.modules.visual.cosmetics.aura.AuraOrbitMath.MAX_MOTION_SAMPLE_DISTANCE) {
+               this.horizontalSpeed = need.clarity.modules.visual.cosmetics.aura.AuraOrbitMath.smoothUnitValue(
                   this.horizontalSpeed,
-                  need.clarity.modules.visual.cosmetics.aura.AuraOrbitMath.a(distance / elapsedSeconds),
+                  need.clarity.modules.visual.cosmetics.aura.AuraOrbitMath.motionProgressFromSpeed(distance / elapsedSeconds),
                   elapsedSeconds
                );
             }

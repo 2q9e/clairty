@@ -9,7 +9,7 @@ public final class AuraSwordRenderer implements need.clarity.modules.visual.cosm
    private final AuraOrbitSettings f;
 
    public AuraSwordRenderer() {
-      this(need.clarity.modules.visual.cosmetics.aura.AuraOrbitSettings.a());
+      this(need.clarity.modules.visual.cosmetics.aura.AuraOrbitSettings.defaults());
    }
 
    public AuraSwordRenderer(AuraOrbitSettings orbitSettings) {
@@ -18,8 +18,8 @@ public final class AuraSwordRenderer implements need.clarity.modules.visual.cosm
 
    @Override
    public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
-      int orbitCount = this.f.a(12);
-      int orbitDetailLevel = this.f.b(orbitCount);
+      int orbitCount = this.f.clampOrbitCount(12);
+      int orbitDetailLevel = this.f.qualityTierForCount(orbitCount);
       double animationTime;
       if (context.animate) {
          animationTime = context.animationTime;
@@ -28,12 +28,12 @@ public final class AuraSwordRenderer implements need.clarity.modules.visual.cosm
       }
 
       double renderTime = animationTime;
-      double orbitRadius = this.f.f();
-      double orbitDirection = this.f.b();
+      double orbitRadius = this.f.radius();
+      double orbitDirection = this.f.rotationDirectionSign();
       double swordScale = Math.max(0.7, Math.min(1.0, (Math.PI * 2) * orbitRadius / orbitCount / 0.75));
 
       for (int orbitIndex = 0; orbitIndex < orbitCount; orbitIndex++) {
-         double orbitAngle = this.f.a(orbitIndex, orbitCount);
+         double orbitAngle = this.f.angleForIndex(orbitIndex, orbitCount);
          double verticalOscillation = 0.05 * Math.sin(renderTime * 1.6 + orbitIndex * 1.1);
          double swordWobbleAngle = 0.12 * Math.sin(renderTime * 1.7 + orbitIndex * 2.3);
          this.a(context, orbitAngle, verticalOscillation, orbitRadius, orbitDirection, orbitDetailLevel, orbitIndex);

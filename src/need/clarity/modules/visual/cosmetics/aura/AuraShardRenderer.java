@@ -5,7 +5,7 @@ public final class AuraShardRenderer implements need.clarity.modules.visual.cosm
    private final AuraOrbitSettings b;
 
    public AuraShardRenderer() {
-      this(need.clarity.modules.visual.cosmetics.aura.AuraOrbitSettings.a());
+      this(need.clarity.modules.visual.cosmetics.aura.AuraOrbitSettings.defaults());
    }
 
    public AuraShardRenderer(AuraOrbitSettings settings) {
@@ -14,8 +14,8 @@ public final class AuraShardRenderer implements need.clarity.modules.visual.cosm
 
    @Override
    public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
-      int shardCount = this.b.a(12);
-      int detailLevel = this.b.b(shardCount);
+      int shardCount = this.b.clampOrbitCount(12);
+      int detailLevel = this.b.qualityTierForCount(shardCount);
       byte segmentCount;
       if (detailLevel == 2) {
          segmentCount = 6;
@@ -34,10 +34,10 @@ public final class AuraShardRenderer implements need.clarity.modules.visual.cosm
       }
 
       double elapsedTime = animationTime;
-      double orbitRadius = this.b.f();
+      double orbitRadius = this.b.radius();
 
       for (int shardIndex = 0; shardIndex < shardCount; shardIndex++) {
-         double orbitAngle = this.b.a(shardIndex, shardCount);
+         double orbitAngle = this.b.angleForIndex(shardIndex, shardCount);
          double shardScale = 0.85 + 0.35 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(shardIndex * 5 + 3);
          double verticalOffset = 0.11 * Math.sin(elapsedTime * 1.3 + shardIndex * 1.9) + (need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(shardIndex * 7 + 11) - 0.5) * 0.26;
          double shardRotation = elapsedTime * (1.2 + 0.4 * (shardIndex % 3)) + shardIndex;

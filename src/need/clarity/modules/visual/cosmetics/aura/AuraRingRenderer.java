@@ -7,7 +7,7 @@ public final class AuraRingRenderer implements need.clarity.modules.visual.cosme
    private final AuraOrbitSettings d;
 
    public AuraRingRenderer() {
-      this(need.clarity.modules.visual.cosmetics.aura.AuraOrbitSettings.a());
+      this(need.clarity.modules.visual.cosmetics.aura.AuraOrbitSettings.defaults());
    }
 
    public AuraRingRenderer(AuraOrbitSettings settings) {
@@ -16,8 +16,8 @@ public final class AuraRingRenderer implements need.clarity.modules.visual.cosme
 
    @Override
    public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
-      int orbitCount = this.d.a(6);
-      int styleVariant = this.d.b(orbitCount);
+      int orbitCount = this.d.clampOrbitCount(6);
+      int styleVariant = this.d.qualityTierForCount(orbitCount);
       byte segmentCount;
       if (styleVariant == 2) {
          segmentCount = 36;
@@ -36,8 +36,8 @@ public final class AuraRingRenderer implements need.clarity.modules.visual.cosme
       }
 
       double elapsedAnimationTime = animationTime;
-      double orbitPhase = this.d.g();
-      double baseRadius = this.d.f();
+      double orbitPhase = this.d.phase();
+      double baseRadius = this.d.radius();
 
       for (int orbitIndex = 0; orbitIndex < orbitCount; orbitIndex++) {
          double orbitProgress;

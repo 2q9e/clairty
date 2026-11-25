@@ -9,7 +9,7 @@ public final class AuraRuneRenderer implements need.clarity.modules.visual.cosme
    private final AuraOrbitSettings f;
 
    public AuraRuneRenderer() {
-      this(need.clarity.modules.visual.cosmetics.aura.AuraOrbitSettings.a());
+      this(need.clarity.modules.visual.cosmetics.aura.AuraOrbitSettings.defaults());
    }
 
    public AuraRuneRenderer(AuraOrbitSettings settings) {
@@ -18,8 +18,8 @@ public final class AuraRuneRenderer implements need.clarity.modules.visual.cosme
 
    @Override
    public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
-      int runeCount = this.f.a(12);
-      int detailLevel = this.f.b(runeCount);
+      int runeCount = this.f.clampOrbitCount(12);
+      int detailLevel = this.f.qualityTierForCount(runeCount);
       double animationTime;
       if (context.animate) {
          animationTime = context.animationTime;
@@ -27,10 +27,10 @@ public final class AuraRuneRenderer implements need.clarity.modules.visual.cosme
          animationTime = 0.0;
       }
 
-      double effectRadius = this.f.f();
+      double effectRadius = this.f.radius();
 
       for (int runeIndex = 0; runeIndex < runeCount; runeIndex++) {
-         double runeAngle = this.f.a(runeIndex, runeCount);
+         double runeAngle = this.f.angleForIndex(runeIndex, runeCount);
          double alternatingOffset;
          if (runeIndex % 2 == 0) {
             alternatingOffset = 0.08;
