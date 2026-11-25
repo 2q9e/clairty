@@ -3,13 +3,14 @@ package need.clarity.modules.visual;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.Map.Entry;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
@@ -36,320 +37,272 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public class Search extends ModuleBase {
-   private static Search a;
-   private final Map<ChunkPos, SearchChunkScanner> b;
-   private final Set<ChunkPos> c;
-   private static final ExecutorService d;
-   private volatile Set<Block> e;
-   private volatile boolean f;
-   private final Consumer<EventPacketReceive> g;
-   private final WorldRenderEvent$Listener h;
+   private static Search instance;
+   private static final ExecutorService SCANNER_EXECUTOR = createScannerExecutor();
+
+   private final Map<ChunkPos, SearchChunkScanner> scannersByChunk = new HashMap<>();
+   private final Set<ChunkPos> chunksNeedingRescan = Collections.synchronizedSet(new HashSet<>());
+   private volatile Set<Block> targetBlocks = Collections.emptySet();
+   private volatile boolean onlyVisibleBlocks;
+   private final Consumer<EventPacketReceive> packetListener = this::onPacketReceived;
+   private final WorldRenderEvent$Listener worldRenderListener = this::renderMatches;
 
    public Search() {
       super("Search", "Visual");
-      HashMap<ChunkPos, SearchChunkScanner> var11 = new HashMap<>();
-      this.b = var11;
-      HashSet<ChunkPos> var12 = new HashSet<>();
-      this.c = Collections.synchronizedSet(var12);
-      this.e = Collections.emptySet();
-      this.f = false;
-      this.g = this::a;
-      this.h = this::a;
-      a = this;
+      instance = this;
    }
 
    @Override
    public void onEnable() {
-      PerPacketEvents.register(this.g);
-      WorldRenderEvent.register(this.h);
-      this.e = this.d();
-      this.c();
+      PerPacketEvents.register(this.packetListener);
+      WorldRenderEvent.register(this.worldRenderListener);
+      this.targetBlocks = this.readSelectedBlocks();
+      this.clearScans();
    }
 
    @Override
    public void onDisable() {
-      PerPacketEvents.unregister(this.g);
-      WorldRenderEvent.unregister(this.h);
-      this.b();
-      this.c.clear();
-      this.e = Collections.emptySet();
+      PerPacketEvents.unregister(this.packetListener);
+      WorldRenderEvent.unregister(this.worldRenderListener);
+      this.clearScans();
+      this.chunksNeedingRescan.clear();
+      this.targetBlocks = Collections.emptySet();
    }
 
    @Override
    public void onTick() {
-      Minecraft var10 = Minecraft.getInstance();
-      if (var10.level != null && var10.player != null) {
-         boolean var11 = this.getSetting("Only Visible Blocks", false);
-         Set<Block> var12 = this.d();
-         if (!var12.equals(this.e) || var11 != this.f) {
-            this.e = var12;
-            this.f = var11;
-            this.b();
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.level == null || minecraft.player == null) {
+         return;
+      }
+
+      boolean requireExposedFace = this.getSetting("Only Visible Blocks", false);
+      Set<Block> selectedBlocks = this.readSelectedBlocks();
+      if (!selectedBlocks.equals(this.targetBlocks) || requireExposedFace != this.onlyVisibleBlocks) {
+         this.targetBlocks = selectedBlocks;
+         this.onlyVisibleBlocks = requireExposedFace;
+         this.clearScans();
+      }
+
+      if (this.targetBlocks.isEmpty()) {
+         return;
+      }
+
+      Set<ChunkPos> changedChunks;
+      synchronized (this.chunksNeedingRescan) {
+         changedChunks = new HashSet<>(this.chunksNeedingRescan);
+         this.chunksNeedingRescan.clear();
+      }
+
+      for (ChunkPos changedChunk : changedChunks) {
+         SearchChunkScanner scanner = this.scannersByChunk.remove(changedChunk);
+         if (scanner != null) {
+            scanner.cancel();
          }
+      }
 
-         if (!this.e.isEmpty()) {
-            HashSet<ChunkPos> var13;
-            synchronized (this.c) {
-               var13 = new HashSet<>(this.c);
-               this.c.clear();
+      int renderDistance = (Integer)minecraft.options.renderDistance().get();
+      int scannerRetentionDistance = renderDistance + 2;
+      ChunkPos playerChunk = minecraft.player.chunkPosition();
+      this.scannersByChunk.entrySet().removeIf(entry -> {
+         ChunkPos chunkPos = entry.getKey();
+         boolean outsideRetentionRange = Math.abs(chunkPos.x - playerChunk.x) > scannerRetentionDistance
+            || Math.abs(chunkPos.z - playerChunk.z) > scannerRetentionDistance;
+         boolean unloaded = !minecraft.level.hasChunk(chunkPos.x, chunkPos.z);
+         if (outsideRetentionRange || unloaded) {
+            entry.getValue().cancel();
+            return true;
+         }
+         return false;
+      });
+
+      for (int offsetX = -renderDistance; offsetX <= renderDistance; offsetX++) {
+         for (int offsetZ = -renderDistance; offsetZ <= renderDistance; offsetZ++) {
+            ChunkPos chunkPos = new ChunkPos(playerChunk.x + offsetX, playerChunk.z + offsetZ);
+            if (this.scannersByChunk.containsKey(chunkPos) || !minecraft.level.hasChunk(chunkPos.x, chunkPos.z)) {
+               continue;
             }
 
-            for (ChunkPos var216 : var13) {
-               SearchChunkScanner var16 = this.b.remove(var216);
-               if (var16 != null) {
-                  var16.cancel();
-               }
-            }
+            LevelChunk chunk = minecraft.level.getChunk(chunkPos.x, chunkPos.z);
+            LevelChunk northChunk = minecraft.level.hasChunk(chunkPos.x, chunkPos.z - 1)
+               ? minecraft.level.getChunk(chunkPos.x, chunkPos.z - 1)
+               : null;
+            LevelChunk southChunk = minecraft.level.hasChunk(chunkPos.x, chunkPos.z + 1)
+               ? minecraft.level.getChunk(chunkPos.x, chunkPos.z + 1)
+               : null;
+            LevelChunk westChunk = minecraft.level.hasChunk(chunkPos.x - 1, chunkPos.z)
+               ? minecraft.level.getChunk(chunkPos.x - 1, chunkPos.z)
+               : null;
+            LevelChunk eastChunk = minecraft.level.hasChunk(chunkPos.x + 1, chunkPos.z)
+               ? minecraft.level.getChunk(chunkPos.x + 1, chunkPos.z)
+               : null;
 
-            int var215 = (Integer)var10.options.renderDistance().get();
-            int var217 = var215 + 2;
-            ChunkPos var218 = var10.player.chunkPosition();
-            this.b.entrySet().removeIf(var3 -> {
-               ChunkPos var7 = var3.getKey();
-               boolean var31;
-               if (Math.abs(var7.x - var218.x) <= var217 && Math.abs(var7.z - var218.z) <= var217) {
-                  var31 = false;
-               } else {
-                  var31 = true;
-               }
-
-               boolean var23;
-               if (!var10.level.hasChunk(var7.x, var7.z)) {
-                  var23 = true;
-               } else {
-                  var23 = false;
-               }
-
-               if (!var31 && !var23) {
-                  return false;
-               } else {
-                  var3.getValue().cancel();
-                  return true;
-               }
-            });
-
-            for (int var17 = -var215; var17 <= var215; var17++) {
-               for (int var18 = -var215; var18 <= var215; var18++) {
-                  int var172 = var218.x + var17;
-                  int var206 = var218.z + var18;
-                  ChunkPos var88 = new ChunkPos(var172, var206);
-                  if (!this.b.containsKey(var88) && var10.level.hasChunk(var88.x, var88.z)) {
-                     LevelChunk var20 = var10.level.getChunk(var88.x, var88.z);
-                     LevelChunk var101;
-                     if (var10.level.hasChunk(var88.x, var88.z - 1)) {
-                        var101 = var10.level.getChunk(var88.x, var88.z - 1);
-                     } else {
-                        var101 = null;
-                     }
-
-                     LevelChunk var105;
-                     if (var10.level.hasChunk(var88.x, var88.z + 1)) {
-                        var105 = var10.level.getChunk(var88.x, var88.z + 1);
-                     } else {
-                        var105 = null;
-                     }
-
-                     LevelChunk var125;
-                     if (var10.level.hasChunk(var88.x - 1, var88.z)) {
-                        var125 = var10.level.getChunk(var88.x - 1, var88.z);
-                     } else {
-                        var125 = null;
-                     }
-
-                     LevelChunk var126;
-                     if (var10.level.hasChunk(var88.x + 1, var88.z)) {
-                        var126 = var10.level.getChunk(var88.x + 1, var88.z);
-                     } else {
-                        var126 = null;
-                     }
-
-                     Set<Block> var213 = this.e;
-                     SearchChunkScanner var114 = new SearchChunkScanner(var20, var101, var105, var125, var126, var213, var11);
-                     this.b.put(var88, var114);
-                     var114.scanAsync(d);
-                  }
-               }
-            }
+            SearchChunkScanner scanner = new SearchChunkScanner(
+               chunk,
+               northChunk,
+               southChunk,
+               westChunk,
+               eastChunk,
+               this.targetBlocks,
+               requireExposedFace
+            );
+            this.scannersByChunk.put(chunkPos, scanner);
+            scanner.scanAsync(SCANNER_EXECUTOR);
          }
       }
    }
 
-   private void a(EventPacketReceive var1) {
-      ChunkPos var4 = a(var1.getPacket());
-      if (var4 != null) {
-         this.c.add(var4);
+   private void onPacketReceived(EventPacketReceive event) {
+      ChunkPos changedChunk = chunkFromPacket(event.getPacket());
+      if (changedChunk != null) {
+         this.chunksNeedingRescan.add(changedChunk);
       }
    }
 
-   private static ChunkPos a(Packet<?> var0) {
-      if (var0 instanceof ClientboundLevelChunkWithLightPacket var4) {
-         int var30 = var4.getX();
-         int var32 = var4.getZ();
-         return new ChunkPos(var30, var32);
-      } else if (var0 instanceof ClientboundBlockUpdatePacket) {
-         return new ChunkPos(((ClientboundBlockUpdatePacket)var0).getPos());
-      } else if (var0 instanceof ClientboundSectionBlocksUpdatePacket var10000) {
-         ChunkPos[] var18 = new ChunkPos[1];
-         Object var33 = null;
-         var18[0] = (ChunkPos)var33;
-         var10000.runUpdates((var1, var2) -> {
-            if (var18[0] == null) {
-               ChunkPos var9 = new ChunkPos(var1);
-               var18[0] = var9;
+   private static ChunkPos chunkFromPacket(Packet<?> packet) {
+      if (packet instanceof ClientboundLevelChunkWithLightPacket chunkPacket) {
+         return new ChunkPos(chunkPacket.getX(), chunkPacket.getZ());
+      }
+      if (packet instanceof ClientboundBlockUpdatePacket blockPacket) {
+         return new ChunkPos(blockPacket.getPos());
+      }
+      if (packet instanceof ClientboundSectionBlocksUpdatePacket sectionUpdatePacket) {
+         ChunkPos[] changedChunk = new ChunkPos[1];
+         sectionUpdatePacket.runUpdates((position, state) -> {
+            if (changedChunk[0] == null) {
+               changedChunk[0] = new ChunkPos(position);
             }
          });
-         return var18[0];
-      } else {
-         return null;
+         return changedChunk[0];
       }
+      return null;
    }
 
-   private void a(PoseStack var1, float var2) {
-      if (!this.b.isEmpty()) {
-         boolean var14 = this.getSetting("Show Fill", true);
-         boolean var15 = this.getSetting("Show Outline", true);
-         int var16 = this.getSetting("Fill Opacity", 80);
-         int var17 = this.getSetting("Outline Opacity", 200);
-         boolean var18 = this.getSetting("Show Tracers", false);
-         float var19 = this.getSetting("Tracer Thickness", 2.0F);
-         JsonObject var20 = ClarityConfig.getBlockColors("Search");
-         Map<Integer, List<AABB>> var21 = new HashMap<>();
-         Map<Integer, List<Vec3>> var22 = var18 ? new HashMap<>() : null;
+   private void renderMatches(PoseStack poseStack, float partialTick) {
+      if (this.scannersByChunk.isEmpty()) {
+         return;
+      }
 
-         for (SearchChunkScanner var24 : this.b.values()) {
-            for (SearchBlockMatch var27 : var24.matches()) {
-               int var28 = a(var27.block(), var20);
-               Integer var136 = a(var16, var28 >> 16 & 0xFF, var28 >> 8 & 0xFF, var28 & 0xFF);
-               var21.computeIfAbsent(var136, var0 -> new java.util.ArrayList<>()).add(var27.box());
-               if (var18 && var22 != null) {
-                  int var10000 = a(var17, var28 >> 16 & 0xFF, var28 >> 8 & 0xFF, var28 & 0xFF);
-                  AABB var31 = var27.box();
-                  List<Vec3> var214 = var22.computeIfAbsent(var10000, var0 -> new java.util.ArrayList<>());
-                  double var187 = var31.minX + 0.5;
-                  double var200 = var31.minY + 0.5;
-                  double var206 = var31.minZ + 0.5;
-                  Vec3 var144 = new Vec3(var187, var200, var206);
-                  var214.add(var144);
-               }
-            }
-         }
+      boolean showFill = this.getSetting("Show Fill", true);
+      boolean showOutline = this.getSetting("Show Outline", true);
+      int fillOpacity = this.getSetting("Fill Opacity", 80);
+      int outlineOpacity = this.getSetting("Outline Opacity", 200);
+      boolean showTracers = this.getSetting("Show Tracers", false);
+      float tracerThickness = this.getSetting("Tracer Thickness", 2.0F);
+      JsonObject blockColors = ClarityConfig.getBlockColors("Search");
+      Map<Integer, List<AABB>> boxesByFillColor = new HashMap<>();
+      Map<Integer, List<Vec3>> tracerPointsByColor = showTracers ? new HashMap<>() : null;
 
-         for (Entry<Integer, List<AABB>> var211 : var21.entrySet()) {
-            int var212 = var211.getKey();
-            int var213 = a(var212, var17);
-            ClarityRenderUtils.drawBoxes(var1, var211.getValue(), var212, var213, var14, var15);
-         }
+      for (SearchChunkScanner scanner : this.scannersByChunk.values()) {
+         for (SearchBlockMatch match : scanner.matches()) {
+            int blockColor = blockColor(match.block(), blockColors);
+            int fillColor = packColor(fillOpacity, blockColor >> 16 & 0xFF, blockColor >> 8 & 0xFF, blockColor & 0xFF);
+            boxesByFillColor.computeIfAbsent(fillColor, ignored -> new ArrayList<>()).add(match.box());
 
-         if (var18 && var22 != null) {
-            for (Entry<Integer, List<Vec3>> var210 : var22.entrySet()) {
-               ClarityRenderUtils.drawTracers(var1, var2, var210.getValue(), var210.getKey(), var19);
+            if (showTracers && tracerPointsByColor != null) {
+               int tracerColor = packColor(outlineOpacity, blockColor >> 16 & 0xFF, blockColor >> 8 & 0xFF, blockColor & 0xFF);
+               AABB box = match.box();
+               Vec3 blockCenter = new Vec3(box.minX + 0.5, box.minY + 0.5, box.minZ + 0.5);
+               tracerPointsByColor.computeIfAbsent(tracerColor, ignored -> new ArrayList<>()).add(blockCenter);
             }
          }
       }
+
+      for (Entry<Integer, List<AABB>> entry : boxesByFillColor.entrySet()) {
+         int fillColor = entry.getKey();
+         int outlineColor = applyAlpha(fillColor, outlineOpacity);
+         ClarityRenderUtils.drawBoxes(poseStack, entry.getValue(), fillColor, outlineColor, showFill, showOutline);
+      }
+
+      if (showTracers && tracerPointsByColor != null) {
+         for (Entry<Integer, List<Vec3>> entry : tracerPointsByColor.entrySet()) {
+            ClarityRenderUtils.drawTracers(poseStack, partialTick, entry.getValue(), entry.getKey(), tracerThickness);
+         }
+      }
    }
 
-   private void b() {
-      this.b.values().forEach(SearchChunkScanner::cancel);
-      this.b.clear();
+   private void clearScans() {
+      this.scannersByChunk.values().forEach(SearchChunkScanner::cancel);
+      this.scannersByChunk.clear();
    }
 
-   private void c() {
-      this.b();
-   }
-
-   private Set<Block> d() {
+   private Set<Block> readSelectedBlocks() {
       try {
-         JsonObject var3 = ClarityConfig.getCurrent().getAsJsonObject("Search");
-         if (var3 == null) {
+         JsonObject searchConfig = ClarityConfig.getCurrent().getAsJsonObject("Search");
+         if (searchConfig == null) {
             return Collections.emptySet();
-         } else {
-            JsonObject var4 = var3.getAsJsonObject("values");
-            if (var4 == null) {
-               return Collections.emptySet();
-            } else {
-               JsonElement var5 = var4.get("Blocks");
-               if (var5 != null && var5.isJsonArray()) {
-                  HashSet<Block> var6 = new HashSet<>();
+         }
 
-                  for (JsonElement var8 : var5.getAsJsonArray()) {
-                     if (var8.isJsonPrimitive()) {
-                        try {
-                           String var9 = var8.getAsString();
-                           if (!var9.contains(":")) {
-                              var9 = "minecraft:" + var9;
-                           }
+         JsonObject values = searchConfig.getAsJsonObject("values");
+         if (values == null) {
+            return Collections.emptySet();
+         }
 
-                           Block var10 = BuiltInRegistries.BLOCK.getValue(Identifier.parse(var9));
-                           if (var10 != Blocks.AIR) {
-                              var6.add(var10);
-                           }
-                        } catch (Exception var51) {
-                        }
-                     }
-                  }
+         JsonElement blocksElement = values.get("Blocks");
+         if (blocksElement == null || !blocksElement.isJsonArray()) {
+            return Collections.emptySet();
+         }
 
-                  return var6;
-               } else {
-                  return Collections.emptySet();
+         HashSet<Block> selectedBlocks = new HashSet<>();
+         for (JsonElement blockElement : blocksElement.getAsJsonArray()) {
+            if (!blockElement.isJsonPrimitive()) {
+               continue;
+            }
+
+            try {
+               String identifierText = blockElement.getAsString();
+               if (!identifierText.contains(":")) {
+                  identifierText = "minecraft:" + identifierText;
                }
+
+               Block block = BuiltInRegistries.BLOCK.getValue(Identifier.parse(identifierText));
+               if (block != Blocks.AIR) {
+                  selectedBlocks.add(block);
+               }
+            } catch (Exception ignored) {
             }
          }
-      } catch (Exception var52) {
+         return selectedBlocks;
+      } catch (Exception ignored) {
          return Collections.emptySet();
       }
    }
 
-   private static int a(Block var0, JsonObject var1) {
-      String var5 = BuiltInRegistries.BLOCK.getKey(var0).toString();
-      String var31;
-      if (var5.contains(":")) {
-         var31 = var5.split(":", 2)[1];
-      } else {
-         var31 = var5;
+   private static int blockColor(Block block, JsonObject configuredColors) {
+      String identifier = BuiltInRegistries.BLOCK.getKey(block).toString();
+      String blockPath = identifier.contains(":") ? identifier.split(":", 2)[1] : identifier;
+      String colorValue = null;
+      if (configuredColors.has(blockPath)) {
+         colorValue = configuredColors.get(blockPath).getAsString();
+      } else if (configuredColors.has(identifier)) {
+         colorValue = configuredColors.get(identifier).getAsString();
       }
 
-      String var7 = null;
-      if (var1.has(var31)) {
-         var7 = var1.get(var31).getAsString();
-      } else if (var1.has(var5)) {
-         var7 = var1.get(var5).getAsString();
+      if (colorValue == null) {
+         return ThemeColors.isEnabled() ? 0xFF000000 | ThemeColors.getAccentRgb() : 16758062;
       }
-
-      if (var7 == null) {
-         int var23;
-         if (ThemeColors.isEnabled()) {
-            int var36 = ThemeColors.getAccentRgb();
-            var23 = 0xFF000000 | var36;
-         } else {
-            var23 = 16758062;
-         }
-
-         return var23;
-      } else {
-         return ThemeColors.resolveArgb(var7, 16758062, false);
-      }
+      return ThemeColors.resolveArgb(colorValue, 16758062, false);
    }
 
-   private static int a(int var0, int var1, int var2, int var3) {
-      return (var0 & 0xFF) << 24 | (var1 & 0xFF) << 16 | (var2 & 0xFF) << 8 | var3 & 0xFF;
+   private static int packColor(int alpha, int red, int green, int blue) {
+      return (alpha & 0xFF) << 24 | (red & 0xFF) << 16 | (green & 0xFF) << 8 | blue & 0xFF;
    }
 
-   private static int a(int var0, int var1) {
-      return var0 & 16777215 | (var1 & 0xFF) << 24;
+   private static int applyAlpha(int color, int alpha) {
+      return color & 0xFFFFFF | (alpha & 0xFF) << 24;
    }
 
-   public static Search a() {
-      return a;
+   public static Search instance() {
+      return instance;
    }
 
-   static {
-      int var6 = Runtime.getRuntime().availableProcessors() - 1;
-      d = Executors.newFixedThreadPool(Math.max(1, var6), var0 -> {
-         String var3 = "clarity-search-chunk";
-         Thread var1 = new Thread(var0, var3);
-         var1.setDaemon(true);
-         var1.setPriority(1);
-         return var1;
+   private static ExecutorService createScannerExecutor() {
+      int threadCount = Math.max(1, Runtime.getRuntime().availableProcessors() - 1);
+      return Executors.newFixedThreadPool(threadCount, runnable -> {
+         Thread thread = new Thread(runnable, "clarity-search-chunk");
+         thread.setDaemon(true);
+         thread.setPriority(1);
+         return thread;
       });
    }
 }
