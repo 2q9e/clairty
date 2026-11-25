@@ -8,58 +8,54 @@ public final class HatRenderContext implements need.clarity.modules.visual.cosme
       this(HatRenderSettings.a());
    }
 
-   public HatRenderContext(HatRenderSettings var1) {
-      this.b = var1;
+   public HatRenderContext(HatRenderSettings settings) {
+      this.b = settings;
    }
 
    @Override
-   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext var1) {
-      double var18;
-      if (var1.d) {
-         var18 = var1.c;
+   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
+      double animationTime;
+      if (renderContext.d) {
+         animationTime = renderContext.c;
       } else {
-         var18 = 0.0;
+         animationTime = 0.0;
       }
 
-      double var6 = var18;
+      double activeAnimationTime = animationTime;
 
-      for (int var8 = 0; var8 < 2; var8++) {
-         boolean var21;
-         if (var8 == 1) {
-            var21 = true;
-         } else {
-            var21 = false;
-         }
+      for (int sideIndex = 0; sideIndex < 2; sideIndex++) {
+         boolean mirrorSide = sideIndex == 1;
 
-         var1.a(var21);
-         this.a(var1, var6, var8);
+         renderContext.a(mirrorSide);
+         this.a(renderContext, activeAnimationTime, sideIndex);
       }
 
-      var1.a(false);
+      renderContext.a(false);
    }
 
-   private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext var1, double var2, int var4) {
-      int var26 = var1.a;
-      int var27 = var1.b;
-      double var37;
-      if (var1.d) {
-         var37 = need.clarity.modules.visual.cosmetics.hats.HatGeometryUtils.a(var2, 4.7, var4 * 0.45, 0.1);
+   private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double animationTime, int sideIndex) {
+      int primaryColor = renderContext.a;
+      int secondaryColor = renderContext.b;
+      double animatedCrownTilt;
+      if (renderContext.d) {
+         animatedCrownTilt = need.clarity.modules.visual.cosmetics.hats.HatGeometryUtils.a(animationTime, 4.7, sideIndex * 0.45, 0.1);
       } else {
-         var37 = 0.0;
+         animatedCrownTilt = 0.0;
       }
 
-      var1.b();
-      var1.a(0.18, -0.01, -0.005);
-      var1.d(-0.35 + 0.22 * var37);
-      var1.a(1.0 + 0.06 * var37);
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler var97 = (var1x, var3) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(
-         var26, 0.72 + 0.32 * var3 + 0.06 * Math.cos(var1x * (Math.PI * 2))
+      renderContext.b();
+      renderContext.a(0.18, -0.01, -0.005);
+      renderContext.d(-0.35 + 0.22 * animatedCrownTilt);
+      renderContext.a(1.0 + 0.06 * animatedCrownTilt);
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler crownColorSampler = (angularProgress, verticalProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(
+         primaryColor, 0.72 + 0.32 * verticalProgress + 0.06 * Math.cos(angularProgress * (Math.PI * 2))
       );
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1, 0.0, 0.024, 0.0, 0.125, 0.125, 0.06, 10, 5, var97);
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler var99 = (var1x, var3) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(var27, 0.25), need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(var27, 0.3), var3
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.0, 0.024, 0.0, 0.125, 0.125, 0.06, 10, 5, crownColorSampler);
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler bandColorSampler = (angularProgress, verticalProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(secondaryColor, 0.25),
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(secondaryColor, 0.3), verticalProgress
       );
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1, 0.0, 0.02, 0.032, 0.076, 0.076, 0.046, 8, 4, var99);
-      var1.c();
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.0, 0.02, 0.032, 0.076, 0.076, 0.046, 8, 4, bandColorSampler);
+      renderContext.c();
    }
 }
