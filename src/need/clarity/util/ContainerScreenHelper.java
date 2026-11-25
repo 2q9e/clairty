@@ -17,11 +17,11 @@ public final class ContainerScreenHelper {
    private ContainerScreenHelper() {
    }
 
-   public static Slot getHoveredSlot(AbstractContainerScreen<?> var0) {
-      if (HOVERED_SLOT != null && var0 != null) {
+   public static Slot getHoveredSlot(AbstractContainerScreen<?> containerScreen) {
+      if (HOVERED_SLOT != null && containerScreen != null) {
          try {
-            return (Slot)HOVERED_SLOT.get(var0);
-         } catch (Throwable var8) {
+            return (Slot)HOVERED_SLOT.get(containerScreen);
+         } catch (Throwable lookupFailure) {
             return null;
          }
       } else {
@@ -29,90 +29,90 @@ public final class ContainerScreenHelper {
       }
    }
 
-   public static void swapToOffhand(MultiPlayerGameMode var0, int var1, int var2, LocalPlayer var3) {
-      Object var8 = CLICK_TYPE_SWAP;
-      invokeClick(var0, var1, var2, 40, var8, var3);
+   public static void swapToOffhand(MultiPlayerGameMode gameMode, int containerId, int slotIndex, LocalPlayer player) {
+      Object swapClickType = CLICK_TYPE_SWAP;
+      invokeClick(gameMode, containerId, slotIndex, 40, swapClickType, player);
    }
 
-   public static void swapToHotbar(MultiPlayerGameMode var0, int var1, int var2, int var3, LocalPlayer var4) {
-      invokeClick(var0, var1, var2, var3, CLICK_TYPE_SWAP, var4);
+   public static void swapToHotbar(MultiPlayerGameMode gameMode, int containerId, int slotIndex, int hotbarButton, LocalPlayer player) {
+      invokeClick(gameMode, containerId, slotIndex, hotbarButton, CLICK_TYPE_SWAP, player);
    }
 
-   public static void shiftClick(MultiPlayerGameMode var0, int var1, int var2, LocalPlayer var3) {
-      Object var8 = CLICK_TYPE_QUICK_MOVE;
-      invokeClick(var0, var1, var2, 0, var8, var3);
+   public static void shiftClick(MultiPlayerGameMode gameMode, int containerId, int slotIndex, LocalPlayer player) {
+      Object quickMoveClickType = CLICK_TYPE_QUICK_MOVE;
+      invokeClick(gameMode, containerId, slotIndex, 0, quickMoveClickType, player);
    }
 
-   private static void invokeClick(MultiPlayerGameMode var0, int var1, int var2, int var3, Object var4, LocalPlayer var5) {
-      if (HANDLE_INV_CLICK != null && var4 != null && var0 != null) {
+   private static void invokeClick(MultiPlayerGameMode gameMode, int containerId, int slotIndex, int button, Object clickType, LocalPlayer player) {
+      if (HANDLE_INV_CLICK != null && clickType != null && gameMode != null) {
          try {
-            Method var10000 = HANDLE_INV_CLICK;
-            Object[] var17 = new Object[5];
-            Integer var22 = var1;
-            var17[0] = var22;
-            Integer var24 = var2;
-            var17[1] = var24;
-            Integer var26 = var3;
-            var17[2] = var26;
-            var17[3] = var4;
-            var17[4] = var5;
-            var10000.invoke(var0, var17);
-         } catch (Throwable var29) {
+            Method inventoryClickMethod = HANDLE_INV_CLICK;
+            Object[] clickArguments = new Object[5];
+            Integer boxedContainerId = containerId;
+            clickArguments[0] = boxedContainerId;
+            Integer boxedSlotIndex = slotIndex;
+            clickArguments[1] = boxedSlotIndex;
+            Integer boxedButton = button;
+            clickArguments[2] = boxedButton;
+            clickArguments[3] = clickType;
+            clickArguments[4] = player;
+            inventoryClickMethod.invoke(gameMode, clickArguments);
+         } catch (Throwable invocationFailure) {
          }
       }
    }
 
    static {
-      Field var2 = null;
+      Field hoveredSlotField = null;
 
       label60:
-      for (Class<?> var3 = AbstractContainerScreen.class; var3 != null; var3 = var3.getSuperclass()) {
+      for (Class<?> screenClass = AbstractContainerScreen.class; screenClass != null; screenClass = screenClass.getSuperclass()) {
          try {
-            Field var4 = var3.getDeclaredField("hoveredSlot");
-            var4.setAccessible(true);
-            var2 = var4;
+            Field namedHoveredSlotField = screenClass.getDeclaredField("hoveredSlot");
+            namedHoveredSlotField.setAccessible(true);
+            hoveredSlotField = namedHoveredSlotField;
             break;
-         } catch (NoSuchFieldException var110) {
-            for (Field var108 : var3.getDeclaredFields()) {
-               if (var108.getType() == Slot.class) {
-                  var108.setAccessible(true);
-                  var2 = var108;
+         } catch (NoSuchFieldException missingNamedHoveredSlot) {
+            for (Field candidateField : screenClass.getDeclaredFields()) {
+               if (candidateField.getType() == Slot.class) {
+                  candidateField.setAccessible(true);
+                  hoveredSlotField = candidateField;
                   break label60;
                }
             }
          }
       }
 
-      HOVERED_SLOT = var2;
-      Method var102 = null;
-      Object var5 = null;
-      Object var6 = null;
+      HOVERED_SLOT = hoveredSlotField;
+      Method inventoryClickMethod = null;
+      Object swapClickType = null;
+      Object quickMoveClickType = null;
 
       try {
-         for (Method var10 : MultiPlayerGameMode.class.getDeclaredMethods()) {
-            Class[] var11 = var10.getParameterTypes();
-            if (var11.length == 5
-               && var11[0] == int.class
-               && var11[1] == int.class
-               && var11[2] == int.class
-               && var11[3].isEnum()
-               && var11[4] == Player.class
-               && var10.getReturnType() == void.class) {
-               var10.setAccessible(true);
-               var102 = var10;
-               Object[] var12 = var11[3].getEnumConstants();
-               if (var12 != null && var12.length > 2) {
-                  var6 = var12[1];
-                  var5 = var12[2];
+         for (Method candidateMethod : MultiPlayerGameMode.class.getDeclaredMethods()) {
+            Class[] parameterTypes = candidateMethod.getParameterTypes();
+            if (parameterTypes.length == 5
+               && parameterTypes[0] == int.class
+               && parameterTypes[1] == int.class
+               && parameterTypes[2] == int.class
+               && parameterTypes[3].isEnum()
+               && parameterTypes[4] == Player.class
+               && candidateMethod.getReturnType() == void.class) {
+               candidateMethod.setAccessible(true);
+               inventoryClickMethod = candidateMethod;
+               Object[] clickTypeConstants = parameterTypes[3].getEnumConstants();
+               if (clickTypeConstants != null && clickTypeConstants.length > 2) {
+                  quickMoveClickType = clickTypeConstants[1];
+                  swapClickType = clickTypeConstants[2];
                }
                break;
             }
          }
-      } catch (Throwable var109) {
+      } catch (Throwable discoveryFailure) {
       }
 
-      HANDLE_INV_CLICK = var102;
-      CLICK_TYPE_SWAP = var5;
-      CLICK_TYPE_QUICK_MOVE = var6;
+      HANDLE_INV_CLICK = inventoryClickMethod;
+      CLICK_TYPE_SWAP = swapClickType;
+      CLICK_TYPE_QUICK_MOVE = quickMoveClickType;
    }
 }
