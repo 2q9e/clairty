@@ -13,13 +13,13 @@ public interface IRotation extends Capability {
 
    float getSilentServerPitch();
 
-   void setSilentRotation(float var1, float var2);
+   void setSilentRotation(float yaw, float pitch);
 
    void clearSilentRotation();
 
-   void commitSnappedRotation(float var1, float var2);
+   void commitSnappedRotation(float yaw, float pitch);
 
-   void commitUseItemRotation(float var1, float var2);
+   void commitUseItemRotation(float yaw, float pitch);
 
-   Vec3 getRotationVector(float var1, float var2);
+   Vec3 getRotationVector(float yaw, float pitch);
 }

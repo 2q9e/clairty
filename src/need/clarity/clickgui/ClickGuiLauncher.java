@@ -10,14 +10,14 @@ public final class ClickGuiLauncher {
    }
 
    public static void onRightShift() {
-      Minecraft var0 = Minecraft.getInstance();
-      if (var0 != null && var0.screen == null) {
-         Object var1 = ClarityConfig.getSetting("Click GUI", "GUI");
-         if ("Web".equals(var1)) {
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft != null && minecraft.screen == null) {
+         Object guiMode = ClarityConfig.getSetting("Click GUI", "GUI");
+         if ("Web".equals(guiMode)) {
             ClarityServer.b();
             ConfigFiles.openUrl("http://localhost:7420/");
          } else {
-            var0.setScreen(new ClickGuiScreen());
+            minecraft.setScreen(new ClickGuiScreen());
          }
       }
    }

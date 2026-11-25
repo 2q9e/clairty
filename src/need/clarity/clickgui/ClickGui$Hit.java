@@ -17,14 +17,14 @@ record ClickGui$Hit(
    Consumer<Float> wheel
 ) {
 
-   boolean contains(float var1, float var2) {
-      return var1 >= this.x
-         && var2 >= this.y
-         && var1 <= this.x + this.w
-         && var2 <= this.y + this.h
-         && var1 >= this.cx
-         && var2 >= this.cy
-         && var1 <= this.cx + this.cw
-         && var2 <= this.cy + this.ch;
+   boolean contains(float mouseX, float mouseY) {
+      return mouseX >= this.x
+         && mouseY >= this.y
+         && mouseX <= this.x + this.w
+         && mouseY <= this.y + this.h
+         && mouseX >= this.cx
+         && mouseY >= this.cy
+         && mouseX <= this.cx + this.cw
+         && mouseY <= this.cy + this.ch;
    }
 }

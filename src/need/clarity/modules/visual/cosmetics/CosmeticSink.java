@@ -1,5 +1,5 @@
 package need.clarity.modules.visual.cosmetics;
 
 public interface CosmeticSink {
-   void quad(double[] var1, double[] var2, double[] var3, double[] var4, int var5, int var6, int var7, int var8);
+   void quad(double[] firstVertex, double[] secondVertex, double[] thirdVertex, double[] fourthVertex, int firstColor, int secondColor, int thirdColor, int fourthColor);
 }

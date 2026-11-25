@@ -18,11 +18,11 @@ public class XCarryMixin {
          target = "Lnet/minecraft/client/multiplayer/ClientPacketListener;send(Lnet/minecraft/network/protocol/Packet;)V"
       )
    )
-   private void xcarry$redirectSend(ClientPacketListener var1, Packet<?> var2) {
-      LocalPlayer var3 = (LocalPlayer)(Object)this;
-      ModuleBase var4 = ModuleRegistry.get("XCarry");
-      if (var4 == null || !var4.isEnabled() || var3.containerMenu.containerId != 0) {
-         var1.send(var2);
+   private void xcarry$redirectSend(ClientPacketListener packetListener, Packet<?> packet) {
+      LocalPlayer player = (LocalPlayer)(Object)this;
+      ModuleBase xCarry = ModuleRegistry.get("XCarry");
+      if (xCarry == null || !xCarry.isEnabled() || player.containerMenu.containerId != 0) {
+         packetListener.send(packet);
       }
    }
 }

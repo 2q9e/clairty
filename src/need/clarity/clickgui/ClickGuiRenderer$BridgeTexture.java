@@ -6,10 +6,10 @@ import com.mojang.blaze3d.textures.GpuTextureView;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 
 final class ClickGuiRenderer$BridgeTexture extends AbstractTexture {
-   ClickGuiRenderer$BridgeTexture(GpuTexture var1, GpuTextureView var2, GpuSampler var3) {
-      this.texture = var1;
-      this.textureView = var2;
-      this.sampler = var3;
+   ClickGuiRenderer$BridgeTexture(GpuTexture texture, GpuTextureView textureView, GpuSampler sampler) {
+      this.texture = texture;
+      this.textureView = textureView;
+      this.sampler = sampler;
    }
 
    public void close() {

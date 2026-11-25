@@ -16,9 +16,9 @@ public abstract class CorpseHideMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void clarity$hideCorpse(Entity var1, Frustum var2, double var3, double var5, double var7, CallbackInfoReturnable<Boolean> var9) {
-      if (var1 != null && RenderApi.shaderEspIsHidden(var1.getId())) {
-         var9.setReturnValue(false);
+   private void clarity$hideCorpse(Entity entity, Frustum frustum, double cameraX, double cameraY, double cameraZ, CallbackInfoReturnable<Boolean> callbackInfo) {
+      if (entity != null && RenderApi.shaderEspIsHidden(entity.getId())) {
+         callbackInfo.setReturnValue(false);
       }
    }
 }

@@ -10,21 +10,20 @@ public final class PerAttackEvents {
    private PerAttackEvents() {
    }
 
-   public static void register(Consumer<EventStartAttack> var0) {
-      LISTENERS.add(var0);
+   public static void register(Consumer<EventStartAttack> listener) {
+      LISTENERS.add(listener);
    }
 
-   public static void fire(EventStartAttack var0) {
-      for (Consumer var4 : LISTENERS) {
+   public static void fire(EventStartAttack event) {
+      for (Consumer listener : LISTENERS) {
          try {
-            var4.accept(var0);
-         } catch (Throwable var5) {
+            listener.accept(event);
+         } catch (Throwable ignored) {
          }
       }
    }
 
    static {
-      ArrayList var0 = new ArrayList();
-      LISTENERS = var0;
+      LISTENERS = new ArrayList<>();
    }
 }

@@ -17,15 +17,15 @@ public abstract class ShaderEspLevelRendererMixin {
       method = {"extractVisibleEntities(Lnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/culling/Frustum;Lnet/minecraft/client/DeltaTracker;Lnet/minecraft/client/renderer/state/LevelRenderState;)V"},
       at = {@At("TAIL")}
    )
-   private void clarity$shaderEspExtract(Camera var1, Frustum var2, DeltaTracker var3, LevelRenderState var4, CallbackInfo var5) {
-      RenderApi.shaderEspAfterExtract(var4);
+   private void clarity$shaderEspExtract(Camera camera, Frustum frustum, DeltaTracker deltaTracker, LevelRenderState renderState, CallbackInfo callbackInfo) {
+      RenderApi.shaderEspAfterExtract(renderState);
    }
 
    @Inject(
       method = {"method_62214"},
       at = {@At("TAIL")}
    )
-   private void clarity$shaderEspMainPassEnd(CallbackInfo var1) {
+   private void clarity$shaderEspMainPassEnd(CallbackInfo callbackInfo) {
       RenderApi.shaderEspCaptureMask();
    }
 
@@ -34,9 +34,9 @@ public abstract class ShaderEspLevelRendererMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void clarity$shaderEspComposite(CallbackInfo var1) {
+   private void clarity$shaderEspComposite(CallbackInfo callbackInfo) {
       if (RenderApi.shaderEspOnDoEntityOutline()) {
-         var1.cancel();
+         callbackInfo.cancel();
       }
    }
 }

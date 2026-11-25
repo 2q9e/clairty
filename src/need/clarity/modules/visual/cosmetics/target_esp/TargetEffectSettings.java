@@ -8,16 +8,16 @@ public record TargetEffectSettings(double width, double height, double phase, do
       return new TargetEffectSettings(0.6, 1.8, 0.0, 0.25, 10.0);
    }
 
-   public TargetEffectSettings a(double var1) {
-      return new TargetEffectSettings(this.width, this.height, this.phase, this.speed, var1);
+   public TargetEffectSettings a(double age) {
+      return new TargetEffectSettings(this.width, this.height, this.phase, this.speed, age);
    }
 
-   public TargetEffectSettings a(double var1, double var3) {
-      return new TargetEffectSettings(var1, var3, this.phase, this.speed, this.age);
+   public TargetEffectSettings a(double width, double height) {
+      return new TargetEffectSettings(width, height, this.phase, this.speed, this.age);
    }
 
-   public TargetEffectSettings b(double var1) {
-      return new TargetEffectSettings(this.width, this.height, var1, this.speed, this.age);
+   public TargetEffectSettings b(double phase) {
+      return new TargetEffectSettings(this.width, this.height, phase, this.speed, this.age);
    }
 
    public double b() {
@@ -48,8 +48,8 @@ public record TargetEffectSettings(double width, double height, double phase, do
       return this.hashCode();
    }
 
-   public final boolean a(Object var1) {
-      return this.equals(var1);
+   public final boolean a(Object other) {
+      return this.equals(other);
    }
 
    public double i() {
