@@ -10,7 +10,6 @@ import need.clarity.util.ThemeColors;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import org.lwjgl.glfw.GLFW;
-import need.clarity.util.OpaqueControlFlow;
 
 public final class HudLayout {
    public static final String NOTIFICATIONS = "Notifications";
@@ -23,17 +22,17 @@ public final class HudLayout {
    private static final float GRID = 10.0F;
    private static final int GRID_MAJOR = 5;
    private static final Map<String, HudLayout$Rect> RECTS;
-   private static long frame = 0L;
-   private static float canvasW = 1.0F;
-   private static float canvasH = 1.0F;
+   private static long renderFrame = 0L;
+   private static float canvasWidth = 1.0F;
+   private static float canvasHeight = 1.0F;
    private static boolean editing;
-   private static String dragging;
-   private static String hovered;
-   private static float grabX;
-   private static float grabY;
-   private static boolean snappedCenter;
-   private static boolean gridOn;
-   private static String lastApplied = "";
+   private static String draggedElement;
+   private static String hoveredElement;
+   private static float dragOffsetX;
+   private static float dragOffsetY;
+   private static boolean snappedToCenter;
+   private static boolean gridEnabled;
+   private static String lastPersistedSettings = "";
    private static final int NVG_ALIGN_LEFT_MIDDLE = 17;
    private static final int NVG_ALIGN_CENTER_MIDDLE = 18;
 
@@ -45,19 +44,19 @@ public final class HudLayout {
    }
 
    public static void enter() {
-      Minecraft var1 = Minecraft.getInstance();
-      if (!editing && var1 != null && var1.player != null && var1.screen == null) {
+      Minecraft minecraft = Minecraft.getInstance();
+      if (!editing && minecraft != null && minecraft.player != null && minecraft.screen == null) {
          editing = true;
-         dragging = null;
-         hovered = null;
-         lastApplied = "";
+         draggedElement = null;
+         hoveredElement = null;
+         lastPersistedSettings = "";
 
          try {
             KeyMapping.releaseAll();
-         } catch (Throwable var2) {
+         } catch (Throwable ignored) {
          }
 
-         var1.mouseHandler.releaseMouse();
+         minecraft.mouseHandler.releaseMouse();
       }
    }
 
@@ -77,549 +76,349 @@ public final class HudLayout {
       exit(false);
    }
 
-   private static void exit(boolean var0) {
+   private static void exit(boolean grabMouse) {
       if (editing) {
          editing = false;
-         dragging = null;
-         hovered = null;
+         draggedElement = null;
+         hoveredElement = null;
          RECTS.clear();
-         Minecraft var2 = Minecraft.getInstance();
-         if (var0 && var2 != null && var2.player != null && var2.screen == null) {
-            var2.mouseHandler.grabMouse();
+         Minecraft minecraft = Minecraft.getInstance();
+         if (grabMouse && minecraft != null && minecraft.player != null && minecraft.screen == null) {
+            minecraft.mouseHandler.grabMouse();
          }
       }
    }
 
    public static void validate() {
       if (editing) {
-         Minecraft var1 = Minecraft.getInstance();
-         if (var1 == null || var1.player == null || var1.screen != null || var1.options.hideGui) {
+         Minecraft minecraft = Minecraft.getInstance();
+         if (minecraft == null || minecraft.player == null || minecraft.screen != null || minecraft.options.hideGui) {
             exitNoGrab();
          }
       }
    }
 
-   public static void beginFrame(float var0, float var1) {
-      frame++;
-      canvasW = var0;
-      canvasH = var1;
+   public static void beginFrame(float width, float height) {
+      renderFrame++;
+      canvasWidth = width;
+      canvasHeight = height;
    }
 
-   public static void report(String var0, float var1, float var2, float var3, float var4) {
-      if (editing && !(var3 <= 0.0F) && !(var4 <= 0.0F)) {
-         HudLayout$Rect var8 = RECTS.computeIfAbsent(var0, var0x -> new HudLayout$Rect());
-         var8.x = var1;
-         var8.y = var2;
-         var8.w = var3;
-         var8.h = var4;
-         var8.frame = frame;
+   public static void report(String elementName, float x, float y, float width, float height) {
+      if (editing && !(width <= 0.0F) && !(height <= 0.0F)) {
+         HudLayout$Rect bounds = RECTS.computeIfAbsent(elementName, ignored -> new HudLayout$Rect());
+         bounds.x = x;
+         bounds.y = y;
+         bounds.w = width;
+         bounds.h = height;
+         bounds.frame = renderFrame;
       }
    }
 
-   public static void onMouseButton(int var0, int var1) {
-      if (editing && var0 == 0) {
-         if (var1 == 1) {
-            float[] var5 = cursor();
-            if (var5 == null) {
+   public static void onMouseButton(int button, int action) {
+      if (editing && button == 0) {
+         if (action == 1) {
+            float[] cursorPosition = cursor();
+            if (cursorPosition == null) {
                return;
             }
 
-            String var6 = pick(var5[0], var5[1]);
-            if (var6 != null) {
-               HudLayout$Rect var7 = RECTS.get(var6);
-               dragging = var6;
-               grabX = var5[0] - var7.x;
-               grabY = var5[1] - var7.y;
-               lastApplied = "";
+            String elementName = pick(cursorPosition[0], cursorPosition[1]);
+            if (elementName != null) {
+               HudLayout$Rect bounds = RECTS.get(elementName);
+               draggedElement = elementName;
+               dragOffsetX = cursorPosition[0] - bounds.x;
+               dragOffsetY = cursorPosition[1] - bounds.y;
+               lastPersistedSettings = "";
             }
-         } else if (var1 == 0) {
-            dragging = null;
-            snappedCenter = false;
+         } else if (action == 0) {
+            draggedElement = null;
+            snappedToCenter = false;
          }
       }
    }
 
-   // $VF: Handled exception range with multiple entry points by splitting it
-   // $VF: Duplicated exception handlers to handle obfuscated exceptions
    private static boolean gridKeyHeld() {
-      Minecraft var3 = Minecraft.getInstance();
-      if (var3 == null) {
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft == null) {
          return false;
-      } else {
-         boolean var14;
-         label30: {
-            try {
-               if (GLFW.glfwGetKey(var3.getWindow().handle(), 341) == 1) {
-                  var14 = true;
-                  break label30;
-               }
-            } catch (Throwable var17) {
-               return false;
-            }
+      }
 
-            try {
-               var14 = false;
-            } catch (Throwable var16) {
-               return false;
-            }
-         }
-
-         try {
-            return var14;
-         } catch (Throwable var15) {
-            return false;
-         }
+      try {
+         return GLFW.glfwGetKey(minecraft.getWindow().handle(), 341) == 1;
+      } catch (Throwable ignored) {
+         return false;
       }
    }
 
-   private static float snapAxis(float var0, float var1, float var2, float var3) {
-      float var9 = Math.round(var0 / var3) * var3;
-      float var10 = Math.round((var0 + var1) / var3) * var3 - var1;
-      float var27;
-      if (Math.abs(var9 - var0) <= Math.abs(var10 - var0)) {
-         var27 = var9;
-      } else {
-         var27 = var10;
-      }
-
-      return clamp(var27, 0.0F, Math.max(0.0F, var2 - var1));
+   private static float snapAxis(float position, float elementSize, float canvasSize, float gridStep) {
+      float nearestGridLine = Math.round(position / gridStep) * gridStep;
+      float nearestGridLineForFarEdge = Math.round((position + elementSize) / gridStep) * gridStep - elementSize;
+      float snappedPosition = Math.abs(nearestGridLine - position) <= Math.abs(nearestGridLineForFarEdge - position)
+         ? nearestGridLine
+         : nearestGridLineForFarEdge;
+      return clamp(snappedPosition, 0.0F, Math.max(0.0F, canvasSize - elementSize));
    }
 
-   private static float gridStep(String var0) {
-      return "HUD".equals(var0) && HUD.instance != null ? 10.0F * HUD.instance.getScaleFactor() : 10.0F;
+   private static float gridStep(String elementName) {
+      return "HUD".equals(elementName) && HUD.instance != null ? 10.0F * HUD.instance.getScaleFactor() : 10.0F;
    }
 
    private static float[] cursor() {
-      Minecraft var7 = Minecraft.getInstance();
-      if (var7 == null) {
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft == null) {
          return null;
       } else {
          try {
-            long var8 = var7.getWindow().handle();
-            double[] var10 = new double[1];
-            double[] var11 = new double[1];
-            int[] var12 = new int[1];
-            int[] var13 = new int[1];
-            GLFW.glfwGetCursorPos(var8, var10, var11);
-            GLFW.glfwGetWindowSize(var8, var12, var13);
-            if (var12[0] > 0 && var13[0] > 0) {
-               float[] var37 = new float[2];
-               float var53 = (float)(var10[0] / var12[0] * canvasW);
-               var37[0] = var53;
-               float var61 = (float)(var11[0] / var13[0] * canvasH);
-               var37[1] = var61;
-               return var37;
+            long windowHandle = minecraft.getWindow().handle();
+            double[] cursorX = new double[1];
+            double[] cursorY = new double[1];
+            int[] windowWidth = new int[1];
+            int[] windowHeight = new int[1];
+            GLFW.glfwGetCursorPos(windowHandle, cursorX, cursorY);
+            GLFW.glfwGetWindowSize(windowHandle, windowWidth, windowHeight);
+            if (windowWidth[0] > 0 && windowHeight[0] > 0) {
+               float[] canvasPosition = new float[2];
+               canvasPosition[0] = (float)(cursorX[0] / windowWidth[0] * canvasWidth);
+               canvasPosition[1] = (float)(cursorY[0] / windowHeight[0] * canvasHeight);
+               return canvasPosition;
             } else {
                return null;
             }
-         } catch (Throwable var62) {
+         } catch (Throwable ignored) {
             return null;
          }
       }
    }
 
-   private static String pick(float var0, float var1) {
-      String var6 = null;
+   private static String pick(float cursorX, float cursorY) {
+      String pickedElement = null;
 
-      for (Entry var8 : RECTS.entrySet()) {
-         HudLayout$Rect var9 = (HudLayout$Rect)var8.getValue();
-         if (var9.frame == frame && var0 >= var9.x && var0 <= var9.x + var9.w && var1 >= var9.y && var1 <= var9.y + var9.h) {
-            var6 = (String)var8.getKey();
+      for (Entry<String, HudLayout$Rect> entry : RECTS.entrySet()) {
+         HudLayout$Rect bounds = entry.getValue();
+         if (bounds.frame == renderFrame
+            && cursorX >= bounds.x
+            && cursorX <= bounds.x + bounds.w
+            && cursorY >= bounds.y
+            && cursorY <= bounds.y + bounds.h) {
+            pickedElement = entry.getKey();
          }
       }
 
-      return var6;
+      return pickedElement;
    }
 
-   public static void drawOverlay(long var0, float var2, float var3) {
+   public static void drawOverlay(long vg, float canvasWidth, float canvasHeight) {
       if (editing) {
-         gridOn = gridKeyHeld();
-         float[] var16 = cursor();
-         if (dragging != null && var16 != null) {
-            HudLayout$Rect var17 = RECTS.get(dragging);
-            if (var17 != null && var17.frame == frame) {
-               float var18 = clamp(var16[0] - grabX, 0.0F, Math.max(0.0F, var2 - var17.w));
-               float var19 = clamp(var16[1] - grabY, 0.0F, Math.max(0.0F, var3 - var17.h));
-               float var20 = gridStep(dragging);
-               if (gridOn) {
-                  var18 = snapAxis(var18, var17.w, var2, var20);
-                  var19 = snapAxis(var19, var17.h, var3, var20);
+         gridEnabled = gridKeyHeld();
+         float[] cursorPosition = cursor();
+         if (draggedElement != null && cursorPosition != null) {
+            HudLayout$Rect draggedBounds = RECTS.get(draggedElement);
+            if (draggedBounds != null && draggedBounds.frame == renderFrame) {
+               float elementX = clamp(cursorPosition[0] - dragOffsetX, 0.0F, Math.max(0.0F, canvasWidth - draggedBounds.w));
+               float elementY = clamp(cursorPosition[1] - dragOffsetY, 0.0F, Math.max(0.0F, canvasHeight - draggedBounds.h));
+               float elementGridStep = gridStep(draggedElement);
+               if (gridEnabled) {
+                  elementX = snapAxis(elementX, draggedBounds.w, canvasWidth, elementGridStep);
+                  elementY = snapAxis(elementY, draggedBounds.h, canvasHeight, elementGridStep);
                }
 
-               float var182;
-               if (gridOn) {
-                  var182 = 5.0F;
-               } else {
-                  var182 = 10.0F;
+               float centerSnapThreshold = gridEnabled ? 5.0F : 10.0F;
+
+               snappedToCenter = false;
+               float centerDistance = Math.abs(elementX + draggedBounds.w * 0.5F - canvasWidth * 0.5F);
+               if (centerDistance <= centerSnapThreshold) {
+                  elementX = (canvasWidth - draggedBounds.w) * 0.5F;
+                  snappedToCenter = true;
                }
 
-               snappedCenter = false;
-               float var69 = Math.abs(var18 + var17.w * 0.5F - var2 * 0.5F);
-               if (var69 <= var182) {
-                  var18 = (var2 - var17.w) * 0.5F;
-                  snappedCenter = true;
-               }
-
-               apply(dragging, var18, var19, var17.w, var17.h, var2, var3, snappedCenter);
-               var17.x = var18;
-               var17.y = var19;
+               apply(draggedElement, elementX, elementY, draggedBounds.w, draggedBounds.h, canvasWidth, canvasHeight, snappedToCenter);
+               draggedBounds.x = elementX;
+               draggedBounds.y = elementY;
             }
          }
 
-         String var181;
-         if (dragging == null && var16 != null) {
-            var181 = pick(var16[0], var16[1]);
-         } else {
-            var181 = null;
+         hoveredElement = draggedElement == null && cursorPosition != null ? pick(cursorPosition[0], cursorPosition[1]) : null;
+         int accentColor = 0xFF000000 | ThemeColors.getAccentRgb();
+         int surfaceColor = 0xFF000000 | ThemeColors.getSurfaceRgb();
+         int textColor = 0xFF000000 | ThemeColors.getTextRgb();
+         ClarityDraw.fillRRect(vg, 0.0F, 0.0F, canvasWidth, canvasHeight, 0.0F, 939524096);
+         if (gridEnabled) {
+            float gridStep = draggedElement != null ? gridStep(draggedElement) : 10.0F;
+            drawGrid(vg, canvasWidth, canvasHeight, gridStep, accentColor);
          }
 
-         hovered = var181;
-         int var208 = ThemeColors.getAccentRgb();
-         int var386 = 0xFF000000 | var208;
-         int var209 = ThemeColors.getSurfaceRgb();
-         int var387 = 0xFF000000 | var209;
-         int var210 = ThemeColors.getTextRgb();
-         int var388 = 0xFF000000 | var210;
-         ClarityDraw.fillRRect(var0, 0.0F, 0.0F, var2, var3, 0.0F, 939524096);
-         if (gridOn) {
-            float var296;
-            if (dragging != null) {
-               var296 = gridStep(dragging);
-            } else {
-               var296 = 10.0F;
-            }
-
-            drawGrid(var0, var2, var3, var296, var386);
+         if (draggedElement != null && snappedToCenter) {
+            ClarityDraw.fillRRect(vg, canvasWidth * 0.5F - 0.5F, 0.0F, 1.0F, canvasHeight, 0.0F, withAlpha(accentColor, 0.65F));
          }
 
-         if (dragging != null && snappedCenter) {
-            ClarityDraw.fillRRect(var0, var2 * 0.5F - 0.5F, 0.0F, 1.0F, var3, 0.0F, withAlpha(var386, 0.65F));
-         }
+         int visibleElementCount = 0;
 
-         byte var389 = 0;
-
-         for (Entry var22 : RECTS.entrySet()) {
-            HudLayout$Rect var23 = (HudLayout$Rect)var22.getValue();
-            if (var23.frame == frame) {
-               var389 += 1;
-               String var24 = (String)var22.getKey();
-               boolean var25 = var24.equals(dragging);
-               boolean var26 = var24.equals(hovered);
-               float var27 = 2.0F;
-               float var28 = var23.x - var27;
-               float var29 = var23.y - var27;
-               float var30 = var23.w + var27 * 2.0F;
-               float var31 = var23.h + var27 * 2.0F;
-               float var325 = 6.0F;
-               float var364;
-               if (var25) {
-                  var364 = 0.22F;
-               } else if (var26) {
-                  var364 = 0.14F;
+         for (Entry<String, HudLayout$Rect> entry : RECTS.entrySet()) {
+            HudLayout$Rect bounds = entry.getValue();
+            if (bounds.frame == renderFrame) {
+               visibleElementCount++;
+               String elementName = entry.getKey();
+               boolean isDragged = elementName.equals(draggedElement);
+               boolean isHovered = elementName.equals(hoveredElement);
+               float outlinePadding = 2.0F;
+               float outlineX = bounds.x - outlinePadding;
+               float outlineY = bounds.y - outlinePadding;
+               float outlineWidth = bounds.w + outlinePadding * 2.0F;
+               float outlineHeight = bounds.h + outlinePadding * 2.0F;
+               float outlineCornerRadius = 6.0F;
+               float fillAlpha;
+               if (isDragged) {
+                  fillAlpha = 0.22F;
+               } else if (isHovered) {
+                  fillAlpha = 0.14F;
                } else {
-                  var364 = 0.07F;
+                  fillAlpha = 0.07F;
                }
 
-               int var338 = withAlpha(var386, var364);
-               ClarityDraw.fillRRect(var0, var28, var29, var30, var31, var325, var338);
-               float var326 = 6.0F;
-               float var345;
-               if (var25) {
-                  var345 = 2.0F;
+               ClarityDraw.fillRRect(vg, outlineX, outlineY, outlineWidth, outlineHeight, outlineCornerRadius, withAlpha(accentColor, fillAlpha));
+               float strokeWidth = isDragged ? 2.0F : 1.0F;
+               float strokeAlpha;
+               if (isDragged) {
+                  strokeAlpha = 1.0F;
+               } else if (isHovered) {
+                  strokeAlpha = 0.9F;
                } else {
-                  var345 = 1.0F;
+                  strokeAlpha = 0.55F;
                }
 
-               float var380;
-               if (var25) {
-                  var380 = 1.0F;
-               } else if (var26) {
-                  var380 = 0.9F;
-               } else {
-                  var380 = 0.55F;
+               ClarityDraw.strokeRRect(vg, outlineX, outlineY, outlineWidth, outlineHeight, 6.0F, strokeWidth, withAlpha(accentColor, strokeAlpha));
+               float labelWidth = ClarityDraw.textWidth(vg, "inter-sb", 10.0F, 0.0F, elementName) + 12.0F;
+               float labelHeight = 15.0F;
+               float labelX = Math.max(2.0F, Math.min(canvasWidth - labelWidth - 2.0F, outlineX));
+               float labelY = outlineY - labelHeight - 3.0F;
+               if (labelY < 2.0F) {
+                  labelY = outlineY + outlineHeight + 3.0F;
                }
 
-               int var356 = withAlpha(var386, var380);
-               ClarityDraw.strokeRRect(var0, var28, var29, var30, var31, var326, var345, var356);
-               float var33 = ClarityDraw.textWidth(var0, "inter-sb", 10.0F, 0.0F, var24) + 12.0F;
-               float var34 = 15.0F;
-               float var35 = Math.max(2.0F, Math.min(var2 - var33 - 2.0F, var28));
-               float var36 = var29 - var34 - 3.0F;
-               if (var36 < 2.0F) {
-                  var36 = var29 + var31 + 3.0F;
-               }
-
-               ClarityDraw.fillRRect(var0, var35, var36, var33, var34, 5.0F, withAlpha(var387, 0.94F));
-               ClarityDraw.strokeRRect(var0, var35, var36, var33, var34, 5.0F, 1.0F, withAlpha(var386, 0.7F));
-               float var344 = var35 + 6.0F;
-               float var363 = var36 + var34 * 0.5F + 0.5F;
-               ClarityDraw.text(var0, "inter-sb", 10.0F, 0.0F, var388, 17, var344, var363, var24);
+               ClarityDraw.fillRRect(vg, labelX, labelY, labelWidth, labelHeight, 5.0F, withAlpha(surfaceColor, 0.94F));
+               ClarityDraw.strokeRRect(vg, labelX, labelY, labelWidth, labelHeight, 5.0F, 1.0F, withAlpha(accentColor, 0.7F));
+               float labelTextX = labelX + 6.0F;
+               float labelTextY = labelY + labelHeight * 0.5F + 0.5F;
+               ClarityDraw.text(vg, "inter-sb", 10.0F, 0.0F, textColor, NVG_ALIGN_LEFT_MIDDLE, labelTextX, labelTextY, elementName);
             }
          }
 
-         String var391 = "HUD Editor  drag elements to move them  hold Left Ctrl to snap to grid  Right Ctrl or Esc to finish";
-         float var392 = ClarityDraw.textWidth(var0, "inter-med", 11.0F, 0.0F, var391) + 24.0F;
-         float var393 = (var2 - var392) * 0.5F;
-         float var394 = 8.0F;
-         ClarityDraw.fillRRect(var0, var393, var394, var392, 22.0F, 11.0F, withAlpha(var387, 0.92F));
-         ClarityDraw.strokeRRect(var0, var393, var394, var392, 22.0F, 11.0F, 1.0F, withAlpha(var386, 0.6F));
-         float var350 = var2 * 0.5F;
-         float var370 = var394 + 11.5F;
-         ClarityDraw.text(var0, "inter-med", 11.0F, 0.0F, var388, 18, var350, var370, var391);
-         if (var389 == 0) {
-            String var395 = "No HUD elements are enabled. Turn on Notifications, ArrayList, HUD, Keybind List, Music Player or Target Hud.";
-            float var352 = var2 * 0.5F;
-            float var373 = var3 * 0.5F;
-            ClarityDraw.text(var0, "inter-med", 12.0F, 0.0F, var388, 18, var352, var373, var395);
+         String instructions = "HUD Editor  drag elements to move them  hold Left Ctrl to snap to grid  Right Ctrl or Esc to finish";
+         float instructionWidth = ClarityDraw.textWidth(vg, "inter-med", 11.0F, 0.0F, instructions) + 24.0F;
+         float instructionX = (canvasWidth - instructionWidth) * 0.5F;
+         float instructionY = 8.0F;
+         ClarityDraw.fillRRect(vg, instructionX, instructionY, instructionWidth, 22.0F, 11.0F, withAlpha(surfaceColor, 0.92F));
+         ClarityDraw.strokeRRect(vg, instructionX, instructionY, instructionWidth, 22.0F, 11.0F, 1.0F, withAlpha(accentColor, 0.6F));
+         float instructionCenterX = canvasWidth * 0.5F;
+         float instructionTextY = instructionY + 11.5F;
+         ClarityDraw.text(vg, "inter-med", 11.0F, 0.0F, textColor, NVG_ALIGN_CENTER_MIDDLE, instructionCenterX, instructionTextY, instructions);
+         if (visibleElementCount == 0) {
+            String emptyMessage = "No HUD elements are enabled. Turn on Notifications, ArrayList, HUD, Keybind List, Music Player or Target Hud.";
+            ClarityDraw.text(vg, "inter-med", 12.0F, 0.0F, textColor, NVG_ALIGN_CENTER_MIDDLE, canvasWidth * 0.5F, canvasHeight * 0.5F, emptyMessage);
          }
       }
    }
 
-   private static void drawGrid(long var0, float var2, float var3, float var4, int var5) {
-      int var15 = withAlpha(var5, 0.12F);
-      int var16 = withAlpha(var5, 0.24F);
-      int var17 = 0;
+   private static void drawGrid(long vg, float canvasWidth, float canvasHeight, float gridStep, int accentColor) {
+      int minorLineColor = withAlpha(accentColor, 0.12F);
+      int majorLineColor = withAlpha(accentColor, 0.24F);
+      int verticalLineIndex = 0;
 
-      for (float var18 = 0.0F; var18 <= var2; var17++) {
-         float var43 = var18 - 0.5F;
-         float var45 = 0.0F;
-         float var10 = 1.0F;
-         float var12 = 0.0F;
-         int var53;
-         if (var17 % 5 == 0) {
-            var53 = var16;
-         } else {
-            var53 = var15;
-         }
-
-         ClarityDraw.fillRRect(var0, var43, var45, var10, var3, var12, var53);
-         var18 += var4;
+      for (float x = 0.0F; x <= canvasWidth; verticalLineIndex++) {
+         float lineX = x - 0.5F;
+         int lineColor = verticalLineIndex % GRID_MAJOR == 0 ? majorLineColor : minorLineColor;
+         ClarityDraw.fillRRect(vg, lineX, 0.0F, 1.0F, canvasHeight, 0.0F, lineColor);
+         x += gridStep;
       }
 
-      int var58 = 0;
-
-      for (float var59 = 0.0F; var59 <= var3; var58++) {
-         float var44 = 0.0F;
-         float var47 = var59 - 0.5F;
-         float var50 = 1.0F;
-         float var51 = 0.0F;
-         int var56;
-         if (var58 % 5 == 0) {
-            var56 = var16;
-         } else {
-            var56 = var15;
-         }
-
-         ClarityDraw.fillRRect(var0, var44, var47, var2, var50, var51, var56);
-         var59 += var4;
+      int horizontalLineIndex = 0;
+      for (float y = 0.0F; y <= canvasHeight; horizontalLineIndex++) {
+         float lineY = y - 0.5F;
+         int lineColor = horizontalLineIndex % GRID_MAJOR == 0 ? majorLineColor : minorLineColor;
+         ClarityDraw.fillRRect(vg, 0.0F, lineY, canvasWidth, 1.0F, 0.0F, lineColor);
+         y += gridStep;
       }
    }
 
-   private static void apply(String var0, float var1, float var2, float var3, float var4, float var5, float var6, boolean var7) {
-      float var10000 = var1 + var3 * 0.5F;
-      float var14 = var2 + var4 * 0.5F;
-      boolean var112;
-      if (var10000 < var5 * 0.5F) {
-         var112 = true;
-      } else {
-         var112 = false;
-      }
+   private static void apply(
+      String elementName,
+      float elementX,
+      float elementY,
+      float elementWidth,
+      float elementHeight,
+      float canvasWidth,
+      float canvasHeight,
+      boolean snapToCenter
+   ) {
+      boolean isLeftSide = elementX + elementWidth * 0.5F < canvasWidth * 0.5F;
+      boolean isTopHalf = elementY + elementHeight * 0.5F < canvasHeight * 0.5F;
+      float horizontalOffset = isLeftSide ? elementX : canvasWidth - elementX - elementWidth;
+      float verticalOffset = isTopHalf ? elementY : canvasHeight - elementY - elementHeight;
+      Map<String, Object> settings = new LinkedHashMap<>();
 
-      boolean var111;
-      if (var14 < var6 * 0.5F) {
-         var111 = true;
-      } else {
-         var111 = false;
-      }
-
-      float var32;
-      if (var112) {
-         var32 = var1;
-      } else {
-         var32 = var5 - var1 - var3;
-      }
-
-      float var107;
-      if (var111) {
-         var107 = var2;
-      } else {
-         var107 = var6 - var2 - var4;
-      }
-
-      LinkedHashMap var34 = new LinkedHashMap();
-      byte var21 = -1;
-      int var244 = var0.hashCode() ^ 81651276;
-      switch (OpaqueControlFlow.transformSwitchKey(var244)) {
-         case 76491373:
-            if (var0.equals("HUD")) {
-               var21 = 5;
-            }
-            break;
-         case 89604714:
-            if (var0.equals("Target Hud")) {
-               var21 = 3;
-            }
-            break;
-         case 107461555:
-            if (var0.equals("Music Player")) {
-               var21 = 2;
-            }
-            break;
-         case 123059575:
-            if (var0.equals("Notifications")) {
-               var21 = 0;
-            }
-            break;
-         case 182046352:
-            if (var0.equals("ArrayList")) {
-               var21 = 4;
-            }
-            break;
-         case 197097239:
-            if (var0.equals("Keybind List")) {
-               var21 = 1;
-            }
-      }
-
-      var244 = var21 ^ 2070323969;
-      switch (OpaqueControlFlow.transformSwitchKey(var244)) {
-         case 253141169:
-            float var110;
-            if (HUD.instance != null) {
-               var110 = HUD.instance.getScaleFactor();
+      switch (elementName) {
+         case INFO -> {
+            float hudScale = HUD.instance != null ? HUD.instance.getScaleFactor() : 1.0F;
+            settings.put("X", Math.max(0, Math.round(elementX / hudScale)));
+            settings.put("Y", Math.max(0, Math.round(elementY / hudScale)));
+         }
+         case MUSIC, KEYBINDS -> {
+            settings.put("Anchor", anchorName(isTopHalf, isLeftSide));
+            settings.put("X Offset", Math.max(0, Math.round(horizontalOffset)));
+            settings.put("Y Offset", Math.max(0, Math.round(verticalOffset)));
+         }
+         case TARGET -> {
+            if (!isTopHalf && snapToCenter) {
+               float reservedBottomHeight = HudElements.bottomCenterClear(Minecraft.getInstance(), canvasWidth);
+               settings.put("Anchor", "Bottom Center");
+               settings.put("X", 0);
+               settings.put("Y", Math.round(canvasHeight - elementHeight - reservedBottomHeight - elementY));
             } else {
-               var110 = 1.0F;
+               settings.put("Anchor", anchorName(isTopHalf, isLeftSide));
+               settings.put("X", Math.max(0, Math.round(horizontalOffset)));
+               settings.put("Y", Math.max(0, Math.round(verticalOffset)));
             }
-
-            int var207 = Math.round(var1 / var110);
-            var34.put("X", Math.max(0, var207));
-            int var210 = Math.round(var2 / var110);
-            var34.put("Y", Math.max(0, var210));
-            break;
-         case 253141171:
-         case 253141174:
-            String var127 = "Anchor";
-            String var205;
-            if (var111) {
-               var205 = "Top ";
-            } else {
-               var205 = "Bottom ";
-            }
-
-            String var216;
-            if (var112) {
-               var216 = "Left";
-            } else {
-               var216 = "Right";
-            }
-
-            String var163 = var205 + var216;
-            var34.put(var127, var163);
-            int var213 = Math.round(var32);
-            var34.put("X Offset", Math.max(0, var213));
-            int var215 = Math.round(var107);
-            var34.put("Y Offset", Math.max(0, var215));
-            break;
-         case 253141173:
-            if (!var111 && var7) {
-               var10000 = HudElements.bottomCenterClear(Minecraft.getInstance(), var5);
-               var34.put("Anchor", "Bottom Center");
-               var34.put("X", 0);
-               String var139 = "Y";
-               float var190 = var6 - var4;
-               float var229 = var10000;
-               Integer var194 = Math.round(var190 - var229 - var2);
-               var34.put(var139, var194);
-            } else {
-               String var140 = "Anchor";
-               String var203;
-               if (var111) {
-                  var203 = "Top ";
-               } else {
-                  var203 = "Bottom ";
-               }
-
-               String var236;
-               if (var112) {
-                  var236 = "Left";
-               } else {
-                  var236 = "Right";
-               }
-
-               String var196 = var203 + var236;
-               var34.put(var140, var196);
-               int var233 = Math.round(var32);
-               var34.put("X", Math.max(0, var233));
-               int var235 = Math.round(var107);
-               var34.put("Y", Math.max(0, var235));
-            }
-            break;
-         case 253141175:
-            String var133 = "Position";
-            String var204;
-            if (var111) {
-               var204 = "Top ";
-            } else {
-               var204 = "Bottom ";
-            }
-
-            String var222;
-            if (var7) {
-               var222 = "Center";
-            } else if (var112) {
-               var222 = "Left";
-            } else {
-               var222 = "Right";
-            }
-
-            String var179 = var204 + var222;
-            var34.put(var133, var179);
-            int var224 = Math.round(var32);
-            var34.put("X Offset", Math.max(0, var224));
-            int var226 = Math.round(var107);
-            var34.put("Y Offset", Math.max(0, var226));
-            break;
-         case 253141183:
-            String var130 = "Side";
-            String var177;
-            if (var112) {
-               var177 = "Left";
-            } else {
-               var177 = "Right";
-            }
-
-            var34.put(var130, var177);
-            int var218 = Math.round(var32);
-            var34.put("Margin X", Math.max(0, var218));
-            int var220 = Math.round(var2);
-            var34.put("Margin Y", Math.max(0, var220));
-            break;
-         default:
+         }
+         case NOTIFICATIONS -> {
+            String horizontalPosition = snapToCenter ? "Center" : isLeftSide ? "Left" : "Right";
+            settings.put("Position", (isTopHalf ? "Top " : "Bottom ") + horizontalPosition);
+            settings.put("X Offset", Math.max(0, Math.round(horizontalOffset)));
+            settings.put("Y Offset", Math.max(0, Math.round(verticalOffset)));
+         }
+         case ARRAYLIST -> {
+            settings.put("Side", isLeftSide ? "Left" : "Right");
+            settings.put("Margin X", Math.max(0, Math.round(horizontalOffset)));
+            settings.put("Margin Y", Math.max(0, Math.round(elementY)));
+         }
+         default -> {
             return;
+         }
       }
 
-      String var238 = var0 + var34;
-      if (!var238.equals(lastApplied)) {
-         lastApplied = var238;
-         ClarityConfig.putSettings((String)var0, var34, true);
+      String settingsKey = elementName + settings;
+      if (!settingsKey.equals(lastPersistedSettings)) {
+         lastPersistedSettings = settingsKey;
+         ClarityConfig.putSettings(elementName, settings, true);
       }
    }
 
-   private static float clamp(float var0, float var1, float var2) {
-      float var8;
-      if (var0 < var1) {
-         var8 = var1;
-      } else if (var0 > var2) {
-         var8 = var2;
-      } else {
-         var8 = var0;
-      }
-
-      return var8;
+   private static String anchorName(boolean topHalf, boolean leftSide) {
+      return (topHalf ? "Top " : "Bottom ") + (leftSide ? "Left" : "Right");
    }
 
-   private static int withAlpha(int var0, float var1) {
-      return Math.round(clamp(var1, 0.0F, 1.0F) * 255.0F) << 24 | var0 & 16777215;
+   private static float clamp(float value, float minimum, float maximum) {
+      if (value < minimum) {
+         return minimum;
+      }
+      if (value > maximum) {
+         return maximum;
+      }
+      return value;
+   }
+
+   private static int withAlpha(int rgb, float alpha) {
+      return Math.round(clamp(alpha, 0.0F, 1.0F) * 255.0F) << 24 | rgb & 16777215;
    }
 
    static {
@@ -627,11 +426,10 @@ public final class HudLayout {
       Hooks.act0("HudLayout.enter", HudLayout::enter);
       Hooks.act0("HudLayout.exit", HudLayout::exit);
       Hooks.act0("HudLayout.exitNoGrab", HudLayout::exitNoGrab);
-      Hooks.act1("HudLayout.onMouseButton", var0 -> {
-         int[] var4 = (int[])var0;
-         onMouseButton(var4[0], var4[1]);
+      Hooks.act1("HudLayout.onMouseButton", arguments -> {
+         int[] mouseEventArguments = (int[])arguments;
+         onMouseButton(mouseEventArguments[0], mouseEventArguments[1]);
       });
-      LinkedHashMap var6 = new LinkedHashMap();
-      RECTS = var6;
+      RECTS = new LinkedHashMap<>();
    }
 }
