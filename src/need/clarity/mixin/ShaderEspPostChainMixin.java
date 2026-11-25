@@ -19,16 +19,16 @@ public abstract class ShaderEspPostChainMixin {
       at = {@At("RETURN")}
    )
    private static void clarity$shaderEspRememberOutlineChain(
-      PostChainConfig var0,
-      TextureManager var1,
-      Set<?> var2,
-      Identifier var3,
-      CachedOrthoProjectionMatrixBuffer var4,
-      CallbackInfoReturnable<PostChain> var6
+      PostChainConfig config,
+      TextureManager textureManager,
+      Set<?> externalTargets,
+      Identifier chainId,
+      CachedOrthoProjectionMatrixBuffer projectionBuffer,
+      CallbackInfoReturnable<PostChain> callbackInfo
    ) {
-      PostChain var7 = (PostChain)var6.getReturnValue();
-      if (var7 != null && var3 != null && "entity_outline".equals(var3.getPath())) {
-         RenderApi.shaderEspRegisterOutlinePasses(((PostChainAccessor)var7).clarity$getPasses());
+      PostChain postChain = (PostChain)callbackInfo.getReturnValue();
+      if (postChain != null && chainId != null && "entity_outline".equals(chainId.getPath())) {
+         RenderApi.shaderEspRegisterOutlinePasses(((PostChainAccessor)postChain).clarity$getPasses());
       }
    }
 }

@@ -15,16 +15,22 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin({LivingEntityRenderer.class})
 public abstract class LivingEntityRendererGhostMixin {
    @Shadow
-   public abstract Identifier getTextureLocation(LivingEntityRenderState var1);
+   public abstract Identifier getTextureLocation(LivingEntityRenderState renderState);
 
    @Inject(
       method = {"getRenderType"},
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void cl$ghostRenderType(LivingEntityRenderState var1, boolean var2, boolean var3, boolean var4, CallbackInfoReturnable<RenderType> var5) {
-      if (OvertickApi.isGhostState(var1)) {
-         var5.setReturnValue(RenderTypes.itemEntityTranslucentCull(this.getTextureLocation(var1)));
+   private void cl$ghostRenderType(
+      LivingEntityRenderState renderState,
+      boolean showBody,
+      boolean translucent,
+      boolean outline,
+      CallbackInfoReturnable<RenderType> callbackInfo
+   ) {
+      if (OvertickApi.isGhostState(renderState)) {
+         callbackInfo.setReturnValue(RenderTypes.itemEntityTranslucentCull(this.getTextureLocation(renderState)));
       }
    }
 
@@ -33,10 +39,10 @@ public abstract class LivingEntityRendererGhostMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void cl$ghostModelTint(LivingEntityRenderState var1, CallbackInfoReturnable<Integer> var2) {
-      if (OvertickApi.isGhostState(var1)) {
-         int var3 = OvertickApi.ghostOpacityAlpha();
-         var2.setReturnValue(var3 << 24 | 16777215);
+   private void cl$ghostModelTint(LivingEntityRenderState renderState, CallbackInfoReturnable<Integer> callbackInfo) {
+      if (OvertickApi.isGhostState(renderState)) {
+         int opacityAlpha = OvertickApi.ghostOpacityAlpha();
+         callbackInfo.setReturnValue(opacityAlpha << 24 | 16777215);
       }
    }
 }
