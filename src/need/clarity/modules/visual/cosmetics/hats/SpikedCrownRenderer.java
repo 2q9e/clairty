@@ -149,7 +149,7 @@ public final class SpikedCrownRenderer implements need.clarity.modules.visual.co
          int spikeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, spikeIntensity);
          double[] spikeBasePoint = HatMeshPrimitives.pointOnRing(0.27799999999999997, spikeTipAngle, 0.089);
          double spikeLength = 0.03 + 0.04 * spikeHeight;
-         double[] spikeTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(spikeBasePoint, spikeLength * Math.cos(spikeTipAngle), spikeHeight, spikeLength * Math.sin(spikeTipAngle));
+         double[] spikeTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.offsetVector(spikeBasePoint, spikeLength * Math.cos(spikeTipAngle), spikeHeight, spikeLength * Math.sin(spikeTipAngle));
          double spikeThickness = 0.026 + 0.05 * spikeHeight;
          byte spikeSectionIndex = spikeTipIndex;
          int spikeSectionColor = spikeColor;
@@ -160,7 +160,7 @@ public final class SpikedCrownRenderer implements need.clarity.modules.visual.co
          if (spikeHeight > 0.2) {
             HatMeshPrimitives.drawBillboardSpike(
                context,
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(spikeTip, 0.0, 0.008, 0.0),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.offsetVector(spikeTip, 0.0, 0.008, 0.0),
                0.07,
                need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.7),
                HatMeshPrimitives.animationPulse(context, 3.7, spikeTipIndex * 0.19)
@@ -171,7 +171,7 @@ public final class SpikedCrownRenderer implements need.clarity.modules.visual.co
       for (byte crownPointIndex = 0; crownPointIndex < 9; crownPointIndex += 1) {
          double crownPointAngle = (Math.PI / 2) + (crownPointIndex + 0.5) * (Math.PI * 2) / 9.0;
          double[] crownPointBase = HatMeshPrimitives.pointOnRing(0.27999999999999997, crownPointAngle, 0.089);
-         double[] crownPointTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(crownPointBase, 0.012 * Math.cos(crownPointAngle), 0.062, 0.012 * Math.sin(crownPointAngle));
+         double[] crownPointTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.offsetVector(crownPointBase, 0.012 * Math.cos(crownPointAngle), 0.062, 0.012 * Math.sin(crownPointAngle));
          double crownPointRadius = 0.022;
          byte crownPointSectionIndex = crownPointIndex;
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler crownPointColorSampler = (unusedPosition, shade) -> HatMeshPrimitives.waveHighlightColor(primaryColor, (crownPointSectionIndex + 0.5) / 9.0, 0.4 + 0.5 * (1.0 - shade), frameTime, 0.1);

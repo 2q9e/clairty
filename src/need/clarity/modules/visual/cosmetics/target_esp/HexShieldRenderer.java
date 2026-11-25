@@ -135,10 +135,10 @@ public final class HexShieldRenderer implements need.clarity.modules.visual.cosm
          int outerVertexIndex = effectContext.colorForSurfaceVertex(outerVertexForIndex);
          int innerVertexIndex = effectContext.colorForSurfaceVertex(innerVertex);
          renderContext.drawQuad(
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(outerPoint, normalOffset[0], normalOffset[1], normalOffset[2]),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(outerPoint, -normalOffset[0], -normalOffset[1], -normalOffset[2]),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(innerPoint, -normalOffset[0], -normalOffset[1], -normalOffset[2]),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(innerPoint, normalOffset[0], normalOffset[1], normalOffset[2]),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.offsetVector(outerPoint, normalOffset[0], normalOffset[1], normalOffset[2]),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.offsetVector(outerPoint, -normalOffset[0], -normalOffset[1], -normalOffset[2]),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.offsetVector(innerPoint, -normalOffset[0], -normalOffset[1], -normalOffset[2]),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.offsetVector(innerPoint, normalOffset[0], normalOffset[1], normalOffset[2]),
             outerVertexIndex,
             outerVertexIndex,
             innerVertexIndex,

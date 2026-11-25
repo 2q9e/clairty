@@ -72,7 +72,7 @@ public final class FlameCrownRenderer implements need.clarity.modules.visual.cos
          double spikePulse = 0.85 + 0.15 * Math.sin(animationTime * 7.3 + spikeIndex * 2.3);
          double[] spikeBase = HatMeshPrimitives.pointOnRing(0.27299999999999996, spikeAngle, 0.071);
          double spikeWobble = 0.014 * Math.sin(animationTime * 3.1 + spikeIndex * 1.7);
-         double[] spikeTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+         double[] spikeTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.offsetVector(
             spikeBase, 0.028 * Math.cos(spikeAngle) - spikeWobble * Math.sin(spikeAngle), 0.095 * spikePulse, 0.028 * Math.sin(spikeAngle) + spikeWobble * Math.cos(spikeAngle)
          );
          double spikeRadius = 0.03;
@@ -130,15 +130,15 @@ public final class FlameCrownRenderer implements need.clarity.modules.visual.cos
       double[] flameBase = HatMeshPrimitives.pointOnRing(0.26499999999999996, flameAngle, 0.071);
       double[][] controlPoints = new double[4][];
       controlPoints[0] = flameBase;
-      double[] lowerControlPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+      double[] lowerControlPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.offsetVector(
          flameBase, angleCosine * flameWidth * 0.15 + negativeSine * windOffset * 0.2, flameHeight * 0.35, angleSine * flameWidth * 0.15 + angleCosine * windOffset * 0.2
       );
       controlPoints[1] = lowerControlPoint;
-      double[] middleControlPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+      double[] middleControlPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.offsetVector(
          flameBase, angleCosine * flameWidth * 0.6 + negativeSine * windOffset * 0.7, flameHeight * 0.72, angleSine * flameWidth * 0.6 + angleCosine * windOffset * 0.7
       );
       controlPoints[2] = middleControlPoint;
-      double[] tipControlPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(flameBase, angleCosine * flameWidth + negativeSine * windOffset, flameHeight, angleSine * flameWidth + angleCosine * windOffset);
+      double[] tipControlPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.offsetVector(flameBase, angleCosine * flameWidth + negativeSine * windOffset, flameHeight, angleSine * flameWidth + angleCosine * windOffset);
       controlPoints[3] = tipControlPoint;
       double[][] flamePath = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(5, controlPoints);
       double[] flameSideAxis;
@@ -169,7 +169,7 @@ public final class FlameCrownRenderer implements need.clarity.modules.visual.cos
       double[][] innerFlamePath = new double[flamePath.length][];
 
       for (int pathPointIndex = 0; pathPointIndex < flamePath.length; pathPointIndex++) {
-         innerFlamePath[pathPointIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+         innerFlamePath[pathPointIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.offsetVector(
             flameBase, (flamePath[pathPointIndex][0] - flameBase[0]) * 0.6, (flamePath[pathPointIndex][1] - flameBase[1]) * 0.6, (flamePath[pathPointIndex][2] - flameBase[2]) * 0.6
          );
       }

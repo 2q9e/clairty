@@ -93,8 +93,8 @@ public final class FoxEarsRenderer implements need.clarity.modules.visual.cosmet
          for (byte sideSign = -1; sideSign <= 1; sideSign += 2) {
             double sideOffset = 0.088 * Math.pow(1.0 - centerlineProgress, 0.85) * 0.42;
             double sideOffsetX = sideSign * sideOffset;
-            double[] earRidgePoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(centerlinePoint, sideOffsetX, 0.0, 0.018000000000000002);
-            double[] earRidgeEnd = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(earRidgePoint, -sideSign * 0.006, 0.034, 0.008);
+            double[] earRidgePoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.offsetVector(centerlinePoint, sideOffsetX, 0.0, 0.018000000000000002);
+            double[] earRidgeEnd = need.clarity.modules.visual.cosmetics.CosmeticGeometry.offsetVector(earRidgePoint, -sideSign * 0.006, 0.034, 0.008);
             need.clarity.modules.visual.cosmetics.CosmeticColorSampler ridgeColorSampler = need.clarity.modules.visual.cosmetics.CosmeticGeometry.verticalColorSampler(
                need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(shadedSecondaryColor, 0.9),
                need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(shadedSecondaryColor, 0.6)

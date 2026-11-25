@@ -71,8 +71,8 @@ public final class DemonHornsRenderer implements need.clarity.modules.visual.cos
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler hornColorSampler = hornSurfaceSampler;
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, hornPath, hornRadiusProfile, 6, hornColorSampler, false, true);
       double[] baseTangent = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(hornPath, 0);
-      double[] innerRootPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(hornPath[0], -baseTangent[0] * 0.05, -baseTangent[1] * 0.05, -baseTangent[2] * 0.05);
-      double[] outerRootPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(hornPath[0], baseTangent[0] * 0.045, baseTangent[1] * 0.045, baseTangent[2] * 0.045);
+      double[] innerRootPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.offsetVector(hornPath[0], -baseTangent[0] * 0.05, -baseTangent[1] * 0.05, -baseTangent[2] * 0.05);
+      double[] outerRootPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.offsetVector(hornPath[0], baseTangent[0] * 0.045, baseTangent[1] * 0.045, baseTangent[2] * 0.045);
       int innerHornColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(primaryColor, 0.6);
       double[] innerRootPointCopy = innerRootPoint;
       double rootStartRadius = 0.076;

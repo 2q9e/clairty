@@ -118,7 +118,7 @@ final class HatMeshPrimitives {
 
             rightAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.normalize(need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(referenceAxis, viewDirection));
             upAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(viewDirection, rightAxis);
-            spikeTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(spikeTip, viewDirection[0] * spikeLength * 0.2, viewDirection[1] * spikeLength * 0.2, viewDirection[2] * spikeLength * 0.2);
+            spikeTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.offsetVector(spikeTip, viewDirection[0] * spikeLength * 0.2, viewDirection[1] * spikeLength * 0.2, viewDirection[2] * spikeLength * 0.2);
          }
 
          double scaledRadius = spikeLength * (0.35 + 0.65 * pulse);
@@ -136,10 +136,10 @@ final class HatMeshPrimitives {
       need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double[] origin, double[] firstAxis, double[] secondAxis, double firstExtent, double secondExtent, int visibleColor, int transparentColor
    ) {
       context.drawQuad(
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(origin, firstAxis[0] * firstExtent, firstAxis[1] * firstExtent, firstAxis[2] * firstExtent),
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(origin, secondAxis[0] * secondExtent, secondAxis[1] * secondExtent, secondAxis[2] * secondExtent),
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(origin, -firstAxis[0] * firstExtent, -firstAxis[1] * firstExtent, -firstAxis[2] * firstExtent),
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(origin, -secondAxis[0] * secondExtent, -secondAxis[1] * secondExtent, -secondAxis[2] * secondExtent),
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.offsetVector(origin, firstAxis[0] * firstExtent, firstAxis[1] * firstExtent, firstAxis[2] * firstExtent),
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.offsetVector(origin, secondAxis[0] * secondExtent, secondAxis[1] * secondExtent, secondAxis[2] * secondExtent),
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.offsetVector(origin, -firstAxis[0] * firstExtent, -firstAxis[1] * firstExtent, -firstAxis[2] * firstExtent),
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.offsetVector(origin, -secondAxis[0] * secondExtent, -secondAxis[1] * secondExtent, -secondAxis[2] * secondExtent),
          transparentColor,
          visibleColor,
          transparentColor,
@@ -193,10 +193,10 @@ final class HatMeshPrimitives {
 
          double outerRadius = beadRadius * 1.35;
          context.drawQuad(
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(beadCenter, upAxis[0] * outerRadius, upAxis[1] * outerRadius, upAxis[2] * outerRadius),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(beadCenter, rightAxis[0] * beadRadius, rightAxis[1] * beadRadius, rightAxis[2] * beadRadius),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(beadCenter, -upAxis[0] * outerRadius, -upAxis[1] * outerRadius, -upAxis[2] * outerRadius),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(beadCenter, -rightAxis[0] * beadRadius, -rightAxis[1] * beadRadius, -rightAxis[2] * beadRadius),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.offsetVector(beadCenter, upAxis[0] * outerRadius, upAxis[1] * outerRadius, upAxis[2] * outerRadius),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.offsetVector(beadCenter, rightAxis[0] * beadRadius, rightAxis[1] * beadRadius, rightAxis[2] * beadRadius),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.offsetVector(beadCenter, -upAxis[0] * outerRadius, -upAxis[1] * outerRadius, -upAxis[2] * outerRadius),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.offsetVector(beadCenter, -rightAxis[0] * beadRadius, -rightAxis[1] * beadRadius, -rightAxis[2] * beadRadius),
             beadColor
          );
       }

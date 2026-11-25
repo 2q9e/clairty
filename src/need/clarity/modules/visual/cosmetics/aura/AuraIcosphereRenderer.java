@@ -97,10 +97,10 @@ public final class AuraIcosphereRenderer implements need.clarity.modules.visual.
             int firstFaceColor = renderState.a(firstFaceCenter);
             int secondFaceColor = renderState.a(secondFaceCenter);
             renderContext.drawQuad(
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(firstFaceCenter.a, edgeOffset[0], edgeOffset[1], edgeOffset[2]),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(firstFaceCenter.a, -edgeOffset[0], -edgeOffset[1], -edgeOffset[2]),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(secondFaceCenter.a, -edgeOffset[0], -edgeOffset[1], -edgeOffset[2]),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(secondFaceCenter.a, edgeOffset[0], edgeOffset[1], edgeOffset[2]),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.offsetVector(firstFaceCenter.a, edgeOffset[0], edgeOffset[1], edgeOffset[2]),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.offsetVector(firstFaceCenter.a, -edgeOffset[0], -edgeOffset[1], -edgeOffset[2]),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.offsetVector(secondFaceCenter.a, -edgeOffset[0], -edgeOffset[1], -edgeOffset[2]),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.offsetVector(secondFaceCenter.a, edgeOffset[0], edgeOffset[1], edgeOffset[2]),
                firstFaceColor,
                firstFaceColor,
                secondFaceColor,

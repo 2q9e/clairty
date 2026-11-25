@@ -138,7 +138,7 @@ public final class RoyalCrownRenderer implements need.clarity.modules.visual.cos
          renderContext.popTransform();
          double orbCenterRadius = 0.29;
          double[] orbStart = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(orbCenterRadius * Math.cos(crownAngle), 0.121, orbCenterRadius * Math.sin(crownAngle));
-         double[] orbEnd = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(orbStart, 0.02 * Math.cos(crownAngle), 0.078, 0.02 * Math.sin(crownAngle));
+         double[] orbEnd = need.clarity.modules.visual.cosmetics.CosmeticGeometry.offsetVector(orbStart, 0.02 * Math.cos(crownAngle), 0.078, 0.02 * Math.sin(crownAngle));
          double crownQuarterProgress = ornamentIndex / 4.0;
          double orbTubeRadius = 0.03;
          double orbProgress = crownQuarterProgress;

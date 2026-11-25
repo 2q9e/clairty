@@ -127,7 +127,7 @@ public final class ReindeerAntlersRenderer implements need.clarity.modules.visua
          double[] antlerTip = antlerCurvePoints[6];
 
          for (int branchSide = -1; branchSide <= 1; branchSide++) {
-            double[] branchBase = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(antlerTip, 0.0, branchSide * 0.032, -0.01);
+            double[] branchBase = need.clarity.modules.visual.cosmetics.CosmeticGeometry.offsetVector(antlerTip, 0.0, branchSide * 0.032, -0.01);
             double branchVerticalOffset = 0.006 * branchSide;
             double baseBranchLength = 0.04;
             double centerBranchExtension;
@@ -139,7 +139,7 @@ public final class ReindeerAntlersRenderer implements need.clarity.modules.visua
 
             double branchLength = baseBranchLength + centerBranchExtension;
             double branchRadius = 0.052;
-            double[] branchTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(branchBase, branchVerticalOffset, branchLength, branchRadius);
+            double[] branchTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.offsetVector(branchBase, branchVerticalOffset, branchLength, branchRadius);
             need.clarity.modules.visual.cosmetics.CosmeticColorSampler branchColorSampler = (firstCoordinate, colorProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
                need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(primaryColor, 0.45), need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.35), colorProgress
             );

@@ -141,7 +141,7 @@ public final class FloatingCrownRenderer implements need.clarity.modules.visual.
          HatMeshPrimitives.drawDoubleCone(context, 0.021, 0.015, 0.008, 4, secondaryColor, primaryShade, crownPeakRotation);
          context.popTransform();
          if (crownPeakIndex % 2 == 0) {
-            double[] floatingOrnamentPosition = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(sampledCrownPeak[6], 0.0, 0.006, 0.0);
+            double[] floatingOrnamentPosition = need.clarity.modules.visual.cosmetics.CosmeticGeometry.offsetVector(sampledCrownPeak[6], 0.0, 0.006, 0.0);
             double floatingOrnamentSize = 0.07;
             double floatingOrnamentAnimation = HatMeshPrimitives.animationPulse(context, 3.4, crownPeakIndex * 0.17);
             HatMeshPrimitives.drawBillboardSpike(context, floatingOrnamentPosition, floatingOrnamentSize, secondaryShade, floatingOrnamentAnimation);

@@ -32,7 +32,7 @@ public final class CosmeticGeometry {
       };
    }
 
-   public static double[] a(double[] vector, double x, double y, double z) {
+   public static double[] offsetVector(double[] vector, double x, double y, double z) {
       return new double[]{vector[0] + x, vector[1] + y, vector[2] + z};
    }
 

@@ -192,7 +192,7 @@ public final class TiaraRenderer implements need.clarity.modules.visual.cosmetic
          for (byte gemSideSign = -1; gemSideSign <= 1; gemSideSign += 2) {
             double gemArcPosition = gemPositions[gemIndex] * gemSideSign;
             double[] gemBasePosition = a(gemArcPosition, a(gemArcPosition) - 0.004, 0.0);
-            double[] gemOffsetPosition = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(gemBasePosition, 0.006 * Math.sin(gemArcPosition), gemSizeValues[gemIndex], 0.006 * Math.cos(gemArcPosition));
+            double[] gemOffsetPosition = need.clarity.modules.visual.cosmetics.CosmeticGeometry.offsetVector(gemBasePosition, 0.006 * Math.sin(gemArcPosition), gemSizeValues[gemIndex], 0.006 * Math.cos(gemArcPosition));
             double gemGradientPosition = 0.5 + 0.5 * gemArcPosition / b;
             double gemRadius = 0.0135;
             double gemColorPosition = gemGradientPosition;

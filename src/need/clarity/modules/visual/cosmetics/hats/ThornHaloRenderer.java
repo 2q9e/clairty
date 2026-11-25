@@ -124,7 +124,7 @@ public final class ThornHaloRenderer implements need.clarity.modules.visual.cosm
          spikeDirection[1] = directionY;
          double directionZ = Math.sin(spikeAngle) * Math.cos(spikeTilt);
          spikeDirection[2] = directionZ;
-         double[] spikeTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(spikeBase, spikeDirection[0] * spikeLength, spikeDirection[1] * spikeLength, spikeDirection[2] * spikeLength);
+         double[] spikeTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.offsetVector(spikeBase, spikeDirection[0] * spikeLength, spikeDirection[1] * spikeLength, spikeDirection[2] * spikeLength);
          int spikeColor = (Integer)colorAtProgress.apply(ringSampleIndex / 48.0);
          double spikeShade;
          if (longSpike) {

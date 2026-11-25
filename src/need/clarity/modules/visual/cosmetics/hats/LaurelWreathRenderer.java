@@ -221,19 +221,19 @@ public final class LaurelWreathRenderer implements need.clarity.modules.visual.c
                   sideOffset = 0.0;
                }
 
-               double[] leafBase = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(leafCenter, leafDirection[0] * sideOffset, 0.002, leafDirection[2] * sideOffset);
+               double[] leafBase = need.clarity.modules.visual.cosmetics.CosmeticGeometry.offsetVector(leafCenter, leafDirection[0] * sideOffset, 0.002, leafDirection[2] * sideOffset);
                double scaledLeafLength = leafLength * leafScale;
                double leafHalfLength = 0.42 * scaledLeafLength;
                double leafHalfWidth = leafWidth * leafScale * 0.5;
                double leafCrossWidth = 0.26 * leafWidth * leafScale;
-               double[] leafCenterVertex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(leafBase, normalizedLeafNormal[0] * leafHalfLength, normalizedLeafNormal[1] * leafHalfLength, normalizedLeafNormal[2] * leafHalfLength);
-               double[] frontLeafFace = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+               double[] leafCenterVertex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.offsetVector(leafBase, normalizedLeafNormal[0] * leafHalfLength, normalizedLeafNormal[1] * leafHalfLength, normalizedLeafNormal[2] * leafHalfLength);
+               double[] frontLeafFace = need.clarity.modules.visual.cosmetics.CosmeticGeometry.offsetVector(
                   leafCenterVertex, leafWidthDirection[0] * leafHalfWidth + leafNormal[0] * leafCrossWidth, leafWidthDirection[1] * leafHalfWidth + leafNormal[1] * leafCrossWidth, leafWidthDirection[2] * leafHalfWidth + leafNormal[2] * leafCrossWidth
                );
-               double[] leafRearVertex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+               double[] leafRearVertex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.offsetVector(
                   leafCenterVertex, -leafWidthDirection[0] * leafHalfWidth + leafNormal[0] * leafCrossWidth, -leafWidthDirection[1] * leafHalfWidth + leafNormal[1] * leafCrossWidth, -leafWidthDirection[2] * leafHalfWidth + leafNormal[2] * leafCrossWidth
                );
-               double[] leafTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(leafBase, normalizedLeafNormal[0] * scaledLeafLength, normalizedLeafNormal[1] * scaledLeafLength, normalizedLeafNormal[2] * scaledLeafLength);
+               double[] leafTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.offsetVector(leafBase, normalizedLeafNormal[0] * scaledLeafLength, normalizedLeafNormal[1] * scaledLeafLength, normalizedLeafNormal[2] * scaledLeafLength);
                double colorProgress = (sideIndex + leafFraction) / 2.0 + leafPartIndex * 0.03;
                int baseColor = HatMeshPrimitives.waveHighlightColor(primaryColor, colorProgress, 0.05, phase, 0.1);
                int middleColor = HatMeshPrimitives.waveHighlightColor(primaryColor, colorProgress, 0.5, phase, 0.1);
