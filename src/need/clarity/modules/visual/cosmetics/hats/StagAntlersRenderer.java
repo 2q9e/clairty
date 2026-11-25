@@ -75,10 +75,10 @@ public final class StagAntlersRenderer implements need.clarity.modules.visual.co
          int antlerColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(primaryColor, 0.5),
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.3),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(antlerProgress * 1.25)
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(antlerProgress * 1.25)
          );
          if (angularProgress >= 1) {
-            antlerColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(antlerColor, secondaryColor, 0.65 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((heightProgress - 0.55) / 0.45));
+            antlerColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(antlerColor, secondaryColor, 0.65 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((heightProgress - 0.55) / 0.45));
          }
 
          return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(

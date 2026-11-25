@@ -60,10 +60,10 @@ public final class DemonHornsRenderer implements need.clarity.modules.visual.cos
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler hornSurfaceSampler = (angularProgress, lengthProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
-               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(primaryColor, 0.55), primaryColor, need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(lengthProgress / 0.55)
+               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(primaryColor, 0.55), primaryColor, need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(lengthProgress / 0.55)
             ),
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.15 + 0.25 * pulseStrength),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((lengthProgress - 0.55) / 0.45)
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((lengthProgress - 0.55) / 0.45)
          ),
          (0.84 + 0.16 * Math.cos(lengthProgress * (Math.PI * 2) * 5.0)) * (0.88 + 0.12 * Math.cos(angularProgress * (Math.PI * 2)))
       );

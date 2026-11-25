@@ -48,7 +48,7 @@ public final class CosmeticGeometry {
       };
    }
 
-   public static double a(double amount) {
+   public static double smoothStep(double amount) {
       double clampedAmount = CosmeticColorUtils.clampUnit(amount);
       return clampedAmount * clampedAmount * (3.0 - 2.0 * clampedAmount);
    }

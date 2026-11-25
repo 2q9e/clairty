@@ -77,7 +77,7 @@ final class WingGeometry {
    }
 
    static double smoothStep(double amount) {
-      return CosmeticGeometry.a(amount);
+      return CosmeticGeometry.smoothStep(amount);
    }
 
    static double seededRandom(int seed) {

@@ -135,7 +135,7 @@ public final class ThornHaloRenderer implements need.clarity.modules.visual.cosm
 
          int spikeSecondaryColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, spikeShade);
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler spikeColorSampler = (angularProgress, verticalProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
-            spikeColor, spikeSecondaryColor, need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(verticalProgress)
+            spikeColor, spikeSecondaryColor, need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(verticalProgress)
          );
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, spikeBase, spikeTip, 0.021, 4, spikeColorSampler);
       }

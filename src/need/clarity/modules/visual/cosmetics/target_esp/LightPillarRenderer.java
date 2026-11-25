@@ -41,7 +41,7 @@ public final class LightPillarRenderer implements need.clarity.modules.visual.co
       double pillarRadius = this.effectSettings.horizontalExtent() + 0.16 * heightScale;
       double bottomY = -0.5 * this.effectSettings.height() / safeScale;
       double calculatedEffectValue = this.effectSettings.height() / safeScale + 2.6 * heightScale;
-      double effectCurveValue = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(effectAge);
+      double effectCurveValue = need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(effectAge);
       double ageBaseline = 0.12;
       double agePulseBlend = 0.88;
       double scaledAgePulse = effectCurveValue;
@@ -157,7 +157,7 @@ public final class LightPillarRenderer implements need.clarity.modules.visual.co
 
          double beamRadius = pillarRadius * (0.7 + 1.5 * beamProgress);
          double beamWidth = 0.07 * heightScale * (1.0 - 0.5 * beamProgress);
-         calculatedEffectValue = 0.6 * Math.pow(1.0 - beamProgress, 1.6) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(beamProgress * 8.0) * effectIntensity;
+         calculatedEffectValue = 0.6 * Math.pow(1.0 - beamProgress, 1.6) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(beamProgress * 8.0) * effectIntensity;
          int beamBaseColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.3);
          double beamIntensity = calculatedEffectValue;
          int beamColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(beamBaseColor, beamIntensity);

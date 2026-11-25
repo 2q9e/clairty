@@ -15,7 +15,7 @@ public final class BunnyEarsRenderer implements need.clarity.modules.visual.cosm
    }
 
    private static double widthProfile(double progress) {
-      return (0.7 + 0.3 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(progress / 0.5))
+      return (0.7 + 0.3 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(progress / 0.5))
          * Math.sqrt(Math.max(0.0, 1.0 - Math.pow(progress, 4.5)));
    }
 
@@ -79,7 +79,7 @@ public final class BunnyEarsRenderer implements need.clarity.modules.visual.cosm
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler innerEarColorSampler = (angularProgress, surfaceProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(secondaryColor, 0.2),
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.35),
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(surfaceProgress * 1.2)
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(surfaceProgress * 1.2)
       );
       DoubleUnaryOperator outerWidthAt = progress -> 0.07 * widthProfile(progress);
       DoubleUnaryOperator innerWidthAt = progress -> 0.018 * widthProfile(progress) + 0.004 * (1.0 - progress);

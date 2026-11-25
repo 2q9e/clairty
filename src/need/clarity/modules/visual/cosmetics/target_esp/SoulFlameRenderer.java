@@ -36,7 +36,7 @@ public final class SoulFlameRenderer implements need.clarity.modules.visual.cosm
       double baseY = -0.5 * targetHeight / contextScale;
       double flameHeight = Math.max(targetHeight, 0.9);
       double baseRadius = this.settings.horizontalExtent() + 0.08 * heightScale;
-      double ageEnvelope = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(ageProgress);
+      double ageEnvelope = need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(ageProgress);
       double radiusEnvelope = 0.15 + 0.85 * ageEnvelope;
       double opacity = (0.4 + 0.6 * ageProgress) * (context.animate ? 0.92 + 0.08 * Math.sin(animationTime * 2.2) : 1.0);
       double[] targetAnchor = context.getCameraPositionInLocalSpace();
@@ -180,7 +180,7 @@ public final class SoulFlameRenderer implements need.clarity.modules.visual.cosm
       double ringThickness = 0.05 * heightScale * (1.0 - 0.5 * ringProgress);
       double ringOpacity = 0.55
          * Math.pow(1.0 - ringProgress, 1.5)
-         * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(ringProgress * 8.0)
+         * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(ringProgress * 8.0)
          * opacity;
       double ringY = flameY + 0.01;
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler ringColors = (u, v) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
@@ -406,7 +406,7 @@ public final class SoulFlameRenderer implements need.clarity.modules.visual.cosm
       double targetVisibility,
       double opacity
    ) {
-      double colorBlend = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((progress - 0.06) / 0.62);
+      double colorBlend = need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((progress - 0.06) / 0.62);
       int blendedColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
          primaryFlameColor,
          secondaryFlameColor,
@@ -473,8 +473,8 @@ public final class SoulFlameRenderer implements need.clarity.modules.visual.cosm
       double flareHeight = 1.12 * flameHeight;
       double flareAngle = (Math.PI * 2) * (flareIndex / 4.0)
          + need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(flareIndex * 19 + 3);
-      double flareVisibility = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((1.0 - flareProgress) / 0.3)
-         * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(flareProgress / 0.1);
+      double flareVisibility = need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((1.0 - flareProgress) / 0.3)
+         * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(flareProgress / 0.1);
       if (flareVisibility < 0.03) {
          return;
       }
@@ -585,7 +585,7 @@ public final class SoulFlameRenderer implements need.clarity.modules.visual.cosm
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
                need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryFlameColor, 0.5),
                secondaryFlameColor,
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(emberProgress * 1.2)
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(emberProgress * 1.2)
             ),
             emberOpacity
          );

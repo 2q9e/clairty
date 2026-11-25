@@ -32,7 +32,7 @@ public final class ShockwaveKillEffectRenderer implements need.clarity.modules.v
       double effectScale = KillEffectGeometry.a(effectSize / 5.0, 0.6, 3.0);
       double shockwaveRadius = effectSize * (1.0 - Math.pow(1.0 - ageProgress, 2.2));
       double fadeProgress = Math.pow(1.0 - ageProgress, 1.15)
-         * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(ageProgress / 0.03);
+         * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(ageProgress / 0.03);
       int darkColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.55);
       int primaryColor = context.primaryColor;
       int secondaryColor = context.secondaryColor;
@@ -52,7 +52,7 @@ public final class ShockwaveKillEffectRenderer implements need.clarity.modules.v
                int ringColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
                   secondaryColor,
                   primaryColor,
-                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(radialProgress)
+                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(radialProgress)
                );
                double ringOpacity = 0.6 * fadeProgress * Math.pow(radialProgress, 1.6) * flicker;
                return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(ringColor, ringOpacity);
@@ -70,7 +70,7 @@ public final class ShockwaveKillEffectRenderer implements need.clarity.modules.v
             if (innerPulseRadius > 0.15) {
                double pulseHalfWidth = shockwaveThickness * 0.9;
                double pulseOpacity = 0.5 * fadeProgress
-                  * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(ageProgress / 0.14);
+                  * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(ageProgress / 0.14);
                double pulseInnerRadius = Math.max(0.0, innerPulseRadius - pulseHalfWidth);
                double pulseOuterRadius = innerPulseRadius + pulseHalfWidth * 0.5;
                need.clarity.modules.visual.cosmetics.CosmeticColorSampler pulseColors = (angleProgress, radialProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
@@ -152,7 +152,7 @@ public final class ShockwaveKillEffectRenderer implements need.clarity.modules.v
          double ringRadius = 0.5 * effectScale + Math.max(shockwaveRadius, 0.3) * 0.35;
          double fadeStart = 0.7;
          double fullOpacity = 1.0;
-         double easedProgress = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(ringProgress);
+         double easedProgress = need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(ringProgress);
          double opacity = fullOpacity - easedProgress;
          double ringOpacity = fadeStart * opacity;
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler initialRingColors = (angleProgress, radialProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(

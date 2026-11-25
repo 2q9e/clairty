@@ -50,7 +50,7 @@ public final class ShatterKillEffectRenderer implements need.clarity.modules.vis
       double width = this.n.width();
       double height = this.n.height();
       if (!(progress >= 1.0)) {
-         double effectAlpha = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(age / 0.03) * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((progress - 0.58) / 0.42));
+         double effectAlpha = need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(age / 0.03) * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((progress - 0.58) / 0.42));
          if (!(effectAlpha < 0.004)) {
             double explosionSpeed = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(2.2 / lifetime, 0.5, 2.5);
             double scaledAge = age * explosionSpeed;
@@ -69,9 +69,9 @@ public final class ShatterKillEffectRenderer implements need.clarity.modules.vis
             double baseAngle = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(this.n.seed() * 41 + 7) * (Math.PI * 2);
             double flashAlpha;
             if (scaledAge < 0.1) {
-               flashAlpha = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(scaledAge / 0.1);
+               flashAlpha = need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(scaledAge / 0.1);
             } else {
-               flashAlpha = 1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((scaledAge - 0.1) / 0.35);
+               flashAlpha = 1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((scaledAge - 0.1) / 0.35);
             }
 
             this.a(renderContext, groundFunction, widthScale, delayedAge, effectAlpha);
@@ -84,7 +84,7 @@ public final class ShatterKillEffectRenderer implements need.clarity.modules.vis
    }
 
    private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, KillEffectGroundFunction groundFunction, double widthScale, double age, double effectAlpha) {
-      double ringAlpha = 0.45 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(age / 0.02) * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(age / 0.7)) * effectAlpha;
+      double ringAlpha = 0.45 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(age / 0.02) * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(age / 0.7)) * effectAlpha;
       if (!(age <= 0.0) && !(ringAlpha < 0.01)) {
          int shadowColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(renderContext.secondaryColor, 0.6);
          int baseColor = renderContext.primaryColor;
@@ -99,11 +99,11 @@ public final class ShatterKillEffectRenderer implements need.clarity.modules.vis
    private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, KillEffectGroundFunction groundFunction, double widthScale, double progress, double age, double baseAngle) {
       if (!(age <= 0.0)) {
          double expansion = 1.0 - Math.pow(1.0 - Math.min(1.0, age / 0.28), 3.0);
-         double streakAlpha = 0.9 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(age / 0.02) * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((progress - 0.5) / 0.5));
+         double streakAlpha = 0.9 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(age / 0.02) * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((progress - 0.5) / 0.5));
          if (!(streakAlpha < 0.01)) {
             int shadowColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(renderContext.secondaryColor, 0.6);
             int baseColor = renderContext.primaryColor;
-            double colorMix = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(progress / 0.5);
+            double colorMix = need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(progress / 0.5);
 
             for (int streakIndex = 0; streakIndex < 7; streakIndex++) {
                int randomSeed = this.n.seed() * 89 + streakIndex * 23;
@@ -202,10 +202,10 @@ public final class ShatterKillEffectRenderer implements need.clarity.modules.vis
       double cellWidth = width / columns;
       double cellHeight = height / rows;
       double baseCubeSize = 0.47 * Math.min(cellWidth, cellHeight);
-      double cubeSize = baseCubeSize * (1.0 - 0.55 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((progress - 0.7) / 0.3));
+      double cubeSize = baseCubeSize * (1.0 - 0.55 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((progress - 0.7) / 0.3));
       double initialOffset;
       if (timeSinceExplosion <= 0.0) {
-         initialOffset = 0.06 * baseCubeSize * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(scaledAge / 0.1);
+         initialOffset = 0.06 * baseCubeSize * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(scaledAge / 0.1);
       } else {
          initialOffset = 0.0;
       }
@@ -313,7 +313,7 @@ public final class ShatterKillEffectRenderer implements need.clarity.modules.vis
 
    private void b(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, KillEffectGroundFunction groundFunction, double widthScale, double gravity, double age, double effectAlpha) {
       if (!(age <= 0.0)) {
-         double sparkAlpha = effectAlpha * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(age / 0.02) * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(age / 1.2));
+         double sparkAlpha = effectAlpha * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(age / 0.02) * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(age / 1.2));
          if (!(sparkAlpha < 0.01)) {
             double width = this.n.width();
             double height = this.n.height();

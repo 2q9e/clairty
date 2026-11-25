@@ -33,7 +33,7 @@ public record TargetEffectSettings(double width, double height, double phase, do
    }
 
    public double ageProgress() {
-      return need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(this.age / AGE_PROGRESS_DURATION);
+      return need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(this.age / AGE_PROGRESS_DURATION);
    }
 
    public double heightScale() {

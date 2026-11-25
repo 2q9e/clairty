@@ -149,7 +149,7 @@ public final class RoyalCrownRenderer implements need.clarity.modules.visual.cos
 
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler crownBandColor = (crownBandPosition, bandProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(secondaryHighlight, 0.45), secondaryHighlight, need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(bandProgress * 1.2)
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(secondaryHighlight, 0.45), secondaryHighlight, need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(bandProgress * 1.2)
          ),
          0.9 + 0.1 * Math.cos(crownBandPosition * (Math.PI * 2) * 2.0) + 0.18 * bandProgress * bandProgress
       );

@@ -178,7 +178,7 @@ public final class AuraFrostRenderer implements need.clarity.modules.visual.cosm
       double orbitRadius = radius * (0.75 + 0.5 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(shardIndex * 23 + 5));
       double positionX = orbitRadius * Math.sin(angle);
       double positionZ = orbitRadius * Math.cos(angle);
-      double verticalFade = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(verticalProgress / 0.12) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((1.0 - verticalProgress) / 0.15);
+      double verticalFade = need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(verticalProgress / 0.12) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((1.0 - verticalProgress) / 0.15);
       double cameraFade = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(cameraPosition, positionX, verticalPosition, positionZ, context.getRenderScale());
       double verticalFadeFactor = verticalFade;
       double opacity = cameraFade * verticalFadeFactor;
@@ -266,7 +266,7 @@ public final class AuraFrostRenderer implements need.clarity.modules.visual.cosm
          double positionX = unadjustedX + horizontalWobble;
          double positionZ = orbitRadius * Math.sin(angle);
          double positionY = (bodyHeight + 0.3) * (1.0 - heightProgress);
-         double heightFade = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(heightProgress / 0.1) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((1.0 - heightProgress) / 0.12);
+         double heightFade = need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(heightProgress / 0.1) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((1.0 - heightProgress) / 0.12);
          double baseOpacity = 0.9;
          double heightFadeFactor = heightFade;
          double opacity = baseOpacity * heightFadeFactor * need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(cameraPosition, positionX, positionY, positionZ, context.getRenderScale());

@@ -129,7 +129,7 @@ public final class IceCrownRenderer implements need.clarity.modules.visual.cosme
          double particleAngle = particleBaseAngle + signedTimeOffset + 2.0 * particleProgress;
          double particleRadius = 0.3 + 0.09 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(particleIndex * 5 + 9) + 0.02 * Math.sin(particleProgress * (Math.PI * 2) * 2.0);
          double particleHeight = 0.36 - particleProgress * 0.4;
-         double particleFade = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleProgress * 6.0) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((1.0 - particleProgress) * 6.0);
+         double particleFade = need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(particleProgress * 6.0) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((1.0 - particleProgress) * 6.0);
          double particleCenterHeight = particleHeight;
          double[] particlePosition = HatMeshPrimitives.pointOnRing(particleRadius, particleAngle, particleCenterHeight);
          double particleThickness = 0.01;
@@ -226,7 +226,7 @@ public final class IceCrownRenderer implements need.clarity.modules.visual.cosme
          double specularStrength = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.clampUnit(
             0.75 * a(spikePhase + facetIndex * 0.012, animationTime, 0.0)
                + 0.5
-                  * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((context.getCameraAlignment(undersideCenter, undersideNormal) - 0.7) / 0.3)
+                  * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((context.getCameraAlignment(undersideCenter, undersideNormal) - 0.7) / 0.3)
                   * (0.5 + 0.5 * Math.sin(animationTime * 2.7 + spikeIndex * 2.1 + facetIndex * 1.9))
          );
          int undersideColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(accentColor, undersideBrightness);

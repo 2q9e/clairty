@@ -38,7 +38,7 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
    }
 
    private static double c(int stageIndex, double ageProgress) {
-      return need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((ageProgress - 0.015 * stageIndex) / 0.09);
+      return need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((ageProgress - 0.015 * stageIndex) / 0.09);
    }
 
    static double a(double width, double height) {
@@ -56,7 +56,7 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
       double animatedRadius = stageRadius
          * radiusActivation
          * (1.0 + 0.1 * Math.sin(Math.PI * Math.min(1.0, stageActivation)))
-         * (1.0 - 0.62 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((easedAgeProgress - 0.25) / 0.75));
+         * (1.0 - 0.62 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((easedAgeProgress - 0.25) / 0.75));
       double rotation = this.d(stageIndex, ageProgress);
       double orbitRadius = 0.1 * radius * verticalProgress;
       return new double[] {
@@ -102,7 +102,7 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
          for (int stageIndex = 0; stageIndex < 4; stageIndex++) {
             double stageProgress = a(stageIndex, ageProgress);
             double stageActivation = c(stageIndex, ageProgress)
-               * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((stageProgress - 0.45) / 0.55));
+               * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((stageProgress - 0.45) / 0.55));
             double[] stageGeometry = this.a(stageIndex, ageProgress, stageProgress, effectRadius, groundY);
             if (stageIndex == 0 && stageActivation > 0.02) {
                plumeTopY = stageGeometry[0];
@@ -119,7 +119,7 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
 
                double tilt = tiltDirection
                   * (0.12 + 0.22 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(seed + 5))
-                  * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(stageProgress / 0.5);
+                  * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(stageProgress / 0.5);
                double ringRotation = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(seed + 6) * (Math.PI * 2)
                   + (1.5 + need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(seed + 7)) * (Math.PI * 2) * ageProgress;
                context.pushTransform();
@@ -232,7 +232,7 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
                transform, sampleRadius * Math.cos(angle), 0.0, sampleRadius * Math.sin(angle), normalizedScale
             );
          int color = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
-            secondaryColor, primaryColor, need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(radialProgress * 1.1)
+            secondaryColor, primaryColor, need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(radialProgress * 1.1)
          );
          return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(color, brightness);
       };
@@ -300,8 +300,8 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
       int primaryColor
    ) {
       double plumeOpacity = 0.85
-         * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(ageProgress / 0.06)
-         * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((ageProgress - 0.62) / 0.33))
+         * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(ageProgress / 0.06)
+         * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((ageProgress - 0.62) / 0.33))
          * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(
             transform, 0.0, 0.5 * this.m.height(), 0.0, normalizedScale
          );
@@ -329,8 +329,8 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
       int secondaryColor,
       int primaryColor
    ) {
-      double groundRingOpacity = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(ageProgress / 0.04)
-         * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((ageProgress - 0.3) / 0.35));
+      double groundRingOpacity = need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(ageProgress / 0.04)
+         * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((ageProgress - 0.3) / 0.35));
       if (!(groundRingOpacity < 0.01)) {
          double expansionProgress = 1.0 - Math.pow(1.0 - Math.min(1.0, ageProgress / 0.4), 2.0);
          double groundRingRadius = effectRadius * (0.85 + 0.45 * expansionProgress);
@@ -406,10 +406,10 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
             );
             double particleOpacity = 0.95
                * (0.25 + 0.75 * flicker)
-               * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleAge / 0.1)
-               * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((particleAge - 0.6) / 0.4))
+               * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(particleAge / 0.1)
+               * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((particleAge - 0.6) / 0.4))
                * c(stageIndex, ageProgress)
-               * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((ageProgress - 0.8) / 0.2))
+               * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((ageProgress - 0.8) / 0.2))
                * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(
                   transform, particleX, particleY, particleZ, normalizedScale
                );

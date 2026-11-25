@@ -71,7 +71,7 @@ final class HatMeshPrimitives {
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(primaryColor, brightnessFactor), need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(accentColor, 0.35), 0.5 * edgeShade
       );
       double glowAlpha = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.clampUnit(
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((faceLighting - 0.45) / 0.4) * (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(animationTime * 3.1 + phaseOffset + faceIndex * 2.1))) * 0.85
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((faceLighting - 0.45) / 0.4) * (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(animationTime * 3.1 + phaseOffset + faceIndex * 2.1))) * 0.85
       );
       return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(shadedBaseColor, glowAlpha);
    }

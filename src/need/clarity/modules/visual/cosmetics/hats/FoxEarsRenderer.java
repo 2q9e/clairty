@@ -66,7 +66,7 @@ public final class FoxEarsRenderer implements need.clarity.modules.visual.cosmet
       double[][] earCenterline = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(6, earControlPoints);
       int shadedSecondaryColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.55);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler outerEarColorSampler = (angularProgress, surfaceProgress) -> {
-         double innerPatchBlend = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((surfaceProgress - 0.58) / 0.22);
+         double innerPatchBlend = need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((surfaceProgress - 0.58) / 0.22);
          return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(primaryColor, -15331057, innerPatchBlend),
             0.86 + 0.14 * Math.cos(angularProgress * (Math.PI * 2))

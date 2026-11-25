@@ -73,7 +73,7 @@ public final class AuraParticleOrbitRenderer implements CosmeticRenderer {
 
       double phaseOpacity;
       if (phase < 0.15) {
-         phaseOpacity = CosmeticGeometry.a(phase / 0.15);
+         phaseOpacity = CosmeticGeometry.smoothStep(phase / 0.15);
       } else {
          phaseOpacity = Math.pow(1.0 - (phase - 0.15) / 0.85, 1.2);
       }

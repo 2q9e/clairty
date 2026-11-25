@@ -19,7 +19,7 @@ public final class TiaraRenderer implements need.clarity.modules.visual.cosmetic
    }
 
    private static double a(double arcProgress) {
-      return 0.03 + 0.056 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(1.0 - Math.abs(arcProgress) / 1.5);
+      return 0.03 + 0.056 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(1.0 - Math.abs(arcProgress) / 1.5);
    }
 
    private static double[] a(double angleRadians, double verticalPosition, double radialOffset) {

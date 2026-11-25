@@ -39,7 +39,7 @@ public final class UnicornHornRenderer implements need.clarity.modules.visual.co
                   need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.7),
                   0.15
                ),
-               0.55 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((sampleHeight - 0.55) / 0.45) + 0.12 * animationPulse * sampleHeight
+               0.55 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((sampleHeight - 0.55) / 0.45) + 0.12 * animationPulse * sampleHeight
             ),
             0.72 + 0.28 * stripeIntensity
          );

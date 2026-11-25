@@ -15,7 +15,7 @@ final class TargetEffectMath {
          double deltaX = cameraPosition[0] - x;
          double deltaY = cameraPosition[1] - y;
          double deltaZ = cameraPosition[2] - z;
-         return need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((Math.sqrt(deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ) * distanceScale - CAMERA_FADE_START_DISTANCE) / (CAMERA_FADE_END_DISTANCE - CAMERA_FADE_START_DISTANCE));
+         return need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((Math.sqrt(deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ) * distanceScale - CAMERA_FADE_START_DISTANCE) / (CAMERA_FADE_END_DISTANCE - CAMERA_FADE_START_DISTANCE));
       }
    }
 

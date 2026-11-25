@@ -149,7 +149,7 @@ public final class RunicHaloRenderer implements CosmeticRenderer {
          CosmeticColorSampler accentSampler = (ignored, progress) -> CosmeticColorUtils.blendArgb(
             CosmeticColorUtils.scaleBrightness(accentColor, 0.7),
             CosmeticColorUtils.blendTowardWhite(accentColor, 0.6),
-            CosmeticGeometry.a(progress)
+            CosmeticGeometry.smoothStep(progress)
          );
          CosmeticGeometry.a(
             context,

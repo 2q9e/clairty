@@ -61,7 +61,7 @@ public final class AuraVoidRenderer implements need.clarity.modules.visual.cosme
       double outerRingRadius = coreRadius * 1.15;
       CosmeticColorSampler coreSampler = (angle, radialProgress) -> CosmeticColorUtils.withAlpha(
          CosmeticColorUtils.blendArgb(dimCoreColor, brightCoreColor, radialProgress * radialProgress),
-         0.88 * (1.0 - CosmeticGeometry.a((radialProgress - 0.72) / 0.28))
+         0.88 * (1.0 - CosmeticGeometry.smoothStep((radialProgress - 0.72) / 0.28))
       );
       CosmeticGeometry.a(context, coreRingThickness, outerRingRadius, 24, coreSampler);
 

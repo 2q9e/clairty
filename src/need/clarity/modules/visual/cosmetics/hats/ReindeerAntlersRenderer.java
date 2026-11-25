@@ -71,7 +71,7 @@ public final class ReindeerAntlersRenderer implements need.clarity.modules.visua
          double averageCoordinate = (firstCoordinate + thirdCoordinate) / 2.0;
          int baseShadeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(primaryColor, 0.55);
          int darkShadeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.15);
-         double bandGradient = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(averageCoordinate * 1.3);
+         double bandGradient = need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(averageCoordinate * 1.3);
          return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(baseShadeColor, darkShadeColor, bandGradient), 0.86 + 0.14 * Math.cos(secondCoordinate * (Math.PI * 2))
          );
@@ -113,13 +113,13 @@ public final class ReindeerAntlersRenderer implements need.clarity.modules.visua
          tubeNormal[1] = normalY;
          double normalZ = 0.0;
          tubeNormal[2] = normalZ;
-         DoubleUnaryOperator antlerRadiusFunction = curveProgress -> 0.017 + 0.032 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(curveProgress * 1.5);
+         DoubleUnaryOperator antlerRadiusFunction = curveProgress -> 0.017 + 0.032 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(curveProgress * 1.5);
          DoubleUnaryOperator antlerTipRadiusFunction = curveProgress -> 0.009;
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler antlerColorSampler = (firstCoordinate, colorProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
                need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(primaryColor, 0.45),
                need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.1),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(colorProgress * 1.2)
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(colorProgress * 1.2)
             ),
             0.85 + 0.15 * Math.cos(firstCoordinate * (Math.PI * 2))
          );

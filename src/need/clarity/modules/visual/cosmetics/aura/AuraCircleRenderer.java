@@ -337,7 +337,7 @@ public final class AuraCircleRenderer implements CosmeticRenderer {
 
    private static void drawPulseHalo(CosmeticRenderContext context, double radius, double animationTime, int color) {
       double normalizedPhase = AuraGeometryUtils.a(animationTime / SPARK_PHASE_PERIOD);
-      double pulseRadius = radius * (0.12 + 0.86 * CosmeticGeometry.a(normalizedPhase));
+      double pulseRadius = radius * (0.12 + 0.86 * CosmeticGeometry.smoothStep(normalizedPhase));
       double alpha = 0.65 * Math.pow(1.0 - normalizedPhase, 1.5);
       if (alpha < 0.02) {
          return;

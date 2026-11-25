@@ -15,7 +15,7 @@ final class AuraGeometryUtils {
          double deltaX = cameraPosition[0] - pointX;
          double deltaY = cameraPosition[1] - pointY;
          double deltaZ = cameraPosition[2] - pointZ;
-         return need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((Math.sqrt(deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ) * distanceScale - 0.3) / 0.55);
+         return need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((Math.sqrt(deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ) * distanceScale - 0.3) / 0.55);
       }
    }
 

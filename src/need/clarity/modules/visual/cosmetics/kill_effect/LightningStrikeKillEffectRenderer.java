@@ -26,10 +26,10 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
 
    static double a(double progress, double duration) {
       if (!(progress <= 0.0) && !(progress >= duration)) {
-         double earlyPulse = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(progress / 0.02) * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((progress - 0.06) / 0.05));
+         double earlyPulse = need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(progress / 0.02) * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((progress - 0.06) / 0.05));
          double latePulse = 0.85
-            * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((progress - 0.11) / 0.015)
-            * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((progress - 0.14) / (duration - 0.14)));
+            * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((progress - 0.11) / 0.015)
+            * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((progress - 0.14) / (duration - 0.14)));
          return Math.max(earlyPulse, latePulse);
       } else {
          return 0.0;
@@ -82,7 +82,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
             double ribbonOpacity = alpha * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.sampleProfile(opacitySamples, longitudinalFraction);
             double tailFade;
             if (fadeAtTail) {
-               tailFade = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(longitudinalFraction / 0.22);
+               tailFade = need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(longitudinalFraction / 0.22);
             } else {
                tailFade = 1.0;
             }
@@ -115,7 +115,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
          double scale = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(Math.pow(maximumHeight / 1.8, 0.5), 0.6, 2.2);
          double pulseDuration = Math.min(0.42, 0.45 * effectScale);
          double pulse = a(strikeProgress, pulseDuration);
-         double lifetimeFade = 1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((effectAge - 0.72) / 0.28);
+         double lifetimeFade = 1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((effectAge - 0.72) / 0.28);
          double rotation = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(this.settings.seed() * 61 + 3) * (Math.PI * 2);
          int segmentIndex = (int)Math.floor(Math.min(Math.max(strikeProgress, 0.0), pulseDuration) * 24.0);
          int primarySeed = this.settings.seed() * 7 + 1000;
@@ -147,8 +147,8 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
          this.a(context, groundFunction, scale, strikeProgress, rotation, pulse, lifetimeFade, seed, secondaryColor);
          this.a(context, groundFunction, scale, strikeProgress, outerColor);
          double trunkOpacity = 0.28
-            * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((strikeProgress - 0.06) / 0.12)
-            * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((strikeProgress - pulseDuration) / 0.5))
+            * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((strikeProgress - 0.06) / 0.12)
+            * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((strikeProgress - pulseDuration) / 0.5))
             * lifetimeFade;
          double lineScale = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(0.85 + 0.2 * spread, 0.9, 1.5);
          double innerGlowWidth = 0.05 * lineScale;
@@ -223,7 +223,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
    }
 
    private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, KillEffectGroundFunction groundFunction, double scale, double age, double effectProgress) {
-      double opacity = 0.38 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(age / 0.06) * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((effectProgress - 0.3) / 0.7));
+      double opacity = 0.38 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(age / 0.06) * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((effectProgress - 0.3) / 0.7));
       if (!(opacity < 0.01)) {
          int glowColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(context.primaryColor, 0.9);
          double innerRadius = 0.03;
@@ -253,7 +253,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
 
    private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, KillEffectGroundFunction groundFunction, double scale, double age, double effectProgress, int color) {
       double normalizedAge = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(age / 0.55, 0.0, 1.0);
-      double opacity = 0.75 * Math.pow(1.0 - normalizedAge, 1.2) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(age / 0.01) * effectProgress;
+      double opacity = 0.75 * Math.pow(1.0 - normalizedAge, 1.2) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(age / 0.01) * effectProgress;
       if (!(opacity < 0.01)) {
          double flareHeight = 0.3 + (2.6 * scale - 0.3) * (1.0 - Math.pow(1.0 - normalizedAge, 2.2));
          double flareWidth = 0.09 * scale + 0.05 * (1.0 - normalizedAge);
@@ -274,8 +274,8 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
 
    private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, KillEffectGroundFunction groundFunction, double scale, double age, double rotation, double pulse, double opacity, int seed, int secondaryColor) {
       double arcOpacity = 0.85
-         * Math.max(pulse, 0.4 * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(age / 0.9)))
-         * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(age / 0.015)
+         * Math.max(pulse, 0.4 * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(age / 0.9)))
+         * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(age / 0.015)
          * opacity;
       if (!(arcOpacity < 0.01)) {
          double arcExpansion = 1.0 - Math.pow(1.0 - Math.min(1.0, age / 0.1), 2.0);
@@ -322,7 +322,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
 
    private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, KillEffectGroundFunction groundFunction, double scale, double age, int color) {
       if (!(age >= 0.22)) {
-         double opacity = 0.85 * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(age / 0.22)) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(age / 0.01);
+         double opacity = 0.85 * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(age / 0.22)) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(age / 0.01);
          int highlightColor = context.primaryColor;
          double radius = 0.9 + 0.6 * scale;
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler colorSampler = (samplePosition, distanceAlongRing) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(

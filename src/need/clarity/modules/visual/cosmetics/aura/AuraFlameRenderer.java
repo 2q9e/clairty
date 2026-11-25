@@ -255,7 +255,7 @@ public final class AuraFlameRenderer implements need.clarity.modules.visual.cosm
    }
 
    private static int a(int startColor, int endColor, double progress, double opacity, double visibility) {
-      double blendProgress = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((progress - 0.06) / 0.62);
+      double blendProgress = need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((progress - 0.06) / 0.62);
       return need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(startColor, endColor, blendProgress),
@@ -332,7 +332,7 @@ public final class AuraFlameRenderer implements need.clarity.modules.visual.cosm
                need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
                   need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.5),
                   context.secondaryColor,
-                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleProgress * 1.2)
+                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(particleProgress * 1.2)
                ),
                visibility
             );

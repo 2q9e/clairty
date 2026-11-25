@@ -149,7 +149,7 @@ public final class AuraSakuraRenderer implements need.clarity.modules.visual.cos
    private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double[] cameraPosition, double effectRadius, double effectHeight, int flowerIndex, int petalIndex, double animationTime) {
       double petalProgress = this.a(context, flowerIndex, petalIndex, animationTime);
       double[] petalPosition = this.a(flowerIndex, petalProgress, animationTime, effectRadius, effectHeight, context.animate);
-      double lifetimeFade = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(petalProgress / 0.08) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((1.0 - petalProgress) / 0.15);
+      double lifetimeFade = need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(petalProgress / 0.08) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((1.0 - petalProgress) / 0.15);
       double visibility = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(cameraPosition, petalPosition[0], petalPosition[1], petalPosition[2], context.getRenderScale()) * lifetimeFade;
       if (!(visibility <= 0.03)) {
          int petalSeed = flowerIndex * 50 + petalIndex;
@@ -252,7 +252,7 @@ public final class AuraSakuraRenderer implements need.clarity.modules.visual.cos
 
       double z = baseZ + depthSway;
       double y = (effectHeight + 0.6) * (1.0 - fallProgress) + 0.03;
-      double lifetimeFade = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(fallProgress / 0.1) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((1.0 - fallProgress) / 0.12);
+      double lifetimeFade = need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(fallProgress / 0.1) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((1.0 - fallProgress) / 0.12);
       double visibility = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(cameraPosition, x, y, z, context.getRenderScale()) * lifetimeFade;
       if (!(visibility <= 0.03)) {
          double petalSize = 0.09 + 0.05 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(fallingPetalIndex * 43 + 5);

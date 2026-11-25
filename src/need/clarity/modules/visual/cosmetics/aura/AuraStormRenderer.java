@@ -190,7 +190,7 @@ public final class AuraStormRenderer implements need.clarity.modules.visual.cosm
       double xPosition = radialDistance * Math.cos(angle) + widthScale * (baseHeight - height);
       double zPosition = radialDistance * Math.sin(angle);
       double visibility = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(groundSamples, xPosition, height, zPosition, context.getRenderScale())
-         * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((height - 0.02) / 0.15);
+         * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((height - 0.02) / 0.15);
       if (!(visibility < 0.04)) {
          double strandHalfWidth = 0.007;
          int accentShade = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.5), 0.8 * visibility);

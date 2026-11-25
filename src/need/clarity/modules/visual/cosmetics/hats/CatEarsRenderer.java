@@ -66,7 +66,7 @@ public final class CatEarsRenderer implements need.clarity.modules.visual.cosmet
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler outerEarColorSampler = (angularProgress, surfaceProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
             primaryColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(primaryColor, 0.55),
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(surfaceProgress * 1.1)
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(surfaceProgress * 1.1)
          ),
          0.86 + 0.14 * Math.cos(angularProgress * (Math.PI * 2))
       );

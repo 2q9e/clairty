@@ -154,7 +154,7 @@ public final class SpikedCrownRenderer implements need.clarity.modules.visual.co
          byte spikeSectionIndex = spikeTipIndex;
          int spikeSectionColor = spikeColor;
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler spikeBodyColorSampler = (unusedPosition, shade) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
-            HatMeshPrimitives.waveHighlightColor(primaryColor, spikeSectionIndex / 9.0, 0.35 + 0.4 * (1.0 - shade), frameTime, 0.1), spikeSectionColor, need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((shade - 0.55) / 0.45)
+            HatMeshPrimitives.waveHighlightColor(primaryColor, spikeSectionIndex / 9.0, 0.35 + 0.4 * (1.0 - shade), frameTime, 0.1), spikeSectionColor, need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((shade - 0.55) / 0.45)
          );
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, spikeBasePoint, spikeTip, spikeThickness, 4, spikeBodyColorSampler);
          if (spikeHeight > 0.2) {

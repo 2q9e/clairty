@@ -64,7 +64,7 @@ public final class FloatingCrownRenderer implements need.clarity.modules.visual.
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.01, crownBandHeight, 0.285, 0.235, 24, crownBodyColor, false, false);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler innerBandColor = (position, shade) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.85), secondaryShade, need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(shade)
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.85), secondaryShade, need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(shade)
          ),
          0.3 * Math.pow(1.0 - shade, 1.4) * brightnessPulse
       );
@@ -73,7 +73,7 @@ public final class FloatingCrownRenderer implements need.clarity.modules.visual.
       for (int orbitIndex = 0; orbitIndex < 2; orbitIndex++) {
          double orbitProgress = a(animationTime * 0.45 + orbitIndex * 0.5);
          double floatingCrownRadius = 0.28200000000000003 + 0.1 * orbitProgress;
-         double crownGlowIntensity = (1.0 - orbitProgress) * (1.0 - orbitProgress) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(orbitProgress * 8.0);
+         double crownGlowIntensity = (1.0 - orbitProgress) * (1.0 - orbitProgress) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(orbitProgress * 8.0);
          double crownPeakHeight = 0.2 + crownBobOffset - 0.006;
          double crownPeakRadius = floatingCrownRadius + 0.03;
          double peakGlowIntensity = crownGlowIntensity;
@@ -133,7 +133,7 @@ public final class FloatingCrownRenderer implements need.clarity.modules.visual.
          byte crownPeakIndexForColor = crownPeakIndex;
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler crownPeakColor = (pathProgress, radiusProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(
             HatMeshPrimitives.waveHighlightColor(primaryColor, (crownPeakIndexForColor + radiusProgress) / 6.0, 0.35 + 0.5 * (0.5 + 0.5 * Math.cos(pathProgress * (Math.PI * 2))), animationTime, 0.12),
-            0.25 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((radiusProgress - 0.6) / 0.4)
+            0.25 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((radiusProgress - 0.6) / 0.4)
          );
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, sampledCrownPeak, crownPeakTangent, crownPeakRadiusFunction, crownTipRadiusFunction, 4, crownPeakColor);
          HatMeshPrimitives.pushRadialTransform(context, 0.264, crownPeakAngle, 0.026);

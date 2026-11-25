@@ -16,7 +16,7 @@ final class KillEffectGeometry {
          double offsetX = cameraPosition[0] - pointX;
          double offsetY = cameraPosition[1] - pointY;
          double offsetZ = cameraPosition[2] - pointZ;
-         return need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((Math.sqrt(offsetX * offsetX + offsetY * offsetY + offsetZ * offsetZ) * distanceScale - 0.3) / 0.55);
+         return need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((Math.sqrt(offsetX * offsetX + offsetY * offsetY + offsetZ * offsetZ) * distanceScale - 0.3) / 0.55);
       }
    }
 

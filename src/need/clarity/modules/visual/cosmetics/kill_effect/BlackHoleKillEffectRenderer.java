@@ -112,13 +112,13 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
             rotationDirection = 1.0;
          }
 
-         double visibility = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(animationProgress / 0.06)
-            * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((animationProgress - 0.94) / 0.06));
-         double formationProgress = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(animationProgress / 0.16);
-         double collapseProgress = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((animationProgress - 0.72) / 0.2);
+         double visibility = need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(animationProgress / 0.06)
+            * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((animationProgress - 0.94) / 0.06));
+         double formationProgress = need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(animationProgress / 0.16);
+         double collapseProgress = need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((animationProgress - 0.72) / 0.2);
          double accretionDiskRadius = 0.42 * blackHoleRadius * formationProgress * (1.0 - 0.92 * collapseProgress);
          double verticalOffset = 0.52 * effectScale + 0.3 * blackHoleRadius
-            * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(animationProgress / 0.35);
+            * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(animationProgress / 0.35);
          if (visibility > 0.004) {
             this.renderGroundAccretion(renderContext, groundFunction, blackHoleRadius, phase, rotationOffset, rotationDirection, visibility, formationProgress);
          }
@@ -242,7 +242,7 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
       for (byte ringIndex = 0; ringIndex < 2; ringIndex += 1) {
          double ringProgress = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.wrapUnitInterval(phase * 0.55 + ringIndex * 0.5);
          double ringRadius = diskRadius * (1.6 + 4.2 * ringProgress);
-         double ringOpacity = 0.28 * (1.0 - ringProgress) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(ringProgress / 0.1) * visibility * groundVisibility * formationProgress;
+         double ringOpacity = 0.28 * (1.0 - ringProgress) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(ringProgress / 0.1) * visibility * groundVisibility * formationProgress;
          if (!(ringOpacity < 0.01)) {
             double ringHalfWidth = 0.06 * diskRadius * (1.0 + ringProgress);
             double ringInnerRadius = ringRadius - ringHalfWidth;
@@ -425,7 +425,7 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
       double groundVisibility,
       boolean backFacingPass
    ) {
-      double jetVisibility = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((animationProgress - 0.12) / 0.1) * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((animationProgress - 0.7) / 0.12));
+      double jetVisibility = need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((animationProgress - 0.12) / 0.1) * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((animationProgress - 0.7) / 0.12));
       if (!(jetVisibility * visibility * groundVisibility < 0.01)) {
          int darkSecondaryRgb = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(renderContext.secondaryColor, 0.5);
          int primaryRgb = renderContext.primaryColor;
@@ -587,7 +587,7 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
    private void renderFinalBurst(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double verticalOffset, double effectScale, double animationProgress) {
       if (!(animationProgress <= 0.9)) {
          double burstProgress = (animationProgress - 0.9) / 0.1;
-         double burstOpacity = 0.9 * Math.pow(1.0 - burstProgress, 1.2) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(burstProgress / 0.05);
+         double burstOpacity = 0.9 * Math.pow(1.0 - burstProgress, 1.2) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(burstProgress / 0.05);
          if (!(burstOpacity < 0.01)) {
             renderContext.pushTransform();
             renderContext.translate(0.0, verticalOffset, 0.0);

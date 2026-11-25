@@ -111,9 +111,9 @@ public final class VikingHornsRenderer implements need.clarity.modules.visual.co
                   need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
                      need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(primaryColor, 0.35),
                      need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.15),
-                     need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(pathProgress / 0.7)
+                     need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(pathProgress / 0.7)
                   ),
-                  0.45 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((pathProgress - 0.65) / 0.35)
+                  0.45 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((pathProgress - 0.65) / 0.35)
                      + 0.5 * need.clarity.modules.visual.cosmetics.hats.HatGeometryUtils.gaussianEnvelope(
                         pathProgress,
                         need.clarity.modules.visual.cosmetics.hats.HatGeometryUtils.wrapUnitInterval(animationTime * 0.3) * 1.5 - 0.25,
