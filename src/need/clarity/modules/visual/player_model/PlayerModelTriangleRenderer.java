@@ -3,38 +3,39 @@ package need.clarity.modules.visual.player_model;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
 public final class PlayerModelTriangleRenderer {
-   private static final double[] a = new double[12];
-   private static final int[] b = new int[3];
-   private static final double[] c = new double[3];
+   private static final double[] transformScratch = new double[12];
+   private static final int[] sortedPartIndicesScratch = new int[3];
+   private static final double[] sortedPartDistancesScratch = new double[3];
 
    private PlayerModelTriangleRenderer() {
    }
 
-   public static void a(VertexConsumer vertexConsumer, double[] worldTransform, double[] viewMatrixValues, double[][] partTransforms, float animationFactor) {
+   public static void render(VertexConsumer vertexConsumer, double[] worldTransform, double[] viewMatrixValues, double[][] partTransforms, float animationFactor) {
       byte farLegIndex;
-      if (a(worldTransform, 4) >= a(worldTransform, 5)) {
-         farLegIndex = 4;
+      if (distanceSquaredFromCamera(worldTransform, PlayerModelGeometry.RIGHT_LEG_PART_INDEX)
+         >= distanceSquaredFromCamera(worldTransform, PlayerModelGeometry.LEFT_LEG_PART_INDEX)) {
+         farLegIndex = PlayerModelGeometry.RIGHT_LEG_PART_INDEX;
       } else {
-         farLegIndex = 5;
+         farLegIndex = PlayerModelGeometry.LEFT_LEG_PART_INDEX;
       }
 
-      a(vertexConsumer, worldTransform, viewMatrixValues, partTransforms, farLegIndex, animationFactor);
+      renderPart(vertexConsumer, worldTransform, viewMatrixValues, partTransforms, farLegIndex, animationFactor);
       byte nearLegIndex;
-      if (farLegIndex == 4) {
-         nearLegIndex = 5;
+      if (farLegIndex == PlayerModelGeometry.RIGHT_LEG_PART_INDEX) {
+         nearLegIndex = PlayerModelGeometry.LEFT_LEG_PART_INDEX;
       } else {
-         nearLegIndex = 4;
+         nearLegIndex = PlayerModelGeometry.RIGHT_LEG_PART_INDEX;
       }
 
-      a(vertexConsumer, worldTransform, viewMatrixValues, partTransforms, nearLegIndex, animationFactor);
-      int[] sortedPartIndices = b;
-      double[] sortedPartDistances = c;
-      sortedPartIndices[0] = 0;
-      sortedPartIndices[1] = 2;
-      sortedPartIndices[2] = 3;
+      renderPart(vertexConsumer, worldTransform, viewMatrixValues, partTransforms, nearLegIndex, animationFactor);
+      int[] sortedPartIndices = sortedPartIndicesScratch;
+      double[] sortedPartDistances = sortedPartDistancesScratch;
+      sortedPartIndices[0] = PlayerModelGeometry.BODY_PART_INDEX;
+      sortedPartIndices[1] = PlayerModelGeometry.RIGHT_ARM_PART_INDEX;
+      sortedPartIndices[2] = PlayerModelGeometry.LEFT_ARM_PART_INDEX;
 
       for (int partOrderIndex = 0; partOrderIndex < 3; partOrderIndex++) {
-         sortedPartDistances[partOrderIndex] = a(worldTransform, sortedPartIndices[partOrderIndex]);
+         sortedPartDistances[partOrderIndex] = distanceSquaredFromCamera(worldTransform, sortedPartIndices[partOrderIndex]);
       }
 
       for (byte sortIndex = 1; sortIndex < 3; sortIndex += 1) {
@@ -52,39 +53,39 @@ public final class PlayerModelTriangleRenderer {
       }
 
       for (byte renderOrderIndex = 0; renderOrderIndex < 3; renderOrderIndex += 1) {
-         a(vertexConsumer, worldTransform, viewMatrixValues, partTransforms, sortedPartIndices[renderOrderIndex], animationFactor);
+         renderPart(vertexConsumer, worldTransform, viewMatrixValues, partTransforms, sortedPartIndices[renderOrderIndex], animationFactor);
       }
 
-      a(vertexConsumer, worldTransform, viewMatrixValues, partTransforms, 1, animationFactor);
-      if (a(worldTransform, partTransforms[1])) {
-         need.clarity.modules.visual.player_model.AffineMatrix3x4.a(worldTransform, partTransforms[1], a);
-         need.clarity.modules.visual.player_model.AffineMatrix3x4.a(viewMatrixValues, a, a);
-         need.clarity.modules.visual.player_model.PlayerModelGeometry.b().a(vertexConsumer, a, animationFactor);
+      renderPart(vertexConsumer, worldTransform, viewMatrixValues, partTransforms, PlayerModelGeometry.HEAD_PART_INDEX, animationFactor);
+      if (isHeadVisible(worldTransform, partTransforms[PlayerModelGeometry.HEAD_PART_INDEX])) {
+         AffineMatrix3x4.multiply(worldTransform, partTransforms[PlayerModelGeometry.HEAD_PART_INDEX], transformScratch);
+         AffineMatrix3x4.multiply(viewMatrixValues, transformScratch, transformScratch);
+         PlayerModelGeometry.faceMesh().render(vertexConsumer, transformScratch, animationFactor);
       }
    }
 
-   private static void a(VertexConsumer vertexConsumer, double[] worldTransform, double[] viewMatrixValues, double[][] partTransforms, int partIndex, float animationFactor) {
-      need.clarity.modules.visual.player_model.AffineMatrix3x4.a(worldTransform, partTransforms[partIndex], a);
-      need.clarity.modules.visual.player_model.AffineMatrix3x4.a(viewMatrixValues, a, a);
-      need.clarity.modules.visual.player_model.PlayerModelGeometry.a(partIndex).a(vertexConsumer, a, animationFactor);
+   private static void renderPart(VertexConsumer vertexConsumer, double[] worldTransform, double[] viewMatrixValues, double[][] partTransforms, int partIndex, float animationFactor) {
+      AffineMatrix3x4.multiply(worldTransform, partTransforms[partIndex], transformScratch);
+      AffineMatrix3x4.multiply(viewMatrixValues, transformScratch, transformScratch);
+      PlayerModelGeometry.meshForPart(partIndex).render(vertexConsumer, transformScratch, animationFactor);
    }
 
-   private static double a(double[] worldTransform, int partIndex) {
-      double[] partAnchorPosition = need.clarity.modules.visual.player_model.PlayerModelGeometry.j[partIndex];
-      double worldX = need.clarity.modules.visual.player_model.AffineMatrix3x4.c(worldTransform, partAnchorPosition[0], partAnchorPosition[1], partAnchorPosition[2]);
-      double worldY = need.clarity.modules.visual.player_model.AffineMatrix3x4.d(worldTransform, partAnchorPosition[0], partAnchorPosition[1], partAnchorPosition[2]);
-      double worldZ = need.clarity.modules.visual.player_model.AffineMatrix3x4.e(worldTransform, partAnchorPosition[0], partAnchorPosition[1], partAnchorPosition[2]);
+   private static double distanceSquaredFromCamera(double[] worldTransform, int partIndex) {
+      double[] partAnchorPosition = PlayerModelGeometry.PART_ANCHOR_POSITIONS[partIndex];
+      double worldX = AffineMatrix3x4.transformX(worldTransform, partAnchorPosition[0], partAnchorPosition[1], partAnchorPosition[2]);
+      double worldY = AffineMatrix3x4.transformY(worldTransform, partAnchorPosition[0], partAnchorPosition[1], partAnchorPosition[2]);
+      double worldZ = AffineMatrix3x4.transformZ(worldTransform, partAnchorPosition[0], partAnchorPosition[1], partAnchorPosition[2]);
       return worldX * worldX + worldY * worldY + worldZ * worldZ;
    }
 
-   private static boolean a(double[] worldTransform, double[] headTransform) {
-      need.clarity.modules.visual.player_model.AffineMatrix3x4.a(worldTransform, headTransform, a);
-      double headBasisLengthSquared = a[0] * a[0] + a[4] * a[4] + a[8] * a[8];
+   private static boolean isHeadVisible(double[] worldTransform, double[] headTransform) {
+      AffineMatrix3x4.multiply(worldTransform, headTransform, transformScratch);
+      double headBasisLengthSquared = transformScratch[0] * transformScratch[0] + transformScratch[4] * transformScratch[4] + transformScratch[8] * transformScratch[8];
       if (headBasisLengthSquared < 1.0E-12) {
          return true;
       } else {
          boolean isHeadVisible;
-         if (-(a[2] * a[3] + a[6] * a[7] + a[10] * a[11]) / headBasisLengthSquared >= 0.3) {
+         if (-(transformScratch[2] * transformScratch[3] + transformScratch[6] * transformScratch[7] + transformScratch[10] * transformScratch[11]) / headBasisLengthSquared >= 0.3) {
             isHeadVisible = true;
          } else {
             isHeadVisible = false;

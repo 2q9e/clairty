@@ -21,197 +21,197 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
 public class PlayerModel extends ModuleBase {
-   public static PlayerModel a;
-   private final WorldRenderEvent$Listener b = this::a;
-   private boolean c = false;
-   private long d = 0L;
-   private double e = 0.0;
-   private double f = 0.0;
-   private final double[][] g = new double[6][12];
-   private final double[] h = new double[12];
-   private final double[] i = new double[12];
-   private static volatile LivingEntityRenderState j;
-   private static final double[] k = new double[12];
-   private static final double[] l = new double[12];
-   private static volatile boolean m = false;
-   private long n;
-   private long o;
-   private long p;
-   private long q;
-   private long r;
+   public static PlayerModel instance;
+   private final WorldRenderEvent$Listener worldRenderListener = this::handleWorldRender;
+   private boolean worldRenderListenerRegistered = false;
+   private long lastFrameTimeNanos = 0L;
+   private double motionPhase = 0.0;
+   private double walkingAmplitude = 0.0;
+   private final double[][] partTransforms = new double[PlayerModelGeometry.PART_COUNT][12];
+   private final double[] worldTransform = new double[12];
+   private final double[] viewMatrixValues = new double[12];
+   private static volatile LivingEntityRenderState markedRenderState;
+   private static final double[] rightHandPose = new double[12];
+   private static final double[] leftHandPose = new double[12];
+   private static volatile boolean handPosesReady = false;
+   private long renderTimeAccumulatedNanos;
+   private long timedFrameCount;
+   private long previousFrameEndNanos;
+   private long frameIntervalAccumulatedNanos;
+   private long lastTimingMessageNanos;
 
    public PlayerModel() {
       super("Player Model", "Visual");
-      a = this;
+      instance = this;
       if (this.isEnabled()) {
-         this.a();
+         this.registerWorldRenderListener();
       }
    }
 
-   public static void markModelState(LivingEntityRenderState var0) {
-      j = var0;
+   public static void markModelState(LivingEntityRenderState renderState) {
+      markedRenderState = renderState;
    }
 
-   public static void forget(LivingEntityRenderState var0) {
-      if (j == var0) {
-         j = null;
+   public static void forget(LivingEntityRenderState renderState) {
+      if (markedRenderState == renderState) {
+         markedRenderState = null;
       }
    }
 
-   public static boolean isModelState(LivingEntityRenderState var0) {
-      return var0 != null && var0 == j && isActive();
+   public static boolean isModelState(LivingEntityRenderState renderState) {
+      return renderState != null && renderState == markedRenderState && isActive();
    }
 
-   public static double[] handPose(boolean var0) {
-      if (m && isActive()) {
-         return var0 ? k : l;
+   public static double[] handPose(boolean rightHand) {
+      if (handPosesReady && isActive()) {
+         return rightHand ? rightHandPose : leftHandPose;
       } else {
          return null;
       }
    }
 
    public static boolean isActive() {
-      return a != null && a.isEnabled();
+      return instance != null && instance.isEnabled();
    }
 
    @Override
    public void onEnable() {
-      this.a();
+      this.registerWorldRenderListener();
    }
 
    @Override
    public void onDisable() {
-      this.b();
-      m = false;
+      this.unregisterWorldRenderListener();
+      handPosesReady = false;
    }
 
-   private void a() {
-      if (!this.c) {
-         this.c = true;
-         WorldRenderEvent.register(this.b);
+   private void registerWorldRenderListener() {
+      if (!this.worldRenderListenerRegistered) {
+         this.worldRenderListenerRegistered = true;
+         WorldRenderEvent.register(this.worldRenderListener);
       }
    }
 
-   private void b() {
-      if (this.c) {
-         this.c = false;
-         WorldRenderEvent.unregister(this.b);
+   private void unregisterWorldRenderListener() {
+      if (this.worldRenderListenerRegistered) {
+         this.worldRenderListenerRegistered = false;
+         WorldRenderEvent.unregister(this.worldRenderListener);
       }
    }
 
-   private void a(PoseStack var1, float var2) {
+   private void handleWorldRender(PoseStack poseStack, float partialTick) {
       if (this.isEnabled()) {
          if (!this.getSetting("Show Timing", false)) {
-            this.b(var1, var2);
+            this.renderPlayerModel(poseStack, partialTick);
          } else {
-            long var3 = System.nanoTime();
-            this.b(var1, var2);
-            long var5 = System.nanoTime();
-            this.n += var5 - var3;
-            if (this.p != 0L) {
-               this.q = this.q + (var5 - this.p);
+            long renderStartNanos = System.nanoTime();
+            this.renderPlayerModel(poseStack, partialTick);
+            long renderEndNanos = System.nanoTime();
+            this.renderTimeAccumulatedNanos += renderEndNanos - renderStartNanos;
+            if (this.previousFrameEndNanos != 0L) {
+               this.frameIntervalAccumulatedNanos = this.frameIntervalAccumulatedNanos + (renderEndNanos - this.previousFrameEndNanos);
             }
 
-            this.p = var5;
-            this.o++;
-            if (var5 - this.r > 1000000000L && this.o > 1L) {
-               Minecraft var7 = Minecraft.getInstance();
-               if (var7.player != null) {
-                  var7.player
+            this.previousFrameEndNanos = renderEndNanos;
+            this.timedFrameCount++;
+            if (renderEndNanos - this.lastTimingMessageNanos > 1000000000L && this.timedFrameCount > 1L) {
+               Minecraft minecraftClient = Minecraft.getInstance();
+               if (minecraftClient.player != null) {
+                  minecraftClient.player
                      .displayClientMessage(
                         Component.literal(
                            String.format(
                               "Kenny: %.3f ms/frame  |  whole frame: %.1f ms (%.0f fps)",
-                              this.n / 1000000.0 / this.o,
-                              this.q / 1000000.0 / (this.o - 1L),
-                              1.0E9 * (this.o - 1L) / Math.max(1L, this.q)
+                              this.renderTimeAccumulatedNanos / 1000000.0 / this.timedFrameCount,
+                              this.frameIntervalAccumulatedNanos / 1000000.0 / (this.timedFrameCount - 1L),
+                              1.0E9 * (this.timedFrameCount - 1L) / Math.max(1L, this.frameIntervalAccumulatedNanos)
                            )
                         ),
                         true
                      );
                }
 
-               this.n = this.q = this.o = 0L;
-               this.r = var5;
+               this.renderTimeAccumulatedNanos = this.frameIntervalAccumulatedNanos = this.timedFrameCount = 0L;
+               this.lastTimingMessageNanos = renderEndNanos;
             }
          }
       }
    }
 
-   private void b(PoseStack var1, float var2) {
-      Minecraft var3 = Minecraft.getInstance();
-      if (var3 != null && var3.level != null && var3.player != null) {
-         if (!var3.options.getCameraType().isFirstPerson() || Freecam.isActive()) {
-            LocalPlayer var4 = var3.player;
-            double var5 = this.getSetting("Scale", 1.0F).floatValue();
-            boolean var7 = this.getSetting("Through Walls", false);
-            long var8 = System.nanoTime();
-            double var10 = this.d == 0L ? 0.016 : Math.min(0.1, (var8 - this.d) / 1.0E9);
-            this.d = var8;
-            double var12 = Math.hypot(var4.getX() - var4.xOld, var4.getZ() - var4.zOld);
-            double var14 = var4.onGround() ? Math.min(1.0, var12 / 0.2) : 0.25;
-            this.f = this.f + (var14 - this.f) * Math.min(1.0, var10 * 12.0);
-            this.e += var10 * var12 * 20.0 * 3.6;
-            if (this.e > 1000000.0) {
-               this.e -= 1000000.0;
+   private void renderPlayerModel(PoseStack poseStack, float partialTick) {
+      Minecraft minecraftClient = Minecraft.getInstance();
+      if (minecraftClient != null && minecraftClient.level != null && minecraftClient.player != null) {
+         if (!minecraftClient.options.getCameraType().isFirstPerson() || Freecam.isActive()) {
+            LocalPlayer player = minecraftClient.player;
+            double modelScale = this.getSetting("Scale", 1.0F).floatValue();
+            boolean renderThroughWalls = this.getSetting("Through Walls", false);
+            long frameTimeNanos = System.nanoTime();
+            double deltaSeconds = this.lastFrameTimeNanos == 0L ? 0.016 : Math.min(0.1, (frameTimeNanos - this.lastFrameTimeNanos) / 1.0E9);
+            this.lastFrameTimeNanos = frameTimeNanos;
+            double horizontalTravelDistance = Math.hypot(player.getX() - player.xOld, player.getZ() - player.zOld);
+            double strideFactor = player.onGround() ? Math.min(1.0, horizontalTravelDistance / 0.2) : 0.25;
+            this.walkingAmplitude = this.walkingAmplitude + (strideFactor - this.walkingAmplitude) * Math.min(1.0, deltaSeconds * 12.0);
+            this.motionPhase += deltaSeconds * horizontalTravelDistance * 20.0 * 3.6;
+            if (this.motionPhase > 1000000.0) {
+               this.motionPhase -= 1000000.0;
             }
 
-            double var16 = Mth.lerp(var2, var4.xOld, var4.getX());
-            double var18 = Mth.lerp(var2, var4.yOld, var4.getY());
-            double var20 = Mth.lerp(var2, var4.zOld, var4.getZ());
-            float var22 = Mth.rotLerp(var2, var4.yBodyRotO, var4.yBodyRot);
-            float var23 = Mth.rotLerp(var2, var4.yHeadRotO, var4.yHeadRot);
-            float var10000 = ServerRotations.shouldApply() && AimAssist.hasSilentRotation() ? ServerRotations.lerpPitch(var2) : Mth.lerp(var2, var4.xRotO, var4.getXRot());
-            double var25 = Math.toRadians(Mth.clamp(Mth.wrapDegrees(var23 - var22), -85.0F, 85.0F));
-            double var27 = Math.toRadians(Mth.clamp(var10000, -89.0F, 89.0F));
-            need.clarity.modules.visual.player_model.PlayerModelGeometry.a(this.e, this.f, var4.getAttackAnim(var2), var4.getPose() == Pose.CROUCHING, var25, var27, this.g);
-            need.clarity.modules.visual.player_model.PlayerModelGeometry.a(this.g[2], k);
-            need.clarity.modules.visual.player_model.PlayerModelGeometry.a(this.g[3], l);
+            double interpolatedX = Mth.lerp(partialTick, player.xOld, player.getX());
+            double interpolatedY = Mth.lerp(partialTick, player.yOld, player.getY());
+            double interpolatedZ = Mth.lerp(partialTick, player.zOld, player.getZ());
+            float bodyYaw = Mth.rotLerp(partialTick, player.yBodyRotO, player.yBodyRot);
+            float headYaw = Mth.rotLerp(partialTick, player.yHeadRotO, player.yHeadRot);
+            float pitch = ServerRotations.shouldApply() && AimAssist.hasSilentRotation() ? ServerRotations.lerpPitch(partialTick) : Mth.lerp(partialTick, player.xRotO, player.getXRot());
+            double headYawOffsetRadians = Math.toRadians(Mth.clamp(Mth.wrapDegrees(headYaw - bodyYaw), -85.0F, 85.0F));
+            double pitchRadians = Math.toRadians(Mth.clamp(pitch, -89.0F, 89.0F));
+            PlayerModelGeometry.buildPartTransforms(this.motionPhase, this.walkingAmplitude, player.getAttackAnim(partialTick), player.getPose() == Pose.CROUCHING, headYawOffsetRadians, pitchRadians, this.partTransforms);
+            PlayerModelGeometry.writeHandPoseTransform(this.partTransforms[PlayerModelGeometry.RIGHT_ARM_PART_INDEX], rightHandPose);
+            PlayerModelGeometry.writeHandPoseTransform(this.partTransforms[PlayerModelGeometry.LEFT_ARM_PART_INDEX], leftHandPose);
 
-            for (int var29 = 0; var29 < 3; var29++) {
-               k[var29] = k[var29] * var5;
-               l[var29] = l[var29] * var5;
+            for (int scaleIndex = 0; scaleIndex < 3; scaleIndex++) {
+               rightHandPose[scaleIndex] = rightHandPose[scaleIndex] * modelScale;
+               leftHandPose[scaleIndex] = leftHandPose[scaleIndex] * modelScale;
             }
 
-            m = true;
-            Vec3 var43 = ClarityRenderUtils.getCameraPos();
-            double var30 = Math.toRadians(var22);
-            double var32 = -Math.sin(var30);
-            double var34 = Math.cos(var30);
-            double[] var36 = this.h;
-            var36[0] = -var34 * var5;
-            var36[1] = 0.0;
-            var36[2] = var32 * var5;
-            var36[3] = var16 - var43.x;
-            var36[4] = 0.0;
-            var36[5] = var5;
-            var36[6] = 0.0;
-            var36[7] = var18 - var43.y;
-            var36[8] = var32 * var5;
-            var36[9] = 0.0;
-            var36[10] = var34 * var5;
-            var36[11] = var20 - var43.z;
-            Matrix4f var37 = var1.last().pose();
-            double[] var38 = this.i;
-            var38[0] = var37.m00();
-            var38[1] = var37.m10();
-            var38[2] = var37.m20();
-            var38[3] = var37.m30();
-            var38[4] = var37.m01();
-            var38[5] = var37.m11();
-            var38[6] = var37.m21();
-            var38[7] = var37.m31();
-            var38[8] = var37.m02();
-            var38[9] = var37.m12();
-            var38[10] = var37.m22();
-            var38[11] = var37.m32();
-            RenderType var40 = var7 || Chams.instance != null && Chams.instance.isEnabled() && Chams.throughWalls() && !Chams.hideSelf()
+            handPosesReady = true;
+            Vec3 cameraPosition = ClarityRenderUtils.getCameraPos();
+            double bodyYawRadians = Math.toRadians(bodyYaw);
+            double negativeSineOfBodyYaw = -Math.sin(bodyYawRadians);
+            double cosineOfBodyYaw = Math.cos(bodyYawRadians);
+            double[] worldTransform = this.worldTransform;
+            worldTransform[0] = -cosineOfBodyYaw * modelScale;
+            worldTransform[1] = 0.0;
+            worldTransform[2] = negativeSineOfBodyYaw * modelScale;
+            worldTransform[3] = interpolatedX - cameraPosition.x;
+            worldTransform[4] = 0.0;
+            worldTransform[5] = modelScale;
+            worldTransform[6] = 0.0;
+            worldTransform[7] = interpolatedY - cameraPosition.y;
+            worldTransform[8] = negativeSineOfBodyYaw * modelScale;
+            worldTransform[9] = 0.0;
+            worldTransform[10] = cosineOfBodyYaw * modelScale;
+            worldTransform[11] = interpolatedZ - cameraPosition.z;
+            Matrix4f viewMatrix = poseStack.last().pose();
+            double[] viewMatrixValues = this.viewMatrixValues;
+            viewMatrixValues[0] = viewMatrix.m00();
+            viewMatrixValues[1] = viewMatrix.m10();
+            viewMatrixValues[2] = viewMatrix.m20();
+            viewMatrixValues[3] = viewMatrix.m30();
+            viewMatrixValues[4] = viewMatrix.m01();
+            viewMatrixValues[5] = viewMatrix.m11();
+            viewMatrixValues[6] = viewMatrix.m21();
+            viewMatrixValues[7] = viewMatrix.m31();
+            viewMatrixValues[8] = viewMatrix.m02();
+            viewMatrixValues[9] = viewMatrix.m12();
+            viewMatrixValues[10] = viewMatrix.m22();
+            viewMatrixValues[11] = viewMatrix.m32();
+            RenderType renderType = renderThroughWalls || Chams.instance != null && Chams.instance.isEnabled() && Chams.throughWalls() && !Chams.hideSelf()
                ? KennyPipeline.throughWalls()
                : KennyPipeline.occluded();
-            float var41 = RenderAnimations.getAnimationFactor();
-            BufferSource var42 = var3.renderBuffers().bufferSource();
-            need.clarity.modules.visual.player_model.PlayerModelTriangleRenderer.a(var42.getBuffer(var40), var36, var38, this.g, var41);
-            var42.endBatch(var40);
+            float animationFactor = RenderAnimations.getAnimationFactor();
+            BufferSource bufferSource = minecraftClient.renderBuffers().bufferSource();
+            PlayerModelTriangleRenderer.render(bufferSource.getBuffer(renderType), worldTransform, viewMatrixValues, this.partTransforms, animationFactor);
+            bufferSource.endBatch(renderType);
          }
       }
    }
