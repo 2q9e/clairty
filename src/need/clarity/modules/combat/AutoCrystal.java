@@ -36,10 +36,10 @@ public class AutoCrystal extends ModuleBase {
 
    private static Field findUseDelayField() {
       try {
-         Field var2 = Minecraft.class.getDeclaredField("rightClickDelay");
-         var2.setAccessible(true);
-         return var2;
-      } catch (NoSuchFieldException var6) {
+         Field useDelayField = Minecraft.class.getDeclaredField("rightClickDelay");
+         useDelayField.setAccessible(true);
+         return useDelayField;
+      } catch (NoSuchFieldException ignored) {
          return null;
       }
    }
@@ -66,27 +66,27 @@ public class AutoCrystal extends ModuleBase {
 
    @Override
    public void onTick() {
-      Minecraft var5 = Minecraft.getInstance();
+      Minecraft minecraft = Minecraft.getInstance();
       if (this.isEnabled()) {
-         if (var5.player != null && var5.level != null && var5.gameMode != null) {
-            if (var5.screen == null) {
-               if (!var5.player.isUsingItem()) {
-                  long var6 = System.currentTimeMillis();
-                  if (this.pendingRestoreAtMs > 0L && var6 >= this.pendingRestoreAtMs) {
-                     this.restoreOriginalSlot(var5);
+         if (minecraft.player != null && minecraft.level != null && minecraft.gameMode != null) {
+            if (minecraft.screen == null) {
+               if (!minecraft.player.isUsingItem()) {
+                  long now = System.currentTimeMillis();
+                  if (this.pendingRestoreAtMs > 0L && now >= this.pendingRestoreAtMs) {
+                     this.restoreOriginalSlot(minecraft);
                      this.pendingRestoreAtMs = 0L;
                   }
 
-                  boolean useKeyDown = var5.options.keyUse.isDown();
+                  boolean useKeyDown = minecraft.options.keyUse.isDown();
                   if (!useKeyDown && this.phase != AutoCrystalPhase.IDLE) {
                      AimAssist.clearSilentRotation();
-                     this.finishInteractionCycle(var5, var6);
+                     this.finishInteractionCycle(minecraft, now);
                      this.resetInteractionCycle();
                   } else if (useKeyDown) {
                      switch (this.phase) {
-                        case IDLE -> this.handleIdleCrystalInteraction(var5, var6);
-                        case SWITCH_CRYSTAL -> this.switchToCrystalWhenReady(var5, var6);
-                        case NORMAL -> this.handleCrystalInteraction(var5, var6);
+                        case IDLE -> this.handleIdleCrystalInteraction(minecraft, now);
+                        case SWITCH_CRYSTAL -> this.switchToCrystalWhenReady(minecraft, now);
+                        case NORMAL -> this.handleCrystalInteraction(minecraft, now);
                      }
                   }
                }
@@ -165,14 +165,9 @@ public class AutoCrystal extends ModuleBase {
          if (hitResult instanceof BlockHitResult blockHit) {
             BlockPos blockPos = blockHit.getBlockPos();
             BlockState blockState = minecraft.level.getBlockState(blockPos);
-            boolean var31;
-            if (!blockState.is(Blocks.OBSIDIAN) && !blockState.is(Blocks.BEDROCK)) {
-               var31 = false;
-            } else {
-               var31 = true;
-            }
+            boolean isValidCrystalBase = blockState.is(Blocks.OBSIDIAN) || blockState.is(Blocks.BEDROCK);
 
-            if (var31 && now >= this.nextPlaceAtMs) {
+            if (isValidCrystalBase && now >= this.nextPlaceAtMs) {
                if (this.lastCrystalId != -1) {
                   if (this.isCrystalAlive(minecraft, this.lastCrystalId)) {
                      return;
