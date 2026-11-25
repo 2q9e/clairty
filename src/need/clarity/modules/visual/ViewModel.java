@@ -5,27 +5,27 @@ import need.clarity.modules.ModuleBase;
 import net.minecraft.world.InteractionHand;
 
 public class ViewModel extends ModuleBase {
-   public static volatile ViewModel a;
+   public static volatile ViewModel instance;
 
    public ViewModel() {
       super("ViewModel", "Visual");
-      a = this;
-      Hooks.bool0("ViewModel.isActive", ViewModel::b);
-      Hooks.dbl1("ViewModel.posX", handArgument -> a.a((InteractionHand)handArgument));
-      Hooks.dbl1("ViewModel.posY", handArgument -> a.b((InteractionHand)handArgument));
-      Hooks.dbl1("ViewModel.posZ", handArgument -> a.c((InteractionHand)handArgument));
-      Hooks.dbl1("ViewModel.rotX", handArgument -> a.d((InteractionHand)handArgument));
-      Hooks.dbl1("ViewModel.rotY", handArgument -> a.e((InteractionHand)handArgument));
-      Hooks.dbl1("ViewModel.rotZ", handArgument -> a.f((InteractionHand)handArgument));
-      Hooks.dbl1("ViewModel.scale", handArgument -> a.g((InteractionHand)handArgument));
+      instance = this;
+      Hooks.bool0("ViewModel.isActive", ViewModel::isActive);
+      Hooks.dbl1("ViewModel.posX", handArgument -> instance.positionX((InteractionHand)handArgument));
+      Hooks.dbl1("ViewModel.posY", handArgument -> instance.positionY((InteractionHand)handArgument));
+      Hooks.dbl1("ViewModel.posZ", handArgument -> instance.positionZ((InteractionHand)handArgument));
+      Hooks.dbl1("ViewModel.rotX", handArgument -> instance.rotationX((InteractionHand)handArgument));
+      Hooks.dbl1("ViewModel.rotY", handArgument -> instance.rotationY((InteractionHand)handArgument));
+      Hooks.dbl1("ViewModel.rotZ", handArgument -> instance.rotationZ((InteractionHand)handArgument));
+      Hooks.dbl1("ViewModel.scale", handArgument -> instance.scale((InteractionHand)handArgument));
    }
 
-   public boolean a() {
+   public boolean isMirroring() {
       return this.getSetting("Mirror", false);
    }
 
-   public float a(InteractionHand hand) {
-      if (this.a()) {
+   public float positionX(InteractionHand hand) {
+      if (this.isMirroring()) {
          float mirroredPositionX = this.getSetting("PosX", 0.0F);
          float positionX;
          if (hand == InteractionHand.MAIN_HAND) {
@@ -47,8 +47,8 @@ public class ViewModel extends ModuleBase {
       }
    }
 
-   public float b(InteractionHand hand) {
-      if (this.a()) {
+   public float positionY(InteractionHand hand) {
+      if (this.isMirroring()) {
          return this.getSetting("PosY", 0.0F);
       } else {
          float positionY;
@@ -62,8 +62,8 @@ public class ViewModel extends ModuleBase {
       }
    }
 
-   public float c(InteractionHand hand) {
-      if (this.a()) {
+   public float positionZ(InteractionHand hand) {
+      if (this.isMirroring()) {
          return this.getSetting("PosZ", 0.0F);
       } else {
          float positionZ;
@@ -77,8 +77,8 @@ public class ViewModel extends ModuleBase {
       }
    }
 
-   public float d(InteractionHand hand) {
-      if (this.a()) {
+   public float rotationX(InteractionHand hand) {
+      if (this.isMirroring()) {
          return this.getSetting("RotX", 0.0F);
       } else {
          float rotationX;
@@ -92,8 +92,8 @@ public class ViewModel extends ModuleBase {
       }
    }
 
-   public float e(InteractionHand hand) {
-      if (this.a()) {
+   public float rotationY(InteractionHand hand) {
+      if (this.isMirroring()) {
          return this.getSetting("RotY", 0.0F);
       } else {
          float rotationY;
@@ -107,8 +107,8 @@ public class ViewModel extends ModuleBase {
       }
    }
 
-   public float f(InteractionHand hand) {
-      if (this.a()) {
+   public float rotationZ(InteractionHand hand) {
+      if (this.isMirroring()) {
          return this.getSetting("RotZ", 0.0F);
       } else {
          float rotationZ;
@@ -122,8 +122,8 @@ public class ViewModel extends ModuleBase {
       }
    }
 
-   public float g(InteractionHand hand) {
-      if (this.a()) {
+   public float scale(InteractionHand hand) {
+      if (this.isMirroring()) {
          return this.getSetting("Scale", 1.0F);
       } else {
          float scale;
@@ -137,8 +137,8 @@ public class ViewModel extends ModuleBase {
       }
    }
 
-   public static boolean b() {
-      ViewModel viewModel = a;
+   public static boolean isActive() {
+      ViewModel viewModel = instance;
       boolean active;
       if (viewModel != null && viewModel.isEnabled()) {
          active = true;
