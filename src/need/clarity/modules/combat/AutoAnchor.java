@@ -364,143 +364,143 @@ public class AutoAnchor extends ModuleBase {
       }
    }
 
-   private void tickSilentMode(Minecraft var1) {
-      boolean var6 = isBindDown(var1, this.getSetting("Silent Bind", "None"));
-      boolean var12;
-      if (var6 && !this.bindWasPressed) {
-         var12 = true;
+   private void tickSilentMode(Minecraft minecraft) {
+      boolean bindDown = isBindDown(minecraft, this.getSetting("Silent Bind", "None"));
+      boolean bindJustPressed;
+      if (bindDown && !this.bindWasPressed) {
+         bindJustPressed = true;
       } else {
-         var12 = false;
+         bindJustPressed = false;
       }
 
-      this.bindWasPressed = var6;
-      if (this.phase == AutoAnchorPhase.IDLE && var12 && !this.beginSilentSequence(var1)) {
+      this.bindWasPressed = bindDown;
+      if (this.phase == AutoAnchorPhase.IDLE && bindJustPressed && !this.beginSilentSequence(minecraft)) {
          this.bindWasPressed = false;
       } else {
          switch (this.phase) {
-            case SILENT_SAFE_EXPLODE -> this.explodeFromSafeSideSilently(var1);
-            case SILENT_SAFE_ROTATE_TO_ANCHOR -> this.rotateToAnchorSilently(var1);
+            case SILENT_SAFE_EXPLODE -> this.explodeFromSafeSideSilently(minecraft);
+            case SILENT_SAFE_ROTATE_TO_ANCHOR -> this.rotateToAnchorSilently(minecraft);
             case DONE -> {
                this.clearSilentRotationAndSafeSide();
                this.resetSequence();
-               if (var6) {
+               if (bindDown) {
                   this.bindWasPressed = false;
                }
             }
-            case SILENT_EXPLODE_WAIT -> this.waitAndExplodeSilently(var1);
-            case SILENT_CHARGE -> this.chargeAnchorSilently(var1);
-            case SILENT_SAFE_PLACE_GLOWSTONE -> this.placeGlowstoneFromSafeSideSilently(var1);
-            case SILENT_SAFE_ROTATE_TO_SIDE -> this.rotateToSafeSideSilently(var1);
-            case SILENT_PLACE_ANCHOR -> this.placeAnchor(var1);
+            case SILENT_EXPLODE_WAIT -> this.waitAndExplodeSilently(minecraft);
+            case SILENT_CHARGE -> this.chargeAnchorSilently(minecraft);
+            case SILENT_SAFE_PLACE_GLOWSTONE -> this.placeGlowstoneFromSafeSideSilently(minecraft);
+            case SILENT_SAFE_ROTATE_TO_SIDE -> this.rotateToSafeSideSilently(minecraft);
+            case SILENT_PLACE_ANCHOR -> this.placeAnchor(minecraft);
             default -> {
             }
          }
       }
    }
 
-   private boolean beginSilentSequence(Minecraft var1) {
-      Player var6 = this.nearestTargetPlayer(var1);
-      if (var6 == null) {
+   private boolean beginSilentSequence(Minecraft minecraft) {
+      Player targetPlayer = this.nearestTargetPlayer(minecraft);
+      if (targetPlayer == null) {
          return false;
       } else {
-         BlockPos var7 = this.findAnchorPlacementPosition(var1, var6);
-         if (var7 == null) {
+         BlockPos placementPosition = this.findAnchorPlacementPosition(minecraft, targetPlayer);
+         if (placementPosition == null) {
             return false;
          } else {
-            this.anchorPosition = var7;
-            Vec3 var10000 = var1.player.getEyePosition();
-            Direction var43 = this.bestVisibleAnchorFace(var1, var7);
-            float[] var11 = rotationsToward(var10000, pointOnBlockFace(var7, var43));
-            this.anchorYaw = var11[0];
-            this.anchorPitch = var11[1];
+            this.anchorPosition = placementPosition;
+            Vec3 eyePosition = minecraft.player.getEyePosition();
+            Direction anchorFace = this.bestVisibleAnchorFace(minecraft, placementPosition);
+            float[] anchorRotation = rotationsToward(eyePosition, pointOnBlockFace(placementPosition, anchorFace));
+            this.anchorYaw = anchorRotation[0];
+            this.anchorPitch = anchorRotation[1];
             AimAssist.setSilentRotation(this.anchorYaw, this.anchorPitch);
-            int var64 = settingAsInt(this.getSetting("Explode Delay", 0));
-            int var54 = var1.player.tickCount;
-            int var5 = var64;
-            int var63 = Math.max(0, var5);
-            int var55 = var54 + var63;
-            this.nextActionTick = var55;
+            int explodeDelay = settingAsInt(this.getSetting("Explode Delay", 0));
+            int currentTick = minecraft.player.tickCount;
+            int delayTicks = explodeDelay;
+            int nonnegativeDelayTicks = Math.max(0, delayTicks);
+            int scheduledActionTick = currentTick + nonnegativeDelayTicks;
+            this.nextActionTick = scheduledActionTick;
             this.phase = AutoAnchorPhase.SILENT_PLACE_ANCHOR;
             return true;
          }
       }
    }
 
-   private void placeAnchor(Minecraft var1) {
+   private void placeAnchor(Minecraft minecraft) {
       if (this.anchorPosition == null) {
-         this.restoreHotbarSelection(var1);
+         this.restoreHotbarSelection(minecraft);
          this.resetSequence();
-      } else if (this.isRespawnAnchorAt(var1, this.anchorPosition)) {
+      } else if (this.isRespawnAnchorAt(minecraft, this.anchorPosition)) {
          this.phase = AutoAnchorPhase.SILENT_CHARGE;
       } else {
-         int var15 = this.findAnchorSlot(var1);
-         if (var15 == -1) {
-            this.restoreHotbarSelection(var1);
+         int anchorSlot = this.findAnchorSlot(minecraft);
+         if (anchorSlot == -1) {
+            this.restoreHotbarSelection(minecraft);
             this.resetSequence();
          } else {
-            this.selectHotbarSlot(var1, var15);
-            if (var1.player.getMainHandItem().is(Items.RESPAWN_ANCHOR)) {
-               Vec3 var16 = var1.player.getEyePosition();
-               double var17 = 20.25;
-               Direction var19 = null;
-               Direction[] var50 = new Direction[6];
-               Direction var5 = Direction.DOWN;
-               var50[0] = var5;
-               Direction var199 = Direction.NORTH;
-               var50[1] = var199;
-               Direction var200 = Direction.SOUTH;
-               var50[2] = var200;
-               Direction var201 = Direction.WEST;
-               var50[3] = var201;
-               Direction var202 = Direction.EAST;
-               var50[4] = var202;
-               Direction var203 = Direction.UP;
-               var50[5] = var203;
+            this.selectHotbarSlot(minecraft, anchorSlot);
+            if (minecraft.player.getMainHandItem().is(Items.RESPAWN_ANCHOR)) {
+               Vec3 eyePosition = minecraft.player.getEyePosition();
+               double maximumReachSquared = 20.25;
+               Direction placementDirection = null;
+               Direction[] searchDirections = new Direction[6];
+               Direction downwardDirection = Direction.DOWN;
+               searchDirections[0] = downwardDirection;
+               Direction northwardDirection = Direction.NORTH;
+               searchDirections[1] = northwardDirection;
+               Direction southwardDirection = Direction.SOUTH;
+               searchDirections[2] = southwardDirection;
+               Direction westwardDirection = Direction.WEST;
+               searchDirections[3] = westwardDirection;
+               Direction eastwardDirection = Direction.EAST;
+               searchDirections[4] = eastwardDirection;
+               Direction upwardDirection = Direction.UP;
+               searchDirections[5] = upwardDirection;
 
-               for (Direction var23 : var50) {
-                  BlockPos var24 = this.anchorPosition.relative(var23);
-                  BlockState var25 = var1.level.getBlockState(var24);
-                  if (var25.isSolid() && !var25.is(Blocks.BEDROCK)) {
-                     Direction var26 = var23.getOpposite();
-                     double var179 = var24.getX() + 0.5 + var26.getStepX() * 0.5;
-                     double var218 = var24.getY() + 0.5 + var26.getStepY() * 0.5;
-                     double var251 = var24.getZ() + 0.5 + var26.getStepZ() * 0.5;
-                     Vec3 var69 = new Vec3(var179, var218, var251);
-                     if (var69.distanceToSqr(var16) <= var17) {
-                        var19 = var23;
+               for (Direction direction : searchDirections) {
+                  BlockPos adjacentBlock = this.anchorPosition.relative(direction);
+                  BlockState adjacentBlockState = minecraft.level.getBlockState(adjacentBlock);
+                  if (adjacentBlockState.isSolid() && !adjacentBlockState.is(Blocks.BEDROCK)) {
+                     Direction faceTowardPlayer = direction.getOpposite();
+                     double hitX = adjacentBlock.getX() + 0.5 + faceTowardPlayer.getStepX() * 0.5;
+                     double hitY = adjacentBlock.getY() + 0.5 + faceTowardPlayer.getStepY() * 0.5;
+                     double hitZ = adjacentBlock.getZ() + 0.5 + faceTowardPlayer.getStepZ() * 0.5;
+                     Vec3 hitPoint = new Vec3(hitX, hitY, hitZ);
+                     if (hitPoint.distanceToSqr(eyePosition) <= maximumReachSquared) {
+                        placementDirection = direction;
                         break;
                      }
                   }
                }
 
-               if (var19 == null) {
-                  this.restoreHotbarSelection(var1);
+               if (placementDirection == null) {
+                  this.restoreHotbarSelection(minecraft);
                   this.resetSequence();
                } else {
-                  BlockPos var291 = this.anchorPosition.relative(var19);
-                  Direction var292 = var19.getOpposite();
-                  double var189 = var291.getX() + 0.5 + var292.getStepX() * 0.5;
-                  double var234 = var291.getY() + 0.5 + var292.getStepY() * 0.5;
-                  double var269 = var291.getZ() + 0.5 + var292.getStepZ() * 0.5;
-                  Vec3 var81 = new Vec3(var189, var234, var269);
-                  BlockHitResult var82 = new BlockHitResult(var81, var292, var291, false);
-                  float var295 = var1.player.getYRot();
-                  float var296 = var1.player.getXRot();
-                  float[] var297 = rotationsToward(var1.player.getEyePosition(), var81);
-                  var1.player.setYRot(var297[0]);
-                  var1.player.setXRot(var297[1]);
-                  InteractionResult var10000 = var1.gameMode.useItemOn(var1.player, InteractionHand.MAIN_HAND, var82);
-                  var1.player.setYRot(var295);
-                  var1.player.setXRot(var296);
-                  if (var10000.consumesAction()) {
-                     var1.player.swing(InteractionHand.MAIN_HAND);
-                     Vec3 var298 = var1.player.getEyePosition();
-                     Direction var10001 = this.bestVisibleAnchorFace(var1, this.anchorPosition);
-                     BlockPos var114 = this.anchorPosition;
-                     Direction var152 = var10001;
-                     float[] var31 = rotationsToward(var298, pointOnBlockFace(var114, var152));
-                     this.anchorYaw = var31[0];
-                     this.anchorPitch = var31[1];
+                  BlockPos adjacentBlock = this.anchorPosition.relative(placementDirection);
+                  Direction clickedFace = placementDirection.getOpposite();
+                  double clickX = adjacentBlock.getX() + 0.5 + clickedFace.getStepX() * 0.5;
+                  double clickY = adjacentBlock.getY() + 0.5 + clickedFace.getStepY() * 0.5;
+                  double clickZ = adjacentBlock.getZ() + 0.5 + clickedFace.getStepZ() * 0.5;
+                  Vec3 clickPoint = new Vec3(clickX, clickY, clickZ);
+                  BlockHitResult placementHitResult = new BlockHitResult(clickPoint, clickedFace, adjacentBlock, false);
+                  float originalYaw = minecraft.player.getYRot();
+                  float originalPitch = minecraft.player.getXRot();
+                  float[] placementRotation = rotationsToward(minecraft.player.getEyePosition(), clickPoint);
+                  minecraft.player.setYRot(placementRotation[0]);
+                  minecraft.player.setXRot(placementRotation[1]);
+                  InteractionResult placementResult = minecraft.gameMode.useItemOn(minecraft.player, InteractionHand.MAIN_HAND, placementHitResult);
+                  minecraft.player.setYRot(originalYaw);
+                  minecraft.player.setXRot(originalPitch);
+                  if (placementResult.consumesAction()) {
+                     minecraft.player.swing(InteractionHand.MAIN_HAND);
+                     Vec3 updatedEyePosition = minecraft.player.getEyePosition();
+                     Direction visibleAnchorFace = this.bestVisibleAnchorFace(minecraft, this.anchorPosition);
+                     BlockPos anchorBlock = this.anchorPosition;
+                     Direction targetFace = visibleAnchorFace;
+                     float[] anchorRotation = rotationsToward(updatedEyePosition, pointOnBlockFace(anchorBlock, targetFace));
+                     this.anchorYaw = anchorRotation[0];
+                     this.anchorPitch = anchorRotation[1];
                      AimAssist.setSilentRotation(this.anchorYaw, this.anchorPitch);
                      this.phase = AutoAnchorPhase.SILENT_CHARGE;
                   }
@@ -510,27 +510,27 @@ public class AutoAnchor extends ModuleBase {
       }
    }
 
-   private int findAnchorSlot(Minecraft var1) {
-      for (int var4 = 0; var4 < 9; var4++) {
-         if (var1.player.getInventory().getItem(var4).is(Items.RESPAWN_ANCHOR)) {
-            return var4;
+   private int findAnchorSlot(Minecraft minecraft) {
+      for (int slot = 0; slot < 9; slot++) {
+         if (minecraft.player.getInventory().getItem(slot).is(Items.RESPAWN_ANCHOR)) {
+            return slot;
          }
       }
 
       return -1;
    }
 
-   private void chargeAnchorSilently(Minecraft var1) {
+   private void chargeAnchorSilently(Minecraft minecraft) {
       if (this.anchorPosition == null) {
-         this.restoreHotbarSelection(var1);
+         this.restoreHotbarSelection(minecraft);
          this.resetSequence();
-      } else if (!this.isRespawnAnchorAt(var1, this.anchorPosition)) {
-         this.restoreHotbarSelection(var1);
+      } else if (!this.isRespawnAnchorAt(minecraft, this.anchorPosition)) {
+         this.restoreHotbarSelection(minecraft);
          this.resetSequence();
-      } else if (this.anchorCharge(var1, this.anchorPosition) != 0) {
-         String var107 = this.getSetting("Anchor Mode", "Normal");
-         if ("Safe".equals(var107)) {
-            if (!this.isAnchorFullyOccluded(var1, this.anchorPosition) && this.findSafeSideBlock(var1, this.anchorPosition)) {
+      } else if (this.anchorCharge(minecraft, this.anchorPosition) != 0) {
+         String anchorMode = this.getSetting("Anchor Mode", "Normal");
+         if ("Safe".equals(anchorMode)) {
+            if (!this.isAnchorFullyOccluded(minecraft, this.anchorPosition) && this.findSafeSideBlock(minecraft, this.anchorPosition)) {
                this.phase = AutoAnchorPhase.SILENT_SAFE_ROTATE_TO_SIDE;
             } else {
                this.phase = AutoAnchorPhase.SILENT_EXPLODE_WAIT;
@@ -539,26 +539,26 @@ public class AutoAnchor extends ModuleBase {
             this.phase = AutoAnchorPhase.SILENT_EXPLODE_WAIT;
          }
       } else {
-         int var5 = this.findGlowstoneSlot(var1);
-         if (var5 == -1) {
-            this.restoreHotbarSelection(var1);
+         int glowstoneSlot = this.findGlowstoneSlot(minecraft);
+         if (glowstoneSlot == -1) {
+            this.restoreHotbarSelection(minecraft);
             this.resetSequence();
          } else {
-            this.selectHotbarSlot(var1, var5);
-            if (var1.player.getMainHandItem().is(Items.GLOWSTONE)) {
-               Direction var10000 = this.bestVisibleAnchorFace(var1, this.anchorPosition);
-               BlockPos var30 = this.anchorPosition;
-               Direction var72 = var10000;
-               BlockHitResult var96 = hitResultOnBlockFace(var30, var72);
-               if (!this.useItemOnBlock(var1, var96).consumesAction()) {
-                  this.restoreHotbarSelection(var1);
+            this.selectHotbarSlot(minecraft, glowstoneSlot);
+            if (minecraft.player.getMainHandItem().is(Items.GLOWSTONE)) {
+               Direction anchorFace = this.bestVisibleAnchorFace(minecraft, this.anchorPosition);
+               BlockPos anchorBlock = this.anchorPosition;
+               Direction targetFace = anchorFace;
+               BlockHitResult anchorHitResult = hitResultOnBlockFace(anchorBlock, targetFace);
+               if (!this.useItemOnBlock(minecraft, anchorHitResult).consumesAction()) {
+                  this.restoreHotbarSelection(minecraft);
                   this.resetSequence();
                } else {
-                  String var108 = this.getSetting("Anchor Mode", "Normal");
-                  String var41 = "Safe";
-                  String var76 = var108;
-                  if (var41.equals(var76)) {
-                     if (!this.isAnchorFullyOccluded(var1, this.anchorPosition) && this.findSafeSideBlock(var1, this.anchorPosition)) {
+                  String configuredAnchorMode = this.getSetting("Anchor Mode", "Normal");
+                  String safeAnchorMode = "Safe";
+                  String currentAnchorMode = configuredAnchorMode;
+                  if (safeAnchorMode.equals(currentAnchorMode)) {
+                     if (!this.isAnchorFullyOccluded(minecraft, this.anchorPosition) && this.findSafeSideBlock(minecraft, this.anchorPosition)) {
                         this.phase = AutoAnchorPhase.SILENT_SAFE_ROTATE_TO_SIDE;
                      } else {
                         this.phase = AutoAnchorPhase.SILENT_EXPLODE_WAIT;
@@ -572,41 +572,41 @@ public class AutoAnchor extends ModuleBase {
       }
    }
 
-   private void waitAndExplodeSilently(Minecraft var1) {
+   private void waitAndExplodeSilently(Minecraft minecraft) {
       if (this.anchorPosition != null) {
-         Direction var10000 = this.bestVisibleAnchorFace(var1, this.anchorPosition);
-         Vec3 var14 = var1.player.getEyePosition();
-         BlockPos var56 = this.anchorPosition;
-         Direction var83 = var10000;
-         Vec3 var57 = pointOnBlockFace(var56, var83);
-         float[] var7 = rotationsToward(var14, var57);
-         this.anchorYaw = var7[0];
-         this.anchorPitch = var7[1];
+         Direction anchorFace = this.bestVisibleAnchorFace(minecraft, this.anchorPosition);
+         Vec3 eyePosition = minecraft.player.getEyePosition();
+         BlockPos anchorBlock = this.anchorPosition;
+         Direction targetFace = anchorFace;
+         Vec3 targetPoint = pointOnBlockFace(anchorBlock, targetFace);
+         float[] anchorRotation = rotationsToward(eyePosition, targetPoint);
+         this.anchorYaw = anchorRotation[0];
+         this.anchorPitch = anchorRotation[1];
          AimAssist.setSilentRotation(this.anchorYaw, this.anchorPitch);
       }
 
-      if (var1.player.tickCount >= this.nextActionTick) {
+      if (minecraft.player.tickCount >= this.nextActionTick) {
          if (this.anchorPosition == null) {
-            this.restoreHotbarSelection(var1);
+            this.restoreHotbarSelection(minecraft);
             this.resetSequence();
-         } else if (!this.isRespawnAnchorAt(var1, this.anchorPosition)) {
-            this.restoreHotbarSelection(var1);
+         } else if (!this.isRespawnAnchorAt(minecraft, this.anchorPosition)) {
+            this.restoreHotbarSelection(minecraft);
             this.resetSequence();
          } else {
             if (this.detonationTimeoutTick < 0) {
-               this.detonationTimeoutTick = var1.player.tickCount + 10;
+               this.detonationTimeoutTick = minecraft.player.tickCount + 10;
             }
 
-            if (var1.player.tickCount > this.detonationTimeoutTick) {
-               this.restoreHotbarSelection(var1);
+            if (minecraft.player.tickCount > this.detonationTimeoutTick) {
+               this.restoreHotbarSelection(minecraft);
                this.clearSilentRotationAndSafeSide();
                this.resetSequence();
             } else {
-               this.restoreHotbarSelection(var1);
-               if (!var1.player.getMainHandItem().is(Items.GLOWSTONE)) {
-                  Direction var92 = this.bestVisibleAnchorFace(var1, this.anchorPosition);
-                  BlockHitResult var93 = hitResultOnBlockFace(this.anchorPosition, var92);
-                  if (this.useItemOnBlock(var1, var93).consumesAction()) {
+               this.restoreHotbarSelection(minecraft);
+               if (!minecraft.player.getMainHandItem().is(Items.GLOWSTONE)) {
+                  Direction anchorFace = this.bestVisibleAnchorFace(minecraft, this.anchorPosition);
+                  BlockHitResult anchorHitResult = hitResultOnBlockFace(this.anchorPosition, anchorFace);
+                  if (this.useItemOnBlock(minecraft, anchorHitResult).consumesAction()) {
                      this.phase = AutoAnchorPhase.DONE;
                   }
                }
@@ -615,17 +615,17 @@ public class AutoAnchor extends ModuleBase {
       }
    }
 
-   private void rotateToSafeSideSilently(Minecraft var1) {
-      if (var1.player.tickCount >= this.nextActionTick) {
-         float var7 = settingAsFloat(this.getSetting("Safe Rotation Speed", 10));
-         float var10000 = AimAssist.getSilentServerYaw();
-         float var9 = AimAssist.getSilentServerPitch();
-         float var29 = var10000;
-         float var37 = this.sideYaw;
-         float var10 = this.stepRotation(var29, var37, var7);
-         float var11 = this.stepRotation(var9, this.sidePitch, var7);
-         AimAssist.setSilentRotation(var10, var11);
-         if (this.rotationReached(this.sideYaw, this.sidePitch, var10, var11)) {
+   private void rotateToSafeSideSilently(Minecraft minecraft) {
+      if (minecraft.player.tickCount >= this.nextActionTick) {
+         float rotationSpeed = settingAsFloat(this.getSetting("Safe Rotation Speed", 10));
+         float currentServerYaw = AimAssist.getSilentServerYaw();
+         float currentServerPitch = AimAssist.getSilentServerPitch();
+         float currentYaw = currentServerYaw;
+         float targetYaw = this.sideYaw;
+         float nextYaw = this.stepRotation(currentYaw, targetYaw, rotationSpeed);
+         float nextPitch = this.stepRotation(currentServerPitch, this.sidePitch, rotationSpeed);
+         AimAssist.setSilentRotation(nextYaw, nextPitch);
+         if (this.rotationReached(this.sideYaw, this.sidePitch, nextYaw, nextPitch)) {
             this.phase = AutoAnchorPhase.SILENT_SAFE_PLACE_GLOWSTONE;
          }
       }
