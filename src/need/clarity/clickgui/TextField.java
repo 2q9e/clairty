@@ -6,46 +6,46 @@ public final class TextField {
    public boolean allSelected = false;
    public final int maxLen;
 
-   public TextField(int var1) {
-      this.maxLen = var1;
+   public TextField(int maxLength) {
+      this.maxLen = maxLength;
    }
 
-   public void set(String var1) {
-      this.text = var1 == null ? "" : var1;
+   public void set(String value) {
+      this.text = value == null ? "" : value;
       this.caret = this.text.length();
       this.allSelected = false;
    }
 
-   public void type(String var1) {
-      if (var1 != null && !var1.isEmpty()) {
+   public void type(String input) {
+      if (input != null && !input.isEmpty()) {
          if (this.allSelected) {
             this.text = "";
             this.caret = 0;
             this.allSelected = false;
          }
 
-         StringBuilder var2 = new StringBuilder();
+         StringBuilder filteredInput = new StringBuilder();
 
-         for (char var6 : var1.toCharArray()) {
-            if (var6 >= ' ' && var6 != 127) {
-               var2.append(var6);
+         for (char character : input.toCharArray()) {
+            if (character >= ' ' && character != 127) {
+               filteredInput.append(character);
             }
          }
 
-         String var7 = var2.toString();
-         if (this.text.length() + var7.length() > this.maxLen) {
-            var7 = var7.substring(0, Math.max(0, this.maxLen - this.text.length()));
+         String typedText = filteredInput.toString();
+         if (this.text.length() + typedText.length() > this.maxLen) {
+            typedText = typedText.substring(0, Math.max(0, this.maxLen - this.text.length()));
          }
 
-         this.text = this.text.substring(0, this.caret) + var7 + this.text.substring(this.caret);
-         this.caret = this.caret + var7.length();
+         this.text = this.text.substring(0, this.caret) + typedText + this.text.substring(this.caret);
+         this.caret = this.caret + typedText.length();
       }
    }
 
-   public boolean key(int var1, boolean var2, String var3) {
-      switch (var1) {
+   public boolean key(int keyCode, boolean controlDown, String clipboardText) {
+      switch (keyCode) {
          case 65:
-            if (var2) {
+            if (controlDown) {
                this.allSelected = true;
                this.caret = this.text.length();
                return true;
@@ -53,8 +53,8 @@ public final class TextField {
 
             return false;
          case 86:
-            if (var2 && var3 != null) {
-               this.type(var3.replace("\n", " "));
+            if (controlDown && clipboardText != null) {
+               this.type(clipboardText.replace("\n", " "));
                return true;
             }
 
@@ -68,21 +68,21 @@ public final class TextField {
             } else if (this.caret == 0) {
                return true;
             } else {
-               int var4 = this.caret - 1;
-               if (var2) {
-                  var4 = this.caret;
+               int deletionStart = this.caret - 1;
+               if (controlDown) {
+                  deletionStart = this.caret;
 
-                  while (var4 > 0 && this.text.charAt(var4 - 1) == ' ') {
-                     var4--;
+                  while (deletionStart > 0 && this.text.charAt(deletionStart - 1) == ' ') {
+                     deletionStart--;
                   }
 
-                  while (var4 > 0 && this.text.charAt(var4 - 1) != ' ') {
-                     var4--;
+                  while (deletionStart > 0 && this.text.charAt(deletionStart - 1) != ' ') {
+                     deletionStart--;
                   }
                }
 
-               this.text = this.text.substring(0, var4) + this.text.substring(this.caret);
-               this.caret = var4;
+               this.text = this.text.substring(0, deletionStart) + this.text.substring(this.caret);
+               this.caret = deletionStart;
                return true;
             }
          case 261:
