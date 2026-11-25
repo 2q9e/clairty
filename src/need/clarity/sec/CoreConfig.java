@@ -20,82 +20,82 @@ public final class CoreConfig {
          loaded = true;
 
          try {
-            Path var2 = FabricLoader.getInstance().getGameDir().resolve("clarity-core.properties");
-            if (Files.exists(var2)) {
-               try (InputStream var3 = Files.newInputStream(var2)) {
-                  FILE.load(var3);
+            Path configPath = FabricLoader.getInstance().getGameDir().resolve("clarity-core.properties");
+            if (Files.exists(configPath)) {
+               try (InputStream configStream = Files.newInputStream(configPath)) {
+                  FILE.load(configStream);
                }
             }
-         } catch (Throwable var32) {
+         } catch (Throwable configLoadFailure) {
          }
       }
    }
 
-   private static String pick(String var0, String var1, String var2) {
+   private static String pick(String settingKey, String environmentVariable, String defaultValue) {
       load();
-      String var5 = System.getProperty("clarity." + var0);
-      if (var5 == null || var5.isBlank()) {
-         var5 = System.getenv(var1);
+      String configuredValue = System.getProperty("clarity." + settingKey);
+      if (configuredValue == null || configuredValue.isBlank()) {
+         configuredValue = System.getenv(environmentVariable);
       }
 
-      if (var5 == null || var5.isBlank()) {
-         var5 = FILE.getProperty(var0);
+      if (configuredValue == null || configuredValue.isBlank()) {
+         configuredValue = FILE.getProperty(settingKey);
       }
 
-      String var22;
-      if (var5 != null && !var5.isBlank()) {
-         var22 = var5.trim();
+      String resolvedValue;
+      if (configuredValue != null && !configuredValue.isBlank()) {
+         resolvedValue = configuredValue.trim();
       } else {
-         var22 = var2;
+         resolvedValue = defaultValue;
       }
 
-      return var22;
+      return resolvedValue;
    }
 
    public static boolean devMode() {
       if (dev != null) {
          return dev;
       } else {
-         boolean var2 = false;
+         boolean developmentMode = false;
 
          try {
-            var2 = Files.isDirectory(Path.of(CoreConfig.class.getProtectionDomain().getCodeSource().getLocation().toURI()));
-         } catch (Throwable var45) {
+            developmentMode = Files.isDirectory(Path.of(CoreConfig.class.getProtectionDomain().getCodeSource().getLocation().toURI()));
+         } catch (Throwable codeSourceCheckFailure) {
          }
 
-         if (!var2) {
-            String var43 = System.getenv("CLARITY_DEV");
-            boolean var34;
-            if (!"1".equals(var43) && !"true".equalsIgnoreCase(var43) && !"true".equalsIgnoreCase(System.getProperty("clarity.dev"))) {
-               var34 = false;
+         if (!developmentMode) {
+            String developmentEnvironmentValue = System.getenv("CLARITY_DEV");
+            boolean environmentEnablesDevelopment;
+            if (!"1".equals(developmentEnvironmentValue) && !"true".equalsIgnoreCase(developmentEnvironmentValue) && !"true".equalsIgnoreCase(System.getProperty("clarity.dev"))) {
+               environmentEnablesDevelopment = false;
             } else {
-               var34 = true;
+               environmentEnablesDevelopment = true;
             }
 
-            var2 = var34;
+            developmentMode = environmentEnablesDevelopment;
          }
 
-         if (!var2) {
+         if (!developmentMode) {
             try {
-               var2 = Files.exists(FabricLoader.getInstance().getGameDir().resolve(".clarity-dev"));
-            } catch (Throwable var44) {
+               developmentMode = Files.exists(FabricLoader.getInstance().getGameDir().resolve(".clarity-dev"));
+            } catch (Throwable markerFileCheckFailure) {
             }
          }
 
-         dev = var2;
-         return var2;
+         dev = developmentMode;
+         return developmentMode;
       }
    }
 
-   private static String pickLocked(String var0, String var1, String var2) {
-      String var6;
+   private static String pickLocked(String settingKey, String environmentVariable, String defaultValue) {
+      String resolvedValue;
       if (devMode()) {
-         var6 = pick(var0, var1, var2);
+         resolvedValue = pick(settingKey, environmentVariable, defaultValue);
       } else {
-         var6 = var2;
+         resolvedValue = defaultValue;
       }
 
-      return var6;
+      return resolvedValue;
    }
 
    public static String coreUrl() {
@@ -110,19 +110,19 @@ public final class CoreConfig {
       return buildOverride != null ? buildOverride : pick("build", "CLARITY_BUILD", "dev");
    }
 
-   public static void setBuild(String var0) {
-      buildOverride = var0;
+   public static void setBuild(String build) {
+      buildOverride = build;
    }
 
    public static boolean telemetryEnabled() {
-      boolean var5;
+      boolean enabled;
       if (!"false".equalsIgnoreCase(pick("telemetry", "CLARITY_TELEMETRY", "true"))) {
-         var5 = true;
+         enabled = true;
       } else {
-         var5 = false;
+         enabled = false;
       }
 
-      return var5;
+      return enabled;
    }
 
    public static String moduleSource() {
@@ -134,7 +134,7 @@ public final class CoreConfig {
    }
 
    static {
-      Properties var0 = new Properties();
-      FILE = var0;
+      Properties configFile = new Properties();
+      FILE = configFile;
    }
 }
