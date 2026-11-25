@@ -30,92 +30,92 @@ public final class GuiData {
 
    public static String readHtml() {
       try {
-         String var1;
-         try (InputStream var0 = GuiData.class.getResourceAsStream("/assets/clarity/Clarity.html")) {
-            var1 = var0 == null ? "" : new String(var0.readAllBytes(), StandardCharsets.UTF_8);
+         String html;
+         try (InputStream resourceStream = GuiData.class.getResourceAsStream("/assets/clarity/Clarity.html")) {
+            html = resourceStream == null ? "" : new String(resourceStream.readAllBytes(), StandardCharsets.UTF_8);
          }
 
-         return var1;
-      } catch (Exception var5) {
+         return html;
+      } catch (Exception ignored) {
          return "";
       }
    }
 
-   public static GuiData load(String var0) {
-      GuiData var1 = new GuiData();
-      Object var2 = JsLiteral.after(var0, "const categories=");
-      Object var3 = JsLiteral.after(var0, "const moduleSettings=");
-      Object var4 = JsLiteral.after(var0, "const themes=");
-      Object var5 = JsLiteral.after(var0, "const CAPES=");
-      Map var6 = var3 instanceof Map var7 ? var7 : Map.of();
-      if (var2 instanceof Map<?, ?> var23) {
-         for (Map.Entry<?, ?> var9 : var23.entrySet()) {
-            String var10 = String.valueOf(var9.getKey());
-            ArrayList var11 = new ArrayList();
-            if (var9.getValue() instanceof List var12) {
-               for (Object var14 : var12) {
-                  if (var14 instanceof List var15 && !var15.isEmpty()) {
-                     String var16 = String.valueOf(var15.get(0));
-                     String var17 = var15.size() > 1 ? String.valueOf(var15.get(1)) : "";
-                     GuiData$Module var18 = new GuiData$Module(var16, var17, var10);
-                     Object var21 = var6.get(var16);
-                     if (var21 instanceof List) {
-                        for (Object var22 : (List)var21) {
-                           if (var22 instanceof List var20 && var20.size() >= 2) {
-                              var18.settings.add(new GuiData$Setting(var20));
+   public static GuiData load(String html) {
+      GuiData data = new GuiData();
+      Object categoriesValue = JsLiteral.after(html, "const categories=");
+      Object moduleSettingsValue = JsLiteral.after(html, "const moduleSettings=");
+      Object themesValue = JsLiteral.after(html, "const themes=");
+      Object capesValue = JsLiteral.after(html, "const CAPES=");
+      Map moduleSettingsByName = moduleSettingsValue instanceof Map settings ? settings : Map.of();
+      if (categoriesValue instanceof Map<?, ?> categoryEntries) {
+         for (Map.Entry<?, ?> categoryEntry : categoryEntries.entrySet()) {
+            String categoryName = String.valueOf(categoryEntry.getKey());
+            ArrayList<GuiData$Module> modulesInCategory = new ArrayList<>();
+            if (categoryEntry.getValue() instanceof List moduleDefinitions) {
+               for (Object moduleDefinition : moduleDefinitions) {
+                  if (moduleDefinition instanceof List moduleFields && !moduleFields.isEmpty()) {
+                     String moduleName = String.valueOf(moduleFields.get(0));
+                     String moduleDescription = moduleFields.size() > 1 ? String.valueOf(moduleFields.get(1)) : "";
+                     GuiData$Module module = new GuiData$Module(moduleName, moduleDescription, categoryName);
+                     Object settingDefinitions = moduleSettingsByName.get(moduleName);
+                     if (settingDefinitions instanceof List) {
+                        for (Object settingDefinition : (List)settingDefinitions) {
+                           if (settingDefinition instanceof List settingFields && settingFields.size() >= 2) {
+                              module.settings.add(new GuiData$Setting(settingFields));
                            }
                         }
                      }
 
-                     var11.add(var18);
-                     var1.modules.put(var16, var18);
+                     modulesInCategory.add(module);
+                     data.modules.put(moduleName, module);
                   }
                }
             }
 
-            var1.categories.put(var10, var11);
+            data.categories.put(categoryName, modulesInCategory);
          }
       }
 
-      if (var4 instanceof Map<?, ?> var24) {
-         for (Map.Entry<?, ?> var28 : var24.entrySet()) {
-            ArrayList var30 = new ArrayList();
-            Object var34 = var28.getValue();
-            if (var34 instanceof List) {
-               for (Object var37 : (List)var34) {
-                  var30.add(String.valueOf(var37));
+      if (themesValue instanceof Map<?, ?> themeEntries) {
+         for (Map.Entry<?, ?> themeEntry : themeEntries.entrySet()) {
+            ArrayList<String> themeValues = new ArrayList<>();
+            Object themeDefinition = themeEntry.getValue();
+            if (themeDefinition instanceof List) {
+               for (Object themeValue : (List)themeDefinition) {
+                  themeValues.add(String.valueOf(themeValue));
                }
             }
 
-            if (var30.size() >= 5) {
-               var1.themes.put(String.valueOf(var28.getKey()), var30);
+            if (themeValues.size() >= 5) {
+               data.themes.put(String.valueOf(themeEntry.getKey()), themeValues);
             }
          }
       }
 
-      Matcher var25 = Pattern.compile("state\\[\"([^\"]+)\"\\]\\.enabled\\s*=\\s*true").matcher(var0);
+      Matcher defaultEnabledStateMatcher = Pattern.compile("state\\[\"([^\"]+)\"\\]\\.enabled\\s*=\\s*true").matcher(html);
 
-      while (var25.find()) {
-         var1.defaultOn.add(var25.group(1));
+      while (defaultEnabledStateMatcher.find()) {
+         data.defaultOn.add(defaultEnabledStateMatcher.group(1));
       }
 
-      if (var5 instanceof List) {
-         for (Object var31 : (List)var5) {
-            if (var31 instanceof Map var33 && var33.get("id") != null) {
-               var1.capes.add(String.valueOf(var33.get("id")));
+      if (capesValue instanceof List) {
+         for (Object capeDefinition : (List)capesValue) {
+            if (capeDefinition instanceof Map capeData && capeData.get("id") != null) {
+               data.capes.add(String.valueOf(capeData.get("id")));
             }
          }
       }
 
-      return var1;
+      return data;
    }
 
-   static String str(List<Object> var0, int var1) {
-      return var0.size() > var1 && var0.get(var1) != null ? String.valueOf(var0.get(var1)) : "";
+   static String str(List<Object> values, int index) {
+      return values.size() > index && values.get(index) != null ? String.valueOf(values.get(index)) : "";
    }
 
    @SuppressWarnings("unchecked")
-   static Map<String, Object> cast(Map<?, ?> var0) {
-      return (Map<String, Object>)var0;
+   static Map<String, Object> cast(Map<?, ?> values) {
+      return (Map<String, Object>)values;
    }
 }
