@@ -177,7 +177,7 @@ public class ArrayList extends ModuleBase {
                String var1347 = var70.get(var72).getName();
                String var707;
                if (var60) {
-                  var707 = need.clarity.modules.visual.VisualSettingLookup.a(var1347);
+                  var707 = need.clarity.modules.visual.VisualSettingLookup.lookupVisualSetting(var1347);
                } else {
                   var707 = null;
                }

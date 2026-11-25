@@ -179,7 +179,7 @@ public final class ArrayListRenderer {
          ModuleBase var8 = (ModuleBase)var4.get(var7);
          if (var8.isEnabled() && !(var8 instanceof ArrayList)) {
             var5 ^= var8.getName().hashCode() * 31 + var6;
-            String var9 = VisualSettingLookup.a(var8.getName());
+            String var9 = VisualSettingLookup.lookupVisualSetting(var8.getName());
             if (var9 != null) {
                var5 ^= var9.hashCode() * 17 + var6 * 7;
             }
