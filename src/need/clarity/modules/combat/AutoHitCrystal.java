@@ -28,40 +28,40 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 public class AutoHitCrystal extends ModuleBase {
-   private AutoHitCrystalPhase phase;
-   private long nextActionAtMs;
-   private long nextPlaceAtMs;
-   private long nextBreakAtMs;
+   private AutoHitCrystalPhase interactionPhase;
+   private long nextActionAtMillis;
+   private long nextPlaceAtMillis;
+   private long nextBreakAtMillis;
    private boolean waitingForObsidianPlacement;
    private BlockPos targetBlockPos;
    private BlockPos crystalBasePos;
-   private int originalSelectedSlot;
+   private int originalHotbarSlot;
    private int lastCrystalEntityId;
-   private final Random random;
+   private final Random delayRandomizer;
    private static final Field RIGHT_CLICK_DELAY_FIELD = findRightClickDelayField();
 
    private static Field findRightClickDelayField() {
       try {
-         Field var2 = Minecraft.class.getDeclaredField("rightClickDelay");
-         var2.setAccessible(true);
-         return var2;
-      } catch (NoSuchFieldException var6) {
+         Field rightClickDelayField = Minecraft.class.getDeclaredField("rightClickDelay");
+         rightClickDelayField.setAccessible(true);
+         return rightClickDelayField;
+      } catch (NoSuchFieldException ignored) {
          return null;
       }
    }
 
    public AutoHitCrystal() {
       super("Auto Hit Crystal", "Combat");
-      this.phase = AutoHitCrystalPhase.NONE;
-      this.nextActionAtMs = 0L;
-      this.nextPlaceAtMs = 0L;
-      this.nextBreakAtMs = 0L;
+      this.interactionPhase = AutoHitCrystalPhase.NONE;
+      this.nextActionAtMillis = 0L;
+      this.nextPlaceAtMillis = 0L;
+      this.nextBreakAtMillis = 0L;
       this.waitingForObsidianPlacement = false;
       this.targetBlockPos = null;
       this.crystalBasePos = null;
-      this.originalSelectedSlot = -1;
+      this.originalHotbarSlot = -1;
       this.lastCrystalEntityId = -1;
-      this.random = new Random();
+      this.delayRandomizer = new Random();
    }
 
    @Override
@@ -72,38 +72,38 @@ public class AutoHitCrystal extends ModuleBase {
 
    @Override
    public void onTick() {
-      Minecraft var5 = Minecraft.getInstance();
-      if (this.isEnabled()) {
-         if (var5.player != null && var5.level != null && var5.gameMode != null) {
-            if (var5.screen == null) {
-               if (!var5.player.isUsingItem()) {
-                  long var6 = System.currentTimeMillis();
-                  boolean useKeyDown = var5.options.keyUse.isDown();
-                  if (!useKeyDown && this.phase != AutoHitCrystalPhase.NONE) {
-                     this.restoreOriginalSlot(var5);
-                     this.resetInteractionCycle();
-                  } else if (useKeyDown) {
-                     int transitionsThisTick = 0;
+      Minecraft minecraft = Minecraft.getInstance();
+      if (!this.isEnabled()
+         || minecraft.player == null
+         || minecraft.level == null
+         || minecraft.gameMode == null
+         || minecraft.screen != null
+         || minecraft.player.isUsingItem()) {
+         return;
+      }
 
-                     AutoHitCrystalPhase previousPhase;
-                     do {
-                        previousPhase = this.phase;
-                        switch (this.phase) {
-                           case NONE -> this.handleIdleInteraction(var5, var6);
-                           case SWITCH_OBSIDIAN -> this.switchToObsidianWhenReady(var5, var6);
-                           case PLACE_OBSIDIAN -> this.placeObsidianWhenReady(var5, var6);
-                           case SWITCH_CRYSTAL -> this.switchToCrystalWhenReady(var5, var6);
-                           case DONE -> this.handleCrystalInteraction(var5, var6);
-                        }
-                     } while (this.phase != previousPhase
-                        && this.phase != AutoHitCrystalPhase.NONE
-                        && this.phase != AutoHitCrystalPhase.DONE
-                        && var6 >= this.nextActionAtMs
-                        && ++transitionsThisTick < 10);
-                  }
-               }
+      long currentTimeMillis = System.currentTimeMillis();
+      boolean useKeyDown = minecraft.options.keyUse.isDown();
+      if (!useKeyDown && this.interactionPhase != AutoHitCrystalPhase.NONE) {
+         this.restoreOriginalSlot(minecraft);
+         this.resetInteractionCycle();
+      } else if (useKeyDown) {
+         int transitionsThisTick = 0;
+         AutoHitCrystalPhase previousPhase;
+         do {
+            previousPhase = this.interactionPhase;
+            switch (this.interactionPhase) {
+               case NONE -> this.handleIdleInteraction(minecraft, currentTimeMillis);
+               case SWITCH_OBSIDIAN -> this.switchToObsidianWhenReady(minecraft, currentTimeMillis);
+               case PLACE_OBSIDIAN -> this.placeObsidianWhenReady(minecraft, currentTimeMillis);
+               case SWITCH_CRYSTAL -> this.switchToCrystalWhenReady(minecraft, currentTimeMillis);
+               case DONE -> this.handleCrystalInteraction(minecraft, currentTimeMillis);
             }
-         }
+         } while (this.interactionPhase != previousPhase
+            && this.interactionPhase != AutoHitCrystalPhase.NONE
+            && this.interactionPhase != AutoHitCrystalPhase.DONE
+            && currentTimeMillis >= this.nextActionAtMillis
+            && ++transitionsThisTick < 10);
       }
    }
 
@@ -148,14 +148,14 @@ public class AutoHitCrystal extends ModuleBase {
    private void beginInteraction(Minecraft minecraft, long now) {
       HitResult hitResult = minecraft.hitResult;
       if (hitResult instanceof EntityHitResult && ((EntityHitResult)hitResult).getEntity() instanceof EndCrystal) {
-         this.nextActionAtMs = now;
-         this.phase = AutoHitCrystalPhase.SWITCH_CRYSTAL;
+         this.nextActionAtMillis = now;
+         this.interactionPhase = AutoHitCrystalPhase.SWITCH_CRYSTAL;
       } else if (minecraft.hitResult instanceof BlockHitResult blockHit) {
          BlockPos hitBlockPos = blockHit.getBlockPos();
          BlockState hitBlockState = minecraft.level.getBlockState(hitBlockPos);
          if (hitBlockState.is(Blocks.OBSIDIAN) || hitBlockState.is(Blocks.BEDROCK)) {
-            this.nextActionAtMs = now;
-            this.phase = AutoHitCrystalPhase.SWITCH_CRYSTAL;
+            this.nextActionAtMillis = now;
+            this.interactionPhase = AutoHitCrystalPhase.SWITCH_CRYSTAL;
          } else if (!hitBlockState.isAir()) {
             Direction hitFace = blockHit.getDirection();
             BlockPos placementPos;
@@ -170,15 +170,15 @@ public class AutoHitCrystal extends ModuleBase {
                this.targetBlockPos = placementPos;
                this.crystalBasePos = placementPos.below();
                this.waitingForObsidianPlacement = false;
-               this.nextActionAtMs = now;
-               this.phase = AutoHitCrystalPhase.SWITCH_OBSIDIAN;
+               this.nextActionAtMillis = now;
+               this.interactionPhase = AutoHitCrystalPhase.SWITCH_OBSIDIAN;
             }
          }
       }
    }
 
    private void switchToObsidianWhenReady(Minecraft minecraft, long now) {
-      if (now >= this.nextActionAtMs) {
+      if (now >= this.nextActionAtMillis) {
          int blockSlot = this.findHotbarItem(minecraft, Items.OBSIDIAN);
          if (blockSlot == -1) {
             blockSlot = this.findHotbarItem(minecraft, Items.BEDROCK);
@@ -191,20 +191,20 @@ public class AutoHitCrystal extends ModuleBase {
             ((KeyMappingAccessor)minecraft.options.keyUse).setClickCount(0);
             this.setRightClickDelay(minecraft, 4);
             this.waitingForObsidianPlacement = false;
-            this.nextActionAtMs = now + this.getObsidianPlaceDelay();
-            this.phase = AutoHitCrystalPhase.PLACE_OBSIDIAN;
+            this.nextActionAtMillis = now + this.getObsidianPlaceDelay();
+            this.interactionPhase = AutoHitCrystalPhase.PLACE_OBSIDIAN;
          }
       }
    }
 
    private void placeObsidianWhenReady(Minecraft minecraft, long now) {
-      if (now >= this.nextActionAtMs) {
+      if (now >= this.nextActionAtMillis) {
          if (this.waitingForObsidianPlacement && this.targetBlockPos != null) {
             BlockState targetState = minecraft.level.getBlockState(this.targetBlockPos);
             if (targetState.is(Blocks.OBSIDIAN) || targetState.is(Blocks.BEDROCK)) {
                this.waitingForObsidianPlacement = false;
-               this.nextActionAtMs = now;
-               this.phase = AutoHitCrystalPhase.SWITCH_CRYSTAL;
+               this.nextActionAtMillis = now;
+               this.interactionPhase = AutoHitCrystalPhase.SWITCH_CRYSTAL;
             }
          } else {
             if (this.targetBlockPos == null) {
@@ -227,8 +227,8 @@ public class AutoHitCrystal extends ModuleBase {
                this.waitingForObsidianPlacement = false;
                this.targetBlockPos = null;
                this.crystalBasePos = null;
-               this.nextActionAtMs = now;
-               this.phase = AutoHitCrystalPhase.SWITCH_CRYSTAL;
+               this.nextActionAtMillis = now;
+               this.interactionPhase = AutoHitCrystalPhase.SWITCH_CRYSTAL;
             } else if (!targetState.isAir() && !targetState.canBeReplaced()) {
                this.resetInteractionCycle();
             } else {
@@ -248,16 +248,16 @@ public class AutoHitCrystal extends ModuleBase {
    }
 
    private void switchToCrystalWhenReady(Minecraft minecraft, long now) {
-      if (now >= this.nextActionAtMs) {
+      if (now >= this.nextActionAtMillis) {
          int crystalSlot = this.findHotbarItem(minecraft, Items.END_CRYSTAL);
          if (crystalSlot == -1) {
             this.resetInteractionCycle();
          } else {
             this.selectHotbarSlot(minecraft, crystalSlot);
-            this.nextPlaceAtMs = 0L;
-            this.nextBreakAtMs = now + this.getBreakDelay();
-            this.nextActionAtMs = now;
-            this.phase = AutoHitCrystalPhase.DONE;
+            this.nextPlaceAtMillis = 0L;
+            this.nextBreakAtMillis = now + this.getBreakDelay();
+            this.nextActionAtMillis = now;
+            this.interactionPhase = AutoHitCrystalPhase.DONE;
          }
       }
    }
@@ -275,7 +275,7 @@ public class AutoHitCrystal extends ModuleBase {
          if (hitResult instanceof BlockHitResult blockHit) {
             BlockPos blockPos = blockHit.getBlockPos();
             BlockState blockState = minecraft.level.getBlockState(blockPos);
-            if ((blockState.is(Blocks.OBSIDIAN) || blockState.is(Blocks.BEDROCK)) && now >= this.nextPlaceAtMs) {
+            if ((blockState.is(Blocks.OBSIDIAN) || blockState.is(Blocks.BEDROCK)) && now >= this.nextPlaceAtMillis) {
                if (this.lastCrystalEntityId != -1) {
                   if (this.isCrystalAlive(minecraft, this.lastCrystalEntityId)) {
                      return;
@@ -286,7 +286,7 @@ public class AutoHitCrystal extends ModuleBase {
 
                if (!this.hasCrystalOnBase(minecraft, blockPos)) {
                   this.simulateUseClick(minecraft);
-                  this.nextPlaceAtMs = now + this.getCrystalPlaceDelay();
+                  this.nextPlaceAtMillis = now + this.getCrystalPlaceDelay();
                }
             }
          }
@@ -295,10 +295,10 @@ public class AutoHitCrystal extends ModuleBase {
             && ((EntityHitResult)hitResult).getEntity() instanceof EndCrystal crystal
             && !crystal.isRemoved()
             && crystal.isAlive()
-            && now >= this.nextBreakAtMs) {
+            && now >= this.nextBreakAtMillis) {
             this.attackCurrentTarget(minecraft);
             this.lastCrystalEntityId = crystal.getId();
-            this.nextBreakAtMs = now + this.getBreakDelay();
+            this.nextBreakAtMillis = now + this.getBreakDelay();
             this.finishCrystalAttack();
             this.resetInteractionCycle();
          }
@@ -308,18 +308,18 @@ public class AutoHitCrystal extends ModuleBase {
    private void finishCrystalAttack() {
       AutoCrystal autoCrystal = (AutoCrystal)ModuleRegistry.get("Auto Crystal");
       if (autoCrystal != null && autoCrystal.isEnabled()) {
-         autoCrystal.beginExternalCrystalCycle(this.originalSelectedSlot);
-         this.originalSelectedSlot = -1;
+         autoCrystal.beginExternalCrystalCycle(this.originalHotbarSlot);
+         this.originalHotbarSlot = -1;
       } else {
          this.restoreOriginalSlot(Minecraft.getInstance());
       }
    }
 
    private void resetInteractionCycle() {
-      this.phase = AutoHitCrystalPhase.NONE;
-      this.nextActionAtMs = 0L;
-      this.nextPlaceAtMs = 0L;
-      this.nextBreakAtMs = 0L;
+      this.interactionPhase = AutoHitCrystalPhase.NONE;
+      this.nextActionAtMillis = 0L;
+      this.nextPlaceAtMillis = 0L;
+      this.nextBreakAtMillis = 0L;
       this.waitingForObsidianPlacement = false;
       this.targetBlockPos = null;
       this.crystalBasePos = null;
@@ -327,11 +327,11 @@ public class AutoHitCrystal extends ModuleBase {
    }
 
    private void restoreOriginalSlot(Minecraft minecraft) {
-      if (this.originalSelectedSlot >= 0 && minecraft.player != null) {
-         setSelectedSlot(minecraft.player.getInventory(), this.originalSelectedSlot);
+      if (this.originalHotbarSlot >= 0 && minecraft.player != null) {
+         setSelectedSlot(minecraft.player.getInventory(), this.originalHotbarSlot);
       }
 
-      this.originalSelectedSlot = -1;
+      this.originalHotbarSlot = -1;
    }
 
    private void simulateUseClick(Minecraft minecraft) {
@@ -441,8 +441,8 @@ public class AutoHitCrystal extends ModuleBase {
    }
 
    private void selectHotbarSlot(Minecraft minecraft, int slot) {
-      if (this.originalSelectedSlot == -1) {
-         this.originalSelectedSlot = getSelectedSlot(minecraft.player.getInventory());
+      if (this.originalHotbarSlot == -1) {
+         this.originalHotbarSlot = getSelectedSlot(minecraft.player.getInventory());
       }
 
       setSelectedSlot(minecraft.player.getInventory(), slot);
@@ -475,7 +475,7 @@ public class AutoHitCrystal extends ModuleBase {
          maximum = minimum;
       }
 
-      return minimum == maximum ? minimum : minimum + (long)(this.random.nextDouble() * (maximum - minimum + 1L));
+      return minimum == maximum ? minimum : minimum + (long)(this.delayRandomizer.nextDouble() * (maximum - minimum + 1L));
    }
 
    private static long toLong(Object value) {
