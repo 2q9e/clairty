@@ -141,7 +141,7 @@ public final class LaurelWreathRenderer implements need.clarity.modules.visual.c
          double[] leafCenter = a(leafFraction);
          double tangentStep = 0.03333333333333333;
          double[] leafTangent = need.clarity.modules.visual.cosmetics.CosmeticGeometry.normalize(
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(a(Math.min(1.0, leafFraction + tangentStep)), a(Math.max(0.0, leafFraction - tangentStep)))
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.subtractVectors(a(Math.min(1.0, leafFraction + tangentStep)), a(Math.max(0.0, leafFraction - tangentStep)))
          );
          double leafAngle = Math.toRadians(165.0 - 143.0 * leafFraction);
          double[] outwardDirection = new double[3];

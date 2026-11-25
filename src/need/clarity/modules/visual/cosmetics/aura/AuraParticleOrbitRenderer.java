@@ -170,7 +170,7 @@ public final class AuraParticleOrbitRenderer implements CosmeticRenderer {
             pathPoints[pointIndex] = CosmeticGeometry.interpolateVector(startPoint, endPoint, (double)pointIndex / pathPointCount);
          }
 
-         double[] pathDisplacement = CosmeticGeometry.a(endPoint, startPoint);
+         double[] pathDisplacement = CosmeticGeometry.subtractVectors(endPoint, startPoint);
          pathLength = Math.sqrt(CosmeticGeometry.dotProduct(pathDisplacement, pathDisplacement));
       }
 
@@ -201,7 +201,7 @@ public final class AuraParticleOrbitRenderer implements CosmeticRenderer {
          int roundedAttachIndex = (int)Math.round(pathPointCount * (0.25 + 0.5 * (branchIndex + seededRandom(branchSeed, 0)) / branchCount));
          int attachIndex = Math.max(1, Math.min(pathPointCount - 1, roundedAttachIndex));
          double[] branchOrigin = disturbedPath[attachIndex];
-         double[] pathTangent = CosmeticGeometry.a(disturbedPath[attachIndex + 1], disturbedPath[attachIndex - 1]);
+         double[] pathTangent = CosmeticGeometry.subtractVectors(disturbedPath[attachIndex + 1], disturbedPath[attachIndex - 1]);
          pathTangent = CosmeticGeometry.normalize(pathTangent);
          double[][] tangentBasis = perpendicularBasis(pathTangent);
          double branchRotation = Math.PI * 2 * seededRandom(branchSeed, 1);
@@ -260,7 +260,7 @@ public final class AuraParticleOrbitRenderer implements CosmeticRenderer {
       for (int pointIndex = 1; pointIndex < pointCount - 1; pointIndex++) {
          double progress = pointIndex / (pointCount - 1.0);
          double curveWeight = Math.pow(Math.sin(Math.PI * progress), 0.6);
-         double[] tangent = CosmeticGeometry.a(path[pointIndex + 1], path[pointIndex - 1]);
+         double[] tangent = CosmeticGeometry.subtractVectors(path[pointIndex + 1], path[pointIndex - 1]);
          tangent = CosmeticGeometry.normalize(tangent);
          double[][] tangentBasis = perpendicularBasis(tangent);
          double alternatingSign = pointIndex % 2 == 0 ? 1.0 : -1.0;
@@ -299,11 +299,11 @@ public final class AuraParticleOrbitRenderer implements CosmeticRenderer {
       for (int pointIndex = 0; pointIndex < pointCount; pointIndex++) {
          int nextIndex = Math.min(pointIndex + 1, pointCount - 1);
          int previousIndex = Math.max(pointIndex - 1, 0);
-         double[] tangent = CosmeticGeometry.a(path[nextIndex], path[previousIndex]);
+         double[] tangent = CosmeticGeometry.subtractVectors(path[nextIndex], path[previousIndex]);
          tangent = CosmeticGeometry.normalize(tangent);
          double[] viewDirection = cameraPosition == null
             ? CosmeticGeometry.vector3(0.0, 0.0, 1.0)
-            : CosmeticGeometry.normalize(CosmeticGeometry.a(cameraPosition, path[pointIndex]));
+            : CosmeticGeometry.normalize(CosmeticGeometry.subtractVectors(cameraPosition, path[pointIndex]));
          double[] sideVector = CosmeticGeometry.crossProduct(tangent, viewDirection);
 
          if (Math.sqrt(CosmeticGeometry.dotProduct(sideVector, sideVector)) < 1.0E-4) {
@@ -396,7 +396,7 @@ public final class AuraParticleOrbitRenderer implements CosmeticRenderer {
    private void drawSpark(CosmeticRenderContext context, double[] cameraPosition, double[] point, double opacity, int edgeColor) {
       double[] viewDirection = cameraPosition == null
          ? CosmeticGeometry.vector3(0.0, 0.0, 1.0)
-         : CosmeticGeometry.normalize(CosmeticGeometry.a(cameraPosition, point));
+         : CosmeticGeometry.normalize(CosmeticGeometry.subtractVectors(cameraPosition, point));
       double[] horizontalAxis = CosmeticGeometry.crossProduct(CosmeticGeometry.vector3(0.0, 1.0, 0.0), viewDirection);
       if (Math.sqrt(CosmeticGeometry.dotProduct(horizontalAxis, horizontalAxis)) < 1.0E-4) {
          horizontalAxis = CosmeticGeometry.vector3(1.0, 0.0, 0.0);

@@ -305,7 +305,7 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
 
             for (int pointIndex = 0; pointIndex <= segmentCount; pointIndex++) {
                double segmentProgress = (double)pointIndex / segmentCount;
-               double[] tangent = normalizeOr(need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(centerlinePoints[Math.min(pointIndex + 1, segmentCount)], centerlinePoints[Math.max(pointIndex - 1, 0)]), forwardDirection);
+               double[] tangent = normalizeOr(need.clarity.modules.visual.cosmetics.CosmeticGeometry.subtractVectors(centerlinePoints[Math.min(pointIndex + 1, segmentCount)], centerlinePoints[Math.max(pointIndex - 1, 0)]), forwardDirection);
                double[] sideNormal = normalizeOr(
                   offsetVector(initialNormal, tangent, -need.clarity.modules.visual.cosmetics.CosmeticGeometry.dotProduct(initialNormal, tangent)),
                   normalizeOr(
@@ -482,7 +482,7 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
             for (int pointIndex = 0; pointIndex < pointCount; pointIndex++) {
                double progress = pointIndex / (pointCount - 1.0);
                double[] tangent = normalizeOr(
-                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(pathPoints[Math.min(pointIndex + 1, pointCount - 1)], pathPoints[Math.max(pointIndex - 1, 0)]),
+                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.subtractVectors(pathPoints[Math.min(pointIndex + 1, pointCount - 1)], pathPoints[Math.max(pointIndex - 1, 0)]),
                   need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 0.0, -1.0)
                );
                double[] sideNormal = normalizeOr(

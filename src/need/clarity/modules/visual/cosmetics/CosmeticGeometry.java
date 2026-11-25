@@ -59,7 +59,7 @@ public final class CosmeticGeometry {
       return ((hashedValue ^ hashedValue >>> 32) & 16777215L) / 1.6777216E7;
    }
 
-   public static double[] a(double[] first, double[] second) {
+   public static double[] subtractVectors(double[] first, double[] second) {
       return new double[]{first[0] - second[0], first[1] - second[1], first[2] - second[2]};
    }
 
@@ -375,7 +375,7 @@ public final class CosmeticGeometry {
 
    public static void a(CosmeticRenderContext context, double[] start, double[] end, double startRadius, double endRadius,
       int segmentCount, CosmeticColorSampler colors, boolean capEnds) {
-      double[][] basis = perpendicularBasis(normalize(a(end, start)));
+      double[][] basis = perpendicularBasis(normalize(subtractVectors(end, start)));
 
       for (int segment = 0; segment < segmentCount; segment++) {
          double startU = (double)segment / segmentCount;
@@ -402,7 +402,7 @@ public final class CosmeticGeometry {
    }
 
    public static void a(CosmeticRenderContext context, double[] start, double[] end, double radius, int segmentCount, CosmeticColorSampler colors) {
-      double[][] basis = perpendicularBasis(normalize(a(end, start)));
+      double[][] basis = perpendicularBasis(normalize(subtractVectors(end, start)));
 
       for (int segment = 0; segment < segmentCount; segment++) {
          double startU = (double)segment / segmentCount;
@@ -425,7 +425,7 @@ public final class CosmeticGeometry {
          double[][] rightEdges = new double[pointCount][];
 
          for (int pointIndex = 0; pointIndex < pointCount; pointIndex++) {
-            double[] tangent = normalize(a(path[Math.min(pointIndex + 1, pointCount - 1)], path[Math.max(pointIndex - 1, 0)]));
+            double[] tangent = normalize(subtractVectors(path[Math.min(pointIndex + 1, pointCount - 1)], path[Math.max(pointIndex - 1, 0)]));
             double projection = dotProduct(referenceUp, tangent);
             double[] sideVector = {
                referenceUp[0] - tangent[0] * projection,
@@ -492,7 +492,7 @@ public final class CosmeticGeometry {
    }
 
    public static double[] a(double[][] points, int pointIndex) {
-      return normalize(a(points[Math.min(pointIndex + 1, points.length - 1)], points[Math.max(pointIndex - 1, 0)]));
+      return normalize(subtractVectors(points[Math.min(pointIndex + 1, points.length - 1)], points[Math.max(pointIndex - 1, 0)]));
    }
 
    public static void a(CosmeticRenderContext context, double[][] path, DoubleUnaryOperator radiusAt, int radialSegments,

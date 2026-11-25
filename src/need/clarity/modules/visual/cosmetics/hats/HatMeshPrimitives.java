@@ -31,7 +31,7 @@ final class HatMeshPrimitives {
             }
 
             double[] computedFaceNormal = need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(endVertex, startVertex), need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(centerVertex, startVertex)
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.subtractVectors(endVertex, startVertex), need.clarity.modules.visual.cosmetics.CosmeticGeometry.subtractVectors(centerVertex, startVertex)
             );
             double[] faceCenter = new double[3];
             double faceCenterX = (startVertex[0] + endVertex[0] + centerVertex[0]) / 3.0;
@@ -96,7 +96,7 @@ final class HatMeshPrimitives {
          double[] upAxis = initialUpAxis;
          double[] cameraPosition = context.getCameraPositionInLocalSpace();
          if (cameraPosition != null) {
-            double[] viewDirection = need.clarity.modules.visual.cosmetics.CosmeticGeometry.normalize(need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(cameraPosition, spikeTip));
+            double[] viewDirection = need.clarity.modules.visual.cosmetics.CosmeticGeometry.normalize(need.clarity.modules.visual.cosmetics.CosmeticGeometry.subtractVectors(cameraPosition, spikeTip));
             double[] referenceAxis;
             if (Math.abs(viewDirection[1]) > 0.95) {
                referenceAxis = new double[3];
@@ -167,7 +167,7 @@ final class HatMeshPrimitives {
          double[] upAxis = initialUpAxis;
          double[] cameraPosition = context.getCameraPositionInLocalSpace();
          if (cameraPosition != null) {
-            double[] viewDirection = need.clarity.modules.visual.cosmetics.CosmeticGeometry.normalize(need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(cameraPosition, beadCenter));
+            double[] viewDirection = need.clarity.modules.visual.cosmetics.CosmeticGeometry.normalize(need.clarity.modules.visual.cosmetics.CosmeticGeometry.subtractVectors(cameraPosition, beadCenter));
             double[] referenceAxis;
             if (Math.abs(viewDirection[1]) > 0.95) {
                referenceAxis = new double[3];

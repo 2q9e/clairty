@@ -213,7 +213,7 @@ public final class IceCrownRenderer implements need.clarity.modules.visual.cosme
          int accentSecondColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(accentFaceColor, 0.8);
          context.drawQuad(outerStart, outerEndVertex, innerEnd, innerStart, highlightFirstColor, highlightSecondColor, accentFirstColor, accentSecondColor);
          double[] undersideNormal = need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(innerEnd, innerStart), need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(spikeTip, innerStart)
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.subtractVectors(innerEnd, innerStart), need.clarity.modules.visual.cosmetics.CosmeticGeometry.subtractVectors(spikeTip, innerStart)
          );
          double[] undersideCenter = new double[3];
          double undersideCenterX = (innerStart[0] + innerEnd[0] + spikeTip[0]) / 3.0;
