@@ -1,7 +1,5 @@
 package need.clarity.modules.visual.cosmetics;
 
-import need.clarity.util.OpaqueControlFlow;
-
 public enum CosmeticAnchor {
    HEAD,
    BACK,
@@ -9,36 +7,18 @@ public enum CosmeticAnchor {
    CENTER,
    HAND;
 
-   // The original obfuscated bytecode used short field names while retaining
-   // the descriptive Enum.name() values. Keep those field names as aliases.
-   public static final CosmeticAnchor a = HEAD;
-   public static final CosmeticAnchor b = BACK;
-   public static final CosmeticAnchor c = FEET;
-   public static final CosmeticAnchor d = CENTER;
-   public static final CosmeticAnchor e = HAND;
-
-   public static final double f = 0.234;
-   public static final double g = 0.214;
-   public static final double h = 0.234;
-   public static final double i = 1.62;
-   public static final double j = 1.27;
-   public static final double k = 0.4;
-   public static final double l = 0.14;
-   public static final double m = 0.8;
+   public static final double HEAD_POSITION_OFFSET = 0.234;
+   public static final double HEAD_EYE_OFFSET = 0.214;
+   public static final double BACK_OFFSET = 0.14;
+   public static final double BACK_HEIGHT_FRACTION = 0.8;
 
    public CosmeticTransform createTransform(CosmeticEntityPose pose) {
-      return switch (OpaqueControlFlow.transformSwitchKey(this.ordinal() ^ 1258878781)) {
-         case 23139328 -> createBodyYawTransform(pose, pose.x(), pose.y() + pose.height() * 0.5, pose.z());
-         case 23139330 -> createBodyYawTransform(pose, pose.x(), pose.y(), pose.z());
-         case 23139340 -> createBackTransform(pose);
-         case 23139342 -> createHeadTransform(pose);
-         case 23139830 -> createHandTransform(pose);
-         default -> {
-            Object matchMessage = null;
-            Object matchCause = null;
-            MatchException matchException = new MatchException((String)matchMessage, (Throwable)matchCause);
-            throw matchException;
-         }
+      return switch (this) {
+         case HEAD -> createHeadTransform(pose);
+         case BACK -> createBackTransform(pose);
+         case FEET -> createBodyYawTransform(pose, pose.x(), pose.y(), pose.z());
+         case CENTER -> createBodyYawTransform(pose, pose.x(), pose.y() + pose.height() * 0.5, pose.z());
+         case HAND -> createHandTransform(pose);
       };
    }
 
@@ -54,9 +34,9 @@ public enum CosmeticAnchor {
       double bodyYawRadians = Math.toRadians(pose.bodyYawDeg());
       double negativeSine = -Math.sin(bodyYawRadians);
       double cosine = Math.cos(bodyYawRadians);
-      double x = pose.x() - negativeSine * 0.14;
-      double y = pose.y() + pose.height() * 0.8;
-      double z = pose.z() - cosine * 0.14;
+      double x = pose.x() - negativeSine * BACK_OFFSET;
+      double y = pose.y() + pose.height() * BACK_HEIGHT_FRACTION;
+      double z = pose.z() - cosine * BACK_OFFSET;
       double negativeCosine = -cosine;
       return new CosmeticTransform(x, y, z, negativeCosine, 0.0, negativeSine, 0.0, 1.0, 0.0, negativeSine, 0.0, cosine);
    }
@@ -94,10 +74,10 @@ public enum CosmeticAnchor {
       double upAxisX = rightAxisY * lookAxisZ - rightAxisZ * lookAxisY;
       double upAxisY = rightAxisZ * lookAxisX - rightAxisX * lookAxisZ;
       double upAxisZ = rightAxisX * lookAxisY - rightAxisY * lookAxisX;
-      double eyeHeightOffset = pose.y() + pose.eyeHeight() - 0.214;
-      double x = pose.x() + upAxisX * 0.234;
-      double y = eyeHeightOffset + upAxisY * 0.234;
-      double z = pose.z() + upAxisZ * 0.234;
+      double eyeHeightOffset = pose.y() + pose.eyeHeight() - HEAD_EYE_OFFSET;
+      double x = pose.x() + upAxisX * HEAD_POSITION_OFFSET;
+      double y = eyeHeightOffset + upAxisY * HEAD_POSITION_OFFSET;
+      double z = pose.z() + upAxisZ * HEAD_POSITION_OFFSET;
       return new CosmeticTransform(x, y, z, rightAxisX, rightAxisY, rightAxisZ, upAxisX, upAxisY, upAxisZ, lookAxisX, lookAxisY, lookAxisZ);
    }
 }

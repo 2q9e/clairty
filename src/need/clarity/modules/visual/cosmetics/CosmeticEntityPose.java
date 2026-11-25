@@ -13,6 +13,9 @@ public record CosmeticEntityPose(
    boolean fallFlying,
    double followTilt
 ) {
+   private static final double STANDING_EYE_HEIGHT = 1.62;
+   private static final double SNEAKING_EYE_HEIGHT = 1.27;
+   private static final double SWIMMING_EYE_HEIGHT = 0.4;
 
    public static CosmeticEntityPose fromBodyPose(double x, double y, double z, double yaw, double height) {
       return new CosmeticEntityPose(x, y, z, yaw, yaw, 0.0, height, false, false, false, 1.0);
@@ -33,11 +36,11 @@ public record CosmeticEntityPose(
    public double eyeHeight() {
       double eyeHeight;
       if (this.swimming || this.fallFlying) {
-         eyeHeight = 0.4;
+         eyeHeight = SWIMMING_EYE_HEIGHT;
       } else if (this.sneaking) {
-         eyeHeight = 1.27;
+         eyeHeight = SNEAKING_EYE_HEIGHT;
       } else {
-         eyeHeight = 1.62;
+         eyeHeight = STANDING_EYE_HEIGHT;
       }
 
       return eyeHeight;
