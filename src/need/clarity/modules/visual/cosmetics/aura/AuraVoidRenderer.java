@@ -1,5 +1,10 @@
 package need.clarity.modules.visual.cosmetics.aura;
 
+import need.clarity.modules.visual.cosmetics.CosmeticColorSampler;
+import need.clarity.modules.visual.cosmetics.CosmeticColorUtils;
+import need.clarity.modules.visual.cosmetics.CosmeticGeometry;
+import need.clarity.modules.visual.cosmetics.CosmeticRenderContext;
+
 public final class AuraVoidRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
    public static final int a = 13073919;
    public static final int b = 3805050;
@@ -12,394 +17,369 @@ public final class AuraVoidRenderer implements need.clarity.modules.visual.cosme
    private static final double i = 0.012;
    private static final double j = 0.02;
    private static final double k = 0.028;
-   private final AuraElementSettings l;
+   private final AuraElementSettings settings;
 
    public AuraVoidRenderer() {
-      this(need.clarity.modules.visual.cosmetics.aura.AuraElementSettings.a());
+      this(AuraElementSettings.a());
    }
 
-   public AuraVoidRenderer(AuraElementSettings var1) {
-      this.l = var1;
+   public AuraVoidRenderer(AuraElementSettings settings) {
+      this.settings = settings;
    }
 
    @Override
-   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext var1) {
-      double var46;
-      if (var1.d) {
-         var46 = var1.c;
-      } else {
-         var46 = 0.0;
+   public void a(CosmeticRenderContext context) {
+      double animationPhase = context.d ? context.c : 0.0;
+      double radius = 0.35 + 0.75 * this.settings.d();
+      double bodyHeight = this.settings.e();
+      double[] ringPoints = context.d();
+      this.drawCore(context, ringPoints, radius, animationPhase);
+
+      for (int strandIndex = 0; strandIndex < 6; strandIndex++) {
+         this.drawVoidStrand(context, ringPoints, radius, bodyHeight, strandIndex, animationPhase);
       }
 
-      double var17 = var46;
-      double var19 = 0.35 + 0.75 * this.l.d();
-      double var21 = this.l.e();
-      double[] var23 = var1.d();
-      this.a(var1, var23, var19, var46);
-
-      for (int var24 = 0; var24 < 6; var24++) {
-         this.a(var1, var23, var19, var21, var24, var17);
+      for (int shardIndex = 0; shardIndex < 8; shardIndex++) {
+         this.drawVoidShard(context, ringPoints, radius, bodyHeight, shardIndex, animationPhase);
       }
 
-      for (int var83 = 0; var83 < 8; var83++) {
-         this.b(var1, var23, var19, var21, var83, var17);
-      }
-
-      this.a(var1, var19, var21, var17);
-      this.a(var1, var23, var19, var21, var17);
+      this.drawEventHorizon(context, radius, bodyHeight, animationPhase);
+      this.drawVoidParticles(context, ringPoints, radius, bodyHeight, animationPhase);
    }
 
-   private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext var1, double[] var2, double var3, double var5) {
-      double var7 = 1.0;
-      double var219;
-      if (var1.d) {
-         var219 = 0.025 * Math.sin(var5 * 1.7);
-      } else {
-         var219 = 0.0;
+   private void drawCore(CosmeticRenderContext context, double[] ringPoints, double radius, double animationPhase) {
+      double breathingScale = 1.0;
+      if (context.d) {
+         breathingScale += 0.025 * Math.sin(animationPhase * 1.7);
       }
 
-      double var172 = var7 + var219;
-      double var31 = var3 * var172;
-      int var10000 = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(var1.b, 0.16);
-      int var10001 = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(var1.b, 0.55);
-      final int var10004 = var10000;
-      final int var10005 = var10001;
-      int var35 = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(var1.a, 0.2);
-      double var156 = 0.012;
-      double var221 = var31 * 1.15;
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler var272 = (var2x, var4) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(var10004, var10005, var4 * var4),
-         0.88 * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((var4 - 0.72) / 0.28))
+      double coreRadius = radius * breathingScale;
+      int dimCoreColor = CosmeticColorUtils.c(context.b, 0.16);
+      int brightCoreColor = CosmeticColorUtils.c(context.b, 0.55);
+      int accentColor = CosmeticColorUtils.d(context.a, 0.2);
+      double coreRingThickness = 0.012;
+      double outerRingRadius = coreRadius * 1.15;
+      CosmeticColorSampler coreSampler = (angle, radialProgress) -> CosmeticColorUtils.b(
+         CosmeticColorUtils.a(dimCoreColor, brightCoreColor, radialProgress * radialProgress),
+         0.88 * (1.0 - CosmeticGeometry.a((radialProgress - 0.72) / 0.28))
       );
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1, var156, var221, 24, var272);
-      double var10002 = var31 * 0.8;
-      double var10003 = var31 * 0.9;
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler var291 = (var4, var6) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(var1.b, var35, var6), a(var4, var5) * var6
+      CosmeticGeometry.a(context, coreRingThickness, outerRingRadius, 24, coreSampler);
+
+      double firstWispInnerRadius = coreRadius * 0.8;
+      double firstWispOuterRadius = coreRadius * 0.9;
+      CosmeticColorSampler firstWispSampler = (angle, radialProgress) -> CosmeticColorUtils.b(
+         CosmeticColorUtils.a(context.b, accentColor, radialProgress),
+         rippleFactor(angle, animationPhase) * radialProgress
       );
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1, 0.028, var10002, var10003, 20, var291);
-      var10002 = var31 * 0.9;
-      var10003 = var31 * 1.0;
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler var293 = (var4, var6) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(var35, var1.a, var6), a(var4, var5) * (1.0 - var6)
+      CosmeticGeometry.a(context, 0.028, firstWispInnerRadius, firstWispOuterRadius, 20, firstWispSampler);
+
+      double secondWispInnerRadius = coreRadius * 0.9;
+      double secondWispOuterRadius = coreRadius;
+      CosmeticColorSampler secondWispSampler = (angle, radialProgress) -> CosmeticColorUtils.b(
+         CosmeticColorUtils.a(accentColor, context.a, radialProgress),
+         rippleFactor(angle, animationPhase) * (1.0 - radialProgress)
       );
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1, 0.028, var10002, var10003, 20, var293);
-      double var150;
-      if (var1.d) {
-         var150 = var5 * 0.7;
-      } else {
-         var150 = 0.0;
-      }
+      CosmeticGeometry.a(context, 0.028, secondWispInnerRadius, secondWispOuterRadius, 20, secondWispSampler);
 
-      double var38 = var150;
+      double strandRotation = context.d ? animationPhase * 0.7 : 0.0;
+      for (int strandIndex = 0; strandIndex < 4; strandIndex++) {
+         double initialAngle = (Math.PI * 2) * strandIndex / 4.0 + strandRotation;
+         double previousX = 0.0;
+         double previousZ = 0.0;
 
-      for (int var40 = 0; var40 < 4; var40++) {
-         double var41 = (Math.PI * 2) * var40 / 4.0 + var38;
-         double var43 = 0.0;
-         double var45 = 0.0;
-
-         for (int var47 = 0; var47 <= 8; var47++) {
-            double var48 = var47 / 8.0;
-            double var50 = var31 * (0.88 - 0.76 * var48);
-            double var52 = var41 + 2.0 * var48;
-            double var54 = var50 * Math.cos(var52);
-            double var56 = var50 * Math.sin(var52);
-            if (var47 > 0) {
-               double var58 = (var47 - 1) / 8.0;
-               var10000 = a(var1, var35, var58);
-               int var61 = a(var1, var35, var48);
-               double var295 = 0.11 * (1.0 - 0.55 * var58);
-               double var24 = 0.02;
-               int var27 = var10000;
-               need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(var1, var43, var45, var54, var56, var295, var24, var27, var61);
+         for (int segmentIndex = 0; segmentIndex <= 8; segmentIndex++) {
+            double segmentProgress = segmentIndex / 8.0;
+            double strandRadius = coreRadius * (0.88 - 0.76 * segmentProgress);
+            double strandAngle = initialAngle + 2.0 * segmentProgress;
+            double currentX = strandRadius * Math.cos(strandAngle);
+            double currentZ = strandRadius * Math.sin(strandAngle);
+            if (segmentIndex > 0) {
+               double previousProgress = (segmentIndex - 1) / 8.0;
+               int startColor = strandColor(context, accentColor, previousProgress);
+               int endColor = strandColor(context, accentColor, segmentProgress);
+               double strandWidth = 0.11 * (1.0 - 0.55 * previousProgress);
+               CosmeticGeometry.a(context, previousX, previousZ, currentX, currentZ, strandWidth, 0.02, startColor, endColor);
             }
 
-            var43 = var54;
-            var45 = var56;
+            previousX = currentX;
+            previousZ = currentZ;
          }
       }
 
-      double var143 = 0.055;
-      double var217;
-      if (var1.d) {
-         var217 = 0.012 * Math.sin(var5 * 4.0);
-      } else {
-         var217 = 0.0;
+      double horizonRadius = 0.055;
+      if (context.d) {
+         horizonRadius += 0.012 * Math.sin(animationPhase * 4.0);
       }
 
-      double var309 = var143 + var217;
-      double var169 = 0.0;
-      double var233 = 0.0;
-      double var270 = var309;
-      double var289 = 0.028;
-      double var300 = 0.0;
-      double var303 = 0.9;
-      int var302 = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(-1, var303);
-      int var307 = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(var1.a, 0.0);
-      need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(var1, var169, var233, var270, var289, 8, var300, var302, var307);
+      int horizonColor = CosmeticColorUtils.b(-1, 0.9);
+      int transparentAccent = CosmeticColorUtils.b(context.a, 0.0);
+      AuraGeometryUtils.a(context, 0.0, 0.0, horizonRadius, 0.028, 8, 0.0, horizonColor, transparentAccent);
    }
 
-   private static double a(double var0, double var2) {
-      double var10000 = 0.5 + 0.5 * Math.cos((Math.PI * 2) * (var0 * 2.0 - var2 * 0.35));
-      double var20 = 0.3;
-      double var26 = 0.6;
-      double var34 = var10000;
-      double var28 = var26 * var34;
-      return var20 + var28;
+   private static double rippleFactor(double angle, double animationPhase) {
+      double wave = 0.5 + 0.5 * Math.cos((Math.PI * 2) * (angle * 2.0 - animationPhase * 0.35));
+      return 0.3 + 0.6 * wave;
    }
 
-   private static int a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext var0, int var1, double var2) {
-      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(var1, var0.a, var2), 0.65 * Math.pow(1.0 - var2, 0.8));
-   }
-
-   private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext var1, double[] var2, double var3, double var5, int var7, double var8) {
-      double var54 = (Math.PI * 2) * (var7 + 0.3 * (need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(var7 * 31 + 1) - 0.5)) / 6.0;
-      double var230;
-      if (var1.d) {
-         var230 = var8 * 0.18;
-      } else {
-         var230 = 0.0;
-      }
-
-      double var24 = var54 + var230;
-      double var26 = var3 * (0.8 + 0.12 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(var7 * 31 + 2));
-      double var28 = var5 * (0.5 + 0.42 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(var7 * 31 + 3));
-      double var30 = Math.cos(var24);
-      double var32 = Math.sin(var24);
-      double var34 = -var32;
-      double var84;
-      if (var1.d) {
-         var84 = 0.1 * Math.sin(var8 * 1.3 + var7 * 2.2);
-      } else {
-         var84 = 0.0;
-      }
-
-      double[] var10000 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var26 * var30, 0.02, var26 * var32);
-      double[] var41 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((var26 + 0.05) * var30 + var34 * 0.25, var28 * 0.35, (var26 + 0.05) * var32 + var30 * 0.25);
-      double[] var42 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
-         var26 * 0.65 * var30 + var34 * (0.35 + var84), var28 * 0.72, var26 * 0.65 * var32 + var30 * (0.35 + var84)
+   private static int strandColor(CosmeticRenderContext context, int accentColor, double progress) {
+      return CosmeticColorUtils.b(
+         CosmeticColorUtils.a(accentColor, context.a, progress),
+         0.65 * Math.pow(1.0 - progress, 0.8)
       );
-      double[] var43 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var26 * 0.28 * var30 + var34 * 0.42, var28, var26 * 0.28 * var32 + var30 * 0.42);
-      double[][] var140 = new double[4][];
-      double[] var301 = var10000;
-      var140[0] = var301;
-      var140[1] = var41;
-      var140[2] = var42;
-      var140[3] = var43;
-      double[][] var45 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(5, var140);
-      int var10002 = 5 / 2;
-      double var10001 = var45[2][0];
-      int var10003 = 5 / 2;
-      double var386 = var45[2][1];
-      int var10004 = 5 / 2;
-      double var46 = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(var2, var10001, var386, var45[2][2], var1.a());
-      if (!(var46 <= 0.03)) {
-         double[] var48 = new double[6];
+   }
 
-         for (int var49 = 0; var49 <= 5; var49++) {
-            double var385 = (double)var49 / 5;
-            double var224 = 0.22;
-            double var314 = 1.0;
-            double var383 = Math.pow(var385, 0.9);
-            double var316 = var314 - var383;
-            double var228 = var224 * var316 + 0.01;
-            var48[var49] = var228;
-         }
+   private void drawVoidStrand(
+      CosmeticRenderContext context,
+      double[] ringPoints,
+      double radius,
+      double bodyHeight,
+      int strandIndex,
+      double animationPhase
+   ) {
+      double strandAngle = (Math.PI * 2)
+         * (strandIndex + 0.3 * (CosmeticGeometry.b(strandIndex * 31 + 1) - 0.5)) / 6.0;
+      double animatedRotation = context.d ? animationPhase * 0.18 : 0.0;
+      strandAngle += animatedRotation;
+      double strandRadius = radius * (0.8 + 0.12 * CosmeticGeometry.b(strandIndex * 31 + 2));
+      double strandHeight = bodyHeight * (0.5 + 0.42 * CosmeticGeometry.b(strandIndex * 31 + 3));
+      double cosAngle = Math.cos(strandAngle);
+      double sinAngle = Math.sin(strandAngle);
+      double tangentX = -sinAngle;
+      double wavingOffset = context.d ? 0.1 * Math.sin(animationPhase * 1.3 + strandIndex * 2.2) : 0.0;
+      double[] strandStart = CosmeticGeometry.a(strandRadius * cosAngle, 0.02, strandRadius * sinAngle);
+      double[] strandUpper = CosmeticGeometry.a(
+         (strandRadius + 0.05) * cosAngle + tangentX * 0.25,
+         strandHeight * 0.35,
+         (strandRadius + 0.05) * sinAngle + cosAngle * 0.25
+      );
+      double[] strandTip = CosmeticGeometry.a(
+         strandRadius * 0.65 * cosAngle + tangentX * (0.35 + wavingOffset),
+         strandHeight * 0.72,
+         strandRadius * 0.65 * sinAngle + cosAngle * (0.35 + wavingOffset)
+      );
+      double[] strandEnd = CosmeticGeometry.a(
+         strandRadius * 0.28 * cosAngle + tangentX * 0.42,
+         strandHeight,
+         strandRadius * 0.28 * sinAngle + cosAngle * 0.42
+      );
+      double[][] controlPoints = {strandStart, strandUpper, strandTip, strandEnd};
+      double[][] strandPath = CosmeticGeometry.a(5, controlPoints);
+      double[] midpoint = strandPath[2];
+      double visibility = AuraGeometryUtils.a(ringPoints, midpoint[0], midpoint[1], midpoint[2], context.a());
+      if (visibility <= 0.03) {
+         return;
+      }
 
-         this.a(var1, var45, var48, need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var34, 0.0, var30), var46);
-         this.a(var1, var45, var48, need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var30, 0.0, var32), var46);
+      double[] ribbonWidths = new double[6];
+      for (int widthIndex = 0; widthIndex <= 5; widthIndex++) {
+         double progress = (double)widthIndex / 5;
+         double taper = Math.pow(progress, 0.9);
+         ribbonWidths[widthIndex] = 0.22 * (1.0 - taper) + 0.01;
+      }
+
+      this.drawRibbonRails(context, strandPath, ribbonWidths, CosmeticGeometry.a(tangentX, 0.0, cosAngle), visibility);
+      this.drawRibbonRails(context, strandPath, ribbonWidths, CosmeticGeometry.a(cosAngle, 0.0, sinAngle), visibility);
+   }
+
+   private void drawRibbonRails(
+      CosmeticRenderContext context, double[][] path, double[] halfWidths, double[] direction, double visibility
+   ) {
+      int pointCount = path.length;
+      double[][] positiveEdge = new double[pointCount][];
+      double[][] negativeEdge = new double[pointCount][];
+
+      for (int pointIndex = 0; pointIndex < pointCount; pointIndex++) {
+         double[] point = CosmeticGeometry.a(path, pointIndex);
+         double projection = CosmeticGeometry.b(direction, point);
+         double[] offset = {
+            direction[0] - point[0] * projection,
+            direction[1] - point[1] * projection,
+            direction[2] - point[2] * projection
+         };
+         double[] offsetDirection = CosmeticGeometry.a(offset);
+         double halfWidth = halfWidths[pointIndex] * 0.5;
+         positiveEdge[pointIndex] = CosmeticGeometry.a(
+            path[pointIndex][0] + offsetDirection[0] * halfWidth,
+            path[pointIndex][1] + offsetDirection[1] * halfWidth,
+            path[pointIndex][2] + offsetDirection[2] * halfWidth
+         );
+         negativeEdge[pointIndex] = CosmeticGeometry.a(
+            path[pointIndex][0] - offsetDirection[0] * halfWidth,
+            path[pointIndex][1] - offsetDirection[1] * halfWidth,
+            path[pointIndex][2] - offsetDirection[2] * halfWidth
+         );
+      }
+
+      int ribbonColor = CosmeticColorUtils.c(context.b, 0.22);
+      int highlightColor = CosmeticColorUtils.d(context.a, 0.1);
+      for (int segmentIndex = 0; segmentIndex < pointCount - 1; segmentIndex++) {
+         double startProgress = segmentIndex / (pointCount - 1.0);
+         double endProgress = (segmentIndex + 1) / (pointCount - 1.0);
+         double startTaper = 1.0 - Math.pow(startProgress, 2.6);
+         double endTaper = 1.0 - Math.pow(endProgress, 2.6);
+         int startCoreColor = AuraGeometryUtils.a(CosmeticColorUtils.b(ribbonColor, 0.86 * startTaper), visibility);
+         int endCoreColor = AuraGeometryUtils.a(CosmeticColorUtils.b(ribbonColor, 0.86 * endTaper), visibility);
+         int startHighlight = AuraGeometryUtils.a(CosmeticColorUtils.b(highlightColor, 0.5 * startTaper), visibility);
+         int endHighlight = AuraGeometryUtils.a(CosmeticColorUtils.b(highlightColor, 0.5 * endTaper), visibility);
+         context.a(
+            positiveEdge[segmentIndex],
+            path[segmentIndex],
+            path[segmentIndex + 1],
+            positiveEdge[segmentIndex + 1],
+            startHighlight,
+            startCoreColor,
+            endCoreColor,
+            endHighlight
+         );
+         context.a(
+            path[segmentIndex],
+            negativeEdge[segmentIndex],
+            negativeEdge[segmentIndex + 1],
+            path[segmentIndex + 1],
+            startCoreColor,
+            startHighlight,
+            endHighlight,
+            endCoreColor
+         );
       }
    }
 
-   private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext var1, double[][] var2, double[] var3, double[] var4, double var5) {
-      int var21 = var2.length;
-      double[][] var22 = new double[var21][];
-      double[][] var23 = new double[var21][];
-
-      for (int var24 = 0; var24 < var21; var24++) {
-         double[] var25 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var2, var24);
-         double var26 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(var4, var25);
-         double[] var54 = new double[3];
-         double var189 = var4[0] - var25[0] * var26;
-         var54[0] = var189;
-         double var194 = var4[1] - var25[1] * var26;
-         var54[1] = var194;
-         double var199 = var4[2] - var25[2] * var26;
-         var54[2] = var199;
-         double[] var30 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var54);
-         double var31 = var3[var24] * 0.5;
-         var22[var24] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
-            var2[var24][0] + var30[0] * var31, var2[var24][1] + var30[1] * var31, var2[var24][2] + var30[2] * var31
-         );
-         var23[var24] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
-            var2[var24][0] - var30[0] * var31, var2[var24][1] - var30[1] * var31, var2[var24][2] - var30[2] * var31
-         );
+   private void drawVoidShard(
+      CosmeticRenderContext context,
+      double[] ringPoints,
+      double radius,
+      double bodyHeight,
+      int shardIndex,
+      double animationPhase
+   ) {
+      double side = shardIndex % 2 == 0 ? 1.0 : -1.0;
+      double sideOffset = 0.16 * side * (0.7 + 0.6 * CosmeticGeometry.b(shardIndex * 37 + 1));
+      double shardAngle = (Math.PI * 2)
+         * (shardIndex + 0.3 * (CosmeticGeometry.b(shardIndex * 37 + 2) - 0.5)) / 8.0;
+      if (context.d) {
+         shardAngle += animationPhase * sideOffset;
       }
 
-      int var348 = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(var1.b, 0.22);
-      int var349 = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(var1.a, 0.1);
-
-      for (byte var350 = 0; var350 < var21 - 1; var350 += 1) {
-         double var10000 = var350 / (var21 - 1.0);
-         double var351 = (var350 + 1) / (var21 - 1.0);
-         double var82 = 1.0;
-         double var175 = Math.pow(var10000, 2.6);
-         double var33 = var82 - var175;
-         double var35 = 1.0 - Math.pow(var351, 2.6);
-         int var37 = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(var348, 0.86 * var33), var5);
-         int var38 = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(var348, 0.86 * var35), var5);
-         int var39 = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(var349, 0.5 * var33), var5);
-         int var40 = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(var349, 0.5 * var35), var5);
-         var1.a(var22[var350], var2[var350], var2[var350 + 1], var22[var350 + 1], var39, var37, var38, var40);
-         var1.a(var2[var350], var23[var350], var23[var350 + 1], var2[var350 + 1], var37, var39, var40, var38);
+      double shardRadius = radius * (0.72 + 0.34 * CosmeticGeometry.b(shardIndex * 37 + 3));
+      double shardHeight = bodyHeight * (0.16 + 0.7 * CosmeticGeometry.b(shardIndex * 37 + 4));
+      double verticalWobble = context.d ? 0.07 * Math.sin(animationPhase * 1.1 + shardIndex * 1.9) : 0.0;
+      double shardY = shardHeight + verticalWobble;
+      double shardWidth = 0.22 + 0.16 * CosmeticGeometry.b(shardIndex * 37 + 5);
+      double shardThickness = shardWidth * 0.34;
+      double shardX = shardRadius * Math.cos(shardAngle);
+      double shardZ = shardRadius * Math.sin(shardAngle);
+      double visibility = AuraGeometryUtils.a(ringPoints, shardX, shardY, shardZ, context.a());
+      if (visibility <= 0.03) {
+         return;
       }
+
+      int coreColor = CosmeticColorUtils.b(CosmeticColorUtils.c(context.b, 0.35), 0.92);
+      int accentColor = CosmeticColorUtils.b(CosmeticColorUtils.d(context.a, 0.15), 0.96);
+      CosmeticColorSampler shardColor = AuraGeometryUtils.a(
+         (u, v) -> CosmeticColorUtils.a(coreColor, accentColor, Math.pow(v, 1.6)), visibility
+      );
+      context.b();
+      context.a(shardX, shardY, shardZ);
+      double shardRotation = context.d ? animationPhase * 0.9 * side + shardIndex : shardIndex;
+      context.b(shardRotation);
+      double tilt = (shardIndex % 3 - 1) * 0.35;
+      if (context.d) {
+         tilt += 0.25 * Math.sin(animationPhase * 0.8 + shardIndex);
+      }
+
+      context.d(tilt);
+      CosmeticGeometry.a(
+         context,
+         CosmeticGeometry.a(0.0, 0.0, 0.0),
+         CosmeticGeometry.a(0.0, shardWidth, 0.0),
+         shardThickness,
+         4,
+         shardColor
+      );
+      CosmeticGeometry.a(
+         context,
+         CosmeticGeometry.a(0.0, 0.0, 0.0),
+         CosmeticGeometry.a(0.0, -shardWidth * 0.75, 0.0),
+         shardThickness,
+         4,
+         shardColor
+      );
+      context.c();
    }
 
-   private void b(need.clarity.modules.visual.cosmetics.CosmeticRenderContext var1, double[] var2, double var3, double var5, int var7, double var8) {
-      double var116;
-      if (var7 % 2 == 0) {
-         var116 = 1.0;
-      } else {
-         var116 = -1.0;
-      }
-
-      double var25 = 0.16 * var116 * (0.7 + 0.6 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(var7 * 37 + 1));
-      double var57 = (Math.PI * 2) * (var7 + 0.3 * (need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(var7 * 37 + 2) - 0.5)) / 8.0;
-      double var174;
-      if (var1.d) {
-         var174 = var8 * var25;
-      } else {
-         var174 = 0.0;
-      }
-
-      double var27 = var57 + var174;
-      double var29 = var3 * (0.72 + 0.34 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(var7 * 37 + 3));
-      double var67 = var5 * (0.16 + 0.7 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(var7 * 37 + 4));
-      double var212;
-      if (var1.d) {
-         var212 = 0.07 * Math.sin(var8 * 1.1 + var7 * 1.9);
-      } else {
-         var212 = 0.0;
-      }
-
-      double var31 = var67 + var212;
-      double var33 = 0.22 + 0.16 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(var7 * 37 + 5);
-      double var35 = var33 * 0.34;
-      double var37 = var29 * Math.cos(var27);
-      double var39 = var29 * Math.sin(var27);
-      double var41 = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(var2, var37, var31, var39, var1.a());
-      if (!(var41 <= 0.03)) {
-         int var43 = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(var1.b, 0.35), 0.92);
-         int var44 = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(var1.a, 0.15), 0.96);
-         need.clarity.modules.visual.cosmetics.CosmeticColorSampler var45 = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
-            (var2x, var4) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(var43, var44, Math.pow(var4, 1.6)), var41
-         );
-         var1.b();
-         var1.a(var37, var31, var39);
-         double var157;
-         if (var1.d) {
-            var157 = var8 * 0.9 * var116 + var7;
-         } else {
-            var157 = var7;
-         }
-
-         var1.b(var157);
-         double var141 = (var7 % 3 - 1) * 0.35;
-         double var222;
-         if (var1.d) {
-            var222 = 0.25 * Math.sin(var8 * 0.8 + var7);
-         } else {
-            var222 = 0.0;
-         }
-
-         double var143 = var141 + var222;
-         var1.d(var143);
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
-            var1, need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.0, 0.0), need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, var33, 0.0), var35, 4, var45
-         );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
-            var1, need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.0, 0.0), need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, -var33 * 0.75, 0.0), var35, 4, var45
-         );
-         var1.c();
-      }
-   }
-
-   private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext var1, double var2, double var4, double var6) {
-      double var29 = var2 * 0.92;
-      var1.b();
-      var1.a(0.0, var4 * 0.5, 0.0);
-      double var71;
-      if (var1.d) {
-         var71 = var6 * 0.35;
-      } else {
-         var71 = 0.6;
-      }
-
-      var1.b(var71);
-      double var63 = 1.05;
-      double var83;
-      if (var1.d) {
-         var83 = 0.08 * Math.sin(var6 * 0.6);
-      } else {
-         var83 = 0.0;
-      }
-
-      double var65 = var63 + var83;
-      var1.d(var65);
-      double[] var31 = var1.d();
-      double var32 = var1.a();
-      int var34 = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(var1.a, 0.35);
-      int var35 = var1.a;
-      double var10003 = var29 + 0.1;
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler var100 = (var9, var11) -> {
-         double var34x = (Math.PI * 2) * var9;
-         double var36 = Math.pow(0.5 + 0.5 * Math.cos((Math.PI * 2) * (var9 - var6 * 0.22)), 3.0);
-         double var10000 = (0.3 + 0.62 * var36)
-            * need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(var31, var29 * Math.cos(var34x), 0.0, var29 * Math.sin(var34x), var32);
-         int var55 = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(var35, var34, var36);
-         double var57 = var10000;
-         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(var55, var57);
+   private void drawEventHorizon(CosmeticRenderContext context, double radius, double bodyHeight, double animationPhase) {
+      double horizonRadius = radius * 0.92;
+      context.b();
+      context.a(0.0, bodyHeight * 0.5, 0.0);
+      double spin = context.d ? animationPhase * 0.35 : 0.6;
+      context.b(spin);
+      double wobble = context.d ? 0.08 * Math.sin(animationPhase * 0.6) : 0.0;
+      context.d(1.05 + wobble);
+      double[] center = context.d();
+      double visibilityScale = context.a();
+      int darkAccent = CosmeticColorUtils.d(context.a, 0.35);
+      int foregroundColor = context.a;
+      double outerRadius = horizonRadius + 0.1;
+      CosmeticColorSampler horizonSampler = (angleProgress, radialProgress) -> {
+         double angle = (Math.PI * 2) * angleProgress;
+         double animatedWave = Math.pow(0.5 + 0.5 * Math.cos((Math.PI * 2) * (angleProgress - animationPhase * 0.22)), 3.0);
+         double visibility = (0.3 + 0.62 * animatedWave)
+            * AuraGeometryUtils.a(
+               center,
+               horizonRadius * Math.cos(angle),
+               0.0,
+               horizonRadius * Math.sin(angle),
+               visibilityScale
+            );
+         int color = CosmeticColorUtils.a(foregroundColor, darkAccent, animatedWave);
+         return CosmeticColorUtils.b(color, visibility);
       };
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1, 0.0, var29, var10003, 28, var100);
-      var1.c();
+      CosmeticGeometry.a(context, 0.0, horizonRadius, outerRadius, 28, horizonSampler);
+      context.c();
    }
 
-   private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext var1, double[] var2, double var3, double var5, double var7) {
-      for (int var25 = 0; var25 < 22; var25++) {
-         double var26 = 2.5 + 2.0 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(var25 * 41 + 1);
-         double var107;
-         if (var1.d) {
-            var107 = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(var7 / var26 + need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(var25 * 41 + 2));
+   private void drawVoidParticles(
+      CosmeticRenderContext context, double[] ringPoints, double radius, double bodyHeight, double animationPhase
+   ) {
+      for (int particleIndex = 0; particleIndex < 22; particleIndex++) {
+         double particleSpeed = 2.5 + 2.0 * CosmeticGeometry.b(particleIndex * 41 + 1);
+         double progressSeed = CosmeticGeometry.b(particleIndex * 41 + 2);
+         double particleProgress;
+         if (context.d) {
+            particleProgress = AuraGeometryUtils.a(animationPhase / particleSpeed + progressSeed);
          } else {
-            var107 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(var25 * 41 + 2);
+            particleProgress = progressSeed;
          }
 
-         double var30 = (Math.PI * 2) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(var25 * 41 + 3) + var107 * 3.4;
-         double var32 = var3 * 1.5 * Math.pow(1.0 - var107, 1.3) + 0.05;
-         double var34 = var32 * Math.cos(var30);
-         double var36 = var32 * Math.sin(var30);
-         double var38 = 0.03 + var107 * var107 * var5 * 0.6;
-         double var40 = 0.9 * Math.sin(Math.PI * Math.pow(var107, 0.6)) * need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(var2, var34, var38, var36, var1.a());
-         if (!(var40 < 0.04)) {
-            double var42 = 0.026 * (0.8 + 0.5 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(var25 * 41 + 4));
-            int var10000 = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(var1.a, 0.2);
-            double var178 = var107 * var107;
-            int var44 = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(var10000, -1, var178), var40);
-            var1.a(
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var34 - var42, var38, var36),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var34, var38 - var42 * 1.6, var36),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var34 + var42, var38, var36),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var34, var38 + var42 * 1.6, var36),
-               var44
-            );
-            var1.a(
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var34, var38, var36 - var42),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var34, var38 - var42 * 1.6, var36),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var34, var38, var36 + var42),
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var34, var38 + var42 * 1.6, var36),
-               var44
-            );
+         double angle = (Math.PI * 2) * CosmeticGeometry.b(particleIndex * 41 + 3) + particleProgress * 3.4;
+         double particleRadius = radius * 1.5 * Math.pow(1.0 - particleProgress, 1.3) + 0.05;
+         double x = particleRadius * Math.cos(angle);
+         double z = particleRadius * Math.sin(angle);
+         double y = 0.03 + particleProgress * particleProgress * bodyHeight * 0.6;
+         double visibility = 0.9 * Math.sin(Math.PI * Math.pow(particleProgress, 0.6))
+            * AuraGeometryUtils.a(ringPoints, x, y, z, context.a());
+         if (visibility < 0.04) {
+            continue;
          }
+
+         double particleSize = 0.026 * (0.8 + 0.5 * CosmeticGeometry.b(particleIndex * 41 + 4));
+         int highlight = CosmeticColorUtils.d(context.a, 0.2);
+         double colorBlend = particleProgress * particleProgress;
+         int particleColor = CosmeticColorUtils.b(CosmeticColorUtils.a(highlight, -1, colorBlend), visibility);
+         context.a(
+            CosmeticGeometry.a(x - particleSize, y, z),
+            CosmeticGeometry.a(x, y - particleSize * 1.6, z),
+            CosmeticGeometry.a(x + particleSize, y, z),
+            CosmeticGeometry.a(x, y + particleSize * 1.6, z),
+            particleColor
+         );
+         context.a(
+            CosmeticGeometry.a(x, y, z - particleSize),
+            CosmeticGeometry.a(x, y - particleSize * 1.6, z),
+            CosmeticGeometry.a(x, y, z + particleSize),
+            CosmeticGeometry.a(x, y + particleSize * 1.6, z),
+            particleColor
+         );
       }
    }
 }
