@@ -1,0 +1,300 @@
+package need.clarity.modules.visual.cosmetics.aura;
+
+public final class AuraFrostRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
+   public static final int a = 12907007;
+   public static final int b = 4033791;
+   public static final int c = 432;
+   private static final int d = 9;
+   private static final int e = 7;
+   private static final int f = 20;
+   private final AuraElementSettings g;
+
+   public AuraFrostRenderer() {
+      this(need.clarity.modules.visual.cosmetics.aura.AuraElementSettings.a());
+   }
+
+   public AuraFrostRenderer(AuraElementSettings settings) {
+      this.g = settings;
+   }
+
+   @Override
+   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
+      double animationTime;
+      if (context.d) {
+         animationTime = context.c;
+      } else {
+         animationTime = 0.0;
+      }
+
+      double effectTime = animationTime;
+      double radius = 0.35 + 0.6 * this.g.d();
+      double bodyHeight = this.g.e();
+      double[] cameraPosition = context.d();
+      this.a(context, radius);
+
+      for (int crystalIndex = 0; crystalIndex < 9; crystalIndex++) {
+         this.a(context, cameraPosition, radius, bodyHeight, crystalIndex, effectTime);
+      }
+
+      for (int shardIndex = 0; shardIndex < 7; shardIndex++) {
+         this.b(context, cameraPosition, radius, bodyHeight, shardIndex, effectTime);
+      }
+
+      this.a(context, cameraPosition, radius, bodyHeight, effectTime);
+   }
+
+   private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double radius) {
+      int secondaryColor = context.b;
+      int primaryColor = context.a;
+      double innerRadius = 0.02;
+      double ringHeight = 0.1;
+      double outerRadius = radius * 1.2;
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler colorSampler = (x, progress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(secondaryColor, primaryColor, progress), 0.3 * Math.pow(1.0 - progress, 1.3)
+      );
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, innerRadius, ringHeight, outerRadius, 28, colorSampler);
+   }
+
+   private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double[] cameraPosition, double radius, double bodyHeight, int crystalIndex, double animationTime) {
+      double angle = (Math.PI * 2) * (crystalIndex + 0.4 * (need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(crystalIndex * 19 + 1) - 0.5)) / 9.0;
+      double radialDistance = radius * (0.9 + 0.2 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(crystalIndex * 19 + 2));
+      double crystalHeight = bodyHeight * (0.24 + 0.36 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(crystalIndex * 19 + 3));
+      double crystalScale = 0.1 + 0.32 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(crystalIndex * 19 + 4);
+      double crystalRadius = 0.075 + 0.045 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(crystalIndex * 19 + 5);
+      double visibility = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(cameraPosition, radialDistance * Math.sin(angle), crystalHeight * 0.5, radialDistance * Math.cos(angle), context.a());
+      if (!(visibility <= 0.03)) {
+         int secondaryGlowColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(context.b, 0.85), 0.78);
+         int shadowColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(context.a, 0.35), 0.86);
+         int brightColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(context.a, 0.85), 0.94);
+         need.clarity.modules.visual.cosmetics.CosmeticColorSampler upperColorSampler = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
+            (x, progress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(secondaryGlowColor, shadowColor, Math.pow(progress, 0.8)), visibility
+         );
+         need.clarity.modules.visual.cosmetics.CosmeticColorSampler sideColorSampler = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
+            (x, progress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(shadowColor, brightColor, progress), visibility
+         );
+         context.b();
+         context.a(radialDistance * Math.sin(angle), 0.0, radialDistance * Math.cos(angle));
+         context.b(angle);
+         context.c(crystalScale);
+         double crystalHalfHeight = crystalHeight * 0.72;
+         double baseHeight = 0.0;
+         double rotationOffset = Math.PI / 6;
+         need.clarity.modules.visual.cosmetics.CosmeticColorSampler topColorSampler = upperColorSampler;
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, baseHeight, crystalHalfHeight, crystalRadius, 6, rotationOffset, topColorSampler, false);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+            context, need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, crystalHalfHeight, 0.0), need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, crystalHeight, 0.0), crystalRadius, 6, sideColorSampler
+         );
+         need.clarity.modules.visual.cosmetics.CosmeticColorSampler tipColorSampler = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
+            (x, progress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(secondaryGlowColor, brightColor, progress), visibility
+         );
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+            context,
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(crystalRadius * 1.7, 0.0, crystalRadius * 0.4),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(crystalRadius * 3.0, crystalHeight * 0.36, crystalRadius * 1.5),
+            crystalRadius * 0.75,
+            5,
+            tipColorSampler
+         );
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+            context,
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(-crystalRadius * 1.6, 0.0, -crystalRadius * 0.5),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(-crystalRadius * 2.6, crystalHeight * 0.28, -crystalRadius * 1.9),
+            crystalRadius * 0.65,
+            5,
+            tipColorSampler
+         );
+         double sparkleIntensity;
+         if (context.d) {
+            sparkleIntensity = Math.pow(Math.max(0.0, Math.sin(animationTime * 2.3 + crystalIndex * 2.1)), 10.0);
+         } else {
+            byte staticSparkleVisible;
+            if (crystalIndex % 3 == 0) {
+               staticSparkleVisible = 1;
+            } else {
+               staticSparkleVisible = 0;
+            }
+
+            sparkleIntensity = staticSparkleVisible;
+         }
+
+         if (sparkleIntensity > 0.05) {
+            double sparkleHalfWidth = 0.05 + 0.07 * sparkleIntensity;
+            double sparkleHeight = crystalHeight + 0.03;
+            double sparkleOpacity = 0.9 * sparkleIntensity;
+            int sparkleColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(-1, sparkleOpacity), visibility);
+            int sparkleBaseColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(context.a, 0.0);
+            context.a(
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, sparkleHeight - sparkleHalfWidth * 1.9, 0.0),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(sparkleHalfWidth * 0.5, sparkleHeight, 0.0),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, sparkleHeight + sparkleHalfWidth * 1.9, 0.0),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(-sparkleHalfWidth * 0.5, sparkleHeight, 0.0),
+               sparkleBaseColor,
+               sparkleColor,
+               sparkleBaseColor,
+               sparkleColor
+            );
+            context.a(
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, sparkleHeight - sparkleHalfWidth * 1.9, 0.0),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, sparkleHeight, sparkleHalfWidth * 0.5),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, sparkleHeight + sparkleHalfWidth * 1.9, 0.0),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, sparkleHeight, -sparkleHalfWidth * 0.5),
+               sparkleBaseColor,
+               sparkleColor,
+               sparkleBaseColor,
+               sparkleColor
+            );
+         }
+
+         context.c();
+      }
+   }
+
+   private void b(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double[] cameraPosition, double radius, double bodyHeight, int shardIndex, double animationTime) {
+      double phaseSpeed = 0.1 * (0.7 + 0.6 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(shardIndex * 23 + 1));
+      double verticalProgress;
+      if (context.d) {
+         verticalProgress = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(animationTime * phaseSpeed + need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(shardIndex * 23 + 2));
+      } else {
+         verticalProgress = (shardIndex + 0.5) / 7.0;
+      }
+
+      double verticalPosition = (bodyHeight + 0.3) * (1.0 - verticalProgress) - 0.05;
+      double spinDirection;
+      if (shardIndex % 2 == 0) {
+         spinDirection = 1.0;
+      } else {
+         spinDirection = -1.0;
+      }
+
+      double baseAngle = (Math.PI * 2) * (shardIndex / 7.0 + need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(shardIndex * 23 + 3) * 0.3);
+      double rotationOffset;
+      if (context.d) {
+         rotationOffset = animationTime * 0.12 * spinDirection * (0.6 + 0.8 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(shardIndex * 23 + 4));
+      } else {
+         rotationOffset = 0.0;
+      }
+
+      double angle = baseAngle + rotationOffset;
+      double orbitRadius = radius * (0.75 + 0.5 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(shardIndex * 23 + 5));
+      double positionX = orbitRadius * Math.sin(angle);
+      double positionZ = orbitRadius * Math.cos(angle);
+      double verticalFade = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(verticalProgress / 0.12) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((1.0 - verticalProgress) / 0.15);
+      double cameraFade = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(cameraPosition, positionX, verticalPosition, positionZ, context.a());
+      double verticalFadeFactor = verticalFade;
+      double opacity = cameraFade * verticalFadeFactor;
+      if (!(opacity <= 0.03)) {
+         double shardRadius = 0.17 + 0.09 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(shardIndex * 23 + 6);
+         int shardColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(context.a, 0.65), 0.92), opacity
+         );
+         double highlightAlpha = 0.95;
+         int highlightColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(-1, highlightAlpha), opacity);
+         context.b();
+         context.a(positionX, verticalPosition, positionZ);
+         double rotationAngle;
+         if (context.d) {
+            rotationAngle = animationTime * 1.3 * spinDirection + shardIndex;
+         } else {
+            rotationAngle = shardIndex;
+         }
+
+         context.b(rotationAngle);
+         double scale;
+         if (context.d) {
+            scale = 0.55 * Math.sin(animationTime * 0.9 + shardIndex * 1.7) + 0.4;
+         } else {
+            scale = 0.5;
+         }
+
+         context.c(scale);
+         double lineWidth = 0.026;
+
+         for (int faceIndex = 0; faceIndex < 6; faceIndex++) {
+            double faceAngle = faceIndex * Math.PI / 3.0;
+            double cosAngle = Math.cos(faceAngle);
+            double sinAngle = Math.sin(faceAngle);
+            need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
+               context, cosAngle * shardRadius * 0.12, sinAngle * shardRadius * 0.12, cosAngle * shardRadius, sinAngle * shardRadius, lineWidth, 0.0, shardColor, highlightColor
+            );
+            double innerX = cosAngle * shardRadius * 0.58;
+            double innerZ = sinAngle * shardRadius * 0.58;
+            double branchLength = shardRadius * 0.32;
+
+            for (byte branchSide = -1; branchSide <= 1; branchSide += 2) {
+               double branchAngle = faceAngle + branchSide * 0.6;
+               need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
+                  context, innerX, innerZ, innerX + Math.cos(branchAngle) * branchLength, innerZ + Math.sin(branchAngle) * branchLength, lineWidth * 0.8, 0.0, shardColor, highlightColor
+               );
+            }
+         }
+
+         double centerRadius = shardRadius * 0.17;
+         double startAngle = 0.0;
+         need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(context, 0.0, 0.0, centerRadius, 0.002, 6, startAngle, highlightColor, shardColor);
+         context.c();
+      }
+   }
+
+   private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double[] cameraPosition, double radius, double bodyHeight, double animationTime) {
+      for (int particleIndex = 0; particleIndex < 20; particleIndex++) {
+         double particleSize = 0.06 + 0.06 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(particleIndex * 29 + 1);
+         double heightProgress;
+         if (context.d) {
+            heightProgress = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(animationTime * particleSize + need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(particleIndex * 29 + 2));
+         } else {
+            heightProgress = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(particleIndex * 29 + 2);
+         }
+
+         double baseAngle = (Math.PI * 2) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(particleIndex * 29 + 3);
+         double rotationOffset;
+         if (context.d) {
+            rotationOffset = animationTime * 0.08;
+         } else {
+            rotationOffset = 0.0;
+         }
+
+         double angle = baseAngle + rotationOffset;
+         double orbitRadius = radius * (0.35 + 0.95 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(particleIndex * 29 + 4));
+         double unadjustedX = orbitRadius * Math.cos(angle);
+         double horizontalWobble;
+         if (context.d) {
+            horizontalWobble = 0.05 * Math.sin(animationTime * 0.8 + particleIndex);
+         } else {
+            horizontalWobble = 0.0;
+         }
+
+         double positionX = unadjustedX + horizontalWobble;
+         double positionZ = orbitRadius * Math.sin(angle);
+         double positionY = (bodyHeight + 0.3) * (1.0 - heightProgress);
+         double heightFade = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(heightProgress / 0.1) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((1.0 - heightProgress) / 0.12);
+         double baseOpacity = 0.9;
+         double heightFadeFactor = heightFade;
+         double opacity = baseOpacity * heightFadeFactor * need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(cameraPosition, positionX, positionY, positionZ, context.a());
+         double rotationAngle;
+         if (context.d) {
+            rotationAngle = animationTime * (1.5 + need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(particleIndex * 29 + 5) * 2.0) + particleIndex;
+         } else {
+            rotationAngle = particleIndex;
+         }
+
+         double particleAlpha = opacity * (0.25 + 0.75 * Math.abs(Math.sin(rotationAngle)));
+         if (!(particleAlpha < 0.04)) {
+            double particleRadius = 0.018 + 0.014 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(particleIndex * 29 + 6);
+            context.b();
+            context.a(positionX, positionY, positionZ);
+            context.b(rotationAngle);
+            context.c(rotationAngle * 0.7 + particleIndex);
+            int primaryColor = context.a;
+            double colorMixAmount = 0.4;
+            int particleColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(-1, primaryColor, colorMixAmount), particleAlpha);
+            double[] topVertex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleRadius, 0.0, 0.0);
+            double[] frontVertex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.0, particleRadius * 0.6);
+            double[] bottomVertex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(-particleRadius, 0.0, 0.0);
+            double[] backVertex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.0, -particleRadius * 0.6);
+            int particleVertexColor = particleColor;
+            context.a(topVertex, frontVertex, bottomVertex, backVertex, particleVertexColor);
+            context.c();
+         }
+      }
+   }
+}

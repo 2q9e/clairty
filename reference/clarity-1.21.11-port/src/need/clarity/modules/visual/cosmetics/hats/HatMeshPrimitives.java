@@ -1,0 +1,242 @@
+package need.clarity.modules.visual.cosmetics.hats;
+
+final class HatMeshPrimitives {
+   private static final double a = Math.PI * 2;
+
+   private HatMeshPrimitives() {
+   }
+
+   static void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double radiusX, double radiusZ, double upperCenterY, double lowerCenterOffset, int segmentCount, int primaryColor, int secondaryColor, double phaseOffset) {
+      double animationTime;
+      if (context.d) {
+         animationTime = context.c;
+      } else {
+         animationTime = 0.0;
+      }
+
+      double rotationTime = animationTime;
+      double[] upperCenter = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, upperCenterY, 0.0);
+      double[] lowerCenter = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, -lowerCenterOffset, 0.0);
+
+      for (int segmentIndex = 0; segmentIndex < segmentCount; segmentIndex++) {
+         double startAngle = (double)segmentIndex / segmentCount * (Math.PI * 2);
+         double endAngle = (double)(segmentIndex + 1) / segmentCount * (Math.PI * 2);
+         double[] startVertex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(radiusX * Math.cos(startAngle), 0.0, radiusZ * Math.sin(startAngle));
+         double[] endVertex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(radiusX * Math.cos(endAngle), 0.0, radiusZ * Math.sin(endAngle));
+
+         for (int sideIndex = 0; sideIndex < 2; sideIndex++) {
+            double[] centerVertex;
+            if (sideIndex == 0) {
+               centerVertex = upperCenter;
+            } else {
+               centerVertex = lowerCenter;
+            }
+
+            double[] computedFaceNormal = need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(endVertex, startVertex), need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(centerVertex, startVertex)
+            );
+            double[] faceCenter = new double[3];
+            double faceCenterX = (startVertex[0] + endVertex[0] + centerVertex[0]) / 3.0;
+            faceCenter[0] = faceCenterX;
+            double faceCenterY = (startVertex[1] + endVertex[1] + centerVertex[1]) / 3.0;
+            faceCenter[1] = faceCenterY;
+            double faceCenterZ = (startVertex[2] + endVertex[2] + centerVertex[2]) / 3.0;
+            faceCenter[2] = faceCenterZ;
+            double[] faceNormal = computedFaceNormal;
+            int faceIndex = segmentIndex + sideIndex * segmentCount;
+            int faceColor = a(context, faceCenter, faceNormal, primaryColor, secondaryColor, rotationTime, phaseOffset, faceIndex);
+            int highlightColorA = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(faceColor, 0.88);
+            int highlightColorB = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(faceColor, 0.88);
+            double sideBrightness;
+            if (sideIndex == 0) {
+               sideBrightness = 1.18;
+            } else {
+               sideBrightness = 1.04;
+            }
+
+            int sideColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(faceColor, sideBrightness);
+            context.a(startVertex, endVertex, centerVertex, highlightColorA, highlightColorB, sideColor);
+         }
+      }
+   }
+
+   static void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double radius, double bottomY, double topY, int segmentCount, int primaryColor, int accentColor, double phaseOffset) {
+      a(context, radius, radius, bottomY, topY, segmentCount, primaryColor, accentColor, phaseOffset);
+   }
+
+   private static int a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double[] faceCenter, double[] faceNormal, int primaryColor, int accentColor, double animationTime, double phaseOffset, int faceIndex) {
+      double faceLighting = context.a(faceCenter, faceNormal);
+      double baseBrightnessFactor = 0.5 + 0.65 * faceLighting;
+      double edgeShade = (1.0 - faceLighting) * (1.0 - faceLighting);
+      double brightnessFactor = baseBrightnessFactor;
+      int shadedBaseColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(primaryColor, brightnessFactor), need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(accentColor, 0.35), 0.5 * edgeShade
+      );
+      double glowAlpha = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((faceLighting - 0.45) / 0.4) * (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(animationTime * 3.1 + phaseOffset + faceIndex * 2.1))) * 0.85
+      );
+      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(shadedBaseColor, glowAlpha);
+   }
+
+   static void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double[] spikeTip, double spikeLength, int spikeColor, double pulse) {
+      if (!(pulse < 0.04)) {
+         double[] initialRightAxis = new double[3];
+         double rightAxisX = 1.0;
+         initialRightAxis[0] = rightAxisX;
+         double rightAxisY = 0.0;
+         initialRightAxis[1] = rightAxisY;
+         double rightAxisZ = 0.0;
+         initialRightAxis[2] = rightAxisZ;
+         double[] rightAxis = initialRightAxis;
+         double[] initialUpAxis = new double[3];
+         double upAxisX = 0.0;
+         initialUpAxis[0] = upAxisX;
+         double upAxisY = 1.0;
+         initialUpAxis[1] = upAxisY;
+         double upAxisZ = 0.0;
+         initialUpAxis[2] = upAxisZ;
+         double[] upAxis = initialUpAxis;
+         double[] cameraPosition = context.d();
+         if (cameraPosition != null) {
+            double[] viewDirection = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(cameraPosition, spikeTip));
+            double[] referenceAxis;
+            if (Math.abs(viewDirection[1]) > 0.95) {
+               referenceAxis = new double[3];
+               double referenceAxisX = 1.0;
+               referenceAxis[0] = referenceAxisX;
+               double referenceAxisY = 0.0;
+               referenceAxis[1] = referenceAxisY;
+               double referenceAxisZ = 0.0;
+               referenceAxis[2] = referenceAxisZ;
+            } else {
+               referenceAxis = new double[3];
+               double fallbackAxisX = 0.0;
+               referenceAxis[0] = fallbackAxisX;
+               double fallbackAxisY = 1.0;
+               referenceAxis[1] = fallbackAxisY;
+               double fallbackAxisZ = 0.0;
+               referenceAxis[2] = fallbackAxisZ;
+            }
+
+            rightAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(referenceAxis, viewDirection));
+            upAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(viewDirection, rightAxis);
+            spikeTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(spikeTip, viewDirection[0] * spikeLength * 0.2, viewDirection[1] * spikeLength * 0.2, viewDirection[2] * spikeLength * 0.2);
+         }
+
+         double scaledRadius = spikeLength * (0.35 + 0.65 * pulse);
+         double crossSectionWidth = scaledRadius * 0.13;
+         int visibleColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(spikeColor, 0.85), need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(pulse)
+         );
+         int transparentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(spikeColor, 0.0);
+         a(context, spikeTip, rightAxis, upAxis, scaledRadius, crossSectionWidth, visibleColor, transparentColor);
+         a(context, spikeTip, upAxis, rightAxis, scaledRadius * 0.8, crossSectionWidth, visibleColor, transparentColor);
+      }
+   }
+
+   private static void a(
+      need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double[] origin, double[] firstAxis, double[] secondAxis, double firstExtent, double secondExtent, int visibleColor, int transparentColor
+   ) {
+      context.a(
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(origin, firstAxis[0] * firstExtent, firstAxis[1] * firstExtent, firstAxis[2] * firstExtent),
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(origin, secondAxis[0] * secondExtent, secondAxis[1] * secondExtent, secondAxis[2] * secondExtent),
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(origin, -firstAxis[0] * firstExtent, -firstAxis[1] * firstExtent, -firstAxis[2] * firstExtent),
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(origin, -secondAxis[0] * secondExtent, -secondAxis[1] * secondExtent, -secondAxis[2] * secondExtent),
+         transparentColor,
+         visibleColor,
+         transparentColor,
+         visibleColor
+      );
+   }
+
+   static void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double[] beadCenter, double beadRadius, int beadColor) {
+      if (need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(beadColor) >= 6 && !(beadRadius <= 0.0)) {
+         double[] initialRightAxis = new double[3];
+         double rightAxisX = 1.0;
+         initialRightAxis[0] = rightAxisX;
+         double rightAxisY = 0.0;
+         initialRightAxis[1] = rightAxisY;
+         double rightAxisZ = 0.0;
+         initialRightAxis[2] = rightAxisZ;
+         double[] rightAxis = initialRightAxis;
+         double[] initialUpAxis = new double[3];
+         double upAxisX = 0.0;
+         initialUpAxis[0] = upAxisX;
+         double upAxisY = 1.0;
+         initialUpAxis[1] = upAxisY;
+         double upAxisZ = 0.0;
+         initialUpAxis[2] = upAxisZ;
+         double[] upAxis = initialUpAxis;
+         double[] cameraPosition = context.d();
+         if (cameraPosition != null) {
+            double[] viewDirection = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(cameraPosition, beadCenter));
+            double[] referenceAxis;
+            if (Math.abs(viewDirection[1]) > 0.95) {
+               referenceAxis = new double[3];
+               double referenceAxisX = 1.0;
+               referenceAxis[0] = referenceAxisX;
+               double referenceAxisY = 0.0;
+               referenceAxis[1] = referenceAxisY;
+               double referenceAxisZ = 0.0;
+               referenceAxis[2] = referenceAxisZ;
+            } else {
+               referenceAxis = new double[3];
+               double fallbackAxisX = 0.0;
+               referenceAxis[0] = fallbackAxisX;
+               double fallbackAxisY = 1.0;
+               referenceAxis[1] = fallbackAxisY;
+               double fallbackAxisZ = 0.0;
+               referenceAxis[2] = fallbackAxisZ;
+            }
+
+            rightAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(referenceAxis, viewDirection));
+            upAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(viewDirection, rightAxis);
+         }
+
+         double outerRadius = beadRadius * 1.35;
+         context.a(
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(beadCenter, upAxis[0] * outerRadius, upAxis[1] * outerRadius, upAxis[2] * outerRadius),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(beadCenter, rightAxis[0] * beadRadius, rightAxis[1] * beadRadius, rightAxis[2] * beadRadius),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(beadCenter, -upAxis[0] * outerRadius, -upAxis[1] * outerRadius, -upAxis[2] * outerRadius),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(beadCenter, -rightAxis[0] * beadRadius, -rightAxis[1] * beadRadius, -rightAxis[2] * beadRadius),
+            beadColor
+         );
+      }
+   }
+
+   static double a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double animationTime, double phaseOffset) {
+      double pulse;
+      if (context.d) {
+         pulse = need.clarity.modules.visual.cosmetics.hats.HatGeometryUtils.a(context.c, animationTime, phaseOffset, 0.16);
+      } else {
+         pulse = 0.0;
+      }
+
+      return pulse;
+   }
+
+   static void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double centerX, double centerY, double centerZ, double radius, int baseColor) {
+      int highlightColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(baseColor, 0.62);
+      int shadowColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(baseColor, 0.93);
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler colorSampler = (u, v) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(highlightColor, shadowColor, v);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, centerX, centerY, centerZ, radius, 5, 3, colorSampler);
+   }
+
+   static int a(int baseColor, double angle, double verticalPosition, double animationTime, double phaseOffset) {
+      double wavePosition = need.clarity.modules.visual.cosmetics.hats.HatGeometryUtils.a(angle - animationTime * phaseOffset + 0.5) - 0.5;
+      double waveAlpha = Math.exp(-(wavePosition / 0.09) * (wavePosition / 0.09));
+      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(baseColor, 0.74 + 0.3 * verticalPosition), 0.42 * waveAlpha);
+   }
+
+   static double[] a(double radius, double angle, double height) {
+      return need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(radius * Math.cos(angle), height, radius * Math.sin(angle));
+   }
+
+   static void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double radius, double angle, double height) {
+      double[] position = a(radius, angle, height);
+      context.b();
+      context.a(position[0], position[1], position[2]);
+      context.b((Math.PI / 2) - angle);
+      context.c(Math.PI / 2);
+   }
+}
