@@ -26,31 +26,31 @@ import org.lwjgl.opengl.GL20;
 import org.lwjgl.opengl.GL30;
 
 public final class CrosshairRenderer {
-   private static final Identifier TEX_ID = Identifier.fromNamespaceAndPath("clarity", "crosshair_overlay");
-   private static int program = 0;
-   private static int vao = 0;
-   private static int vbo = 0;
-   private static int tex = 0;
-   private static int fbo = 0;
-   private static int size = 0;
-   private static boolean failed = false;
-   private static final Map<String, Integer> loc = new HashMap<>();
-   private static float spread = 0.0F;
-   private static float target = 0.0F;
-   private static float spinAngle = 0.0F;
-   private static long lastNanos = 0L;
-   private static final long START = System.nanoTime();
+   private static final Identifier TEXTURE_ID = Identifier.fromNamespaceAndPath("clarity", "crosshair_overlay");
+   private static int shaderProgram = 0;
+   private static int vertexArrayObject = 0;
+   private static int vertexBufferObject = 0;
+   private static int framebufferTexture = 0;
+   private static int framebufferObject = 0;
+   private static int framebufferSize = 0;
+   private static boolean initializationFailed = false;
+   private static final Map<String, Integer> uniformLocations = new HashMap<>();
+   private static float spreadAmount = 0.0F;
+   private static float targetHighlightProgress = 0.0F;
+   private static float spinAngleDegrees = 0.0F;
+   private static long lastRenderNanos = 0L;
+   private static final long animationStartNanos = System.nanoTime();
 
    private CrosshairRenderer() {
    }
 
-   public static boolean render(GuiGraphics var0) {
-      CustomCrosshair var1 = CustomCrosshair.instance;
-      if (var1 != null && var1.isEnabled() && !failed) {
+   public static boolean render(GuiGraphics graphics) {
+      CustomCrosshair settings = CustomCrosshair.instance;
+      if (settings != null && settings.isEnabled() && !initializationFailed) {
          try {
-            return draw(var0, var1);
-         } catch (Throwable var2) {
-            failed = true;
+            return drawCrosshair(graphics, settings);
+         } catch (Throwable ignored) {
+            initializationFailed = true;
             return false;
          }
       } else {
@@ -58,112 +58,126 @@ public final class CrosshairRenderer {
       }
    }
 
-   private static boolean draw(GuiGraphics var0, CustomCrosshair var1) {
-      Minecraft var2 = Minecraft.getInstance();
-      LocalPlayer var3 = var2.player;
-      if (var3 == null) {
+   private static boolean drawCrosshair(GuiGraphics graphics, CustomCrosshair settings) {
+      Minecraft minecraft = Minecraft.getInstance();
+      LocalPlayer player = minecraft.player;
+      if (player == null) {
          return true;
-      } else if (var2.options.getCameraType().isFirstPerson() && !var3.isSpectator()) {
-         long var4 = System.nanoTime();
-         float var6 = lastNanos == 0L ? 0.016F : Math.min(0.1F, (float)(var4 - lastNanos) / 1.0E9F);
-         lastNanos = var4;
-         int var7 = var2.getWindow().getWidth();
-         int var8 = var2.getWindow().getHeight();
-         double var9 = var2.getWindow().getGuiScale();
-         float var11 = Math.max(0.75F, var8 / 1080.0F);
-         float var12 = 0.0F;
-         if (var1.dynamicSpreadEnabled()) {
-            double var13 = Math.hypot(var3.getDeltaMovement().x, var3.getDeltaMovement().z) * 20.0;
-            var12 = (float)Math.min(4.0, var13 * 0.45) + (var3.onGround() ? 0.0F : 2.5F);
-         }
-
-         spread = spread + (var12 - spread) * Math.min(1.0F, var6 * 12.0F);
-         boolean var31 = var2.hitResult != null && var2.hitResult.getType() == Type.ENTITY;
-         target = target + ((var1.targetHighlightEnabled() && var31 ? 1.0F : 0.0F) - target) * Math.min(1.0F, var6 * 14.0F);
-         spinAngle = (spinAngle + var1.spinSpeed() * 90.0F * var6) % 360.0F;
-         float var14 = var1.cooldownRingEnabled() ? var3.getAttackStrengthScale(0.0F) : 1.0F;
-         float var15 = var1.hitAgeSeconds(var4);
-         float var16 = var1.killAgeSeconds(var4);
-         float var17 = (var1.gap() + var1.size() + 22.0F + var1.glow() * 8.0F + 4.0F) * var11;
-         int var18 = (int)Math.ceil(2.0F * var17 / var9);
-         int var19 = (int)Math.round(var18 * var9);
-         if (!ensure(var19)) {
-            return false;
-         } else {
-            try (RawGlStateCapture var20 = RawGlStateCapture.capture()) {
-               GL30.glBindFramebuffer(36160, fbo);
-               GL11.glDrawBuffer(36064);
-               GlStateManager._viewport(0, 0, var19, var19);
-               GlStateManager._disableScissorTest();
-               GlStateManager._disableDepthTest();
-               GlStateManager._disableBlend();
-               GlStateManager._disableCull();
-               GL11.glColorMask(true, true, true, true);
-               GL11.glClearColor(0.0F, 0.0F, 0.0F, 0.0F);
-               GL11.glClear(16384);
-               GL20.glUseProgram(program);
-               int var21 = var2.getWindow().getGuiScaledWidth();
-               int var22 = var2.getWindow().getGuiScaledHeight();
-               int var23 = (var21 - var18) / 2;
-               int var24 = (var22 - var18) / 2;
-               float var25 = (float)(var7 / 2.0 - (var23 * var9 + var19 / 2.0));
-               float var26 = (float)(-(var8 / 2.0 - (var24 * var9 + var19 / 2.0)));
-               u2("uRes", var19, var19);
-               u2("uOffset", var25, var26);
-               u1("uK", var11);
-               u1i("uStyle", styleIndex(var1.style()));
-               u1("uLen", var1.size());
-               u1("uGap", var1.gap());
-               u1("uThick", var1.thickness());
-               u1("uDot", var1.dotSize());
-               u1("uRot", var1.rotation() + spinAngle);
-               u1("uOutline", var1.outlineEnabled() ? var1.outlineThickness() : 0.0F);
-               u1("uGlow", var1.glow());
-               u1("uTime", (float)((var4 - START) / 1.0E9 % 3600.0));
-               u1("uSpread", spread);
-               String var27 = var1.colorMode();
-
-               u1i("uColorMode", switch (var27) {
-                  case "Gradient" -> 1;
-                  case "Chroma" -> 2;
-                  default -> 0;
-               });
-               argb("uCol1", ThemeColors.resolveArgb(var1.primaryColor(), -1, false));
-               argb("uCol2", ThemeColors.resolveArgb(var1.secondaryColor(), -8745729, true));
-               GL20.glUniform3f(loc("uOutCol"), 0.02F, 0.02F, 0.03F);
-               rgb("uHitCol", var1.hitColor());
-               rgb("uTargetCol", var1.targetColor());
-               if (ThemeColors.isThemeValue(var1.hitColor())) {
-                  argb("uHitCol", ThemeColors.resolveArgb(var1.hitColor(), -50373, false));
-               }
-
-               if (ThemeColors.isThemeValue(var1.targetColor())) {
-                  argb("uTargetCol", ThemeColors.resolveArgb(var1.targetColor(), -44976, true));
-               }
-
-               u1("uTarget", target);
-               u1("uHitAge", var15);
-               u1("uKillAge", var16);
-               u1i("uHitmarker", var1.hitmarkerEnabled() ? 1 : 0);
-               u1i("uExpand", var1.expandOnHit() ? 1 : 0);
-               u1i("uFlash", var1.hitFlashEnabled() ? 1 : 0);
-               u1i("uShock", var1.shockwaveEnabled() ? 1 : 0);
-               u1("uCooldown", var14);
-               GL30.glBindVertexArray(vao);
-               GL11.glDrawArrays(4, 0, 3);
-               GL30.glBindVertexArray(0);
-               var0.blit(RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA, TEX_ID, var23, var24, 0.0F, var19, var18, var18, var19, -var19, var19, var19);
-            }
-
-            return true;
-         }
-      } else {
+      } else if (!minecraft.options.getCameraType().isFirstPerson() || player.isSpectator()) {
          return true;
       }
+
+      long currentTimeNanos = System.nanoTime();
+      float deltaSeconds = lastRenderNanos == 0L
+         ? 0.016F
+         : Math.min(0.1F, (float)(currentTimeNanos - lastRenderNanos) / 1.0E9F);
+      lastRenderNanos = currentTimeNanos;
+      int windowWidth = minecraft.getWindow().getWidth();
+      int windowHeight = minecraft.getWindow().getHeight();
+      double guiScale = minecraft.getWindow().getGuiScale();
+      float renderScale = Math.max(0.75F, windowHeight / 1080.0F);
+      float desiredSpread = 0.0F;
+      if (settings.dynamicSpreadEnabled()) {
+         double horizontalSpeed = Math.hypot(player.getDeltaMovement().x, player.getDeltaMovement().z) * 20.0;
+         desiredSpread = (float)Math.min(4.0, horizontalSpeed * 0.45) + (player.onGround() ? 0.0F : 2.5F);
+      }
+
+      spreadAmount += (desiredSpread - spreadAmount) * Math.min(1.0F, deltaSeconds * 12.0F);
+      boolean aimingAtEntity = minecraft.hitResult != null && minecraft.hitResult.getType() == Type.ENTITY;
+      float targetHighlightTarget = settings.targetHighlightEnabled() && aimingAtEntity ? 1.0F : 0.0F;
+      targetHighlightProgress += (targetHighlightTarget - targetHighlightProgress) * Math.min(1.0F, deltaSeconds * 14.0F);
+      spinAngleDegrees = (spinAngleDegrees + settings.spinSpeed() * 90.0F * deltaSeconds) % 360.0F;
+      float cooldownProgress = settings.cooldownRingEnabled() ? player.getAttackStrengthScale(0.0F) : 1.0F;
+      float hitAgeSeconds = settings.hitAgeSeconds(currentTimeNanos);
+      float killAgeSeconds = settings.killAgeSeconds(currentTimeNanos);
+      float crosshairBounds = (settings.gap() + settings.size() + 22.0F + settings.glow() * 8.0F + 4.0F) * renderScale;
+      int crosshairSize = (int)Math.ceil(2.0F * crosshairBounds / guiScale);
+      int textureSize = (int)Math.round(crosshairSize * guiScale);
+      if (!ensureFramebufferTexture(textureSize)) {
+         return false;
+      }
+
+      try (RawGlStateCapture ignored = RawGlStateCapture.capture()) {
+         GL30.glBindFramebuffer(36160, framebufferObject);
+         GL11.glDrawBuffer(36064);
+         GlStateManager._viewport(0, 0, textureSize, textureSize);
+         GlStateManager._disableScissorTest();
+         GlStateManager._disableDepthTest();
+         GlStateManager._disableBlend();
+         GlStateManager._disableCull();
+         GL11.glColorMask(true, true, true, true);
+         GL11.glClearColor(0.0F, 0.0F, 0.0F, 0.0F);
+         GL11.glClear(16384);
+         GL20.glUseProgram(shaderProgram);
+
+         int guiWidth = minecraft.getWindow().getGuiScaledWidth();
+         int guiHeight = minecraft.getWindow().getGuiScaledHeight();
+         int drawX = (guiWidth - crosshairSize) / 2;
+         int drawY = (guiHeight - crosshairSize) / 2;
+         float framebufferOffsetX = (float)(windowWidth / 2.0 - (drawX * guiScale + textureSize / 2.0));
+         float framebufferOffsetY = (float)(-(windowHeight / 2.0 - (drawY * guiScale + textureSize / 2.0)));
+         uploadVec2Uniform("uRes", textureSize, textureSize);
+         uploadVec2Uniform("uOffset", framebufferOffsetX, framebufferOffsetY);
+         uploadFloatUniform("uK", renderScale);
+         uploadIntUniform("uStyle", styleIndex(settings.style()));
+         uploadFloatUniform("uLen", settings.size());
+         uploadFloatUniform("uGap", settings.gap());
+         uploadFloatUniform("uThick", settings.thickness());
+         uploadFloatUniform("uDot", settings.dotSize());
+         uploadFloatUniform("uRot", settings.rotation() + spinAngleDegrees);
+         uploadFloatUniform("uOutline", settings.outlineEnabled() ? settings.outlineThickness() : 0.0F);
+         uploadFloatUniform("uGlow", settings.glow());
+         uploadFloatUniform("uTime", (float)((currentTimeNanos - animationStartNanos) / 1.0E9 % 3600.0));
+         uploadFloatUniform("uSpread", spreadAmount);
+         uploadIntUniform("uColorMode", switch (settings.colorMode()) {
+            case "Gradient" -> 1;
+            case "Chroma" -> 2;
+            default -> 0;
+         });
+         uploadColorUniform("uCol1", ThemeColors.resolveArgb(settings.primaryColor(), -1, false));
+         uploadColorUniform("uCol2", ThemeColors.resolveArgb(settings.secondaryColor(), -8745729, true));
+         GL20.glUniform3f(uniformLocation("uOutCol"), 0.02F, 0.02F, 0.03F);
+         uploadHexColorUniform("uHitCol", settings.hitColor());
+         uploadHexColorUniform("uTargetCol", settings.targetColor());
+         if (ThemeColors.isThemeValue(settings.hitColor())) {
+            uploadColorUniform("uHitCol", ThemeColors.resolveArgb(settings.hitColor(), -50373, false));
+         }
+         if (ThemeColors.isThemeValue(settings.targetColor())) {
+            uploadColorUniform("uTargetCol", ThemeColors.resolveArgb(settings.targetColor(), -44976, true));
+         }
+
+         uploadFloatUniform("uTarget", targetHighlightProgress);
+         uploadFloatUniform("uHitAge", hitAgeSeconds);
+         uploadFloatUniform("uKillAge", killAgeSeconds);
+         uploadIntUniform("uHitmarker", settings.hitmarkerEnabled() ? 1 : 0);
+         uploadIntUniform("uExpand", settings.expandOnHit() ? 1 : 0);
+         uploadIntUniform("uFlash", settings.hitFlashEnabled() ? 1 : 0);
+         uploadIntUniform("uShock", settings.shockwaveEnabled() ? 1 : 0);
+         uploadFloatUniform("uCooldown", cooldownProgress);
+         GL30.glBindVertexArray(vertexArrayObject);
+         GL11.glDrawArrays(4, 0, 3);
+         GL30.glBindVertexArray(0);
+         graphics.blit(
+            RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
+            TEXTURE_ID,
+            drawX,
+            drawY,
+            0.0F,
+            textureSize,
+            crosshairSize,
+            crosshairSize,
+            textureSize,
+            -textureSize,
+            textureSize,
+            textureSize
+         );
+      }
+
+      return true;
    }
 
-   private static int styleIndex(String var0) {
-      return switch (var0) {
+   private static int styleIndex(String style) {
+      return switch (style) {
          case "Dot" -> 1;
          case "Circle" -> 2;
          case "Cross + Dot" -> 3;
@@ -175,146 +189,152 @@ public final class CrosshairRenderer {
       };
    }
 
-   private static int loc(String var0) {
-      return loc.computeIfAbsent(var0, var0x -> GL20.glGetUniformLocation(program, var0x));
+   private static int uniformLocation(String uniformName) {
+      return uniformLocations.computeIfAbsent(uniformName, name -> GL20.glGetUniformLocation(shaderProgram, name));
    }
 
-   private static void u1(String var0, float var1) {
-      GL20.glUniform1f(loc(var0), var1);
+   private static void uploadFloatUniform(String uniformName, float value) {
+      GL20.glUniform1f(uniformLocation(uniformName), value);
    }
 
-   private static void u1i(String var0, int var1) {
-      GL20.glUniform1i(loc(var0), var1);
+   private static void uploadIntUniform(String uniformName, int value) {
+      GL20.glUniform1i(uniformLocation(uniformName), value);
    }
 
-   private static void u2(String var0, float var1, float var2) {
-      GL20.glUniform2f(loc(var0), var1, var2);
+   private static void uploadVec2Uniform(String uniformName, float x, float y) {
+      GL20.glUniform2f(uniformLocation(uniformName), x, y);
    }
 
-   private static void argb(String var0, int var1) {
-      GL20.glUniform3f(loc(var0), (var1 >> 16 & 0xFF) / 255.0F, (var1 >> 8 & 0xFF) / 255.0F, (var1 & 0xFF) / 255.0F);
+   private static void uploadColorUniform(String uniformName, int argbColor) {
+      GL20.glUniform3f(
+         uniformLocation(uniformName),
+         (argbColor >> 16 & 0xFF) / 255.0F,
+         (argbColor >> 8 & 0xFF) / 255.0F,
+         (argbColor & 0xFF) / 255.0F
+      );
    }
 
-   private static void rgb(String var0, String var1) {
-      int var2 = 16777215;
+   private static void uploadHexColorUniform(String uniformName, String colorValue) {
+      int rgb = 0xFFFFFF;
 
       try {
-         String var3 = var1.startsWith("#") ? var1.substring(1) : var1;
-         var2 = (int)Long.parseLong(var3.length() > 6 ? var3.substring(var3.length() - 6) : var3, 16);
-      } catch (Throwable var4) {
+         String hex = colorValue.startsWith("#") ? colorValue.substring(1) : colorValue;
+         rgb = (int)Long.parseLong(hex.length() > 6 ? hex.substring(hex.length() - 6) : hex, 16);
+      } catch (Throwable ignored) {
       }
 
-      GL20.glUniform3f(loc(var0), (var2 >> 16 & 0xFF) / 255.0F, (var2 >> 8 & 0xFF) / 255.0F, (var2 & 0xFF) / 255.0F);
+      GL20.glUniform3f(
+         uniformLocation(uniformName),
+         (rgb >> 16 & 0xFF) / 255.0F,
+         (rgb >> 8 & 0xFF) / 255.0F,
+         (rgb & 0xFF) / 255.0F
+      );
    }
 
-   private static boolean ensure(int var0) {
-      if (program == 0 && !build()) {
+   private static boolean ensureFramebufferTexture(int requiredTextureSize) {
+      if (shaderProgram == 0 && !buildShaderProgram()) {
          return false;
-      } else if (tex != 0 && size == var0) {
+      } else if (framebufferTexture != 0 && framebufferSize == requiredTextureSize) {
          return true;
-      } else {
-         if (tex == 0) {
-            tex = GL11.glGenTextures();
-         }
-
-         GlStateManager._activeTexture(33984);
-         int var10000 = GL11.glGetInteger(32873);
-         GlStateManager._bindTexture(tex);
-         GL11.glTexParameteri(3553, 10241, 9729);
-         GL11.glTexParameteri(3553, 10240, 9729);
-         GL11.glTexParameteri(3553, 33085, 0);
-         int var2 = GL11.glGetInteger(35055);
-         GL15.glBindBuffer(35052, 0);
-         GL11.glTexImage2D(3553, 0, 32856, var0, var0, 0, 6408, 5121, (ByteBuffer)null);
-         GL15.glBindBuffer(35052, var2);
-         GlStateManager._bindTexture(var10000);
-         if (fbo == 0) {
-            fbo = GL30.glGenFramebuffers();
-         }
-
-         int var3 = GL11.glGetInteger(36006);
-         GL30.glBindFramebuffer(36160, fbo);
-         GL30.glFramebufferTexture2D(36160, 36064, 3553, tex, 0);
-         boolean var8 = GL30.glCheckFramebufferStatus(36160) == 36053;
-         GL30.glBindFramebuffer(36160, var3);
-         if (!var8) {
-            return false;
-         } else {
-            size = var0;
-            CrosshairRenderer$BridgeGlTexture var5 = new CrosshairRenderer$BridgeGlTexture(tex, var0);
-            GpuTextureView var6 = RenderSystem.getDevice().createTextureView(var5);
-            GpuSampler var7 = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
-            Minecraft.getInstance().getTextureManager().register(TEX_ID, new CrosshairRenderer$BridgeTexture(var5, var6, var7));
-            return true;
-         }
       }
+
+      if (framebufferTexture == 0) {
+         framebufferTexture = GL11.glGenTextures();
+      }
+
+      GlStateManager._activeTexture(33984);
+      int previousTextureBinding = GL11.glGetInteger(32873);
+      GlStateManager._bindTexture(framebufferTexture);
+      GL11.glTexParameteri(3553, 10241, 9729);
+      GL11.glTexParameteri(3553, 10240, 9729);
+      GL11.glTexParameteri(3553, 33085, 0);
+      int previousPixelUnpackBuffer = GL11.glGetInteger(35055);
+      GL15.glBindBuffer(35052, 0);
+      GL11.glTexImage2D(3553, 0, 32856, requiredTextureSize, requiredTextureSize, 0, 6408, 5121, (ByteBuffer)null);
+      GL15.glBindBuffer(35052, previousPixelUnpackBuffer);
+      GlStateManager._bindTexture(previousTextureBinding);
+
+      if (framebufferObject == 0) {
+         framebufferObject = GL30.glGenFramebuffers();
+      }
+
+      int previousFramebuffer = GL11.glGetInteger(36006);
+      GL30.glBindFramebuffer(36160, framebufferObject);
+      GL30.glFramebufferTexture2D(36160, 36064, 3553, framebufferTexture, 0);
+      boolean framebufferComplete = GL30.glCheckFramebufferStatus(36160) == 36053;
+      GL30.glBindFramebuffer(36160, previousFramebuffer);
+      if (!framebufferComplete) {
+         return false;
+      }
+
+      framebufferSize = requiredTextureSize;
+      CrosshairRenderer$BridgeGlTexture texture = new CrosshairRenderer$BridgeGlTexture(framebufferTexture, requiredTextureSize);
+      GpuTextureView textureView = RenderSystem.getDevice().createTextureView(texture);
+      GpuSampler sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
+      Minecraft.getInstance().getTextureManager().register(TEXTURE_ID, new CrosshairRenderer$BridgeTexture(texture, textureView, sampler));
+      return true;
    }
 
-   private static boolean build() {
+   private static boolean buildShaderProgram() {
       try {
-         int var0 = compile(35633, read("crosshair.vsh"));
-         int var1 = compile(35632, read("crosshair.fsh"));
-         int var2 = GL20.glCreateProgram();
-         GL20.glAttachShader(var2, var0);
-         GL20.glAttachShader(var2, var1);
-         GL20.glBindAttribLocation(var2, 0, "Position");
-         GL20.glLinkProgram(var2);
-         GL20.glDetachShader(var2, var0);
-         GL20.glDetachShader(var2, var1);
-         GL20.glDeleteShader(var0);
-         GL20.glDeleteShader(var1);
-         if (GL20.glGetProgrami(var2, 35714) == 0) {
-            GL20.glDeleteProgram(var2);
-            failed = true;
+         int vertexShader = compileShader(35633, readShaderSource("crosshair.vsh"));
+         int fragmentShader = compileShader(35632, readShaderSource("crosshair.fsh"));
+         int programId = GL20.glCreateProgram();
+         GL20.glAttachShader(programId, vertexShader);
+         GL20.glAttachShader(programId, fragmentShader);
+         GL20.glBindAttribLocation(programId, 0, "Position");
+         GL20.glLinkProgram(programId);
+         GL20.glDetachShader(programId, vertexShader);
+         GL20.glDetachShader(programId, fragmentShader);
+         GL20.glDeleteShader(vertexShader);
+         GL20.glDeleteShader(fragmentShader);
+         if (GL20.glGetProgrami(programId, 35714) == 0) {
+            GL20.glDeleteProgram(programId);
+            initializationFailed = true;
             return false;
-         } else {
-            program = var2;
-            vao = GL30.glGenVertexArrays();
-            vbo = GL15.glGenBuffers();
-            int var10000 = GL11.glGetInteger(34229);
-            int var4 = GL11.glGetInteger(34964);
-            GL30.glBindVertexArray(vao);
-            GL15.glBindBuffer(34962, vbo);
-            GL15.glBufferData(34962, new float[]{-1.0F, -1.0F, 0.0F, 3.0F, -1.0F, 0.0F, -1.0F, 3.0F, 0.0F}, 35044);
-            GL20.glEnableVertexAttribArray(0);
-            GL20.glVertexAttribPointer(0, 3, 5126, false, 12, 0L);
-            GL30.glBindVertexArray(var10000);
-            GL15.glBindBuffer(34962, var4);
-            return true;
          }
-      } catch (Throwable var5) {
-         failed = true;
+
+         shaderProgram = programId;
+         vertexArrayObject = GL30.glGenVertexArrays();
+         vertexBufferObject = GL15.glGenBuffers();
+         int previousVertexArray = GL11.glGetInteger(34229);
+         int previousArrayBuffer = GL11.glGetInteger(34964);
+         GL30.glBindVertexArray(vertexArrayObject);
+         GL15.glBindBuffer(34962, vertexBufferObject);
+         GL15.glBufferData(34962, new float[] {-1.0F, -1.0F, 0.0F, 3.0F, -1.0F, 0.0F, -1.0F, 3.0F, 0.0F}, 35044);
+         GL20.glEnableVertexAttribArray(0);
+         GL20.glVertexAttribPointer(0, 3, 5126, false, 12, 0L);
+         GL30.glBindVertexArray(previousVertexArray);
+         GL15.glBindBuffer(34962, previousArrayBuffer);
+         return true;
+      } catch (Throwable ignored) {
+         initializationFailed = true;
          return false;
       }
    }
 
-   private static int compile(int var0, String var1) {
-      int var2 = GL20.glCreateShader(var0);
-      GL20.glShaderSource(var2, var1);
-      GL20.glCompileShader(var2);
-      if (GL20.glGetShaderi(var2, 35713) == 0) {
-         String var3 = GL20.glGetShaderInfoLog(var2);
-         GL20.glDeleteShader(var2);
-         throw new RuntimeException(var3);
-      } else {
-         return var2;
+   private static int compileShader(int shaderType, String source) {
+      int shader = GL20.glCreateShader(shaderType);
+      GL20.glShaderSource(shader, source);
+      GL20.glCompileShader(shader);
+      if (GL20.glGetShaderi(shader, 35713) == 0) {
+         String compileLog = GL20.glGetShaderInfoLog(shader);
+         GL20.glDeleteShader(shader);
+         throw new RuntimeException(compileLog);
       }
+      return shader;
    }
 
-   private static String read(String var0) throws IOException {
-      String var2;
-      try (InputStream var1 = CrosshairRenderer.class.getResourceAsStream("/assets/clarity/shaders/crosshair/" + var0)) {
-         if (var1 == null) {
-            throw new IOException("missing " + var0);
+   private static String readShaderSource(String resourceName) throws IOException {
+      try (InputStream input = CrosshairRenderer.class.getResourceAsStream("/assets/clarity/shaders/crosshair/" + resourceName)) {
+         if (input == null) {
+            throw new IOException("missing " + resourceName);
          }
-
-         var2 = new String(var1.readAllBytes(), StandardCharsets.UTF_8);
+         return new String(input.readAllBytes(), StandardCharsets.UTF_8);
       }
-
-      return var2;
    }
 
    static {
-      Hooks.bool1("Crosshair.render", var0 -> render((GuiGraphics)var0));
+      Hooks.bool1("Crosshair.render", graphics -> render((GuiGraphics)graphics));
    }
 }
