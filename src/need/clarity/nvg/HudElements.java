@@ -210,7 +210,7 @@ public final class HudElements {
 
                                     label469: {
                                        try {
-                                          Vec3 var153 = var2.gameRenderer.projectPointToScreen(var48.c());
+                                          Vec3 var153 = var2.gameRenderer.projectPointToScreen(var48.pos());
                                           if (OpaqueControlFlow.transformStateKey(var398) != -250701719) {
                                              break label504;
                                           }
@@ -468,7 +468,7 @@ public final class HudElements {
                                           }
                                        }
 
-                                       Vec3 var393 = var48.c().subtract(var23);
+                                       Vec3 var393 = var48.pos().subtract(var23);
                                        double var395 = var393.dot(var37);
                                        double var56 = var393.dot(var38);
                                        double var60 = Math.hypot(var395, var56);
@@ -542,7 +542,7 @@ public final class HudElements {
                                     float var343 = (float)(var42 + var388 * var52);
                                     float var363 = (float)(var43 + var390 * var52);
                                     float var381 = var422;
-                                    int var383 = var48.d();
+                                    int var383 = var48.argb();
                                     ClarityImages.draw(var0, var20, var343, var363, var46, var381, var383);
                                     if (OpaqueControlFlow.transformStateKey(var398) == 1718494377) {
                                        var398 = 827368885 ^ var398;

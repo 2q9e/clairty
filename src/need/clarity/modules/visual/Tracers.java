@@ -183,7 +183,7 @@ public class Tracers extends ModuleBase {
          }
 
          Vec3 var68 = ClarityRenderUtils.getCameraPos();
-         var6.sort(Comparator.<TracerMarker>comparingDouble(var1x -> var1x.c().distanceToSqr(var68)).reversed());
+         var6.sort(Comparator.<TracerMarker>comparingDouble(marker -> marker.pos().distanceToSqr(var68)).reversed());
          return var6;
       } else {
          return var10;
