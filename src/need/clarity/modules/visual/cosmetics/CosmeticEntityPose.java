@@ -14,35 +14,33 @@ public record CosmeticEntityPose(
    double followTilt
 ) {
 
-   public static CosmeticEntityPose a(double var0, double var2, double var4, double var6, double var8) {
-      double var21 = 0.0;
-      double var28 = 1.0;
-      return new CosmeticEntityPose(var0, var2, var4, var6, var6, var21, var8, false, false, false, var28);
+   public static CosmeticEntityPose a(double x, double y, double z, double yaw, double height) {
+      return new CosmeticEntityPose(x, y, z, yaw, yaw, 0.0, height, false, false, false, 1.0);
    }
 
-   public CosmeticEntityPose a(double var1, double var3) {
-      return new CosmeticEntityPose(this.x, this.y, this.z, this.bodyYawDeg, var1, var3, this.height, this.sneaking, this.swimming, this.fallFlying, this.followTilt);
+   public CosmeticEntityPose a(double headYawDeg, double headPitchDeg) {
+      return new CosmeticEntityPose(this.x, this.y, this.z, this.bodyYawDeg, headYawDeg, headPitchDeg, this.height, this.sneaking, this.swimming, this.fallFlying, this.followTilt);
    }
 
-   public CosmeticEntityPose a(boolean var1, boolean var2, boolean var3) {
-      return new CosmeticEntityPose(this.x, this.y, this.z, this.bodyYawDeg, this.headYawDeg, this.headPitchDeg, this.height, var1, var2, var3, this.followTilt);
+   public CosmeticEntityPose a(boolean sneaking, boolean swimming, boolean fallFlying) {
+      return new CosmeticEntityPose(this.x, this.y, this.z, this.bodyYawDeg, this.headYawDeg, this.headPitchDeg, this.height, sneaking, swimming, fallFlying, this.followTilt);
    }
 
-   public CosmeticEntityPose a(double var1) {
-      return new CosmeticEntityPose(this.x, this.y, this.z, this.bodyYawDeg, this.headYawDeg, this.headPitchDeg, this.height, this.sneaking, this.swimming, this.fallFlying, var1);
+   public CosmeticEntityPose a(double followTilt) {
+      return new CosmeticEntityPose(this.x, this.y, this.z, this.bodyYawDeg, this.headYawDeg, this.headPitchDeg, this.height, this.sneaking, this.swimming, this.fallFlying, followTilt);
    }
 
    public double a() {
-      double var7;
+      double eyeHeight;
       if (this.swimming || this.fallFlying) {
-         var7 = 0.4;
+         eyeHeight = 0.4;
       } else if (this.sneaking) {
-         var7 = 1.27;
+         eyeHeight = 1.27;
       } else {
-         var7 = 1.62;
+         eyeHeight = 1.62;
       }
 
-      return var7;
+      return eyeHeight;
    }
 
    public final String b() {
@@ -53,8 +51,8 @@ public record CosmeticEntityPose(
       return this.hashCode();
    }
 
-   public final boolean a(Object var1) {
-      return this.equals(var1);
+   public final boolean a(Object other) {
+      return this.equals(other);
    }
 
    public double d() {

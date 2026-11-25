@@ -1,7 +1,7 @@
 package need.clarity.modules.visual.cosmetics.kill_effect;
 
 public record KillEffectSettings(double width, double height, double age, double life, double reach, int segs, int seed, KillEffectGroundFunction ground) {
-   public static final KillEffectGroundFunction a = (var0, var2) -> 0.0;
+   public static final KillEffectGroundFunction a = (x, z) -> 0.0;
 
    public KillEffectSettings {
       if (!(width > 0.0)) {
@@ -31,41 +31,35 @@ public record KillEffectSettings(double width, double height, double age, double
    }
 
    public static KillEffectSettings a() {
-      double var1 = 0.6;
-      double var3 = 1.8;
-      double var5 = 0.3;
-      double var7 = 0.625;
-      double var9 = 5.0;
-      KillEffectGroundFunction var13 = a;
-      return new KillEffectSettings(var1, var3, var5, var7, var9, 64, 1, var13);
+      return new KillEffectSettings(0.6, 1.8, 0.3, 0.625, 5.0, 64, 1, a);
    }
 
-   public KillEffectSettings a(double var1) {
-      return new KillEffectSettings(this.width, this.height, var1, this.life, this.reach, this.segs, this.seed, this.ground);
+   public KillEffectSettings a(double age) {
+      return new KillEffectSettings(this.width, this.height, age, this.life, this.reach, this.segs, this.seed, this.ground);
    }
 
-   public KillEffectSettings a(double var1, double var3) {
-      return new KillEffectSettings(var1, var3, this.age, this.life, this.reach, this.segs, this.seed, this.ground);
+   public KillEffectSettings a(double width, double height) {
+      return new KillEffectSettings(width, height, this.age, this.life, this.reach, this.segs, this.seed, this.ground);
    }
 
-   public KillEffectSettings b(double var1) {
-      return new KillEffectSettings(this.width, this.height, this.age, var1, this.reach, this.segs, this.seed, this.ground);
+   public KillEffectSettings b(double life) {
+      return new KillEffectSettings(this.width, this.height, this.age, life, this.reach, this.segs, this.seed, this.ground);
    }
 
-   public KillEffectSettings c(double var1) {
-      return new KillEffectSettings(this.width, this.height, this.age, this.life, var1, this.segs, this.seed, this.ground);
+   public KillEffectSettings c(double reach) {
+      return new KillEffectSettings(this.width, this.height, this.age, this.life, reach, this.segs, this.seed, this.ground);
    }
 
-   public KillEffectSettings a(int var1) {
-      return new KillEffectSettings(this.width, this.height, this.age, this.life, this.reach, var1, this.seed, this.ground);
+   public KillEffectSettings a(int segmentCount) {
+      return new KillEffectSettings(this.width, this.height, this.age, this.life, this.reach, segmentCount, this.seed, this.ground);
    }
 
-   public KillEffectSettings b(int var1) {
-      return new KillEffectSettings(this.width, this.height, this.age, this.life, this.reach, this.segs, var1, this.ground);
+   public KillEffectSettings b(int seed) {
+      return new KillEffectSettings(this.width, this.height, this.age, this.life, this.reach, this.segs, seed, this.ground);
    }
 
-   public KillEffectSettings a(KillEffectGroundFunction var1) {
-      return new KillEffectSettings(this.width, this.height, this.age, this.life, this.reach, this.segs, this.seed, var1);
+   public KillEffectSettings a(KillEffectGroundFunction groundFunction) {
+      return new KillEffectSettings(this.width, this.height, this.age, this.life, this.reach, this.segs, this.seed, groundFunction);
    }
 
    public double b() {
