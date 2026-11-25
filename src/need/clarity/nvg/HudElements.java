@@ -105,7 +105,7 @@ public final class HudElements {
             && (var3 == null || !var3.isEnabled())
             && (var4 == null || !var4.isEnabled())
             && (var5 == null || !var5.isEnabled())
-            && !Tracers.a()) {
+            && !Tracers.isArrowStyleActive()) {
             var38 = false;
          } else {
             var38 = true;
@@ -137,14 +137,14 @@ public final class HudElements {
    private static void drawTracerArrows(long var0, Minecraft var2, float var3, float var4) {
       int var398 = 1404893343;
       var398 = 1990349647;
-      if (Tracers.a()) {
+      if (Tracers.isArrowStyleActive()) {
          var398 = 266800081;
          if (var2.level != null) {
             var398 = 941911086;
             if (var2.player != null) {
                var398 = 1899253582;
-               Tracers var19 = Tracers.f();
-               int var20 = ClarityImages.get(var0, var19.b());
+               Tracers var19 = Tracers.getInstance();
+               int var20 = ClarityImages.get(var0, var19.getArrowTextureKey());
                if (var20 <= 0) {
                   var398 = 1208860021;
                   return;
@@ -184,10 +184,10 @@ public final class HudElements {
                int var41 = Math.max(1, var252);
                float var42 = ((var40 - 15) / 2 + 7.5F) / var40 * var3;
                float var43 = ((var41 - 15) / 2 + 7.5F) / var41 * var4;
-               float var44 = var19.d();
-               float var45 = var19.c() * var19.e();
-               float var46 = var19.e();
-               Iterator var47 = var19.a(var21).iterator();
+               float var44 = var19.getArrowDistance();
+               float var45 = var19.getArrowImageScale() * var19.getArrowScale();
+               float var46 = var19.getArrowScale();
+               Iterator var47 = var19.getHudMarkers(var21).iterator();
                var398 = 831795219;
 
                label459:
