@@ -1,20 +1,15 @@
 package need.clarity.modules.visual.cosmetics.target_esp;
 
 public final class HexShieldRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
-   static final int a = 92;
-   private static final double b = Math.sqrt(3.0);
-   private static final double c = 0.12;
-   private static final double d = 0.3;
-   private static final double e = 0.011;
-   private static final int f = 12;
-   private final TargetEffectSettings g;
+   private static final double SQRT_THREE = Math.sqrt(3.0);
+   private final TargetEffectSettings effectSettings;
 
    public HexShieldRenderer() {
       this(TargetEffectSettings.defaults());
    }
 
    public HexShieldRenderer(TargetEffectSettings effectSettings) {
-      this.g = effectSettings;
+      this.effectSettings = effectSettings;
    }
 
    static TargetEffectGrid createGrid(double outerRadius, double shieldHeight) {
@@ -26,7 +21,7 @@ public final class HexShieldRenderer implements need.clarity.modules.visual.cosm
          int segmentCount = 2 * halfSegmentCount;
          int columnCount = Math.max(8, segmentCount);
          double angularStep = circumference / columnCount;
-         double hexRadius = angularStep / b;
+         double hexRadius = angularStep / SQRT_THREE;
          double rowSpacingMultiplier = 1.5;
          double hexRadiusForRows = hexRadius;
          double rowStep = rowSpacingMultiplier * hexRadiusForRows;
@@ -43,32 +38,28 @@ public final class HexShieldRenderer implements need.clarity.modules.visual.cosm
       return new TargetEffectGrid(8, 3, fallbackAngularStep);
    }
 
-   private static double a(double value) {
-      double absoluteValue = Math.min(1.0, Math.abs(value));
+   private static double shieldRadiusScale(double normalizedHeight) {
+      double absoluteValue = Math.min(1.0, Math.abs(normalizedHeight));
       return 1.0 - 0.3 * absoluteValue * absoluteValue * absoluteValue;
    }
 
    @Override
    public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
-      if (!context.animate) {
-         double unusedAnimationValue = 0.0;
-      }
-
-      double ageProgress = this.g.ageProgress();
-      double outerRadius = this.g.horizontalExtent() + 0.3;
-      double shieldHalfHeight = this.g.verticalExtent() + 0.15;
+            double ageProgress = this.effectSettings.ageProgress();
+      double outerRadius = this.effectSettings.horizontalExtent() + 0.3;
+      double shieldHalfHeight = this.effectSettings.verticalExtent() + 0.15;
       TargetEffectGrid grid = createGrid(outerRadius, shieldHalfHeight * 2.0);
       int columnCount = grid.columns();
       int rowCount = grid.rows();
       double angularStep = grid.cell();
-      double hexRadius = angularStep / b;
+      double hexRadius = angularStep / SQRT_THREE;
       double rowStep = 2.0 * shieldHalfHeight / rowCount;
       double rowStaggerScale = rowStep / (1.5 * hexRadius);
       TargetEffectContext effectContext = new TargetEffectContext(context, outerRadius, shieldHalfHeight, ageProgress);
       TargetEffectContext gridContext = effectContext;
       context.pushTransform();
       context.scaleTransform(0.78 + 0.22 * ageProgress);
-      context.rotateY((Math.PI * 2) * this.g.phase() * 0.35);
+      context.rotateY((Math.PI * 2) * this.effectSettings.phase() * 0.35);
       double[] hexVertexOffsetX = new double[6];
       double[] hexVertexOffsetZ = new double[6];
 
@@ -88,11 +79,11 @@ public final class HexShieldRenderer implements need.clarity.modules.visual.cosm
             double[][] innerHexVertices = new double[6][];
 
             for (int vertexIndex = 0; vertexIndex < 6; vertexIndex++) {
-               outerHexVertices[vertexIndex] = a(gridContext, columnCenterX + hexVertexOffsetX[vertexIndex], rowCenterY + hexVertexOffsetZ[vertexIndex], outerRadius, shieldHalfHeight, 1.004);
-               innerHexVertices[vertexIndex] = a(gridContext, columnCenterX + hexVertexOffsetX[vertexIndex] * 0.88, rowCenterY + hexVertexOffsetZ[vertexIndex] * 0.88, outerRadius, shieldHalfHeight, 1.0);
+               outerHexVertices[vertexIndex] = pointOnShieldSurface(columnCenterX + hexVertexOffsetX[vertexIndex], rowCenterY + hexVertexOffsetZ[vertexIndex], outerRadius, shieldHalfHeight, 1.004);
+               innerHexVertices[vertexIndex] = pointOnShieldSurface(columnCenterX + hexVertexOffsetX[vertexIndex] * 0.88, rowCenterY + hexVertexOffsetZ[vertexIndex] * 0.88, outerRadius, shieldHalfHeight, 1.0);
             }
 
-            double[] tileCenter = a(gridContext, columnCenterX, rowCenterY, outerRadius, shieldHalfHeight, 1.0);
+            double[] tileCenter = pointOnShieldSurface(columnCenterX, rowCenterY, outerRadius, shieldHalfHeight, 1.0);
             TargetEffectVertex centerVertex = gridContext.createVertex(tileCenter, tileIndex);
             int[] vertexIndices = new int[6];
 
@@ -102,29 +93,29 @@ public final class HexShieldRenderer implements need.clarity.modules.visual.cosm
 
             context.drawQuad(innerHexVertices[0], innerHexVertices[1], innerHexVertices[2], innerHexVertices[3], vertexIndices[0], vertexIndices[1], vertexIndices[2], vertexIndices[3]);
             context.drawQuad(innerHexVertices[3], innerHexVertices[4], innerHexVertices[5], innerHexVertices[0], vertexIndices[3], vertexIndices[4], vertexIndices[5], vertexIndices[0]);
-            this.a(context, gridContext, outerHexVertices[0], outerHexVertices[1]);
-            this.a(context, gridContext, outerHexVertices[5], outerHexVertices[0]);
-            this.a(context, gridContext, outerHexVertices[4], outerHexVertices[5]);
+            this.drawShieldEdgeRim(context, gridContext, outerHexVertices[0], outerHexVertices[1]);
+            this.drawShieldEdgeRim(context, gridContext, outerHexVertices[5], outerHexVertices[0]);
+            this.drawShieldEdgeRim(context, gridContext, outerHexVertices[4], outerHexVertices[5]);
             if (rowIndex == 0) {
-               this.a(context, gridContext, outerHexVertices[2], outerHexVertices[3]);
-               this.a(context, gridContext, outerHexVertices[3], outerHexVertices[4]);
+               this.drawShieldEdgeRim(context, gridContext, outerHexVertices[2], outerHexVertices[3]);
+               this.drawShieldEdgeRim(context, gridContext, outerHexVertices[3], outerHexVertices[4]);
             }
          }
       }
 
-      this.a(context, gridContext, shieldHalfHeight, outerRadius);
-      this.a(context, gridContext, -shieldHalfHeight, outerRadius);
+      this.drawShieldCap(context, gridContext, shieldHalfHeight, outerRadius);
+      this.drawShieldCap(context, gridContext, -shieldHalfHeight, outerRadius);
       context.popTransform();
    }
 
-   private static double[] a(TargetEffectContext effectContext, double angleDistance, double height, double radius, double heightLimit, double radiusScale) {
+   private static double[] pointOnShieldSurface(double arcDistance, double height, double radius, double heightLimit, double radiusScale) {
       double clampedHeight = Math.max(-heightLimit, Math.min(heightLimit, height));
-      double angle = angleDistance / radius;
-      double scaledRadius = radius * a(clampedHeight / heightLimit) * radiusScale;
+      double angle = arcDistance / radius;
+      double scaledRadius = radius * shieldRadiusScale(clampedHeight / heightLimit) * radiusScale;
       return need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(scaledRadius * Math.cos(angle), clampedHeight, scaledRadius * Math.sin(angle));
    }
 
-   private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, TargetEffectContext effectContext, double[] outerPoint, double[] innerPoint) {
+   private void drawShieldEdgeRim(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, TargetEffectContext effectContext, double[] outerPoint, double[] innerPoint) {
       double[] edgeMidpoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((outerPoint[0] + innerPoint[0]) * 0.5, 0.0, (outerPoint[2] + innerPoint[2]) * 0.5);
       double[] edgeVector = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(innerPoint, outerPoint);
       double[] edgeNormal = need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(edgeMidpoint), edgeVector);
@@ -156,8 +147,8 @@ public final class HexShieldRenderer implements need.clarity.modules.visual.cosm
       }
    }
 
-   private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, TargetEffectContext effectContext, double height, double radius) {
-      double outerRadius = radius * a(1.0) * 1.004;
+   private void drawShieldCap(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, TargetEffectContext effectContext, double height, double radius) {
+      double outerRadius = radius * shieldRadiusScale(1.0) * 1.004;
       double[] previousPoint = null;
       TargetEffectVertex centerVertex = effectContext.createVertex(need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, height, 0.0), -1);
       int centerVertexIndex = effectContext.colorForWavePass(centerVertex, true);
@@ -173,7 +164,7 @@ public final class HexShieldRenderer implements need.clarity.modules.visual.cosm
             TargetEffectVertex currentPointVertexForIndex = currentPointVertex;
             int currentVertexIndex = effectContext.colorForWavePass(currentPointVertexForIndex, false);
             renderContext.drawTriangle(triangleCenter, previousPoint, currentPoint, centerVertexIndex, previousVertexIndex, currentVertexIndex);
-            this.a(renderContext, effectContext, previousPoint, currentPoint);
+            this.drawShieldEdgeRim(renderContext, effectContext, previousPoint, currentPoint);
          }
 
          previousPoint = currentPoint;
