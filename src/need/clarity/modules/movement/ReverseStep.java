@@ -16,52 +16,40 @@ public class ReverseStep extends ModuleBase {
    }
 
    public static boolean isReverseStepEnabled() {
-      boolean var3;
-      if (instance != null && instance.isEnabled()) {
-         var3 = true;
-      } else {
-         var3 = false;
-      }
-
-      return var3;
+      return instance != null && instance.isEnabled();
    }
 
    public static float stepDownHeight() {
-      float var6;
-      if (instance == null) {
-         var6 = 1.0F;
-      } else {
-         var6 = instance.getSetting("Step Down Height", 1.0F);
-      }
-
-      return var6;
+      return instance == null ? 1.0F : instance.getSetting("Step Down Height", 1.0F);
    }
 
    @Override
    public void onTick() {
-      Minecraft var8 = Minecraft.getInstance();
-      if (var8.player != null && var8.level != null) {
-         LocalPlayer var9 = var8.player;
-         if (var9.onGround()) {
-            if (!(var9.getDeltaMovement().x * var9.getDeltaMovement().x + var9.getDeltaMovement().z * var9.getDeltaMovement().z < 1.0E-6)) {
-               float var12 = Math.max(1.0F, Math.min(3.0F, stepDownHeight()));
-               ClientLevel var13 = var8.level;
-               AABB var14 = var9.getBoundingBox();
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player != null && minecraft.level != null) {
+         LocalPlayer player = minecraft.player;
+         if (player.onGround()) {
+            double horizontalMovementSquared = player.getDeltaMovement().x * player.getDeltaMovement().x
+               + player.getDeltaMovement().z * player.getDeltaMovement().z;
+            if (!(horizontalMovementSquared < 1.0E-6)) {
+               float maximumStepDownHeight = Math.max(1.0F, Math.min(3.0F, stepDownHeight()));
+               ClientLevel level = minecraft.level;
+               AABB playerBounds = player.getBoundingBox();
 
-               for (int var15 = 1; var15 <= (int)var12; var15++) {
-                  AABB var84 = var14.move(0.0, -var15, 0.0);
-                  if (!var13.noBlockCollision(var9, var84)) {
-                     if (var15 == 1) {
+               for (int stepDistance = 1; stepDistance <= (int)maximumStepDownHeight; stepDistance++) {
+                  AABB loweredBounds = playerBounds.move(0.0, -stepDistance, 0.0);
+                  if (!level.noBlockCollision(player, loweredBounds)) {
+                     if (stepDistance == 1) {
                         return;
                      }
 
-                     applyStepDown(var9, var15 - 1);
+                     applyStepDown(player, stepDistance - 1);
                      return;
                   }
 
-                  BlockPos var67 = BlockPos.containing(var9.getX(), var9.getY() - var15 - 0.1, var9.getZ());
-                  if (!var13.getBlockState(var67).isAir()) {
-                     applyStepDown(var9, var15);
+                  BlockPos blockBelow = BlockPos.containing(player.getX(), player.getY() - stepDistance - 0.1, player.getZ());
+                  if (!level.getBlockState(blockBelow).isAir()) {
+                     applyStepDown(player, stepDistance);
                      return;
                   }
                }
@@ -70,10 +58,10 @@ public class ReverseStep extends ModuleBase {
       }
    }
 
-   private static void applyStepDown(LocalPlayer var0, int var1) {
-      double var8 = Math.floor(var0.getY()) - var1;
-      var0.setPos(var0.getX(), var8, var0.getZ());
-      var0.setDeltaMovement(var0.getDeltaMovement().x, 0.0, var0.getDeltaMovement().z);
-      var0.resetFallDistance();
+   private static void applyStepDown(LocalPlayer player, int stepHeight) {
+      double targetY = Math.floor(player.getY()) - stepHeight;
+      player.setPos(player.getX(), targetY, player.getZ());
+      player.setDeltaMovement(player.getDeltaMovement().x, 0.0, player.getDeltaMovement().z);
+      player.resetFallDistance();
    }
 }
