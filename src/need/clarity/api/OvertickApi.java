@@ -6,12 +6,12 @@ public final class OvertickApi {
    private OvertickApi() {
    }
 
-   private static IOvertick o() {
+   private static IOvertick getOvertickService() {
       return Bus.get(IOvertick.class);
    }
 
    public static boolean isEnabled() {
-      IOvertick overtick = o();
+      IOvertick overtick = getOvertickService();
       boolean enabled;
       if (overtick != null && overtick.isEnabled()) {
          enabled = true;
@@ -23,7 +23,7 @@ public final class OvertickApi {
    }
 
    public static boolean isElytraStopHeld() {
-      IOvertick overtick = o();
+      IOvertick overtick = getOvertickService();
       boolean held;
       if (overtick != null && overtick.isElytraStopHeld()) {
          held = true;
@@ -35,7 +35,7 @@ public final class OvertickApi {
    }
 
    public static boolean isGhostState(Object renderState) {
-      IOvertick overtick = o();
+      IOvertick overtick = getOvertickService();
       boolean isGhost;
       if (overtick != null && overtick.isGhostState(renderState)) {
          isGhost = true;
@@ -47,7 +47,7 @@ public final class OvertickApi {
    }
 
    public static int ghostOpacityAlpha() {
-      IOvertick overtick = o();
+      IOvertick overtick = getOvertickService();
       int alpha;
       if (overtick != null) {
          alpha = overtick.ghostOpacityAlpha();
@@ -59,7 +59,7 @@ public final class OvertickApi {
    }
 
    public static void addGhostRenderStates(LevelRenderState renderState, float partialTick) {
-      IOvertick overtick = o();
+      IOvertick overtick = getOvertickService();
       if (overtick != null) {
          overtick.addGhostRenderStates(renderState, partialTick);
       }

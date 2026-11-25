@@ -8,12 +8,12 @@ public final class ChamsApi {
    private ChamsApi() {
    }
 
-   private static IChams c() {
+   private static IChams getChamsService() {
       return Bus.get(IChams.class);
    }
 
    public static boolean isEnabled() {
-      IChams chams = c();
+      IChams chams = getChamsService();
       boolean enabled;
       if (chams != null && chams.isEnabled()) {
          enabled = true;
@@ -25,7 +25,7 @@ public final class ChamsApi {
    }
 
    public static boolean isNormal() {
-      IChams chams = c();
+      IChams chams = getChamsService();
       boolean normalMode;
       if (chams != null && chams.isNormal()) {
          normalMode = true;
@@ -37,7 +37,7 @@ public final class ChamsApi {
    }
 
    public static boolean isThroughWalls() {
-      IChams chams = c();
+      IChams chams = getChamsService();
       boolean throughWalls;
       if (chams != null && chams.isThroughWalls()) {
          throughWalls = true;
@@ -49,7 +49,7 @@ public final class ChamsApi {
    }
 
    public static boolean isHideSelf() {
-      IChams chams = c();
+      IChams chams = getChamsService();
       boolean hideSelf;
       if (chams != null && chams.isHideSelf()) {
          hideSelf = true;
@@ -61,7 +61,7 @@ public final class ChamsApi {
    }
 
    public static boolean isRenderArmour() {
-      IChams chams = c();
+      IChams chams = getChamsService();
       boolean renderArmour;
       if (chams != null && chams.isRenderArmour()) {
          renderArmour = true;
@@ -73,7 +73,7 @@ public final class ChamsApi {
    }
 
    public static boolean isArmourThroughWalls() {
-      IChams chams = c();
+      IChams chams = getChamsService();
       boolean armourThroughWalls;
       if (chams != null && chams.isArmourThroughWalls()) {
          armourThroughWalls = true;
@@ -85,14 +85,14 @@ public final class ChamsApi {
    }
 
    public static void updateState(Avatar avatar, AvatarRenderState renderState) {
-      IChams chams = c();
+      IChams chams = getChamsService();
       if (chams != null) {
          chams.updateState(avatar, renderState);
       }
    }
 
    public static Integer getStateTint(LivingEntityRenderState renderState) {
-      IChams chams = c();
+      IChams chams = getChamsService();
       Integer stateTint;
       if (chams != null) {
          stateTint = chams.getStateTint(renderState);
