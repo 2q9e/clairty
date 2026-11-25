@@ -40,8 +40,8 @@ public final class AnimationsRenderer {
          if (var10 == null) {
             return false;
          } else {
-            String var11 = var10.a();
-            int var12 = var10.b();
+            String var11 = var10.getModeLabel();
+            int var12 = var10.getStrength();
             float var13 = Mth.sin(Mth.sqrt(var2) * (float) Math.PI);
             float var14 = (float)Math.sin(var2 * Math.PI);
             float var91;
