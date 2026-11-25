@@ -12,20 +12,20 @@ public final class PlayerESPMaskCapture {
    }
 
    public static boolean ensureFramebuffers() {
-      Minecraft var6 = Minecraft.getInstance();
-      if (var6 != null && var6.getWindow() != null) {
-         int var7 = var6.getWindow().getWidth();
-         int var8 = var6.getWindow().getHeight();
-         if (var7 > 0 && var8 > 0) {
-            if (maskFbo == null || maskFbo.width != var7 || maskFbo.height != var8) {
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft != null && minecraft.getWindow() != null) {
+         int framebufferWidth = minecraft.getWindow().getWidth();
+         int framebufferHeight = minecraft.getWindow().getHeight();
+         if (framebufferWidth > 0 && framebufferHeight > 0) {
+            if (maskFbo == null || maskFbo.width != framebufferWidth || maskFbo.height != framebufferHeight) {
                if (maskFbo != null) {
                   RawFramebufferUtil.invalidate();
                   maskFbo.destroyBuffers();
                }
 
-               String var2 = "clarity_esp_mask";
-               TextureTarget var29 = new TextureTarget(var2, var7, var8, false);
-               maskFbo = var29;
+               String framebufferName = "clarity_esp_mask";
+               TextureTarget newMaskFramebuffer = new TextureTarget(framebufferName, framebufferWidth, framebufferHeight, false);
+               maskFbo = newMaskFramebuffer;
             }
 
             return true;
@@ -46,23 +46,23 @@ public final class PlayerESPMaskCapture {
       }
    }
 
-   public static void beginMaskOverride(boolean var0) {
+   public static void beginMaskOverride(boolean fillPass) {
       if (maskFbo != null) {
-         Minecraft var2 = Minecraft.getInstance();
-         if (var2 != null && var2.renderBuffers() != null) {
-            var2.renderBuffers().bufferSource().endBatch();
+         Minecraft minecraft = Minecraft.getInstance();
+         if (minecraft != null && minecraft.renderBuffers() != null) {
+            minecraft.renderBuffers().bufferSource().endBatch();
          }
 
-         if (!var0) {
-            RenderTarget var20;
-            if (var2 != null) {
-               var20 = var2.getMainRenderTarget();
+         if (!fillPass) {
+            RenderTarget mainRenderTarget;
+            if (minecraft != null) {
+               mainRenderTarget = minecraft.getMainRenderTarget();
             } else {
-               var20 = null;
+               mainRenderTarget = null;
             }
 
-            if (var20 != null) {
-               RawFramebufferUtil.bindDirect(var20);
+            if (mainRenderTarget != null) {
+               RawFramebufferUtil.bindDirect(mainRenderTarget);
             }
          }
 

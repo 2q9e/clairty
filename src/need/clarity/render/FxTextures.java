@@ -16,40 +16,38 @@ public final class FxTextures {
    private FxTextures() {
    }
 
-   public static Identifier get(String var0) {
-      if (CACHE.containsKey(var0)) {
-         return CACHE.get(var0);
+   public static Identifier get(String resourceName) {
+      if (CACHE.containsKey(resourceName)) {
+         return CACHE.get(resourceName);
       } else {
-         Identifier var6 = Identifier.fromNamespaceAndPath("clarity", "fxdyn/" + var0);
+         Identifier dynamicTextureId = Identifier.fromNamespaceAndPath("clarity", "fxdyn/" + resourceName);
 
          try {
-            Identifier var9;
-            try (InputStream var7 = FxTextures.class.getResourceAsStream("/assets/clarity/textures/fx/" + var0 + ".png")) {
-               if (var7 == null) {
-                  CACHE.put(var0, null);
+            Identifier registeredTextureId;
+            try (InputStream resourceStream = FxTextures.class.getResourceAsStream("/assets/clarity/textures/fx/" + resourceName + ".png")) {
+               if (resourceStream == null) {
+                  CACHE.put(resourceName, null);
                   return null;
                }
 
-               NativeImage var10000 = NativeImage.read(var7);
-               TextureManager var19 = Minecraft.getInstance().getTextureManager();
-               Supplier var58 = () -> "clarity_fx_" + var0;
-               NativeImage var5 = var10000;
-               DynamicTexture var3 = new DynamicTexture(var58, var5);
-               var19.register(var6, var3);
-               CACHE.put(var0, var6);
-               var9 = var6;
+               NativeImage image = NativeImage.read(resourceStream);
+               TextureManager textureManager = Minecraft.getInstance().getTextureManager();
+               Supplier<String> textureName = () -> "clarity_fx_" + resourceName;
+               DynamicTexture dynamicTexture = new DynamicTexture(textureName, image);
+               textureManager.register(dynamicTextureId, dynamicTexture);
+               CACHE.put(resourceName, dynamicTextureId);
+               registeredTextureId = dynamicTextureId;
             }
 
-            return var9;
-         } catch (Throwable var65) {
-            CACHE.put(var0, null);
+            return registeredTextureId;
+         } catch (Throwable ignored) {
+            CACHE.put(resourceName, null);
             return null;
          }
       }
    }
 
    static {
-      HashMap var0 = new HashMap();
-      CACHE = var0;
+      CACHE = new HashMap<>();
    }
 }

@@ -15,9 +15,9 @@ public final class GLCompat {
       return forceColorMaskOff;
    }
 
-   public static void forceColorMaskOff(boolean var0) {
-      forceColorMaskOff = var0;
-      GL11.glColorMask(!var0, !var0, !var0, !var0);
+   public static void forceColorMaskOff(boolean forceOff) {
+      forceColorMaskOff = forceOff;
+      GL11.glColorMask(!forceOff, !forceOff, !forceOff, !forceOff);
    }
 
    public static void enableBlend() {
@@ -32,8 +32,8 @@ public final class GLCompat {
       blendFuncSeparate(770, 771, 1, 0);
    }
 
-   public static void blendFuncSeparate(int var0, int var1, int var2, int var3) {
-      GlStateManager._blendFuncSeparate(var0, var1, var2, var3);
+   public static void blendFuncSeparate(int sourceRgb, int destinationRgb, int sourceAlpha, int destinationAlpha) {
+      GlStateManager._blendFuncSeparate(sourceRgb, destinationRgb, sourceAlpha, destinationAlpha);
    }
 
    public static void enableDepthTest() {
@@ -44,28 +44,28 @@ public final class GLCompat {
       GlStateManager._disableDepthTest();
    }
 
-   public static void activeTexture(int var0) {
-      GlStateManager._activeTexture(var0);
+   public static void activeTexture(int textureUnit) {
+      GlStateManager._activeTexture(textureUnit);
    }
 
-   public static void bindTexture(int var0) {
-      GlStateManager._bindTexture(var0);
+   public static void bindTexture(int textureId) {
+      GlStateManager._bindTexture(textureId);
    }
 
-   public static void bindTexture(GpuTexture var0) {
-      bindTexture(RawFramebufferUtil.getGlId(var0));
+   public static void bindTexture(GpuTexture texture) {
+      bindTexture(RawFramebufferUtil.getGlId(texture));
    }
 
-   public static void clearColor(float var0, float var1, float var2, float var3) {
-      GL11.glClearColor(var0, var1, var2, var3);
+   public static void clearColor(float red, float green, float blue, float alpha) {
+      GL11.glClearColor(red, green, blue, alpha);
    }
 
-   public static void clear(int var0) {
-      GL11.glClear(var0);
+   public static void clear(int mask) {
+      GL11.glClear(mask);
    }
 
    static {
-      Hooks.act1("GLCompat.forceColorMaskOff", var0 -> forceColorMaskOff((Boolean)var0));
+      Hooks.act1("GLCompat.forceColorMaskOff", value -> forceColorMaskOff((Boolean)value));
       Hooks.bool0("GLCompat.isColorMaskForcedOff", GLCompat::isColorMaskForcedOff);
    }
 }
