@@ -22,20 +22,28 @@ public abstract class ItemInHandLayerMixin {
       method = {"submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/client/renderer/entity/state/ArmedEntityRenderState;FF)V"},
       at = {@At("HEAD")}
    )
-   private void cl$heldItemsBegin(PoseStack var1, SubmitNodeCollector var2, int var3, ArmedEntityRenderState var4, float var5, float var6, CallbackInfo var7) {
+   private void cl$heldItemsBegin(
+      PoseStack poseStack,
+      SubmitNodeCollector submitNodeCollector,
+      int packedLight,
+      ArmedEntityRenderState renderState,
+      float animationTime,
+      float animationProgress,
+      CallbackInfo callbackInfo
+   ) {
       RenderApi.modelHandsSetActive(false);
 
       try {
-         if (!PlayerModelApi.isModelState(var4)) {
+         if (!PlayerModelApi.isModelState(renderState)) {
             return;
          }
 
-         EntityModel var8 = ((RenderLayer)(Object)this).getParentModel();
-         ModelPart var9 = var8.root();
-         RenderApi.modelHandsSetRight(var9.getChild("right_arm"));
-         RenderApi.modelHandsSetLeft(var9.getChild("left_arm"));
+         EntityModel parentModel = ((RenderLayer)(Object)this).getParentModel();
+         ModelPart modelRoot = parentModel.root();
+         RenderApi.modelHandsSetRight(modelRoot.getChild("right_arm"));
+         RenderApi.modelHandsSetLeft(modelRoot.getChild("left_arm"));
          RenderApi.modelHandsSetActive(true);
-      } catch (Throwable var10) {
+      } catch (Throwable ignored) {
       }
    }
 
@@ -43,7 +51,15 @@ public abstract class ItemInHandLayerMixin {
       method = {"submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/client/renderer/entity/state/ArmedEntityRenderState;FF)V"},
       at = {@At("RETURN")}
    )
-   private void cl$heldItemsEnd(PoseStack var1, SubmitNodeCollector var2, int var3, ArmedEntityRenderState var4, float var5, float var6, CallbackInfo var7) {
+   private void cl$heldItemsEnd(
+      PoseStack poseStack,
+      SubmitNodeCollector submitNodeCollector,
+      int packedLight,
+      ArmedEntityRenderState renderState,
+      float animationTime,
+      float animationProgress,
+      CallbackInfo callbackInfo
+   ) {
       RenderApi.modelHandsSetActive(false);
    }
 }

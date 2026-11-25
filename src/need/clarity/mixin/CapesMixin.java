@@ -25,17 +25,19 @@ public abstract class CapesMixin {
       at = {@At("RETURN")},
       cancellable = true
    )
-   private void clarity$overrideCape(CallbackInfoReturnable<PlayerSkin> var1) {
-      Minecraft var2 = Minecraft.getInstance();
-      if (var2 != null && var2.player != null) {
-         if (this.profile.id().equals(var2.player.getUUID())) {
+   private void clarity$overrideCape(CallbackInfoReturnable<PlayerSkin> callbackInfo) {
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft != null && minecraft.player != null) {
+         if (this.profile.id().equals(minecraft.player.getUUID())) {
             if (Modules.capesEnabled()) {
-               Object var3 = Modules.capesTexture();
-               Identifier var4 = var3 instanceof Identifier ? (Identifier)var3 : null;
-               if (var4 != null) {
-                  PlayerSkin var5 = (PlayerSkin)var1.getReturnValue();
-                  ResourceTexture var6 = new ResourceTexture(var4, var4);
-                  var1.setReturnValue(new PlayerSkin(var5.body(), var6, var6, var5.model(), var5.secure()));
+               Object capeTextureValue = Modules.capesTexture();
+               Identifier capeIdentifier = capeTextureValue instanceof Identifier ? (Identifier)capeTextureValue : null;
+               if (capeIdentifier != null) {
+                  PlayerSkin currentSkin = (PlayerSkin)callbackInfo.getReturnValue();
+                  ResourceTexture capeTexture = new ResourceTexture(capeIdentifier, capeIdentifier);
+                  callbackInfo.setReturnValue(
+                     new PlayerSkin(currentSkin.body(), capeTexture, capeTexture, currentSkin.model(), currentSkin.secure())
+                  );
                }
             }
          }

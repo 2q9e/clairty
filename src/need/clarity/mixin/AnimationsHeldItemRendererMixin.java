@@ -18,9 +18,9 @@ public abstract class AnimationsHeldItemRendererMixin {
          ordinal = 4
       )
    )
-   private void cl$skipDefaultEquipOffset(ItemInHandRenderer var1, PoseStack var2, HumanoidArm var3, float var4) {
-      if (!RenderApi.animShouldAnimate(var3)) {
-         ((AnimationsHeldItemRendererInvoker)var1).cl$applyItemArmTransform(var2, var3, var4);
+   private void cl$skipDefaultEquipOffset(ItemInHandRenderer itemRenderer, PoseStack poseStack, HumanoidArm arm, float equipProgress) {
+      if (!RenderApi.animShouldAnimate(arm)) {
+         ((AnimationsHeldItemRendererInvoker)itemRenderer).cl$applyItemArmTransform(poseStack, arm, equipProgress);
       }
    }
 
@@ -32,9 +32,9 @@ public abstract class AnimationsHeldItemRendererMixin {
          ordinal = 2
       )
    )
-   private void cl$replaceSwingArm(ItemInHandRenderer var1, float var2, PoseStack var3, int var4, HumanoidArm var5) {
-      if (!RenderApi.animApply(var3, var5, var2)) {
-         ((AnimationsHeldItemRendererInvoker)var1).cl$swingArm(var2, var3, var4, var5);
+   private void cl$replaceSwingArm(ItemInHandRenderer itemRenderer, float swingProgress, PoseStack poseStack, int packedLight, HumanoidArm arm) {
+      if (!RenderApi.animApply(poseStack, arm, swingProgress)) {
+         ((AnimationsHeldItemRendererInvoker)itemRenderer).cl$swingArm(swingProgress, poseStack, packedLight, arm);
       }
    }
 }

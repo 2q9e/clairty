@@ -16,21 +16,23 @@ public abstract class NameProtectTabListMixin {
       at = {@At("RETURN")},
       cancellable = true
    )
-   private void cl$nameProtectTabList(CallbackInfoReturnable<Component> var1) {
+   private void cl$nameProtectTabList(CallbackInfoReturnable<Component> callbackInfo) {
       if (Modules.nameProtectEnabled()) {
-         Minecraft var2 = Minecraft.getInstance();
-         if (var2.player != null) {
-            String var4 = ((PlayerInfo)(Object)this).getProfile().name();
-            if (var4.equals(var2.player.getGameProfile().name())) {
-               Component var5 = (Component)var1.getReturnValue();
-               String var6 = Modules.nameProtectSpoofName();
-               if (var5 != null) {
-                  String var7 = var5.getString();
-                  if (var7.contains(var4)) {
-                     var1.setReturnValue(Component.literal(var7.replace(var4, var6)).withStyle(var5.getStyle()));
+         Minecraft minecraft = Minecraft.getInstance();
+         if (minecraft.player != null) {
+            String profileName = ((PlayerInfo)(Object)this).getProfile().name();
+            if (profileName.equals(minecraft.player.getGameProfile().name())) {
+               Component displayName = (Component)callbackInfo.getReturnValue();
+               String spoofName = Modules.nameProtectSpoofName();
+               if (displayName != null) {
+                  String displayText = displayName.getString();
+                  if (displayText.contains(profileName)) {
+                     callbackInfo.setReturnValue(
+                        Component.literal(displayText.replace(profileName, spoofName)).withStyle(displayName.getStyle())
+                     );
                   }
                } else {
-                  var1.setReturnValue(Component.literal(var6));
+                  callbackInfo.setReturnValue(Component.literal(spoofName));
                }
             }
          }
