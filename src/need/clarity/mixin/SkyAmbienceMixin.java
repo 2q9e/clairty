@@ -16,38 +16,42 @@ public abstract class SkyAmbienceMixin {
       method = {"extractRenderState(Lnet/minecraft/client/multiplayer/ClientLevel;FLnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/state/SkyRenderState;)V"},
       at = {@At("TAIL")}
    )
-   private void ambience$overrideSkyColor(ClientLevel var1, float var2, Camera var3, SkyRenderState var4, CallbackInfo var5) {
+   private void ambience$overrideSkyColor(ClientLevel level, float partialTick, Camera camera, SkyRenderState renderState, CallbackInfo callbackInfo) {
       if (Modules.ambienceOverrideTime()) {
-         long var6 = Modules.ambienceDayTime();
-         float var8 = (float)var6 / 24000.0F;
-         float var9 = var8 * 360.0F;
-         float var10 = var9 * (float) (Math.PI / 180.0);
-         var4.sunAngle = var10;
-         var4.moonAngle = var10 + (float) Math.PI;
-         var4.starAngle = var10;
+         long dayTimeTicks = Modules.ambienceDayTime();
+         float dayFraction = (float)dayTimeTicks / 24000.0F;
+         float angleDegrees = dayFraction * 360.0F;
+         float sunAngleRadians = angleDegrees * (float) (Math.PI / 180.0);
+         renderState.sunAngle = sunAngleRadians;
+         renderState.moonAngle = sunAngleRadians + (float) Math.PI;
+         renderState.starAngle = sunAngleRadians;
       }
 
       if (Modules.ambienceOverrideSkyColour()) {
-         float[] var11 = Modules.ambienceSkyColour();
+         float[] skyColor = Modules.ambienceSkyColour();
          if (!Modules.ambienceSkyGradient()) {
-            var4.skyColor = toArgb(var11[0], var11[1], var11[2]);
+            renderState.skyColor = toArgb(skyColor[0], skyColor[1], skyColor[2]);
          } else {
-            float[] var7 = Modules.ambienceSkyGradientColour2();
-            float var12 = var3.xRot();
-            float var13 = (float)Math.max(0.0, Math.min(1.0, -var12 / 90.0));
-            var4.skyColor = toArgb(lerp(var11[0], var7[0], var13), lerp(var11[1], var7[1], var13), lerp(var11[2], var7[2], var13));
+            float[] gradientColor = Modules.ambienceSkyGradientColour2();
+            float cameraPitch = camera.xRot();
+            float gradientFactor = (float)Math.max(0.0, Math.min(1.0, -cameraPitch / 90.0));
+            renderState.skyColor = toArgb(
+               lerp(skyColor[0], gradientColor[0], gradientFactor),
+               lerp(skyColor[1], gradientColor[1], gradientFactor),
+               lerp(skyColor[2], gradientColor[2], gradientFactor)
+            );
          }
       }
    }
 
-   private static int toArgb(float var0, float var1, float var2) {
-      int var3 = Math.max(0, Math.min(255, (int)(var0 * 255.0F)));
-      int var4 = Math.max(0, Math.min(255, (int)(var1 * 255.0F)));
-      int var5 = Math.max(0, Math.min(255, (int)(var2 * 255.0F)));
-      return 0xFF000000 | var3 << 16 | var4 << 8 | var5;
+   private static int toArgb(float red, float green, float blue) {
+      int redByte = Math.max(0, Math.min(255, (int)(red * 255.0F)));
+      int greenByte = Math.max(0, Math.min(255, (int)(green * 255.0F)));
+      int blueByte = Math.max(0, Math.min(255, (int)(blue * 255.0F)));
+      return 0xFF000000 | redByte << 16 | greenByte << 8 | blueByte;
    }
 
-   private static float lerp(float var0, float var1, float var2) {
-      return var0 + (var1 - var0) * var2;
+   private static float lerp(float start, float end, float amount) {
+      return start + (end - start) * amount;
    }
 }
