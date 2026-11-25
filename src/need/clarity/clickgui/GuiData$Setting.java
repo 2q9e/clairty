@@ -12,83 +12,85 @@ public final class GuiData$Setting {
    public final List<Object> raw;
    public final Map<String, Object> meta;
 
-   public static GuiData$Setting of(List<Object> var0) {
-      return new GuiData$Setting(var0);
+   public static GuiData$Setting of(List<Object> rawSetting) {
+      return new GuiData$Setting(rawSetting);
    }
 
-   GuiData$Setting(List<Object> var1) {
-      this.raw = var1;
-      this.name = GuiData.str(var1, 0);
-      this.type = GuiData.str(var1, 1);
-      this.meta = (var1.isEmpty() ? null : var1.get(var1.size() - 1)) instanceof Map var3 && var1.size() > 2 ? GuiData.cast(var3) : null;
+   GuiData$Setting(List<Object> rawSetting) {
+      this.raw = rawSetting;
+      this.name = GuiData.str(rawSetting, 0);
+      this.type = GuiData.str(rawSetting, 1);
+      this.meta = (rawSetting.isEmpty() ? null : rawSetting.get(rawSetting.size() - 1)) instanceof Map metadataMap && rawSetting.size() > 2
+         ? GuiData.cast(metadataMap)
+         : null;
    }
 
-   public Object arg(int var1) {
-      return this.raw.size() > var1 ? this.raw.get(var1) : null;
+   public Object arg(int argumentIndex) {
+      return this.raw.size() > argumentIndex ? this.raw.get(argumentIndex) : null;
    }
 
-   public double num(int var1, double var2) {
-      if (this.arg(2) instanceof List var5 && var5.size() > var1) {
-         Object var7 = var5.get(var1);
-         if (var7 instanceof Number) {
-            return ((Number)var7).doubleValue();
+   public double num(int optionIndex, double fallbackValue) {
+      if (this.arg(2) instanceof List numericOptions && numericOptions.size() > optionIndex) {
+         Object optionValue = numericOptions.get(optionIndex);
+         if (optionValue instanceof Number) {
+            return ((Number)optionValue).doubleValue();
          }
       }
 
-      return var2;
+      return fallbackValue;
    }
 
    public List<String> options() {
-      Object var1 = this.arg(2);
-      ArrayList var2 = new ArrayList();
-      if (var1 instanceof List) {
-         for (Object var5 : (List)var1) {
-            if (var5 != null) {
-               var2.add(String.valueOf(var5));
+      Object optionValues = this.arg(2);
+      ArrayList optionNames = new ArrayList();
+      if (optionValues instanceof List) {
+         for (Object optionValue : (List)optionValues) {
+            if (optionValue != null) {
+               optionNames.add(String.valueOf(optionValue));
             }
          }
       }
 
-      return var2;
+      return optionNames;
    }
 
    public Map<String, List<String>> groups() {
-      if (this.meta != null && this.meta.get("groups") instanceof Map<?, ?> var1) {
-         LinkedHashMap var9 = new LinkedHashMap();
+      if (this.meta != null && this.meta.get("groups") instanceof Map<?, ?> groupDefinitions) {
+         LinkedHashMap groups = new LinkedHashMap();
 
-         for (Map.Entry<?, ?> var4 : var1.entrySet()) {
-            ArrayList var5 = new ArrayList();
-            Object var7 = var4.getValue();
-            if (var7 instanceof List) {
-               for (Object var8 : (List)var7) {
-                  var5.add(String.valueOf(var8));
+         for (Map.Entry<?, ?> groupEntry : groupDefinitions.entrySet()) {
+            ArrayList groupOptions = new ArrayList();
+            Object rawOptions = groupEntry.getValue();
+            if (rawOptions instanceof List) {
+               for (Object option : (List)rawOptions) {
+                  groupOptions.add(String.valueOf(option));
                }
             }
 
-            var9.put(String.valueOf(var4.getKey()), var5);
+            groups.put(String.valueOf(groupEntry.getKey()), groupOptions);
          }
 
-         return var9;
+         return groups;
       } else {
          return null;
       }
    }
 
    public Object defaultValue() {
-      String var1 = this.type;
+      String settingType = this.type;
 
-      return switch (var1) {
+      return switch (settingType) {
          case "range" -> this.num(2, 0.0);
-         case "check" -> this.arg(2) instanceof Boolean var5 ? var5 : Boolean.FALSE;
+         case "check" -> this.arg(2) instanceof Boolean enabledByDefault ? enabledByDefault : Boolean.FALSE;
          case "select" -> this.arg(3) != null ? String.valueOf(this.arg(3)) : (this.options().isEmpty() ? "" : this.options().get(0));
-         case "multiselect" -> this.arg(3) instanceof List var3 ? new ArrayList(var3) : new ArrayList();
+         case "multiselect" -> this.arg(3) instanceof List selectedOptions ? new ArrayList(selectedOptions) : new ArrayList();
          case "blockpicker", "itempicker" -> new ArrayList();
          default -> this.arg(2) != null && !(this.arg(2) instanceof Map) ? (this.arg(2) instanceof List ? "" : String.valueOf(this.arg(2))) : "";
       };
    }
 
    public String placeholder() {
-      Object var2 = this.arg(3);
-      return var2 instanceof String ? (String)var2 : "";
+      Object placeholderValue = this.arg(3);
+      return placeholderValue instanceof String ? (String)placeholderValue : "";
    }
 }
