@@ -69,7 +69,7 @@ final class WingGeometry {
    }
 
    static double[] offsetPoint(double[] vector, double x, double y, double z) {
-      return CosmeticGeometry.a(vector, x, y, z);
+      return CosmeticGeometry.offsetVector(vector, x, y, z);
    }
 
    static double[] quadraticBezierPoint(double[] start, double[] control, double[] end, double amount) {
