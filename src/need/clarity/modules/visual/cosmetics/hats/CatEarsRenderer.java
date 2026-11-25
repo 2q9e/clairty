@@ -89,7 +89,7 @@ public final class CatEarsRenderer implements need.clarity.modules.visual.cosmet
          double[] ridgeEnd = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
             ridgeStart, 0.008 * ridgeIndex, 0.05 - 0.008 * Math.abs(ridgeIndex), 0.012
          );
-         need.clarity.modules.visual.cosmetics.CosmeticColorSampler ridgeColorSampler = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+         need.clarity.modules.visual.cosmetics.CosmeticColorSampler ridgeColorSampler = need.clarity.modules.visual.cosmetics.CosmeticGeometry.verticalColorSampler(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(shadedSecondaryColor, 0.8), shadedSecondaryColor
          );
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, ridgeStart, ridgeEnd, 0.008, 3, ridgeColorSampler);

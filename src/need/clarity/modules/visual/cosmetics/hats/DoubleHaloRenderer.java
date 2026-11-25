@@ -113,7 +113,7 @@ public final class DoubleHaloRenderer implements need.clarity.modules.visual.cos
          int shadedBeamColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.25);
          double beamHalfWidth = 0.0065;
          double beamDepth = 0.0055;
-         need.clarity.modules.visual.cosmetics.CosmeticColorSampler beamSampler = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(brightBeamColor, shadedBeamColor);
+         need.clarity.modules.visual.cosmetics.CosmeticColorSampler beamSampler = need.clarity.modules.visual.cosmetics.CosmeticGeometry.verticalColorSampler(brightBeamColor, shadedBeamColor);
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, innerBeamPoint, outerBeamPoint, beamHalfWidth, beamDepth, 4, beamSampler, false);
          double beamPulse;
          if (renderContext.animate) {

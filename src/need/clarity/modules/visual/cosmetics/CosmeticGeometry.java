@@ -12,11 +12,11 @@ public final class CosmeticGeometry {
       return (u, v) -> color;
    }
 
-   public static CosmeticColorSampler a(int startColor, int endColor) {
+   public static CosmeticColorSampler verticalColorSampler(int startColor, int endColor) {
       return (u, v) -> CosmeticColorUtils.blendArgb(startColor, endColor, v);
    }
 
-   public static CosmeticColorSampler b(int startColor, int endColor) {
+   public static CosmeticColorSampler centerWeightedColorSampler(int startColor, int endColor) {
       return (u, v) -> CosmeticColorUtils.blendArgb(startColor, endColor, 1.0 - Math.abs(2.0 * u - 1.0));
    }
 

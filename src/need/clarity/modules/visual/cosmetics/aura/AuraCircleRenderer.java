@@ -310,7 +310,7 @@ public final class AuraCircleRenderer implements CosmeticRenderer {
          );
       }
 
-      CosmeticColorSampler outerCoreRing = CosmeticGeometry.b(
+      CosmeticColorSampler outerCoreRing = CosmeticGeometry.centerWeightedColorSampler(
          CosmeticColorUtils.withAlpha(primaryColor, 0.9),
          CosmeticColorUtils.withAlpha(tintedColor, 0.9)
       );
