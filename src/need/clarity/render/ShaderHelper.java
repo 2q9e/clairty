@@ -55,44 +55,44 @@ public final class ShaderHelper {
             jfaStepShader = new Shader("hand", "jfa_step");
             jfaCompositeShader = new Shader("hand", "jfa_composite");
             initialized = true;
-         } catch (Exception var0) {
+         } catch (Exception initializationFailure) {
          }
       }
    }
 
    public static void checkFramebuffers() {
-      Minecraft var0 = Minecraft.getInstance();
-      if (var0 != null && var0.getWindow() != null) {
-         int var1 = var0.getWindow().getWidth();
-         int var2 = var0.getWindow().getHeight();
-         if (copyFbo != null && (copyFbo.width != var1 || copyFbo.height != var2)
-            || jfaFboA != null && (jfaFboA.width != var1 || jfaFboA.height != var2)
-            || jfaFboB != null && (jfaFboB.width != var1 || jfaFboB.height != var2)) {
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft != null && minecraft.getWindow() != null) {
+         int windowWidth = minecraft.getWindow().getWidth();
+         int windowHeight = minecraft.getWindow().getHeight();
+         if (copyFbo != null && (copyFbo.width != windowWidth || copyFbo.height != windowHeight)
+            || jfaFboA != null && (jfaFboA.width != windowWidth || jfaFboA.height != windowHeight)
+            || jfaFboB != null && (jfaFboB.width != windowWidth || jfaFboB.height != windowHeight)) {
             RawFramebufferUtil.invalidate();
          }
 
-         if (copyFbo == null || copyFbo.width != var1 || copyFbo.height != var2) {
+         if (copyFbo == null || copyFbo.width != windowWidth || copyFbo.height != windowHeight) {
             if (copyFbo != null) {
                copyFbo.destroyBuffers();
             }
 
-            copyFbo = new TextureTarget("clarity_hand_copy", var1, var2, true);
+            copyFbo = new TextureTarget("clarity_hand_copy", windowWidth, windowHeight, true);
          }
 
-         if (jfaFboA == null || jfaFboA.width != var1 || jfaFboA.height != var2) {
+         if (jfaFboA == null || jfaFboA.width != windowWidth || jfaFboA.height != windowHeight) {
             if (jfaFboA != null) {
                jfaFboA.destroyBuffers();
             }
 
-            jfaFboA = new TextureTarget("clarity_jfa_a", var1, var2, false);
+            jfaFboA = new TextureTarget("clarity_jfa_a", windowWidth, windowHeight, false);
          }
 
-         if (jfaFboB == null || jfaFboB.width != var1 || jfaFboB.height != var2) {
+         if (jfaFboB == null || jfaFboB.width != windowWidth || jfaFboB.height != windowHeight) {
             if (jfaFboB != null) {
                jfaFboB.destroyBuffers();
             }
 
-            jfaFboB = new TextureTarget("clarity_jfa_b", var1, var2, false);
+            jfaFboB = new TextureTarget("clarity_jfa_b", windowWidth, windowHeight, false);
          }
       }
    }
@@ -139,25 +139,25 @@ public final class ShaderHelper {
       HandFx.captureBackground();
    }
 
-   private static void renderFx(String var0) {
-      RenderTarget var2 = Minecraft.getInstance().getMainRenderTarget();
-      if (var2 != null && copyFbo != null) {
-         if (prepareShaderRender(var2, copyFbo)) {
-            HandFx.render(var0, var2, copyFbo);
+   private static void renderFx(String shaderName) {
+      RenderTarget mainRenderTarget = Minecraft.getInstance().getMainRenderTarget();
+      if (mainRenderTarget != null && copyFbo != null) {
+         if (prepareShaderRender(mainRenderTarget, copyFbo)) {
+            HandFx.render(shaderName, mainRenderTarget, copyFbo);
             cleanupShaderRender();
          }
       }
    }
 
-   private static boolean prepareShaderRender(RenderTarget var0, TextureTarget var1) {
-      RawFramebufferUtil.clear(var1);
-      if (!RawFramebufferUtil.bindDirect(var1)) {
+   private static boolean prepareShaderRender(RenderTarget mainRenderTarget, TextureTarget copyTarget) {
+      RawFramebufferUtil.clear(copyTarget);
+      if (!RawFramebufferUtil.bindDirect(copyTarget)) {
          return false;
       } else {
          GLCompat.clearColor(0.0F, 0.0F, 0.0F, 0.0F);
          GLCompat.clear(16640);
-         RawFramebufferUtil.copy(var0, var1, true);
-         if (!RawFramebufferUtil.bindDirect(var0)) {
+         RawFramebufferUtil.copy(mainRenderTarget, copyTarget, true);
+         if (!RawFramebufferUtil.bindDirect(mainRenderTarget)) {
             return false;
          } else {
             GLCompat.enableBlend();
@@ -168,32 +168,32 @@ public final class ShaderHelper {
       }
    }
 
-   private static void bindShaderTextures(TextureTarget var0) {
+   private static void bindShaderTextures(TextureTarget copyTarget) {
       GLCompat.activeTexture(33984);
-      GLCompat.bindTexture(var0.getColorTexture());
+      GLCompat.bindTexture(copyTarget.getColorTexture());
       GLCompat.activeTexture(33985);
-      GLCompat.bindTexture(var0.getDepthTexture());
+      GLCompat.bindTexture(copyTarget.getDepthTexture());
    }
 
    private static void cleanupShaderRender() {
       GLCompat.activeTexture(33984);
       GLCompat.disableBlend();
       GLCompat.enableDepthTest();
-      Minecraft var0 = Minecraft.getInstance();
-      if (var0.getMainRenderTarget() != null) {
-         RawFramebufferUtil.bindDirect(var0.getMainRenderTarget());
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.getMainRenderTarget() != null) {
+         RawFramebufferUtil.bindDirect(minecraft.getMainRenderTarget());
       }
    }
 
-   private static Vector3f colorToVec(int var0) {
-      Color var1 = new Color(var0, true);
-      return new Vector3f(var1.getRed() / 255.0F, var1.getGreen() / 255.0F, var1.getBlue() / 255.0F);
+   private static Vector3f colorToVec(int argbColor) {
+      Color color = new Color(argbColor, true);
+      return new Vector3f(color.getRed() / 255.0F, color.getGreen() / 255.0F, color.getBlue() / 255.0F);
    }
 
    private static void renderChroma() {
-      RenderTarget var1 = Minecraft.getInstance().getMainRenderTarget();
-      if (var1 != null && chromaShader != null && copyFbo != null) {
-         if (prepareShaderRender(var1, copyFbo)) {
+      RenderTarget mainRenderTarget = Minecraft.getInstance().getMainRenderTarget();
+      if (mainRenderTarget != null && chromaShader != null && copyFbo != null) {
+         if (prepareShaderRender(mainRenderTarget, copyFbo)) {
             bindShaderTextures(copyFbo);
             chromaShader.bind();
             chromaShader.setUniform1i("ColorTexture", 0);
@@ -210,18 +210,18 @@ public final class ShaderHelper {
    }
 
    private static void renderPrism() {
-      RenderTarget var1 = Minecraft.getInstance().getMainRenderTarget();
-      if (var1 != null && prismShader != null && copyFbo != null) {
-         if (prepareShaderRender(var1, copyFbo)) {
+      RenderTarget mainRenderTarget = Minecraft.getInstance().getMainRenderTarget();
+      if (mainRenderTarget != null && prismShader != null && copyFbo != null) {
+         if (prepareShaderRender(mainRenderTarget, copyFbo)) {
             bindShaderTextures(copyFbo);
-            float[][] var2 = SkyShaders.j();
+            float[][] accentColors = SkyShaders.j();
             prismShader.bind();
             prismShader.setUniform1i("ColorTexture", 0);
             prismShader.setUniform1i("DepthTexture", 1);
             prismShader.setUniform1f("time", (float)(System.nanoTime() / 1.0E9 % 3600.0));
-            prismShader.setUniform1f("aspect", (float)var1.width / Math.max(1, var1.height));
-            prismShader.setUniform3f("uAccent", var2[0][0], var2[0][1], var2[0][2]);
-            prismShader.setUniform3f("uAccent2", var2[1][0], var2[1][1], var2[1][2]);
+            prismShader.setUniform1f("aspect", (float)mainRenderTarget.width / Math.max(1, mainRenderTarget.height));
+            prismShader.setUniform3f("uAccent", accentColors[0][0], accentColors[0][1], accentColors[0][2]);
+            prismShader.setUniform3f("uAccent2", accentColors[1][0], accentColors[1][1], accentColors[1][2]);
             drawFullScreenQuad();
             prismShader.unbind();
             cleanupShaderRender();
@@ -229,36 +229,36 @@ public final class ShaderHelper {
       }
    }
 
-   private static void themeUniforms(Shader var0) {
-      float[][] var1 = SkyShaders.j();
-      var0.setUniform3f("uAccent", var1[0][0], var1[0][1], var1[0][2]);
-      var0.setUniform3f("uAccent2", var1[1][0], var1[1][1], var1[1][2]);
+   private static void themeUniforms(Shader shader) {
+      float[][] accentColors = SkyShaders.j();
+      shader.setUniform3f("uAccent", accentColors[0][0], accentColors[0][1], accentColors[0][2]);
+      shader.setUniform3f("uAccent2", accentColors[1][0], accentColors[1][1], accentColors[1][2]);
    }
 
-   private static void renderSimple(Shader var0, Consumer<Shader> var1) {
-      RenderTarget var3 = Minecraft.getInstance().getMainRenderTarget();
-      if (var3 != null && var0 != null && copyFbo != null) {
-         if (prepareShaderRender(var3, copyFbo)) {
+   private static void renderSimple(Shader shader, Consumer<Shader> uniformSetup) {
+      RenderTarget mainRenderTarget = Minecraft.getInstance().getMainRenderTarget();
+      if (mainRenderTarget != null && shader != null && copyFbo != null) {
+         if (prepareShaderRender(mainRenderTarget, copyFbo)) {
             bindShaderTextures(copyFbo);
-            var0.bind();
-            var0.setUniform1i("ColorTexture", 0);
-            var0.setUniform1i("DepthTexture", 1);
-            var0.setUniform1f("time", (float)(System.nanoTime() / 1.0E9 % 3600.0));
-            var0.setUniform1f("aspect", (float)var3.width / Math.max(1, var3.height));
-            var0.setUniform2f("texel", 1.0F / Math.max(1, var3.width), 1.0F / Math.max(1, var3.height));
-            var0.setUniform1f("pxScale", var3.height / 1080.0F);
-            var1.accept(var0);
+            shader.bind();
+            shader.setUniform1i("ColorTexture", 0);
+            shader.setUniform1i("DepthTexture", 1);
+            shader.setUniform1f("time", (float)(System.nanoTime() / 1.0E9 % 3600.0));
+            shader.setUniform1f("aspect", (float)mainRenderTarget.width / Math.max(1, mainRenderTarget.height));
+            shader.setUniform2f("texel", 1.0F / Math.max(1, mainRenderTarget.width), 1.0F / Math.max(1, mainRenderTarget.height));
+            shader.setUniform1f("pxScale", mainRenderTarget.height / 1080.0F);
+            uniformSetup.accept(shader);
             drawFullScreenQuad();
-            var0.unbind();
+            shader.unbind();
             cleanupShaderRender();
          }
       }
    }
 
    private static void renderInvert() {
-      RenderTarget var1 = Minecraft.getInstance().getMainRenderTarget();
-      if (var1 != null && invertShader != null && copyFbo != null) {
-         if (prepareShaderRender(var1, copyFbo)) {
+      RenderTarget mainRenderTarget = Minecraft.getInstance().getMainRenderTarget();
+      if (mainRenderTarget != null && invertShader != null && copyFbo != null) {
+         if (prepareShaderRender(mainRenderTarget, copyFbo)) {
             bindShaderTextures(copyFbo);
             invertShader.bind();
             invertShader.setUniform1i("ColorTexture", 0);
@@ -282,9 +282,9 @@ public final class ShaderHelper {
    }
 
    private static void renderOutline() {
-      RenderTarget var1 = Minecraft.getInstance().getMainRenderTarget();
-      if (var1 != null && outlineShader != null && copyFbo != null) {
-         if (prepareShaderRender(var1, copyFbo)) {
+      RenderTarget mainRenderTarget = Minecraft.getInstance().getMainRenderTarget();
+      if (mainRenderTarget != null && outlineShader != null && copyFbo != null) {
+         if (prepareShaderRender(mainRenderTarget, copyFbo)) {
             bindShaderTextures(copyFbo);
             outlineShader.bind();
             outlineShader.setUniform1i("ColorTexture", 0);
@@ -303,12 +303,12 @@ public final class ShaderHelper {
 
    public static void drawFullScreenQuad() {
       RenderSystem.assertOnRenderThread();
-      BufferBuilder var0 = Tesselator.getInstance().begin(Mode.QUADS, DefaultVertexFormat.POSITION);
-      var0.addVertex(-1.0F, -1.0F, 0.0F);
-      var0.addVertex(1.0F, -1.0F, 0.0F);
-      var0.addVertex(1.0F, 1.0F, 0.0F);
-      var0.addVertex(-1.0F, 1.0F, 0.0F);
-      RawShaderDrawUtil.draw(var0.buildOrThrow());
+      BufferBuilder bufferBuilder = Tesselator.getInstance().begin(Mode.QUADS, DefaultVertexFormat.POSITION);
+      bufferBuilder.addVertex(-1.0F, -1.0F, 0.0F);
+      bufferBuilder.addVertex(1.0F, -1.0F, 0.0F);
+      bufferBuilder.addVertex(1.0F, 1.0F, 0.0F);
+      bufferBuilder.addVertex(-1.0F, 1.0F, 0.0F);
+      RawShaderDrawUtil.draw(bufferBuilder.buildOrThrow());
    }
 
    static {
