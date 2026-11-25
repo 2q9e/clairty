@@ -57,35 +57,13 @@ public class KillAura extends ModuleBase {
 
    public KillAura() {
       super("Kill Aura", "Combat");
-      Random var33 = new Random();
-      this.random = var33;
+      this.random = new Random();
       this.lastFrameTimeMs = -1L;
       this.isRotating = false;
       this.previousTarget = null;
-      double[] var39 = new double[3];
-      double var5 = 0.5;
-      var39[0] = var5;
-      double var82 = 0.65;
-      var39[1] = var82;
-      double var84 = 0.5;
-      var39[2] = var84;
-      this.targetPoint = var39;
-      double[] var41 = new double[3];
-      double var86 = 0.5;
-      var41[0] = var86;
-      double var88 = 0.65;
-      var41[1] = var88;
-      double var90 = 0.5;
-      var41[2] = var90;
-      this.currentPoint = var41;
-      double[] var43 = new double[3];
-      double var92 = 0.0;
-      var43[0] = var92;
-      double var94 = 0.0;
-      var43[1] = var94;
-      double var96 = 0.0;
-      var43[2] = var96;
-      this.pointVelocity = var43;
+      this.targetPoint = new double[]{0.5, 0.65, 0.5};
+      this.currentPoint = new double[]{0.5, 0.65, 0.5};
+      this.pointVelocity = new double[]{0.0, 0.0, 0.0};
       this.nextAimPointChangeAtMs = 0L;
       this.reactionCompleteAtMs = -1L;
       this.yawTurnVelocity = 0.0F;
@@ -99,35 +77,21 @@ public class KillAura extends ModuleBase {
       this.nextAttackAtMs = -1L;
       instance = this;
 
-      for (int var7 = 0; var7 < this.noisePhases.length; var7++) {
-         this.noisePhases[var7] = this.random.nextDouble() * Math.PI * 2.0;
+      for (int phaseIndex = 0; phaseIndex < this.noisePhases.length; phaseIndex++) {
+         this.noisePhases[phaseIndex] = this.random.nextDouble() * Math.PI * 2.0;
       }
 
       PerFrameEvents.register(this::onFrame);
    }
 
    public static boolean isRunning() {
-      KillAura var1 = instance;
-      boolean var5;
-      if (var1 != null && var1.isEnabled()) {
-         var5 = true;
-      } else {
-         var5 = false;
-      }
-
-      return var5;
+      KillAura activeInstance = instance;
+      return activeInstance != null && activeInstance.isEnabled();
    }
 
    public static LivingEntity getTarget() {
-      KillAura var1 = instance;
-      LivingEntity var4;
-      if (var1 == null) {
-         var4 = null;
-      } else {
-         var4 = var1.target;
-      }
-
-      return var4;
+      KillAura activeInstance = instance;
+      return activeInstance == null ? null : activeInstance.target;
    }
 
    @Override
@@ -647,52 +611,46 @@ public class KillAura extends ModuleBase {
 
    @Override
    public void onTick() {
-      Minecraft var6 = Minecraft.getInstance();
-      if (var6.player != null && var6.level != null && var6.gameMode != null) {
-         if (!this.canRun(var6)) {
+      Minecraft client = Minecraft.getInstance();
+      if (client.player != null && client.level != null && client.gameMode != null) {
+         if (!this.canRun(client)) {
             this.clearAttackCooldown();
          } else {
-            LivingEntity var7 = this.target;
-            if (var7 == null || !var7.isAlive() || var7.isRemoved()) {
+            LivingEntity currentTarget = this.target;
+            if (currentTarget == null || !currentTarget.isAlive() || currentTarget.isRemoved()) {
                this.clearAttackCooldown();
-            } else if (this.getSetting("Check Shielding", true) && var7.isBlocking()) {
+            } else if (this.getSetting("Check Shielding", true) && currentTarget.isBlocking()) {
                this.clearAttackCooldown();
             } else {
-               float var8 = this.getSetting("Cooldown Threshold_lo", 0.9F);
-               float var10000 = this.getSetting("Cooldown Threshold_hi", 1.0F);
-               float var101 = this.random.nextFloat();
-               float var125 = 0.0F;
-               float var142 = var10000 - var8;
-               float var126 = Math.max(var125, var142);
-               float var102 = var101 * var126;
-               var10000 = var8 + var102;
-               float var52 = var6.player.getAttackStrengthScale(0.0F);
-               float var104 = var10000;
-               if (var52 < var104) {
+               float minimumCooldownThreshold = this.getSetting("Cooldown Threshold_lo", 0.9F);
+               float maximumCooldownThreshold = this.getSetting("Cooldown Threshold_hi", 1.0F);
+               float randomizedThreshold = minimumCooldownThreshold
+                  + this.random.nextFloat() * Math.max(0.0F, maximumCooldownThreshold - minimumCooldownThreshold);
+               float attackStrength = client.player.getAttackStrengthScale(0.0F);
+               if (attackStrength < randomizedThreshold) {
                   this.clearAttackCooldown();
-               } else if (this.getSetting("Prioritize Criticals", true) && !this.isReadyForCritical(var6)) {
+               } else if (this.getSetting("Prioritize Criticals", true) && !this.isReadyForCritical(client)) {
                   this.clearAttackCooldown();
-               } else if (!this.hasLineOfSightAndWithinRange(var6, var7)) {
+               } else if (!this.hasLineOfSightAndWithinRange(client, currentTarget)) {
                   this.clearAttackCooldown();
                } else {
-                  int var11 = this.getSetting("Extra Delay_lo", 0);
-                  int var12 = this.getSetting("Extra Delay_hi", 0);
-                  long var13 = System.currentTimeMillis();
+                  int minimumExtraDelayMs = this.getSetting("Extra Delay_lo", 0);
+                  int maximumExtraDelayMs = this.getSetting("Extra Delay_hi", 0);
+                  long currentTimeMs = System.currentTimeMillis();
                   if (!this.attackPending) {
-                     long var92;
-                     if (var12 > var11) {
-                        var92 = (long)(this.random.nextFloat() * (var12 - var11)) + var11;
+                     long extraDelayMs;
+                     if (maximumExtraDelayMs > minimumExtraDelayMs) {
+                        extraDelayMs = (long)(this.random.nextFloat() * (maximumExtraDelayMs - minimumExtraDelayMs)) + minimumExtraDelayMs;
                      } else {
-                        var92 = var11;
+                        extraDelayMs = minimumExtraDelayMs;
                      }
 
-                     long var113 = var13 + var92;
-                     this.nextAttackAtMs = var113;
+                     this.nextAttackAtMs = currentTimeMs + extraDelayMs;
                      this.attackPending = true;
                   }
 
-                  if (var13 >= this.nextAttackAtMs) {
-                     this.attackTarget(var6, var7);
+                  if (currentTimeMs >= this.nextAttackAtMs) {
+                     this.attackTarget(client, currentTarget);
                      this.clearAttackCooldown();
                   }
                }
