@@ -18,89 +18,89 @@ public final class ClaritySounds {
    private ClaritySounds() {
    }
 
-   private static SoundEvent event(String var0) {
-      return CACHE.computeIfAbsent(var0, var0x -> SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath("clarity", var0x)));
+   private static SoundEvent event(String soundPath) {
+      return CACHE.computeIfAbsent(soundPath, resourcePath -> SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath("clarity", resourcePath)));
    }
 
-   public static SoundEvent raw(String var0) {
-      SoundEvent var3;
-      if (var0 == null) {
-         var3 = null;
+   public static SoundEvent raw(String soundPath) {
+      SoundEvent soundEvent;
+      if (soundPath == null) {
+         soundEvent = null;
       } else {
-         var3 = event(var0);
+         soundEvent = event(soundPath);
       }
 
-      return var3;
+      return soundEvent;
    }
 
-   public static SoundEvent hit(String var0) {
-      String var6;
-      if (var0 == null) {
-         var6 = null;
+   public static SoundEvent hit(String soundName) {
+      String mappedSoundName;
+      if (soundName == null) {
+         mappedSoundName = null;
       } else {
-         var6 = HIT.get(var0);
+         mappedSoundName = HIT.get(soundName);
       }
 
-      SoundEvent var10;
-      if (var6 == null) {
-         var10 = null;
+      SoundEvent soundEvent;
+      if (mappedSoundName == null) {
+         soundEvent = null;
       } else {
-         var10 = event("hit." + var6);
+         soundEvent = event("hit." + mappedSoundName);
       }
 
-      return var10;
+      return soundEvent;
    }
 
-   public static SoundEvent kill(String var0) {
-      String var9;
-      if (var0 == null) {
-         var9 = null;
+   public static SoundEvent kill(String soundName) {
+      String mappedSoundName;
+      if (soundName == null) {
+         mappedSoundName = null;
       } else {
-         var9 = KILL.get(var0);
+         mappedSoundName = KILL.get(soundName);
       }
 
-      SoundEvent var10;
-      if (var9 == null) {
-         var10 = null;
+      SoundEvent soundEvent;
+      if (mappedSoundName == null) {
+         soundEvent = null;
       } else {
-         var10 = event("kill." + var9);
+         soundEvent = event("kill." + mappedSoundName);
       }
 
-      return var10;
+      return soundEvent;
    }
 
-   public static String soundPath(Packet<?> var0) {
+   public static String soundPath(Packet<?> packet) {
       try {
-         SoundEvent var3 = null;
-         if (var0 instanceof ClientboundSoundPacket) {
-            var3 = (SoundEvent)((ClientboundSoundPacket)var0).getSound().value();
-         } else if (var0 instanceof ClientboundSoundEntityPacket) {
-            var3 = (SoundEvent)((ClientboundSoundEntityPacket)var0).getSound().value();
+         SoundEvent soundEvent = null;
+         if (packet instanceof ClientboundSoundPacket) {
+            soundEvent = (SoundEvent)((ClientboundSoundPacket)packet).getSound().value();
+         } else if (packet instanceof ClientboundSoundEntityPacket) {
+            soundEvent = (SoundEvent)((ClientboundSoundEntityPacket)packet).getSound().value();
          }
 
-         if (var3 == null) {
+         if (soundEvent == null) {
             return null;
          } else {
-            Identifier var4 = BuiltInRegistries.SOUND_EVENT.getKey(var3);
-            String var21;
-            if (var4 == null) {
-               var21 = null;
+            Identifier soundIdentifier = BuiltInRegistries.SOUND_EVENT.getKey(soundEvent);
+            String resourcePath;
+            if (soundIdentifier == null) {
+               resourcePath = null;
             } else {
-               var21 = var4.getPath();
+               resourcePath = soundIdentifier.getPath();
             }
 
-            return var21;
+            return resourcePath;
          }
-      } catch (Throwable var25) {
+      } catch (Throwable soundLookupFailure) {
          return null;
       }
    }
 
    static {
-      LinkedHashMap var0 = new LinkedHashMap();
-      HIT = var0;
-      LinkedHashMap var2 = new LinkedHashMap();
-      KILL = var2;
+      LinkedHashMap hitSounds = new LinkedHashMap();
+      HIT = hitSounds;
+      LinkedHashMap killSounds = new LinkedHashMap();
+      KILL = killSounds;
       HIT.put("Anime", "anime");
       HIT.put("Blade Ball", "bladeball");
       HIT.put("Chink", "chink");
@@ -128,7 +128,7 @@ public final class ClaritySounds {
       KILL.put("TF2 Killstreak", "tf2killstreak");
       KILL.put("Undertale", "undertale");
       KILL.put("Valorant", "valorant");
-      HashMap var57 = new HashMap();
-      CACHE = var57;
+      HashMap soundEventCache = new HashMap();
+      CACHE = soundEventCache;
    }
 }
