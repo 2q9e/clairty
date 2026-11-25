@@ -6,59 +6,59 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 public interface GuiStore {
-   boolean isEnabled(String var1);
+   boolean isEnabled(String moduleName);
 
-   void setEnabled(String var1, boolean var2);
+   void setEnabled(String moduleName, boolean enabled);
 
-   Object value(String var1, String var2);
+   Object value(String moduleName, String settingName);
 
-   void setValue(String var1, String var2, Object var3);
+   void setValue(String moduleName, String settingName, Object value);
 
-   void resetModule(String var1);
+   void resetModule(String moduleName);
 
-   String bind(String var1);
+   String bind(String moduleName);
 
-   String bindMode(String var1);
+   String bindMode(String moduleName);
 
-   void setBind(String var1, String var2, String var3);
+   void setBind(String moduleName, String keyBinding, String bindMode);
 
-   Object gui(String var1);
+   Object gui(String settingName);
 
-   void setGui(String var1, Object var2);
+   void setGui(String settingName, Object value);
 
    Map<String, String> theme();
 
    String themeName();
 
-   void applyTheme(String var1, List<String> var2);
+   void applyTheme(String themeName, List<String> themeColors);
 
    boolean themeColorsEnabled();
 
-   void setThemeColorsEnabled(boolean var1);
+   void setThemeColorsEnabled(boolean enabled);
 
    List<String> profiles();
 
    String activeProfile();
 
-   void loadProfile(String var1);
+   void loadProfile(String profileName);
 
-   void saveProfile(String var1);
+   void saveProfile(String profileName);
 
-   void deleteProfile(String var1);
+   void deleteProfile(String profileName);
 
    List<String> bindSets();
 
-   void loadBindSet(String var1);
+   void loadBindSet(String bindSetName);
 
-   void saveBindSet(String var1);
+   void saveBindSet(String bindSetName);
 
-   void deleteBindSet(String var1);
+   void deleteBindSet(String bindSetName);
 
    Map<String, String> serverProfiles();
 
-   void mapServer(String var1, String var2);
+   void mapServer(String serverAddress, String profileName);
 
-   void unmapServer(String var1);
+   void unmapServer(String serverAddress);
 
    String currentServer();
 
@@ -66,19 +66,19 @@ public interface GuiStore {
 
    List<String> customCapes();
 
-   String exportProfile(String var1);
+   String exportProfile(String profileName);
 
-   String importProfile(Path var1, boolean var2);
+   String importProfile(Path filePath, boolean loadAfterImport);
 
    List<Path> configFiles();
 
-   void openConfigFolder(Consumer<Boolean> var1);
+   void openConfigFolder(Consumer<Boolean> openedCallback);
 
    String configFolderPath();
 
-   void setClipboard(String var1);
+   void setClipboard(String text);
 
-   boolean pickConfigFile(Consumer<Path> var1);
+   boolean pickConfigFile(Consumer<Path> fileConsumer);
 
    boolean webMode();
 
