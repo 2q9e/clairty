@@ -164,20 +164,20 @@ public class Tracers extends ModuleBase {
       if (var5.level != null && var5.player != null) {
          TracerSnapshot var7 = this.b(var1);
 
-         for (Vec3 var3 : var7.c()) {
-            int var61 = var7.f();
+         for (Vec3 var3 : var7.players()) {
+            int var61 = var7.playerArgb();
             TracerMarker var52 = new TracerMarker(var3, var61);
             var6.add(var52);
          }
 
-         for (Vec3 var70 : var7.d()) {
-            int var65 = var7.g();
+         for (Vec3 var70 : var7.mobs()) {
+            int var65 = var7.mobArgb();
             TracerMarker var58 = new TracerMarker(var70, var65);
             var6.add(var58);
          }
 
-         for (Vec3 var69 : var7.e()) {
-            int var63 = var7.h();
+         for (Vec3 var69 : var7.entities()) {
+            int var63 = var7.entityArgb();
             TracerMarker var53 = new TracerMarker(var69, var63);
             var6.add(var53);
          }
@@ -197,12 +197,12 @@ public class Tracers extends ModuleBase {
             int var10 = this.getSetting("Alpha", 200);
             float var11 = this.getSetting("Thickness", 2.0F);
             TracerSnapshot var12 = this.b(var2);
-            int var13 = var12.f();
-            int var14 = var12.g();
-            int var15 = a(var12.h(), var10);
-            List var16 = var12.c();
-            List var17 = var12.d();
-            List var18 = var12.e();
+            int var13 = var12.playerArgb();
+            int var14 = var12.mobArgb();
+            int var15 = a(var12.entityArgb(), var10);
+            List var16 = var12.players();
+            List var17 = var12.mobs();
+            List var18 = var12.entities();
             if (!var16.isEmpty()) {
                ClarityRenderUtils.drawTracers(var1, var2, var16, var13, var11);
             }
