@@ -118,7 +118,7 @@ public final class HexShieldRenderer implements need.clarity.modules.visual.cosm
    private void drawShieldEdgeRim(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, TargetEffectContext effectContext, double[] outerPoint, double[] innerPoint) {
       double[] edgeMidpoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((outerPoint[0] + innerPoint[0]) * 0.5, 0.0, (outerPoint[2] + innerPoint[2]) * 0.5);
       double[] edgeVector = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(innerPoint, outerPoint);
-      double[] edgeNormal = need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(edgeMidpoint), edgeVector);
+      double[] edgeNormal = need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(edgeMidpoint), edgeVector);
       double normalLength = Math.sqrt(need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(edgeNormal, edgeNormal));
       if (!(normalLength < 1.0E-9)) {
          double normalOffsetScale = 0.011 / normalLength;

@@ -67,7 +67,7 @@ public final class CosmeticGeometry {
       return first[0] * second[0] + first[1] * second[1] + first[2] * second[2];
    }
 
-   public static double[] c(double[] first, double[] second) {
+   public static double[] crossProduct(double[] first, double[] second) {
       return new double[]{
          first[1] * second[2] - first[2] * second[1],
          first[2] * second[0] - first[0] * second[2],
@@ -100,8 +100,8 @@ public final class CosmeticGeometry {
          referenceAxis = new double[]{1.0, 0.0, 0.0};
       }
 
-      double[] firstPerpendicular = a(c(direction, referenceAxis));
-      double[] secondPerpendicular = c(direction, firstPerpendicular);
+      double[] firstPerpendicular = a(crossProduct(direction, referenceAxis));
+      double[] secondPerpendicular = crossProduct(direction, firstPerpendicular);
       return new double[][]{firstPerpendicular, secondPerpendicular};
    }
 
@@ -432,7 +432,7 @@ public final class CosmeticGeometry {
                referenceUp[1] - tangent[1] * projection,
                referenceUp[2] - tangent[2] * projection
             };
-            double[] projectedUp = c(referenceUp, sideVector);
+            double[] projectedUp = crossProduct(referenceUp, sideVector);
             double[] widthDirection;
             if (b(projectedUp, projectedUp) < 1.0E-10) {
                widthDirection = perpendicularBasis(tangent)[0];
@@ -513,7 +513,7 @@ public final class CosmeticGeometry {
             };
             previousNormal = a(projectedNormal);
             normals[pointIndex] = previousNormal;
-            binormals[pointIndex] = c(tangent, previousNormal);
+            binormals[pointIndex] = crossProduct(tangent, previousNormal);
          }
 
          for (int pathSegment = 0; pathSegment < pointCount - 1; pathSegment++) {
@@ -601,7 +601,7 @@ public final class CosmeticGeometry {
             }
 
             normals[pointIndex] = normal;
-            binormals[pointIndex] = c(normal, tangent);
+            binormals[pointIndex] = crossProduct(normal, tangent);
          }
 
          for (int pathSegment = 0; pathSegment < pointCount - 1; pathSegment++) {
@@ -765,7 +765,7 @@ public final class CosmeticGeometry {
          firstAxis = a(projectedUp);
       }
 
-      double[] secondAxis = c(direction, firstAxis);
+      double[] secondAxis = crossProduct(direction, firstAxis);
       return new double[][]{firstAxis, secondAxis};
    }
 

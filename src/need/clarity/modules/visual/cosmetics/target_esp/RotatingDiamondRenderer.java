@@ -102,7 +102,7 @@ public final class RotatingDiamondRenderer implements need.clarity.modules.visua
       double[] faceCentroid = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
          (pointA[0] + pointB[0] + apex[0]) / 3.0, (pointA[1] + pointB[1] + apex[1]) / 3.0, (pointA[2] + pointB[2] + apex[2]) / 3.0
       );
-      double[] faceNormal = need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(
+      double[] faceNormal = need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(pointB, pointA), need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(apex, pointA)
       );
       double[] centroidForLighting = faceCentroid;

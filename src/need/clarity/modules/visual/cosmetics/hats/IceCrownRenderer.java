@@ -169,8 +169,8 @@ public final class IceCrownRenderer implements need.clarity.modules.visual.cosme
          referenceAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(1.0, 0.0, 0.0);
       }
 
-      double[] radialAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(spikeAxis, referenceAxis));
-      double[] tangentAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(spikeAxis, radialAxis);
+      double[] radialAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(spikeAxis, referenceAxis));
+      double[] tangentAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(spikeAxis, radialAxis);
       double facetRotation = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(spikeIndex * 13 + 2) * (Math.PI * 2) / 6.0;
       double[] innerTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(spikeBase, spikeAxis[0] * spikeLength * 0.62, spikeAxis[1] * spikeLength * 0.62, spikeAxis[2] * spikeLength * 0.62);
       double[] spikeTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(spikeBase, spikeAxis[0] * spikeLength, spikeAxis[1] * spikeLength, spikeAxis[2] * spikeLength);
@@ -212,7 +212,7 @@ public final class IceCrownRenderer implements need.clarity.modules.visual.cosme
          int accentFirstColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(accentFaceColor, 0.8);
          int accentSecondColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(accentFaceColor, 0.8);
          context.drawQuad(outerStart, outerEndVertex, innerEnd, innerStart, highlightFirstColor, highlightSecondColor, accentFirstColor, accentSecondColor);
-         double[] undersideNormal = need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(
+         double[] undersideNormal = need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(innerEnd, innerStart), need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(spikeTip, innerStart)
          );
          double[] undersideCenter = new double[3];

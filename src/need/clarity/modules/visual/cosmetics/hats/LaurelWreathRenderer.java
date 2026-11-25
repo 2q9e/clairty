@@ -199,8 +199,8 @@ public final class LaurelWreathRenderer implements need.clarity.modules.visual.c
                   leafScale = 1.0;
                }
 
-               double[] leafWidthDirection = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(normalizedLeafNormal, leafAxis));
-               double[] leafNormal = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(leafWidthDirection, normalizedLeafNormal));
+               double[] leafWidthDirection = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(normalizedLeafNormal, leafAxis));
+               double[] leafNormal = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(leafWidthDirection, normalizedLeafNormal));
                if (leafNormal[1] < 0.0) {
                   double[] flippedNormal = new double[3];
                   double flippedNormalX = -leafNormal[0];

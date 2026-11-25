@@ -180,10 +180,10 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
       }
 
       double[] firstBasis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(referenceAxis, normal)
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(referenceAxis, normal)
       );
       double[][] basis = new double[][]{firstBasis, null, null};
-      double[] secondBasis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(normal, firstBasis);
+      double[] secondBasis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(normal, firstBasis);
       basis[1] = secondBasis;
       basis[2] = normal;
       return basis;

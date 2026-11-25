@@ -30,7 +30,7 @@ final class HatMeshPrimitives {
                centerVertex = lowerCenter;
             }
 
-            double[] computedFaceNormal = need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(
+            double[] computedFaceNormal = need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(
                need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(endVertex, startVertex), need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(centerVertex, startVertex)
             );
             double[] faceCenter = new double[3];
@@ -116,8 +116,8 @@ final class HatMeshPrimitives {
                referenceAxis[2] = fallbackAxisZ;
             }
 
-            rightAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(referenceAxis, viewDirection));
-            upAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(viewDirection, rightAxis);
+            rightAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(referenceAxis, viewDirection));
+            upAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(viewDirection, rightAxis);
             spikeTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(spikeTip, viewDirection[0] * spikeLength * 0.2, viewDirection[1] * spikeLength * 0.2, viewDirection[2] * spikeLength * 0.2);
          }
 
@@ -187,8 +187,8 @@ final class HatMeshPrimitives {
                referenceAxis[2] = fallbackAxisZ;
             }
 
-            rightAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(referenceAxis, viewDirection));
-            upAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(viewDirection, rightAxis);
+            rightAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(referenceAxis, viewDirection));
+            upAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(viewDirection, rightAxis);
          }
 
          double outerRadius = beadRadius * 1.35;

@@ -191,19 +191,19 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
             double bodyPitch = 1.15 - 0.3 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(ageProgress);
             double[] bodyAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(bodyDirection[0] * Math.cos(bodyPitch), Math.sin(bodyPitch), bodyDirection[2] * Math.cos(bodyPitch));
             double[] lateralAxis = normalizeOr(
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 1.0, 0.0), bodyAxis),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 1.0, 0.0), bodyAxis),
                need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(1.0, 0.0, 0.0)
             );
-            double[] upwardAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(bodyAxis, lateralAxis);
+            double[] upwardAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(bodyAxis, lateralAxis);
             double[] facingAxis = normalizeOr(weightedVectorSum(groundFacingDirection, 0.8, upwardAxis, 0.2), upwardAxis);
             double[] verticalAxis = normalizeOr(
                offsetVector(bodyAxis, facingAxis, -need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(bodyAxis, facingAxis)),
                normalizeOr(
-                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(facingAxis, need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(1.0, 0.0, 0.0)),
+                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(facingAxis, need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(1.0, 0.0, 0.0)),
                   need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.0, 1.0)
                )
             );
-            double[] sideAxis = normalizeOr(need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(facingAxis, verticalAxis), need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(1.0, 0.0, 0.0));
+            double[] sideAxis = normalizeOr(need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(facingAxis, verticalAxis), need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(1.0, 0.0, 0.0));
             double[] orientationAngles = a(sideAxis, verticalAxis);
             double bodyRiseProgress = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((ageProgress - 0.02) / 0.16);
             double minimumLift = 1.3 * bodyScale * headProgress * (Math.max(0.0, verticalAxis[1]) + 0.25);
@@ -309,7 +309,7 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
                double[] sideNormal = normalizeOr(
                   offsetVector(initialNormal, tangent, -need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(initialNormal, tangent)),
                   normalizeOr(
-                     need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(tangent, need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 1.0, 0.0)),
+                     need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(tangent, need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 1.0, 0.0)),
                      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(1.0, 0.0, 0.0)
                   )
                );
@@ -510,7 +510,7 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
    }
 
    private static double[] normalOffset(double distance, double[] firstAxis, double[] secondAxis) {
-      double[] unitNormal = normalizeOr(need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(firstAxis, secondAxis), need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.0, -1.0));
+      double[] unitNormal = normalizeOr(need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(firstAxis, secondAxis), need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.0, -1.0));
       return need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(-distance * unitNormal[0], -distance * unitNormal[1], -distance * unitNormal[2]);
    }
 
@@ -575,7 +575,7 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
             double featherAngle = (1.32 - 0.22 * featherProgress) * wingProgress;
             double[] featherDirection = weightedVectorSum(wingForward, Math.cos(featherAngle), wingUp, Math.sin(featherAngle));
             double[] featherRoot = offsetVector(wingRoot, wingForward, innerFeatherLength * (0.12 + 0.84 * featherProgress));
-            double[] featherSide = need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(featherDirection, wingSide);
+            double[] featherSide = need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(featherDirection, wingSide);
             double[] featherStart = featherRoot;
             double featherLength = bodyScale * (0.27 + 0.1 * featherProgress);
             double lengthBase = 0.9;
@@ -595,7 +595,7 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
             double outerFeatherAngle = (0.06 + 0.78 * outerFeatherProgress) * wingProgress;
             double[] outerFeatherDirection = weightedVectorSum(outerWingForward, Math.cos(outerFeatherAngle), outerWingUp, Math.sin(outerFeatherAngle));
             double[] outerFeatherStart = offsetVector(wingMiddle, outerWingForward, wingTipLength * (1.0 - 0.85 * outerFeatherProgress));
-            double[] outerFeatherSide = need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(outerFeatherDirection, wingSide);
+            double[] outerFeatherSide = need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(outerFeatherDirection, wingSide);
             double outerFeatherLength = bodyScale * (0.44 - 0.12 * outerFeatherProgress) * (0.88 + 0.12 * outerFeatherPulse);
             double outerFeatherWidth = bodyScale * 0.088;
             double outerFeatherCurve = wingCurve * 1.3;
@@ -610,7 +610,7 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
             double[] accentFeatherStart = offsetVector(offsetVector(wingRoot, wingForward, innerFeatherLength * (0.1 + 0.8 * accentFeatherProgress)), wingSide, 0.012 * bodyScale);
             double accentFeatherLength = bodyScale * 0.17;
             double accentFeatherWidth = bodyScale * 0.09;
-            double[] accentFeatherSide = need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(accentFeatherDirection, wingSide);
+            double[] accentFeatherSide = need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(accentFeatherDirection, wingSide);
             double accentFeatherOpacity = opacity * 0.95;
             drawTaperedRibbon(renderContext, accentFeatherStart, accentFeatherDirection, accentFeatherLength, accentFeatherWidth, accentFeatherSide, wingSide, wingCurve, 1, accentFeatherOpacity, wingSpread, shadowColor, shadowColor, secondaryColor, renderDirection, renderScale);
          }
@@ -686,8 +686,8 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
             referenceAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 1.0, 0.0);
          }
 
-         double[] radialAxis = normalizeOr(need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(referenceAxis, facingDirection), need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(1.0, 0.0, 0.0));
-         double[] tangentAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(facingDirection, radialAxis);
+         double[] radialAxis = normalizeOr(need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(referenceAxis, facingDirection), need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(1.0, 0.0, 0.0));
+         double[] tangentAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(facingDirection, radialAxis);
          double ringHeight = Math.min(0.95 * effectScale, position[1] - groundLevel - 0.05);
          if (!(ringHeight < 0.05)) {
             double[] ringCenter = offsetVector(position, facingDirection, -0.12 * Math.min(effectScale, ringHeight));
@@ -802,7 +802,7 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
                double sparkElevation = (need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(sparkSeed + 8) - 0.5) * 1.6;
                double[] sparkDirection = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(Math.cos(sparkAngle) * Math.cos(sparkElevation), Math.sin(sparkElevation), Math.sin(sparkAngle) * Math.cos(sparkElevation));
                double[] sparkSide = normalizeOr(
-                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(sparkDirection, need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.3, 1.0, 0.2)),
+                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(sparkDirection, need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.3, 1.0, 0.2)),
                   need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(1.0, 0.0, 0.0)
                );
                double sparkLength = 0.075 * effectScale;

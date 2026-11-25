@@ -45,9 +45,9 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
       }
 
       double[] firstBasisAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(referenceAxis, normalizedDirection)
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(referenceAxis, normalizedDirection)
       );
-      double[] secondBasisAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(normalizedDirection, firstBasisAxis);
+      double[] secondBasisAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(normalizedDirection, firstBasisAxis);
       return new double[][]{firstBasisAxis, secondBasisAxis, normalizedDirection};
    }
 
@@ -510,7 +510,7 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
             double[] centerlinePoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(armCenterline, vertexIndex);
             double[] upDirection = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 1.0, 0.0);
             double[] tangentDirection = centerlinePoint;
-            double[] outwardDirection = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(upDirection, tangentDirection));
+            double[] outwardDirection = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(upDirection, tangentDirection));
             double progressAlongArm = vertexIndex / 20.0;
             double halfWidth = 0.05 * blackHoleRadius * (1.0 - 0.5 * progressAlongArm) * (0.6 + 0.4 * rampAnimation(progressAlongArm));
             positiveEdge[vertexIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(armCenterline[vertexIndex][0] + outwardDirection[0] * halfWidth, armCenterline[vertexIndex][1], armCenterline[vertexIndex][2] + outwardDirection[2] * halfWidth);

@@ -67,9 +67,9 @@ final class TargetEffectMath {
          referenceAxis[2] = fallbackAxisZ;
       }
 
-      double[] firstTangent = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(direction, referenceAxis));
+      double[] firstTangent = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(direction, referenceAxis));
       double[][] tangentBasis = new double[][]{firstTangent, null};
-      double[] secondTangent = need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(direction, firstTangent);
+      double[] secondTangent = need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(direction, firstTangent);
       tangentBasis[1] = secondTangent;
       return tangentBasis;
    }
