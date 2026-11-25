@@ -21,11 +21,11 @@ public class PiercingMixin {
       method = {"handleKeybinds"},
       at = {@At("HEAD")}
    )
-   private void cl$piercingHandleKeybinds(CallbackInfo var1) {
-      Minecraft var2 = (Minecraft)(Object)this;
-      if (var2.player != null && var2.level != null) {
+   private void cl$piercingHandleKeybinds(CallbackInfo callbackInfo) {
+      Minecraft minecraft = (Minecraft)(Object)this;
+      if (minecraft.player != null && minecraft.level != null) {
          if (Modules.piercingEnabled()) {
-            Modules.piercingHandleInput(var2);
+            Modules.piercingHandleInput(minecraft);
          }
       }
    }

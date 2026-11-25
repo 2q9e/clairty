@@ -13,17 +13,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin({PerspectiveProjectionMatrixBuffer.class})
 public abstract class SkyShadersProjectionMixin {
    private boolean clarity$isLevelBuffer() {
-      Minecraft var1 = Minecraft.getInstance();
-      return var1 != null && var1.gameRenderer != null ? ((GameRendererSkyAccessor)var1.gameRenderer).clarity$getLevelProjectionMatrixBuffer() == (Object)this : false;
+      Minecraft minecraft = Minecraft.getInstance();
+      return minecraft != null && minecraft.gameRenderer != null ? ((GameRendererSkyAccessor)minecraft.gameRenderer).clarity$getLevelProjectionMatrixBuffer() == (Object)this : false;
    }
 
    @Inject(
       method = {"getBuffer(Lorg/joml/Matrix4f;)Lcom/mojang/blaze3d/buffers/GpuBufferSlice;"},
       at = {@At("HEAD")}
    )
-   private void clarity$captureMatrix(Matrix4f var1, CallbackInfoReturnable<GpuBufferSlice> var2) {
-      if (var1 != null && this.clarity$isLevelBuffer()) {
-         SkyApi.captureProjection(var1);
+   private void clarity$captureMatrix(Matrix4f projectionMatrix, CallbackInfoReturnable<GpuBufferSlice> callbackInfo) {
+      if (projectionMatrix != null && this.clarity$isLevelBuffer()) {
+         SkyApi.captureProjection(projectionMatrix);
       }
    }
 

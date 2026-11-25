@@ -15,12 +15,12 @@ public class AntiPushMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void cl$antiPushEntity(double var1, double var3, double var5, CallbackInfo var7) {
+   private void cl$antiPushEntity(double pushX, double pushY, double pushZ, CallbackInfo callbackInfo) {
       if (Modules.antiPushShouldCancel()) {
-         Minecraft var8 = Minecraft.getInstance();
-         if (var8.player != null) {
-            if (((Object)this) == var8.player) {
-               var7.cancel();
+         Minecraft minecraft = Minecraft.getInstance();
+         if (minecraft.player != null) {
+            if (((Object)this) == minecraft.player) {
+               callbackInfo.cancel();
             }
          }
       }

@@ -16,10 +16,10 @@ public abstract class FreecamCameraMixin {
    private boolean detached;
 
    @Shadow
-   protected abstract void setPosition(Vec3 var1);
+   protected abstract void setPosition(Vec3 position);
 
    @Shadow
-   protected abstract void setRotation(float var1, float var2);
+   protected abstract void setRotation(float yaw, float pitch);
 
    @Inject(
       method = {"setup(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/Entity;ZZF)V"},
@@ -38,9 +38,9 @@ public abstract class FreecamCameraMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void clarity$freecamPosition(CallbackInfoReturnable<Vec3> var1) {
+   private void clarity$freecamPosition(CallbackInfoReturnable<Vec3> callbackInfo) {
       if (FreecamApi.isActive()) {
-         var1.setReturnValue(FreecamApi.getCameraPos());
+         callbackInfo.setReturnValue(FreecamApi.getCameraPos());
       }
    }
 }

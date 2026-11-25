@@ -25,14 +25,14 @@ public class MinecraftStartAttackMixin {
       method = {"startAttack"},
       at = {@At("HEAD")}
    )
-   private void cl$onStartAttack(CallbackInfoReturnable<Boolean> var1) {
+   private void cl$onStartAttack(CallbackInfoReturnable<Boolean> callbackInfo) {
       if (this.player != null) {
-         Entity var2 = null;
+         Entity target = null;
          if (this.hitResult != null && this.hitResult.getType() == Type.ENTITY) {
-            var2 = ((EntityHitResult)this.hitResult).getEntity();
+            target = ((EntityHitResult)this.hitResult).getEntity();
          }
 
-         PerAttackEvents.fire(new EventStartAttack(this.player, var2));
+         PerAttackEvents.fire(new EventStartAttack(this.player, target));
       }
    }
 }

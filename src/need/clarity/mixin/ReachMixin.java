@@ -16,11 +16,11 @@ public abstract class ReachMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void reach$extendItemEntityRange(Entity var1, CallbackInfoReturnable<Float> var2) {
-      if (var1 == Minecraft.getInstance().player) {
-         float var3 = Modules.reachEntity();
-         if (var3 > 0.0F) {
-            var2.setReturnValue(var3);
+   private void reach$extendItemEntityRange(Entity entity, CallbackInfoReturnable<Float> callbackInfo) {
+      if (entity == Minecraft.getInstance().player) {
+         float reachDistance = Modules.reachEntity();
+         if (reachDistance > 0.0F) {
+            callbackInfo.setReturnValue(reachDistance);
          }
       }
    }

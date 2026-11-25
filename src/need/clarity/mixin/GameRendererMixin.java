@@ -20,7 +20,7 @@ public class GameRendererMixin {
       method = {"renderLevel"},
       at = {@At("HEAD")}
    )
-   public void clarity$firePerFrame(DeltaTracker var1, CallbackInfo var2) {
+   public void clarity$firePerFrame(DeltaTracker deltaTracker, CallbackInfo callbackInfo) {
       PerFrameEvents.fire();
    }
 
@@ -31,7 +31,7 @@ public class GameRendererMixin {
          target = "Lnet/minecraft/client/renderer/GameRenderer;renderItemInHand(FZLorg/joml/Matrix4f;)V"
       )}
    )
-   public void beforeRenderHand(DeltaTracker var1, CallbackInfo var2) {
+   public void beforeRenderHand(DeltaTracker deltaTracker, CallbackInfo callbackInfo) {
       if (!RenderApi.shaderIsInitialized()) {
          RenderApi.shaderInitIfNeeded();
       }
@@ -53,7 +53,7 @@ public class GameRendererMixin {
          shift = Shift.AFTER
       )}
    )
-   public void afterRenderHand(DeltaTracker var1, CallbackInfo var2) {
+   public void afterRenderHand(DeltaTracker deltaTracker, CallbackInfo callbackInfo) {
       if (Modules.handShadersActive()) {
          if (RenderApi.isColorMaskForcedOff()) {
             RenderApi.forceColorMaskOff(false);

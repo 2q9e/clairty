@@ -20,9 +20,9 @@ public abstract class SkyShadersLevelRendererMixin {
       at = {@At("HEAD")}
    )
    private void clarity$skyBeginFrame(
-      GraphicsResourceAllocator var1,
-      DeltaTracker var2,
-      boolean var3,
+      GraphicsResourceAllocator resourceAllocator,
+      DeltaTracker deltaTracker,
+      boolean renderFlag,
       Camera camera,
       Matrix4f viewMatrix,
       Matrix4f projectionMatrix,
@@ -40,9 +40,9 @@ public abstract class SkyShadersLevelRendererMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void clarity$hideClouds(CallbackInfo var1) {
+   private void clarity$hideClouds(CallbackInfo callbackInfo) {
       if (SkyApi.hideClouds()) {
-         var1.cancel();
+         callbackInfo.cancel();
       }
    }
 }

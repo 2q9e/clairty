@@ -15,7 +15,7 @@ public abstract class ChamsAvatarMixin {
       method = {"extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V"},
       at = {@At("TAIL")}
    )
-   private void chams$tagState(Avatar var1, AvatarRenderState var2, float var3, CallbackInfo var4) {
-      ChamsApi.updateState(var1, var2);
+   private void chams$tagState(Avatar avatar, AvatarRenderState renderState, float partialTick, CallbackInfo callbackInfo) {
+      ChamsApi.updateState(avatar, renderState);
    }
 }

@@ -21,10 +21,10 @@ public abstract class CameraTweaksMixin {
    private Entity entity;
 
    @Shadow
-   protected abstract void move(float var1, float var2, float var3);
+   protected abstract void move(float x, float y, float z);
 
    @Shadow
-   private float getMaxZoom(float var1) {
+   private float getMaxZoom(float requestedDistance) {
       throw new AssertionError();
    }
 

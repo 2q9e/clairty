@@ -15,9 +15,9 @@ public abstract class ClientLevelAmbienceMixin {
       at = {@At("RETURN")},
       cancellable = true
    )
-   private void ambience$overrideDayTime(CallbackInfoReturnable<Long> var1) {
+   private void ambience$overrideDayTime(CallbackInfoReturnable<Long> callbackInfo) {
       if (((Object)this) instanceof ClientLevel && Modules.ambienceOverrideTime()) {
-         var1.setReturnValue(Modules.ambienceDayTime());
+         callbackInfo.setReturnValue(Modules.ambienceDayTime());
       }
    }
 
@@ -26,10 +26,10 @@ public abstract class ClientLevelAmbienceMixin {
       at = {@At("RETURN")},
       cancellable = true
    )
-   private void ambience$overrideRainLevel(float var1, CallbackInfoReturnable<Float> var2) {
+   private void ambience$overrideRainLevel(float partialTick, CallbackInfoReturnable<Float> callbackInfo) {
       if (((Object)this) instanceof ClientLevel) {
          if (Modules.ambienceOverrideWeather()) {
-            var2.setReturnValue("Clear".equals(Modules.ambienceWeatherMode()) ? 0.0F : 1.0F);
+            callbackInfo.setReturnValue("Clear".equals(Modules.ambienceWeatherMode()) ? 0.0F : 1.0F);
          }
       }
    }
@@ -39,10 +39,10 @@ public abstract class ClientLevelAmbienceMixin {
       at = {@At("RETURN")},
       cancellable = true
    )
-   private void ambience$overrideThunderLevel(float var1, CallbackInfoReturnable<Float> var2) {
+   private void ambience$overrideThunderLevel(float partialTick, CallbackInfoReturnable<Float> callbackInfo) {
       if (((Object)this) instanceof ClientLevel) {
          if (Modules.ambienceOverrideWeather()) {
-            var2.setReturnValue("Thunder".equals(Modules.ambienceWeatherMode()) ? 1.0F : 0.0F);
+            callbackInfo.setReturnValue("Thunder".equals(Modules.ambienceWeatherMode()) ? 1.0F : 0.0F);
          }
       }
    }

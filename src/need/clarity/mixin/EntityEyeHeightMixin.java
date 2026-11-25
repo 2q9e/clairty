@@ -16,10 +16,10 @@ public class EntityEyeHeightMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void cl$standingEyeWhileGlideHidden(CallbackInfoReturnable<Float> var1) {
+   private void cl$standingEyeWhileGlideHidden(CallbackInfoReturnable<Float> callbackInfo) {
       try {
-         Entity var2 = (Entity)(Object)this;
-         if (var2 != Minecraft.getInstance().player) {
+         Entity entity = (Entity)(Object)this;
+         if (entity != Minecraft.getInstance().player) {
             return;
          }
 
@@ -27,8 +27,8 @@ public class EntityEyeHeightMixin {
             return;
          }
 
-         var1.setReturnValue(var2.getEyeHeight(Pose.STANDING));
-      } catch (Throwable var3) {
+         callbackInfo.setReturnValue(entity.getEyeHeight(Pose.STANDING));
+      } catch (Throwable ignored) {
       }
    }
 }

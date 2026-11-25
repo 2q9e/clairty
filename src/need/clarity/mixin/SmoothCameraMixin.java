@@ -18,10 +18,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 )
 public abstract class SmoothCameraMixin {
    @Shadow
-   protected abstract void setRotation(float var1, float var2);
+   protected abstract void setRotation(float yaw, float pitch);
 
    @Shadow
-   protected abstract void setPosition(Vec3 var1);
+   protected abstract void setPosition(Vec3 position);
 
    @Shadow
    public abstract float yRot();

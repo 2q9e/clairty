@@ -19,11 +19,11 @@ public class SpinBotRenderMixin {
       method = {"extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V"},
       at = {@At("TAIL")}
    )
-   private void cl$spinBotOverride(Avatar var1, AvatarRenderState var2, float var3, CallbackInfo var4) {
+   private void cl$spinBotOverride(Avatar avatar, AvatarRenderState renderState, float partialTick, CallbackInfo callbackInfo) {
       if (RenderApi.spinBotClientMode()) {
-         if (var1 == Minecraft.getInstance().player) {
-            var2.bodyRot = RenderApi.spinBotYaw(var3);
-            var2.yRot = 0.0F;
+         if (avatar == Minecraft.getInstance().player) {
+            renderState.bodyRot = RenderApi.spinBotYaw(partialTick);
+            renderState.yRot = 0.0F;
          }
       }
    }

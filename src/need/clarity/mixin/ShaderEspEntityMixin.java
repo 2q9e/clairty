@@ -15,7 +15,7 @@ public abstract class ShaderEspEntityMixin {
       method = {"extractRenderState(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/entity/state/EntityRenderState;F)V"},
       at = {@At("TAIL")}
    )
-   private void clarity$shaderEspTag(Entity var1, EntityRenderState var2, float var3, CallbackInfo var4) {
-      RenderApi.shaderEspTagState(var1, var2);
+   private void clarity$shaderEspTag(Entity entity, EntityRenderState renderState, float partialTick, CallbackInfo callbackInfo) {
+      RenderApi.shaderEspTagState(entity, renderState);
    }
 }

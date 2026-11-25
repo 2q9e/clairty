@@ -18,12 +18,12 @@ public abstract class LivingEntityRendererMixin {
       method = {"extractRenderState(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;F)V"},
       at = {@At("TAIL")}
    )
-   private void cl$silentRotPitch(LivingEntity var1, LivingEntityRenderState var2, float var3, CallbackInfo var4) {
-      if (var1 instanceof LocalPlayer) {
-         if (var1 == Minecraft.getInstance().player) {
+   private void cl$silentRotPitch(LivingEntity entity, LivingEntityRenderState renderState, float partialTick, CallbackInfo callbackInfo) {
+      if (entity instanceof LocalPlayer) {
+         if (entity == Minecraft.getInstance().player) {
             if (Modules.serverRotationsApply()) {
                if (Rotation.hasSilentRotation()) {
-                  var2.xRot = Modules.serverRotationsPitchLerp(var3);
+                  renderState.xRot = Modules.serverRotationsPitchLerp(partialTick);
                }
             }
          }
