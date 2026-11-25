@@ -4,15 +4,15 @@ public final class KeyNames {
    private KeyNames() {
    }
 
-   public static String name(int var0) {
-      if (var0 >= 65 && var0 <= 90) {
-         return String.valueOf((char)var0);
-      } else if (var0 >= 48 && var0 <= 57) {
-         return String.valueOf((char)var0);
-      } else if (var0 >= 290 && var0 <= 301) {
-         return "F" + (var0 - 289);
+   public static String name(int keyCode) {
+      if (keyCode >= 65 && keyCode <= 90) {
+         return String.valueOf((char)keyCode);
+      } else if (keyCode >= 48 && keyCode <= 57) {
+         return String.valueOf((char)keyCode);
+      } else if (keyCode >= 290 && keyCode <= 301) {
+         return "F" + (keyCode - 289);
       } else {
-         return switch (var0) {
+         return switch (keyCode) {
             case 32 -> "Space";
             case 39 -> "'";
             case 44 -> ",";
@@ -46,7 +46,7 @@ public final class KeyNames {
             case 340, 344 -> "Shift";
             case 341, 345 -> "Control";
             case 342, 346 -> "Alt";
-            default -> "Key " + var0;
+            default -> "Key " + keyCode;
          };
       }
    }
