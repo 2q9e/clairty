@@ -9,10 +9,10 @@ public abstract class ModuleBase {
    private boolean enabled;
    private boolean enableHookRan;
 
-   protected ModuleBase(String var1, String var2) {
-      this.name = var1;
-      this.category = var2;
-      this.enabled = ClarityConfig.isEnabled(var1);
+   protected ModuleBase(String name, String category) {
+      this.name = name;
+      this.category = category;
+      this.enabled = ClarityConfig.isEnabled(name);
       ModuleRegistry.register(this);
    }
 
@@ -35,20 +35,20 @@ public abstract class ModuleBase {
 
          try {
             this.onEnable();
-         } catch (Throwable var1) {
+         } catch (Throwable enableFailure) {
          }
       }
    }
 
-   public void setEnabled(boolean var1) {
-      if (this.enabled == var1) {
-         if (var1) {
+   public void setEnabled(boolean enabled) {
+      if (this.enabled == enabled) {
+         if (enabled) {
             this.ensureEnableHook();
          }
       } else {
-         this.enabled = var1;
-         ClarityConfig.setModuleEnabled(this.name, var1);
-         if (var1) {
+         this.enabled = enabled;
+         ClarityConfig.setModuleEnabled(this.name, enabled);
+         if (enabled) {
             this.enableHookRan = true;
             this.onEnable();
          } else {
@@ -57,26 +57,20 @@ public abstract class ModuleBase {
          }
 
          try {
-            Object[] var25 = new Object[2];
-            String var28 = this.name;
-            var25[0] = var28;
-            Boolean var30 = var1;
-            var25[1] = var30;
-            Hooks.run1("Notifications.moduleToggled", var25);
-         } catch (Throwable var31) {
+            Object[] notificationArguments = new Object[2];
+            String moduleName = this.name;
+            notificationArguments[0] = moduleName;
+            Boolean enabledValue = enabled;
+            notificationArguments[1] = enabledValue;
+            Hooks.run1("Notifications.moduleToggled", notificationArguments);
+         } catch (Throwable notificationFailure) {
          }
       }
    }
 
    public void toggle() {
-      boolean var4;
-      if (!this.enabled) {
-         var4 = true;
-      } else {
-         var4 = false;
-      }
-
-      this.setEnabled(var4);
+      boolean nextEnabledState = !this.enabled;
+      this.setEnabled(nextEnabledState);
    }
 
    public String getName() {
@@ -87,93 +81,87 @@ public abstract class ModuleBase {
       return this.category;
    }
 
-   protected <T> T getSetting(String var1, T var2) {
-      Object var7 = ClarityConfig.getSetting(this.name, var1);
-      if (var7 != null && var2 != null) {
+   protected <T> T getSetting(String settingName, T defaultValue) {
+      Object settingValue = ClarityConfig.getSetting(this.name, settingName);
+      if (settingValue != null && defaultValue != null) {
          try {
-            if (var7 instanceof String var8 && !(var2 instanceof String)) {
-               String var9 = var8.trim();
-               if (var2 instanceof Boolean) {
-                  if (!var9.equalsIgnoreCase("true") && !var9.equalsIgnoreCase("false")) {
-                     return (T)var2;
+            if (settingValue instanceof String stringValue && !(defaultValue instanceof String)) {
+               String trimmedValue = stringValue.trim();
+               if (defaultValue instanceof Boolean) {
+                  if (!trimmedValue.equalsIgnoreCase("true") && !trimmedValue.equalsIgnoreCase("false")) {
+                     return (T)defaultValue;
                   }
 
-                  return (T)Boolean.valueOf(var9);
+                  return (T)Boolean.valueOf(trimmedValue);
                }
 
-               if (var2 instanceof Number) {
-                  var7 = Double.parseDouble(var9);
+               if (defaultValue instanceof Number) {
+                  settingValue = Double.parseDouble(trimmedValue);
                }
             }
 
-            if (var7 instanceof Boolean var99 && var2 instanceof Number) {
-               double var40;
-               if (var99) {
-                  var40 = 1.0;
+            if (settingValue instanceof Boolean booleanSetting && defaultValue instanceof Number) {
+               double numericBooleanValue;
+               if (booleanSetting) {
+                  numericBooleanValue = 1.0;
                } else {
-                  var40 = 0.0;
+                  numericBooleanValue = 0.0;
                }
 
-               var7 = var40;
+               settingValue = numericBooleanValue;
             }
 
-            if (var7 instanceof Number var100) {
-               if (var2 instanceof Integer) {
-                  return (T)Integer.valueOf(var100.intValue());
+            if (settingValue instanceof Number numericSetting) {
+               if (defaultValue instanceof Integer) {
+                  return (T)Integer.valueOf(numericSetting.intValue());
                }
 
-               if (var2 instanceof Long) {
-                  return (T)Long.valueOf(var100.longValue());
+               if (defaultValue instanceof Long) {
+                  return (T)Long.valueOf(numericSetting.longValue());
                }
 
-               if (var2 instanceof Float) {
-                  return (T)Float.valueOf(var100.floatValue());
+               if (defaultValue instanceof Float) {
+                  return (T)Float.valueOf(numericSetting.floatValue());
                }
 
-               if (var2 instanceof Double) {
-                  return (T)Double.valueOf(var100.doubleValue());
+               if (defaultValue instanceof Double) {
+                  return (T)Double.valueOf(numericSetting.doubleValue());
                }
 
-               if (var2 instanceof Boolean) {
-                  boolean var61;
-                  if (var100.doubleValue() != 0.0) {
-                     var61 = true;
-                  } else {
-                     var61 = false;
-                  }
-
-                  return (T)Boolean.valueOf(var61);
+               if (defaultValue instanceof Boolean) {
+                  boolean booleanValue = numericSetting.doubleValue() != 0.0;
+                  return (T)Boolean.valueOf(booleanValue);
                }
             }
 
-            if (var2 instanceof String && !(var7 instanceof String)) {
-               return (T)String.valueOf(var7);
+            if (defaultValue instanceof String && !(settingValue instanceof String)) {
+               return (T)String.valueOf(settingValue);
             } else {
-               Object var74;
-               if (var2.getClass().isInstance(var7)) {
-                  var74 = var7;
+               Object resolvedValue;
+               if (defaultValue.getClass().isInstance(settingValue)) {
+                  resolvedValue = settingValue;
                } else {
-                  var74 = var2;
+                  resolvedValue = defaultValue;
                }
 
-               return (T)var74;
+               return (T)resolvedValue;
             }
-         } catch (RuntimeException var101) {
-            return (T)var2;
+         } catch (RuntimeException settingConversionFailure) {
+            return (T)defaultValue;
          }
       } else {
-         Object var15;
-         if (var7 == null) {
-            var15 = var2;
+         Object settingValueOrDefault;
+         if (settingValue == null) {
+            settingValueOrDefault = defaultValue;
          } else {
-            var15 = var7;
+            settingValueOrDefault = settingValue;
          }
 
-         return (T)var15;
+         return (T)settingValueOrDefault;
       }
    }
 
-   protected void putSetting(String var1, Object var2) {
-      ClarityConfig.putSetting(this.name, var1, var2);
+   protected void putSetting(String settingName, Object value) {
+      ClarityConfig.putSetting(this.name, settingName, value);
    }
 }
