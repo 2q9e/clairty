@@ -11,57 +11,57 @@ public final class OvertickApi {
    }
 
    public static boolean isEnabled() {
-      IOvertick var1 = o();
-      boolean var5;
-      if (var1 != null && var1.isEnabled()) {
-         var5 = true;
+      IOvertick overtick = o();
+      boolean enabled;
+      if (overtick != null && overtick.isEnabled()) {
+         enabled = true;
       } else {
-         var5 = false;
+         enabled = false;
       }
 
-      return var5;
+      return enabled;
    }
 
    public static boolean isElytraStopHeld() {
-      IOvertick var1 = o();
-      boolean var5;
-      if (var1 != null && var1.isElytraStopHeld()) {
-         var5 = true;
+      IOvertick overtick = o();
+      boolean held;
+      if (overtick != null && overtick.isElytraStopHeld()) {
+         held = true;
       } else {
-         var5 = false;
+         held = false;
       }
 
-      return var5;
+      return held;
    }
 
-   public static boolean isGhostState(Object var0) {
-      IOvertick var3 = o();
-      boolean var7;
-      if (var3 != null && var3.isGhostState(var0)) {
-         var7 = true;
+   public static boolean isGhostState(Object renderState) {
+      IOvertick overtick = o();
+      boolean isGhost;
+      if (overtick != null && overtick.isGhostState(renderState)) {
+         isGhost = true;
       } else {
-         var7 = false;
+         isGhost = false;
       }
 
-      return var7;
+      return isGhost;
    }
 
    public static int ghostOpacityAlpha() {
-      IOvertick var1 = o();
-      int var4;
-      if (var1 != null) {
-         var4 = var1.ghostOpacityAlpha();
+      IOvertick overtick = o();
+      int alpha;
+      if (overtick != null) {
+         alpha = overtick.ghostOpacityAlpha();
       } else {
-         var4 = 255;
+         alpha = 255;
       }
 
-      return var4;
+      return alpha;
    }
 
-   public static void addGhostRenderStates(LevelRenderState var0, float var1) {
-      IOvertick var5 = o();
-      if (var5 != null) {
-         var5.addGhostRenderStates(var0, var1);
+   public static void addGhostRenderStates(LevelRenderState renderState, float partialTick) {
+      IOvertick overtick = o();
+      if (overtick != null) {
+         overtick.addGhostRenderStates(renderState, partialTick);
       }
    }
 }
