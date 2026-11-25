@@ -10,7 +10,7 @@ public final class HexShieldRenderer implements need.clarity.modules.visual.cosm
    private final TargetEffectSettings g;
 
    public HexShieldRenderer() {
-      this(TargetEffectSettings.a());
+      this(TargetEffectSettings.defaults());
    }
 
    public HexShieldRenderer(TargetEffectSettings effectSettings) {
@@ -54,9 +54,9 @@ public final class HexShieldRenderer implements need.clarity.modules.visual.cosm
          double unusedAnimationValue = 0.0;
       }
 
-      double ageProgress = this.g.e();
-      double outerRadius = this.g.b() + 0.3;
-      double shieldHalfHeight = this.g.c() + 0.15;
+      double ageProgress = this.g.ageProgress();
+      double outerRadius = this.g.horizontalExtent() + 0.3;
+      double shieldHalfHeight = this.g.verticalExtent() + 0.15;
       TargetEffectGrid grid = a(outerRadius, shieldHalfHeight * 2.0);
       int columnCount = grid.d();
       int rowCount = grid.e();
@@ -68,7 +68,7 @@ public final class HexShieldRenderer implements need.clarity.modules.visual.cosm
       TargetEffectContext gridContext = effectContext;
       context.pushTransform();
       context.scaleTransform(0.78 + 0.22 * ageProgress);
-      context.rotateY((Math.PI * 2) * this.g.k() * 0.35);
+      context.rotateY((Math.PI * 2) * this.g.phase() * 0.35);
       double[] hexVertexOffsetX = new double[6];
       double[] hexVertexOffsetZ = new double[6];
 

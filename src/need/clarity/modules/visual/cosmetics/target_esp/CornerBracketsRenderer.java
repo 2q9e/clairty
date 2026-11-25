@@ -8,7 +8,7 @@ public final class CornerBracketsRenderer implements need.clarity.modules.visual
    private final TargetEffectSettings e;
 
    public CornerBracketsRenderer() {
-      this(TargetEffectSettings.a());
+      this(TargetEffectSettings.defaults());
    }
 
    public CornerBracketsRenderer(TargetEffectSettings effectSettings) {
@@ -24,11 +24,11 @@ public final class CornerBracketsRenderer implements need.clarity.modules.visual
          elapsedAnimationTime = 0.0;
       }
 
-      double ageProgress = this.e.e();
-      double heightScale = this.e.f();
+      double ageProgress = this.e.ageProgress();
+      double heightScale = this.e.heightScale();
       double activationFade;
       if (renderContext.animate) {
-         activationFade = Math.exp(-7.0 * TargetEffectMath.a(elapsedAnimationTime / 2.4));
+         activationFade = Math.exp(-7.0 * TargetEffectMath.wrapUnitInterval(elapsedAnimationTime / 2.4));
       } else {
          activationFade = 0.0;
       }
@@ -42,9 +42,9 @@ public final class CornerBracketsRenderer implements need.clarity.modules.visual
       }
 
       double expansionOffset = verticalBob + 0.075 * activationFade + (1.0 - ageProgress) * 0.55;
-      double outerXRadius = this.e.b() + expansionOffset;
-      double outerYRadius = this.e.c() + expansionOffset;
-      double outerZRadius = this.e.b() + expansionOffset;
+      double outerXRadius = this.e.horizontalExtent() + expansionOffset;
+      double outerYRadius = this.e.verticalExtent() + expansionOffset;
+      double outerZRadius = this.e.horizontalExtent() + expansionOffset;
       double horizontalBracketLength = a(0.72 * outerXRadius, 0.14, 0.7 * heightScale);
       double depthBracketLength = a(0.72 * outerZRadius, 0.14, 0.7 * heightScale);
       double verticalBracketLength = a(0.6 * outerYRadius, 0.16, 0.7 * heightScale);
@@ -59,8 +59,8 @@ public final class CornerBracketsRenderer implements need.clarity.modules.visual
          for (byte ySign = -1; ySign <= 1; ySign += 2) {
             for (byte zSign = -1; zSign <= 1; zSign += 2) {
                double[] cornerPosition = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(xSign * outerXRadius, ySign * outerYRadius, zSign * outerZRadius);
-               double cornerPulse = 0.8 + 0.2 * TargetEffectMath.a(renderContext, 2.3, cornerIndex * 0.9) + 0.3 * activationPulse;
-               double cornerOpacity = ageProgress * TargetEffectMath.a(cameraPosition, cornerPosition[0], cornerPosition[1], cornerPosition[2], cameraScale);
+               double cornerPulse = 0.8 + 0.2 * TargetEffectMath.animatedPulse(renderContext, 2.3, cornerIndex * 0.9) + 0.3 * activationPulse;
+               double cornerOpacity = ageProgress * TargetEffectMath.cameraVisibility(cameraPosition, cornerPosition[0], cornerPosition[1], cornerPosition[2], cameraScale);
                cornerIndex++;
                if (!(cornerOpacity < 0.01)) {
                   int cornerColorBase = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(renderContext.primaryColor, Math.min(1.0, 0.3 + 0.45 * activationPulse));
@@ -82,8 +82,8 @@ public final class CornerBracketsRenderer implements need.clarity.modules.visual
                   bracketEndpoints[2] = zEndpoint;
 
                   for (double[] bracketEndpoint : bracketEndpoints) {
-                     TargetEffectMath.a(renderContext, cornerPosition, bracketEndpoint, shortStrokeWidth, cornerColor, secondaryStrokeColor, true);
-                     TargetEffectMath.a(renderContext, cornerPosition, bracketEndpoint, longStrokeWidth, centerHighlightColor, edgeColor, true);
+                     TargetEffectMath.drawPrismSegment(renderContext, cornerPosition, bracketEndpoint, shortStrokeWidth, cornerColor, secondaryStrokeColor, true);
+                     TargetEffectMath.drawPrismSegment(renderContext, cornerPosition, bracketEndpoint, longStrokeWidth, centerHighlightColor, edgeColor, true);
                   }
 
                   int centerGlowColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(

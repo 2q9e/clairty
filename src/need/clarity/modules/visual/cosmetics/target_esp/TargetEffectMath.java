@@ -1,25 +1,25 @@
 package need.clarity.modules.visual.cosmetics.target_esp;
 
 final class TargetEffectMath {
-   static final double a = Math.PI * 2;
-   private static final double b = 0.3;
-   private static final double c = 0.85;
+   static final double TWO_PI = Math.PI * 2;
+   private static final double CAMERA_FADE_START_DISTANCE = 0.3;
+   private static final double CAMERA_FADE_END_DISTANCE = 0.85;
 
    private TargetEffectMath() {
    }
 
-   static double a(double[] cameraPosition, double x, double y, double z, double distanceScale) {
+   static double cameraVisibility(double[] cameraPosition, double x, double y, double z, double distanceScale) {
       if (cameraPosition == null) {
          return 1.0;
       } else {
          double deltaX = cameraPosition[0] - x;
          double deltaY = cameraPosition[1] - y;
          double deltaZ = cameraPosition[2] - z;
-         return need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((Math.sqrt(deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ) * distanceScale - 0.3) / 0.55);
+         return need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((Math.sqrt(deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ) * distanceScale - CAMERA_FADE_START_DISTANCE) / (CAMERA_FADE_END_DISTANCE - CAMERA_FADE_START_DISTANCE));
       }
    }
 
-   static double a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double frequency, double phase) {
+   static double animatedPulse(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double frequency, double phase) {
       double oscillation;
       if (renderContext.animate) {
          oscillation = 0.5 + 0.5 * Math.sin(renderContext.animationTime * frequency + phase);
@@ -30,11 +30,11 @@ final class TargetEffectMath {
       return oscillation;
    }
 
-   static double a(double value) {
+   static double wrapUnitInterval(double value) {
       return value - Math.floor(value);
    }
 
-   static double a(double value, double lowerBound, double upperBound) {
+   static double clamp(double value, double lowerBound, double upperBound) {
       double clampedValue;
       if (value < lowerBound) {
          clampedValue = lowerBound;
@@ -47,7 +47,7 @@ final class TargetEffectMath {
       return clampedValue;
    }
 
-   static double[][] a(double[] direction) {
+   static double[][] perpendicularBasis(double[] direction) {
       double[] referenceAxis;
       if (Math.abs(direction[1]) < 0.9) {
          referenceAxis = new double[3];
@@ -74,8 +74,8 @@ final class TargetEffectMath {
       return tangentBasis;
    }
 
-   static void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double[] startPoint, double[] endPoint, double halfWidth, int startColor, int endColor, boolean drawEndCap) {
-      double[][] perpendicularAxes = a(need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(endPoint, startPoint)));
+   static void drawPrismSegment(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double[] startPoint, double[] endPoint, double halfWidth, int startColor, int endColor, boolean drawEndCap) {
+      double[][] perpendicularAxes = perpendicularBasis(need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(endPoint, startPoint)));
       double[][] startCorners = new double[4][];
       double[][] endCorners = new double[4][];
       double[] firstSideSigns = new double[4];

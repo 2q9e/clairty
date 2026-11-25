@@ -81,7 +81,7 @@ final class TargetEffectContext {
          }
 
          vertex.d = backFacing;
-         vertex.h = TargetEffectMath.a(this.i, point[0], point[1], point[2], this.d);
+         vertex.h = TargetEffectMath.cameraVisibility(this.i, point[0], point[1], point[2], this.d);
       }
 
       if (this.h) {
@@ -93,7 +93,7 @@ final class TargetEffectContext {
          double vertexAngle = Math.atan2(point[2], point[0]);
          double orbitalPhase = this.c * 0.28;
          double normalizedAngle = vertexAngle / (Math.PI * 2);
-         double orbitalHighlight = Math.exp(-TargetEffectMath.a(orbitalPhase - normalizedAngle) / 0.12);
+         double orbitalHighlight = Math.exp(-TargetEffectMath.wrapUnitInterval(orbitalPhase - normalizedAngle) / 0.12);
          vertex.f = orbitalHighlight;
          if (noiseSeed >= 0) {
             double pulseHighlight = Math.pow(

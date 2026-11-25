@@ -5,7 +5,7 @@ public final class RotatingDiamondRenderer implements need.clarity.modules.visua
    private final TargetEffectSettings b;
 
    public RotatingDiamondRenderer() {
-      this(TargetEffectSettings.a());
+      this(TargetEffectSettings.defaults());
    }
 
    public RotatingDiamondRenderer(TargetEffectSettings effectSettings) {
@@ -21,8 +21,8 @@ public final class RotatingDiamondRenderer implements need.clarity.modules.visua
          animationTime = 0.0;
       }
 
-      double ageProgress = this.b.e();
-      double sizeScale = this.b.f();
+      double ageProgress = this.b.ageProgress();
+      double sizeScale = this.b.heightScale();
       double upperTipHeight = 0.16 * sizeScale;
       double diamondRadius = 0.3 * sizeScale;
       double lowerTipDepth = 0.4 * sizeScale;
@@ -33,9 +33,9 @@ public final class RotatingDiamondRenderer implements need.clarity.modules.visua
          verticalBob = 0.0;
       }
 
-      double targetBaseHeight = this.b.c() + 0.12 * sizeScale + lowerTipDepth;
+      double targetBaseHeight = this.b.verticalExtent() + 0.12 * sizeScale + lowerTipDepth;
       double renderCenterY = targetBaseHeight + verticalBob + (1.0 - ageProgress) * 0.9 * sizeScale;
-      double rotationAngle = (Math.PI * 2) * this.b.k();
+      double rotationAngle = (Math.PI * 2) * this.b.phase();
       context.pushTransform();
       context.translate(0.0, renderCenterY, 0.0);
       double tiltAngle;
@@ -85,13 +85,13 @@ public final class RotatingDiamondRenderer implements need.clarity.modules.visua
 
       int upperEdgeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.75), 0.92 * opacity);
       int lowerEdgeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(lowerColor, 0.65), 0.85 * opacity);
-      double edgeThickness = 0.0065 * this.b.f();
+      double edgeThickness = 0.0065 * this.b.heightScale();
 
       for (int edgeIndex = 0; edgeIndex < 6; edgeIndex++) {
          int nextEdgeIndex = (edgeIndex + 1) % 6;
-         TargetEffectMath.a(context, ringVertices[edgeIndex], upperApex, edgeThickness, upperEdgeColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(upperEdgeColor, 0.98 * opacity), false);
-         TargetEffectMath.a(context, ringVertices[edgeIndex], lowerApex, edgeThickness, lowerEdgeColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(lowerEdgeColor, 0.98 * opacity), false);
-         TargetEffectMath.a(context, ringVertices[edgeIndex], ringVertices[nextEdgeIndex], edgeThickness * 1.2, upperEdgeColor, upperEdgeColor, false);
+         TargetEffectMath.drawPrismSegment(context, ringVertices[edgeIndex], upperApex, edgeThickness, upperEdgeColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(upperEdgeColor, 0.98 * opacity), false);
+         TargetEffectMath.drawPrismSegment(context, ringVertices[edgeIndex], lowerApex, edgeThickness, lowerEdgeColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(lowerEdgeColor, 0.98 * opacity), false);
+         TargetEffectMath.drawPrismSegment(context, ringVertices[edgeIndex], ringVertices[nextEdgeIndex], edgeThickness * 1.2, upperEdgeColor, upperEdgeColor, false);
       }
    }
 
@@ -177,7 +177,7 @@ public final class RotatingDiamondRenderer implements need.clarity.modules.visua
 
    private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double animationTime, double sizeScale, double upperTipHeight, double diamondRadius, double lowerTipDepth) {
       double shadowUpperY = -upperTipHeight;
-      double shadowLowerY = -(diamondRadius - this.b.c()) + 0.02;
+      double shadowLowerY = -(diamondRadius - this.b.verticalExtent()) + 0.02;
       if (!(shadowLowerY > shadowUpperY - 0.05)) {
          int shadowColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.4), 0.3 * lowerTipDepth);
          int shadowAccentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(context.secondaryColor, 0.0);
@@ -218,7 +218,7 @@ public final class RotatingDiamondRenderer implements need.clarity.modules.visua
             animationPhase = 0.0;
          }
 
-         double phaseOffset = rotationSpeedFactor * animationPhase * this.b.d();
+         double phaseOffset = rotationSpeedFactor * animationPhase * this.b.directionSign();
          double rotatedFraction = baseRotationFraction + phaseOffset;
          double ribbonAngle = fullRotation * rotatedFraction + ribbonIndex * 0.7;
          double ribbonRadius = upperTipHeight * 2.15;
@@ -245,7 +245,7 @@ public final class RotatingDiamondRenderer implements need.clarity.modules.visua
          }
 
          double ribbonY = baseVerticalOffset + verticalBob;
-         double ribbonHalfWidth = 0.032 * sizeScale * (0.7 + 0.5 * TargetEffectMath.a(context, 3.1, ribbonIndex * 1.7));
+         double ribbonHalfWidth = 0.032 * sizeScale * (0.7 + 0.5 * TargetEffectMath.animatedPulse(context, 3.1, ribbonIndex * 1.7));
          double ribbonX = ribbonRadius * Math.cos(ribbonAngle);
          double ribbonZ = ribbonRadius * Math.sin(ribbonAngle);
          int ribbonBaseColor;
@@ -257,7 +257,7 @@ public final class RotatingDiamondRenderer implements need.clarity.modules.visua
 
          double ribbonBrightness = 0.7;
          int ribbonColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(ribbonBaseColor, ribbonBrightness), (0.55 + 0.4 * TargetEffectMath.a(context, 3.1, ribbonIndex * 1.7)) * ageProgress
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(ribbonBaseColor, ribbonBrightness), (0.55 + 0.4 * TargetEffectMath.animatedPulse(context, 3.1, ribbonIndex * 1.7)) * ageProgress
          );
          context.drawQuad(
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(ribbonX - ribbonHalfWidth, ribbonY, ribbonZ),

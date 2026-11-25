@@ -5,7 +5,7 @@ public final class HologramScanRenderer implements need.clarity.modules.visual.c
    private final TargetEffectSettings b;
 
    public HologramScanRenderer() {
-      this(TargetEffectSettings.a());
+      this(TargetEffectSettings.defaults());
    }
 
    public HologramScanRenderer(TargetEffectSettings effectSettings) {
@@ -13,7 +13,7 @@ public final class HologramScanRenderer implements need.clarity.modules.visual.c
    }
 
    static double a(double progress) {
-      double scanProgress = TargetEffectMath.a(progress * 0.6);
+      double scanProgress = TargetEffectMath.wrapUnitInterval(progress * 0.6);
       double unitValue = 1.0;
       double doubleCycle = 2.0;
       double wavePhase = scanProgress;
@@ -31,8 +31,8 @@ public final class HologramScanRenderer implements need.clarity.modules.visual.c
          animationTime = 0.0;
       }
 
-      double ageProgress = this.b.e();
-      double heightScale = this.b.f();
+      double ageProgress = this.b.ageProgress();
+      double heightScale = this.b.heightScale();
       double cameraScale;
       if (context.getRenderScale() > 1.0E-6) {
          cameraScale = context.getRenderScale();
@@ -40,29 +40,29 @@ public final class HologramScanRenderer implements need.clarity.modules.visual.c
          cameraScale = 1.0;
       }
 
-      double halfHeight = this.b.c();
+      double halfHeight = this.b.verticalExtent();
       double effectHeight = 2.0 * halfHeight;
-      double horizontalRadius = this.b.b() * (0.55 + 0.45 * ageProgress);
+      double horizontalRadius = this.b.horizontalExtent() * (0.55 + 0.45 * ageProgress);
       double opacity = 0.3 + 0.7 * ageProgress;
       if (context.animate) {
          opacity *= 0.94 + 0.06 * Math.sin(animationTime * 31.0);
-         if (TargetEffectMath.a(animationTime * 0.29 + 0.13) < 0.025) {
+         if (TargetEffectMath.wrapUnitInterval(animationTime * 0.29 + 0.13) < 0.025) {
             opacity *= 0.55;
          }
       }
 
-      double scanProgress = a(this.b.k());
+      double scanProgress = a(this.b.phase());
       double directionSign = -halfHeight;
       double scanOffset = effectHeight * scanProgress;
       double scanHeight = directionSign + scanOffset;
       double phaseDirection;
-      if (TargetEffectMath.a(this.b.k() * 0.6) < 0.5) {
+      if (TargetEffectMath.wrapUnitInterval(this.b.phase() * 0.6) < 0.5) {
          phaseDirection = 1.0;
       } else {
          phaseDirection = -1.0;
       }
 
-      double speed = this.b.d();
+      double speed = this.b.directionSign();
       double directedSpeed = phaseDirection * speed;
       int accentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.secondaryColor, 0.55);
       double[] cameraPosition = context.getCameraPositionInLocalSpace();
@@ -95,7 +95,7 @@ public final class HologramScanRenderer implements need.clarity.modules.visual.c
       for (int cornerIndex = 0; cornerIndex < 4; cornerIndex++) {
          double[] currentCorner = footprintCorners[cornerIndex];
          double[] nextCorner = footprintCorners[cornerIndex + 1 & 3];
-         double cameraFade = TargetEffectMath.a(cameraPosition, (currentCorner[0] + nextCorner[0]) * 0.5, scanHeight, (currentCorner[1] + nextCorner[1]) * 0.5, cameraScale);
+         double cameraFade = TargetEffectMath.cameraVisibility(cameraPosition, (currentCorner[0] + nextCorner[0]) * 0.5, scanHeight, (currentCorner[1] + nextCorner[1]) * 0.5, cameraScale);
          int faceColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
                need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.5), need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(accentColor, 0.35), 0.8

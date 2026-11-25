@@ -11,7 +11,7 @@ public final class LightPillarRenderer implements need.clarity.modules.visual.co
    private final TargetEffectSettings h;
 
    public LightPillarRenderer() {
-      this(TargetEffectSettings.a());
+      this(TargetEffectSettings.defaults());
    }
 
    public LightPillarRenderer(TargetEffectSettings settings) {
@@ -28,8 +28,8 @@ public final class LightPillarRenderer implements need.clarity.modules.visual.co
       }
 
       double animationTime = rawAnimationTime;
-      double effectAge = this.h.e();
-      double heightScale = this.h.f();
+      double effectAge = this.h.ageProgress();
+      double heightScale = this.h.heightScale();
       double safeScale;
       if (context.getRenderScale() > 1.0E-6) {
          safeScale = context.getRenderScale();
@@ -38,10 +38,10 @@ public final class LightPillarRenderer implements need.clarity.modules.visual.co
       }
 
       double contextScale = safeScale;
-      double phaseOffset = (Math.PI * 2) * this.h.k();
-      double pillarRadius = this.h.b() + 0.16 * heightScale;
-      double bottomY = -0.5 * this.h.j() / safeScale;
-      double calculatedEffectValue = this.h.j() / safeScale + 2.6 * heightScale;
+      double phaseOffset = (Math.PI * 2) * this.h.phase();
+      double pillarRadius = this.h.horizontalExtent() + 0.16 * heightScale;
+      double bottomY = -0.5 * this.h.height() / safeScale;
+      double calculatedEffectValue = this.h.height() / safeScale + 2.6 * heightScale;
       double effectCurveValue = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(effectAge);
       double ageBaseline = 0.12;
       double agePulseBlend = 0.88;
@@ -109,8 +109,8 @@ public final class LightPillarRenderer implements need.clarity.modules.visual.co
       double coreAlpha = coreIntensity * coreCameraVisibility;
       int coreColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(coreBaseColor, coreAlpha);
       int outlineColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.5), 0.0);
-      TargetEffectMath.a(context, pillarBase, pillarTop, centerCoreRadius, coreColor, outlineColor, false);
-      double rotationSpeed = 0.9 * this.h.d();
+      TargetEffectMath.drawPrismSegment(context, pillarBase, pillarTop, centerCoreRadius, coreColor, outlineColor, false);
+      double rotationSpeed = 0.9 * this.h.directionSign();
 
       for (int rotationIndex = 0; rotationIndex < 6; rotationIndex++) {
          double baseAngle = phaseOffset * 0.45 + (Math.PI * 2) * rotationIndex / 6.0;
@@ -151,7 +151,7 @@ public final class LightPillarRenderer implements need.clarity.modules.visual.co
       for (int beamIndex = 0; beamIndex < 2; beamIndex++) {
          double beamProgress;
          if (context.animate) {
-            beamProgress = TargetEffectMath.a(animationTime / 1.7 + 0.5 * beamIndex);
+            beamProgress = TargetEffectMath.wrapUnitInterval(animationTime / 1.7 + 0.5 * beamIndex);
          } else {
             beamProgress = 0.25 + 0.5 * beamIndex;
          }
@@ -174,7 +174,7 @@ public final class LightPillarRenderer implements need.clarity.modules.visual.co
       for (byte beamIndex = 0; beamIndex < 2; beamIndex += 1) {
          double beamProgress;
          if (context.animate) {
-            beamProgress = TargetEffectMath.a(animationTime / 3.4 + 0.5 * beamIndex);
+            beamProgress = TargetEffectMath.wrapUnitInterval(animationTime / 3.4 + 0.5 * beamIndex);
          } else {
             beamProgress = 0.3 + 0.4 * beamIndex;
          }
@@ -196,7 +196,7 @@ public final class LightPillarRenderer implements need.clarity.modules.visual.co
       for (byte sparkIndex = 0; sparkIndex < 18; sparkIndex += 1) {
          double sparkProgress;
          if (context.animate) {
-            sparkProgress = TargetEffectMath.a(
+            sparkProgress = TargetEffectMath.wrapUnitInterval(
                animationTime * (0.2 + 0.28 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(sparkIndex + 40)) + need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(sparkIndex + 80)
             );
          } else {
@@ -209,7 +209,7 @@ public final class LightPillarRenderer implements need.clarity.modules.visual.co
          double sparkZ = sparkOrbitRadius * Math.sin(sparkAngle);
          double sparkY = bottomY + 0.05 + sparkProgress * pillarRise * 0.92;
          double sparkSize = 0.028 * heightScale * (1.0 - 0.45 * sparkProgress) * (0.7 + 0.6 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(sparkIndex + 60));
-         double sparkIntensity = Math.sin(sparkProgress * Math.PI) * 0.85 * effectIntensity * TargetEffectMath.a(cameraPosition, sparkX, sparkY, sparkZ, contextScale);
+         double sparkIntensity = Math.sin(sparkProgress * Math.PI) * 0.85 * effectIntensity * TargetEffectMath.cameraVisibility(cameraPosition, sparkX, sparkY, sparkZ, contextScale);
          if (!(sparkIntensity < 0.02)) {
             int sparkColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
                need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(primaryColor, secondaryColor, sparkProgress), 0.55), sparkIntensity

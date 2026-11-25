@@ -8,7 +8,7 @@ public final class ChevronLockOnRenderer implements need.clarity.modules.visual.
    private final TargetEffectSettings e;
 
    public ChevronLockOnRenderer() {
-      this(TargetEffectSettings.a());
+      this(TargetEffectSettings.defaults());
    }
 
    public ChevronLockOnRenderer(TargetEffectSettings effectSettings) {
@@ -24,10 +24,10 @@ public final class ChevronLockOnRenderer implements need.clarity.modules.visual.
          animationTime = 0.0;
       }
 
-      double ageProgress = this.e.e();
-      double heightScale = this.e.f();
+      double ageProgress = this.e.ageProgress();
+      double heightScale = this.e.heightScale();
       double fadeProgress = 1.0 - ageProgress;
-      double rotationPhase = (Math.PI * 2) * this.e.k() * 0.25 - fadeProgress * 1.4 * this.e.d();
+      double rotationPhase = (Math.PI * 2) * this.e.phase() * 0.25 - fadeProgress * 1.4 * this.e.directionSign();
       double verticalBob;
       if (context.animate) {
          verticalBob = 0.03 * heightScale * Math.sin(animationTime * 1.6);
@@ -36,10 +36,10 @@ public final class ChevronLockOnRenderer implements need.clarity.modules.visual.
       }
 
       double verticalOffset = verticalBob;
-      double chevronRadius = 0.2 * heightScale + 0.17 * Math.min(this.e.i(), 1.0);
-      double chevronThickness = TargetEffectMath.a(0.24 * this.e.j(), 0.14, 0.7) * heightScale;
+      double chevronRadius = 0.2 * heightScale + 0.17 * Math.min(this.e.width(), 1.0);
+      double chevronThickness = TargetEffectMath.clamp(0.24 * this.e.height(), 0.14, 0.7) * heightScale;
       double layerSpacing = 0.15 * heightScale;
-      double baseRadius = this.e.b() + 0.16 * heightScale;
+      double baseRadius = this.e.horizontalExtent() + 0.16 * heightScale;
       double outlineWidth = 0.017 * heightScale;
       double highlightWidth = 0.03 * heightScale;
       double chevronSin = Math.sin(0.62);
@@ -48,7 +48,7 @@ public final class ChevronLockOnRenderer implements need.clarity.modules.visual.
       double cameraScale = context.getRenderScale();
       double activationProgress;
       if (context.animate) {
-         activationProgress = TargetEffectMath.a(animationTime / 0.7);
+         activationProgress = TargetEffectMath.wrapUnitInterval(animationTime / 0.7);
       } else {
          activationProgress = 0.0;
       }
@@ -76,7 +76,7 @@ public final class ChevronLockOnRenderer implements need.clarity.modules.visual.
 
          for (int layerIndex = 0; layerIndex < 3; layerIndex++) {
             double layerProgress = (2 - layerIndex) / 3.0;
-            double layerActivation = TargetEffectMath.a(activationPulse - layerProgress);
+            double layerActivation = TargetEffectMath.wrapUnitInterval(activationPulse - layerProgress);
             double layerIntensity;
             if (context.animate) {
                layerIntensity = Math.exp(-5.0 * layerActivation);
@@ -108,7 +108,7 @@ public final class ChevronLockOnRenderer implements need.clarity.modules.visual.
             secondChevronTip[1] = verticalOffset;
             double secondTipZ = direction[2] * (layerRadius + tangentOffset) - tangent[2] * radialOffset;
             secondChevronTip[2] = secondTipZ;
-            double cameraFade = ageProgress * TargetEffectMath.a(cameraPosition, layerCenter[0], layerCenter[1], layerCenter[2], cameraScale) * (1.0 - 0.14 * layerIndex);
+            double cameraFade = ageProgress * TargetEffectMath.cameraVisibility(cameraPosition, layerCenter[0], layerCenter[1], layerCenter[2], cameraScale) * (1.0 - 0.14 * layerIndex);
             if (!(cameraFade < 0.01)) {
                double colorProgress = layerIndex / 2.0;
                int primaryColor = context.primaryColor;
@@ -157,11 +157,11 @@ public final class ChevronLockOnRenderer implements need.clarity.modules.visual.
                   double tipFarZ = tip[2];
                   tipFarVertex[2] = tipFarZ;
                   context.drawQuad(centerNearVertex, tipNearVertex, tipFarVertex, centerFarVertex, faceColor, outlineColor, outlineColor, faceColor);
-                  TargetEffectMath.a(context, centerNearVertex, tipNearVertex, outlineWidth, edgeColor, highlightColor, false);
-                  TargetEffectMath.a(context, centerFarVertex, tipFarVertex, outlineWidth, edgeColor, highlightColor, false);
+                  TargetEffectMath.drawPrismSegment(context, centerNearVertex, tipNearVertex, outlineWidth, edgeColor, highlightColor, false);
+                  TargetEffectMath.drawPrismSegment(context, centerFarVertex, tipFarVertex, outlineWidth, edgeColor, highlightColor, false);
                }
 
-               TargetEffectMath.a(
+               TargetEffectMath.drawPrismSegment(
                   context,
                   need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(layerCenterPoint[0], layerCenterPoint[1] - halfThickness, layerCenterPoint[2]),
                   need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(layerCenterPoint[0], layerCenterPoint[1] + halfThickness, layerCenterPoint[2]),

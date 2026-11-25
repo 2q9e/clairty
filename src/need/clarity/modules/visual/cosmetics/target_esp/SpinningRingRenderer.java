@@ -10,7 +10,7 @@ public final class SpinningRingRenderer implements need.clarity.modules.visual.c
    private final TargetEffectSettings e;
 
    public SpinningRingRenderer() {
-      this(TargetEffectSettings.a());
+      this(TargetEffectSettings.defaults());
    }
 
    public SpinningRingRenderer(TargetEffectSettings settings) {
@@ -26,20 +26,20 @@ public final class SpinningRingRenderer implements need.clarity.modules.visual.c
          animationTime = 0.0;
       }
 
-      double effectProgress = this.e.e();
-      double heightScale = this.e.f();
+      double effectProgress = this.e.ageProgress();
+      double heightScale = this.e.heightScale();
       double remainingProgress = 1.0 - effectProgress;
-      double phaseAngle = (Math.PI * 2) * this.e.k();
-      double rotationDirection = this.e.d();
+      double phaseAngle = (Math.PI * 2) * this.e.phase();
+      double rotationDirection = this.e.directionSign();
       double firstRingVerticalOffset;
       if (context.animate) {
-         firstRingVerticalOffset = 0.1 * this.e.c() * Math.sin(animationTime * 0.8);
+         firstRingVerticalOffset = 0.1 * this.e.verticalExtent() * Math.sin(animationTime * 0.8);
       } else {
          firstRingVerticalOffset = 0.0;
       }
 
-      double innerRadius = Math.max(this.e.b() * 1.1 / Math.cos(0.83), this.e.b() + 0.12 * heightScale);
-      double outerRadius = Math.max(this.e.b() + 0.3 * heightScale, innerRadius + 0.16 * heightScale);
+      double innerRadius = Math.max(this.e.horizontalExtent() * 1.1 / Math.cos(0.83), this.e.horizontalExtent() + 0.12 * heightScale);
+      double outerRadius = Math.max(this.e.horizontalExtent() + 0.3 * heightScale, innerRadius + 0.16 * heightScale);
       double radiusScale = 1.0 + remainingProgress * 0.8;
       double outerRingRadius = outerRadius * radiusScale;
       double outerRingWidth = 0.026 * heightScale;
@@ -103,7 +103,7 @@ public final class SpinningRingRenderer implements need.clarity.modules.visual.c
       context.rotateY(spinAngle);
       double[] direction = context.getCameraPositionInLocalSpace();
       double renderScale = context.getRenderScale();
-      double heightScale = this.e.f();
+      double heightScale = this.e.heightScale();
       DoubleUnaryOperator edgeFadeOperator = progress -> {
          double normalizedProgress;
          if (phaseDirection > 0.0) {
@@ -112,7 +112,7 @@ public final class SpinningRingRenderer implements need.clarity.modules.visual.c
             normalizedProgress = 1.0 - progress;
          }
 
-         double edgeFade = Math.exp(-4.5 * normalizedProgress) + 0.55 * Math.exp(-4.5 * TargetEffectMath.a(normalizedProgress + 0.5));
+         double edgeFade = Math.exp(-4.5 * normalizedProgress) + 0.55 * Math.exp(-4.5 * TargetEffectMath.wrapUnitInterval(normalizedProgress + 0.5));
          double maximumFade = 1.0;
          double boundedEdgeFade = edgeFade;
          return Math.min(maximumFade, boundedEdgeFade);
@@ -120,7 +120,7 @@ public final class SpinningRingRenderer implements need.clarity.modules.visual.c
       double scale = renderScale;
       DoubleUnaryOperator positionOpacityOperator = ringProgress -> {
          double ringAngle = (Math.PI * 2) * ringProgress;
-         return TargetEffectMath.a(direction, ringRadius * Math.cos(ringAngle), 0.0, ringRadius * Math.sin(ringAngle), scale);
+         return TargetEffectMath.cameraVisibility(direction, ringRadius * Math.cos(ringAngle), 0.0, ringRadius * Math.sin(ringAngle), scale);
       };
       double ringStartAngle = 0.0;
       byte ringSegments;
