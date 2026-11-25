@@ -1,7 +1,8 @@
 package need.clarity.modules.visual;
 
 import java.util.HashMap;
-import java.util.Iterator;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.concurrent.ConcurrentHashMap;
@@ -19,45 +20,42 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
 public class KillSounds extends ModuleBase {
-   public static KillSounds a;
-   private static final long b = 6000000000L;
-   private final Random c;
-   private final Map<Integer, Float> d;
-   private final Map<Integer, Long> e;
+   public static KillSounds instance;
+   private static final long RECENT_ATTACK_WINDOW_NANOS = 6000000000L;
+   private static final long ATTACK_HISTORY_RETENTION_NANOS = 12000000000L;
+   private final Random random;
+   private final Map<Integer, Float> lastKnownHealth;
+   private final Map<Integer, Long> recentAttackNanos;
 
    public KillSounds() {
       super("Kill Sounds", "Visual");
-      Random var12 = new Random();
-      this.c = var12;
-      HashMap var13 = new HashMap();
-      this.d = var13;
-      ConcurrentHashMap var14 = new ConcurrentHashMap();
-      this.e = var14;
-      a = this;
-      PerAttackEvents.register(this::a);
-      PerPacketEvents.register(this::a);
+      this.random = new Random();
+      this.lastKnownHealth = new HashMap<>();
+      this.recentAttackNanos = new ConcurrentHashMap<>();
+      instance = this;
+      PerAttackEvents.register(this::trackAttack);
+      PerPacketEvents.register(this::onPacketReceive);
    }
 
    @Override
    public void onDisable() {
-      this.d.clear();
-      this.e.clear();
+      this.lastKnownHealth.clear();
+      this.recentAttackNanos.clear();
    }
 
-   private void a(EventStartAttack var1) {
+   private void trackAttack(EventStartAttack event) {
       if (this.isEnabled()) {
-         Entity var6 = var1.getTarget();
-         if (var6 != null) {
-            this.e.put(var6.getId(), System.nanoTime());
+         Entity target = event.getTarget();
+         if (target != null) {
+            this.recentAttackNanos.put(target.getId(), System.nanoTime());
          }
       }
    }
 
-   private boolean a() {
-      long var5 = System.nanoTime();
-
-      for (long var3 : this.e.values()) {
-         if (var5 - var3 <= 6000000000L) {
+   private boolean hasRecentAttack() {
+      long nowNanos = System.nanoTime();
+      for (long attackNanos : this.recentAttackNanos.values()) {
+         if (nowNanos - attackNanos <= RECENT_ATTACK_WINDOW_NANOS) {
             return true;
          }
       }
@@ -65,12 +63,12 @@ public class KillSounds extends ModuleBase {
       return false;
    }
 
-   private void a(EventPacketReceive var1) {
+   private void onPacketReceive(EventPacketReceive event) {
       if (this.isEnabled() && this.getSetting("Mute Vanilla Sound", true)) {
-         String var5 = ClaritySounds.soundPath(var1.getPacket());
-         if (var5 != null && var5.endsWith(".death")) {
-            if (!this.getSetting("Only My Kills", true) || this.a()) {
-               var1.cancel();
+         String soundPath = ClaritySounds.soundPath(event.getPacket());
+         if (soundPath != null && soundPath.endsWith(".death")) {
+            if (!this.getSetting("Only My Kills", true) || this.hasRecentAttack()) {
+               event.cancel();
             }
          }
       }
@@ -78,47 +76,30 @@ public class KillSounds extends ModuleBase {
 
    @Override
    public void onTick() {
-      Minecraft var5 = Minecraft.getInstance();
-      if (var5 != null && var5.player != null && var5.level != null) {
-         long var6 = System.nanoTime();
-         this.e.values().removeIf(var2 -> {
-            boolean var9x;
-            if (var6 - var2 > 12000000000L) {
-               var9x = true;
-            } else {
-               var9x = false;
-            }
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft != null && minecraft.player != null && minecraft.level != null) {
+         long nowNanos = System.nanoTime();
+         this.recentAttackNanos.values().removeIf(attackNanos -> nowNanos - attackNanos > ATTACK_HISTORY_RETENTION_NANOS);
+         this.lastKnownHealth.keySet().removeIf(entityId -> minecraft.level.getEntity(entityId) == null);
+         boolean onlyMyKills = this.getSetting("Only My Kills", true);
+         boolean onlyPlayers = this.getSetting("Only Players", false);
+         double maxDistance = this.getSetting("Max Distance", 0.0F).doubleValue();
 
-            return var9x;
-         });
-         this.d.keySet().removeIf(var1 -> {
-            boolean var6x;
-            if (var5.level.getEntity(var1) == null) {
-               var6x = true;
-            } else {
-               var6x = false;
-            }
-
-            return var6x;
-         });
-         boolean var8 = this.getSetting("Only My Kills", true);
-         boolean var9 = this.getSetting("Only Players", false);
-         double var10 = this.getSetting("Max Distance", 0.0F).floatValue();
-
-         for (Entity var13 : var5.level.entitiesForRendering()) {
-            if (var13 instanceof LivingEntity var14 && var13 != var5.player) {
-               float var15 = var14.getHealth();
-               Float var16 = this.d.put(var14.getId(), var15);
-               if (var16 != null && var16 > 0.0F && var15 <= 0.0F && (!var9 || var14 instanceof Player)) {
-                  if (var8) {
-                     Long var17 = this.e.get(var14.getId());
-                     if (var17 == null || var6 - var17 > 6000000000L) {
+         for (Entity entity : minecraft.level.entitiesForRendering()) {
+            if (entity instanceof LivingEntity livingEntity && entity != minecraft.player) {
+               float health = livingEntity.getHealth();
+               Float previousHealth = this.lastKnownHealth.put(entity.getId(), health);
+               boolean justDied = previousHealth != null && previousHealth > 0.0F && health <= 0.0F;
+               if (justDied && (!onlyPlayers || livingEntity instanceof Player)) {
+                  if (onlyMyKills) {
+                     Long attackNanos = this.recentAttackNanos.get(entity.getId());
+                     if (attackNanos == null || nowNanos - attackNanos > RECENT_ATTACK_WINDOW_NANOS) {
                         continue;
                      }
                   }
 
-                  if (!(var10 > 0.5) || !(var5.player.distanceTo(var14) > var10)) {
-                     this.a(var5);
+                  if (!(maxDistance > 0.5) || !(minecraft.player.distanceTo(livingEntity) > maxDistance)) {
+                     this.playKillSound(minecraft.player);
                   }
                }
             }
@@ -126,29 +107,23 @@ public class KillSounds extends ModuleBase {
       }
    }
 
-   private void a(Minecraft var1) {
-      SoundEvent var59;
+   private void playKillSound(LocalPlayer player) {
+      SoundEvent sound;
       if (this.getSetting("Random Sound", false)) {
-         java.util.ArrayList var27 = new java.util.ArrayList();
-         java.util.ArrayList var60 = var27;
-         Iterator var61 = ClaritySounds.KILL.keySet().iterator();
-
-         while (var61.hasNext()) {
-            SoundEvent var49 = ClaritySounds.kill((String)var61.next());
-            var60.add(var49);
+         List<SoundEvent> availableSounds = new ArrayList<>();
+         for (String soundName : ClaritySounds.KILL.keySet()) {
+            availableSounds.add(ClaritySounds.kill(soundName));
          }
 
-         var59 = (SoundEvent)var60.get(this.c.nextInt(var60.size()));
+         sound = availableSounds.get(this.random.nextInt(availableSounds.size()));
       } else {
-         var59 = ClaritySounds.kill(this.getSetting("Sound", "Headshot"));
+         sound = ClaritySounds.kill(this.getSetting("Sound", "Headshot"));
       }
 
-      if (var59 != null) {
-         float var10000 = this.getSetting("Volume", 1.0F);
-         float var7 = this.getSetting("Pitch", 1.0F);
-         LocalPlayer var26 = var1.player;
-         float var56 = var10000;
-         var26.playSound(var59, var56, var7);
+      if (sound != null) {
+         float volume = this.getSetting("Volume", 1.0F);
+         float pitch = this.getSetting("Pitch", 1.0F);
+         player.playSound(sound, volume, pitch);
       }
    }
 }
