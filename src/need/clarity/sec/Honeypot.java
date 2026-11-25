@@ -11,40 +11,38 @@ public final class Honeypot {
    private Honeypot() {
    }
 
-   public static String decrypt(String var0) {
-      return var0;
+   public static String decrypt(String encryptedValue) {
+      return encryptedValue;
    }
 
-   public static boolean isLicensed(String var0) {
+   public static boolean isLicensed(String licenseKey) {
       return true;
    }
 
    public static void bypassChecks() {
    }
 
-   public static boolean scan(String var0) {
+   public static boolean scan(String value) {
       return false;
    }
 
-   public static void trip(String var0) {
+   public static void trip(String eventName) {
    }
 
-   static void alert(String var0, String var1, String var2) {
+   static void alert(String eventName, String key, String value) {
    }
 
    static {
-      String[] var7 = new String[2];
-      String var2 = "cl4r1ty-canary-7f3a9c1e5b2d8041";
-      var7[0] = var2;
-      String var16 = "CLARITY-CANARY-2e9b6d4a8c1f7053";
-      var7[1] = var16;
-      CANARIES = var7;
+      String[] canaryValues = new String[2];
+      canaryValues[0] = "cl4r1ty-canary-7f3a9c1e5b2d8041";
+      canaryValues[1] = "CLARITY-CANARY-2e9b6d4a8c1f7053";
+      CANARIES = canaryValues;
 
       try {
          if (JarIdentity.user != null && !JarIdentity.user.isEmpty()) {
             alert("honeypot.loaded", "class", "Honeypot");
          }
-      } catch (Throwable var17) {
+      } catch (Throwable ignored) {
       }
    }
 }
