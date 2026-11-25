@@ -12,8 +12,8 @@ public final class RotationGcd {
    // $VF: Handled exception range with multiple entry points by splitting it
    // $VF: Duplicated exception handlers to handle obfuscated exceptions
    public static boolean enabled() {
-      int var17 = 1724183377;
-      var17 = 737045068;
+      int controlFlowStateKey = 1724183377;
+      controlFlowStateKey = 737045068;
 
       label97: {
          label98: {
@@ -22,18 +22,18 @@ public final class RotationGcd {
                   label100: {
                      label64: {
                         try {
-                           Object var2 = ClarityConfig.getSetting("Kill Aura", "GCD Fix");
-                           if (var2 instanceof Boolean) {
-                              var17 = 1289474571;
-                              if (!(Boolean)var2) {
+                           Object enabledSetting = ClarityConfig.getSetting("Kill Aura", "GCD Fix");
+                           if (enabledSetting instanceof Boolean) {
+                              controlFlowStateKey = 1289474571;
+                              if (!(Boolean)enabledSetting) {
                                  break label100;
                               }
 
-                              var17 = 700352360;
+                              controlFlowStateKey = 700352360;
                               break label64;
                            }
-                        } catch (Throwable var20) {
-                           switch (OpaqueControlFlow.transformStateKey(var17)) {
+                        } catch (Throwable settingReadFailure) {
+                           switch (OpaqueControlFlow.transformStateKey(controlFlowStateKey)) {
                               case -9232901:
                                  break label99;
                               case 1307851585:
@@ -47,14 +47,14 @@ public final class RotationGcd {
                            }
                         }
 
-                        var17 = 700352360;
+                        controlFlowStateKey = 700352360;
                      }
 
-                     boolean var13;
+                     boolean enabled;
                      try {
-                        var13 = true;
-                     } catch (Throwable var19) {
-                        switch (OpaqueControlFlow.transformStateKey(var17)) {
+                        enabled = true;
+                     } catch (Throwable defaultEnableFailure) {
+                        switch (OpaqueControlFlow.transformStateKey(controlFlowStateKey)) {
                            case -9232901:
                               break label99;
                            case 1307851585:
@@ -68,20 +68,20 @@ public final class RotationGcd {
                         }
                      }
 
-                     var17 = 848589953;
-                     var17 = 1340632802;
-                     var17 = 733697976;
-                     return var13;
+                     controlFlowStateKey = 848589953;
+                     controlFlowStateKey = 1340632802;
+                     controlFlowStateKey = 733697976;
+                     return enabled;
                   }
 
-                  var17 = 2146329535;
+                  controlFlowStateKey = 2146329535;
 
                   try {
-                     boolean var26 = false;
-                     var17 = 733697976;
-                     return var26;
-                  } catch (Throwable var18) {
-                     switch (OpaqueControlFlow.transformStateKey(var17)) {
+                     boolean disabled = false;
+                     controlFlowStateKey = 733697976;
+                     return disabled;
+                  } catch (Throwable disabledStateFailure) {
+                     switch (OpaqueControlFlow.transformStateKey(controlFlowStateKey)) {
                         case -9232901:
                            break label99;
                         case 1307851585:
@@ -96,62 +96,62 @@ public final class RotationGcd {
                   }
                }
 
-               var17 = 465258010 ^ var17;
-               return (byte)(1465947152 ^ var17) != 0;
+               controlFlowStateKey = 465258010 ^ controlFlowStateKey;
+               return (byte)(1465947152 ^ controlFlowStateKey) != 0;
             }
 
-            var17 = 680458158 ^ var17;
-            return (byte)(1465947152 ^ var17) != 0;
+            controlFlowStateKey = 680458158 ^ controlFlowStateKey;
+            return (byte)(1465947152 ^ controlFlowStateKey) != 0;
          }
 
-         var17 = ybfkqdmzummboceu(var17, 2089746013);
-         return (byte)(1465947152 ^ var17) != 0;
+         controlFlowStateKey = ybfkqdmzummboceu(controlFlowStateKey, 2089746013);
+         return (byte)(1465947152 ^ controlFlowStateKey) != 0;
       }
 
-      var17 = ybfkqdmzummboceu(var17, 2128483193);
-      return (byte)(1465947152 ^ var17) != 0;
+      controlFlowStateKey = ybfkqdmzummboceu(controlFlowStateKey, 2128483193);
+      return (byte)(1465947152 ^ controlFlowStateKey) != 0;
    }
 
    public static float step() {
       try {
-         double var5 = (Double)Minecraft.getInstance().options.sensitivity().get() * 0.6 + 0.2;
-         return (float)(var5 * var5 * var5 * 8.0 * 0.15);
-      } catch (Throwable var30) {
+         double sensitivityScale = (Double)Minecraft.getInstance().options.sensitivity().get() * 0.6 + 0.2;
+         return (float)(sensitivityScale * sensitivityScale * sensitivityScale * 8.0 * 0.15);
+      } catch (Throwable sensitivityReadFailure) {
          return 0.15F;
       }
    }
 
-   public static float snapYaw(float var0, float var1) {
-      float var5 = step();
-      if (var5 < 1.0E-4F) {
-         return var1;
+   public static float snapYaw(float currentYaw, float targetYaw) {
+      float rotationStep = step();
+      if (rotationStep < 1.0E-4F) {
+         return targetYaw;
       } else {
-         float var20 = Math.round(Mth.wrapDegrees(var1 - var0) / var5) * var5;
-         return var0 + var20;
+         float snappedYawDelta = Math.round(Mth.wrapDegrees(targetYaw - currentYaw) / rotationStep) * rotationStep;
+         return currentYaw + snappedYawDelta;
       }
    }
 
-   public static float snapPitch(float var0, float var1) {
-      float var5 = step();
-      if (var5 < 1.0E-4F) {
-         return Mth.clamp(var1, -90.0F, 90.0F);
+   public static float snapPitch(float currentPitch, float targetPitch) {
+      float rotationStep = step();
+      if (rotationStep < 1.0E-4F) {
+         return Mth.clamp(targetPitch, -90.0F, 90.0F);
       } else {
-         float var31 = Math.round((var1 - var0) / var5) * var5;
-         float var7 = var0 + var31;
+         float snappedPitchDelta = Math.round((targetPitch - currentPitch) / rotationStep) * rotationStep;
+         float snappedPitch = currentPitch + snappedPitchDelta;
 
-         while (var7 > 90.0F) {
-            var7 -= var5;
+         while (snappedPitch > 90.0F) {
+            snappedPitch -= rotationStep;
          }
 
-         while (var7 < -90.0F) {
-            var7 += var5;
+         while (snappedPitch < -90.0F) {
+            snappedPitch += rotationStep;
          }
 
-         return var7;
+         return snappedPitch;
       }
    }
 
-   private static int ybfkqdmzummboceu(int var0, int var1) {
-      return var1 ^ var0;
+   private static int ybfkqdmzummboceu(int state, int xorMask) {
+      return xorMask ^ state;
    }
 }
