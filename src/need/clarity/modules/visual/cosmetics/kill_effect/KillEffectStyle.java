@@ -10,17 +10,10 @@ public enum KillEffectStyle {
    PHOENIX("Phoenix", need.clarity.modules.visual.cosmetics.kill_effect.PhoenixKillEffectRenderer::new, 16738842, 16773280),
    ASCEND("Ascend", need.clarity.modules.visual.cosmetics.kill_effect.AscendKillEffectRenderer::new, 16763213, 16774876);
 
-   public static final KillEffectStyle a = SHOCKWAVE;
-   public static final KillEffectStyle b = SHATTER;
-   public static final KillEffectStyle c = LIGHTNING_STRIKE;
-   public static final KillEffectStyle d = BLACK_HOLE;
-   public static final KillEffectStyle e = PHOENIX;
-   public static final KillEffectStyle f = ASCEND;
-
-   public final String g;
-   public final int h;
-   public final int i;
-   private final Function<KillEffectSettings, need.clarity.modules.visual.cosmetics.CosmeticRenderer> j;
+   public final String displayName;
+   public final int presetPrimaryColor;
+   public final int presetSecondaryColor;
+   private final Function<KillEffectSettings, need.clarity.modules.visual.cosmetics.CosmeticRenderer> rendererFactory;
 
    private KillEffectStyle(String displayName, Function<KillEffectSettings, need.clarity.modules.visual.cosmetics.CosmeticRenderer> rendererFactory) {
       this(displayName, rendererFactory, 0, 0);
@@ -32,26 +25,26 @@ public enum KillEffectStyle {
       int primaryColor,
       int secondaryColor
    ) {
-      this.g = displayName;
-      this.j = rendererFactory;
-      this.h = primaryColor;
-      this.i = secondaryColor;
+      this.displayName = displayName;
+      this.rendererFactory = rendererFactory;
+      this.presetPrimaryColor = primaryColor;
+      this.presetSecondaryColor = secondaryColor;
    }
 
-   public boolean a() {
-      return this.h != 0 || this.i != 0;
+   public boolean hasPresetColors() {
+      return this.presetPrimaryColor != 0 || this.presetSecondaryColor != 0;
    }
 
-   public need.clarity.modules.visual.cosmetics.CosmeticRenderer a(KillEffectSettings settings) {
-      return this.j.apply(settings);
+   public need.clarity.modules.visual.cosmetics.CosmeticRenderer createRenderer(KillEffectSettings settings) {
+      return this.rendererFactory.apply(settings);
    }
 
-   public static KillEffectStyle a(String displayName) {
+   public static KillEffectStyle findByDisplayName(String displayName) {
       if (displayName == null) {
          return null;
       } else {
          for (KillEffectStyle style : values()) {
-            if (style.g.equalsIgnoreCase(displayName)) {
+            if (style.displayName.equalsIgnoreCase(displayName)) {
                return style;
             }
          }

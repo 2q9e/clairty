@@ -113,7 +113,7 @@ public class KillEffect extends ModuleBase {
    }
 
    private KillEffectStyle selectedEffectStyle() {
-      KillEffectStyle selectedStyle = KillEffectStyle.a(this.getSetting("Effect", "Shockwave"));
+      KillEffectStyle selectedStyle = KillEffectStyle.findByDisplayName(this.getSetting("Effect", "Shockwave"));
       return selectedStyle != null ? selectedStyle : KillEffectStyle.SHOCKWAVE;
    }
 
@@ -218,9 +218,9 @@ public class KillEffect extends ModuleBase {
          KillEffectStyle style = effect.style();
          int effectPrimaryColor = primaryRgb;
          int effectSecondaryColor = secondaryRgb;
-         if (style.a() && naturalColors) {
-            effectPrimaryColor = style.h;
-            effectSecondaryColor = style.i;
+         if (style.hasPresetColors() && naturalColors) {
+            effectPrimaryColor = style.presetPrimaryColor;
+            effectSecondaryColor = style.presetSecondaryColor;
          }
 
          CosmeticRenderContext renderContext = new CosmeticRenderContext(
@@ -233,7 +233,7 @@ public class KillEffect extends ModuleBase {
          );
          renderContext.cameraPosition = new double[]{cameraPosition.x, cameraPosition.y, cameraPosition.z};
          renderContext.setTransform(transform, scale);
-         style.a(settings).render(renderContext);
+         style.createRenderer(settings).render(renderContext);
       }
 
       cosmeticBatch.end();

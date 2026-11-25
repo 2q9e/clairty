@@ -9,16 +9,10 @@ public enum AuraElement {
    SAKURA("Sakura", 16763103, 16735902, need.clarity.modules.visual.cosmetics.aura.AuraSakuraRenderer::new),
    STORM("Storm", 13624319, 5661583, need.clarity.modules.visual.cosmetics.aura.AuraStormRenderer::new);
 
-   public static final AuraElement a = FLAME;
-   public static final AuraElement b = FROST;
-   public static final AuraElement c = VOID;
-   public static final AuraElement d = SAKURA;
-   public static final AuraElement e = STORM;
-
-   public final String f;
-   public final int g;
-   public final int h;
-   private final Function<AuraElementSettings, need.clarity.modules.visual.cosmetics.CosmeticRenderer> i;
+   public final String displayName;
+   public final int primaryColor;
+   public final int secondaryColor;
+   private final Function<AuraElementSettings, need.clarity.modules.visual.cosmetics.CosmeticRenderer> rendererFactory;
 
    private AuraElement(
       String displayName,
@@ -26,24 +20,24 @@ public enum AuraElement {
       int secondaryColor,
       Function<AuraElementSettings, need.clarity.modules.visual.cosmetics.CosmeticRenderer> rendererFactory
    ) {
-      this.f = displayName;
-      this.g = primaryColor;
-      this.h = secondaryColor;
-      this.i = rendererFactory;
+      this.displayName = displayName;
+      this.primaryColor = primaryColor;
+      this.secondaryColor = secondaryColor;
+      this.rendererFactory = rendererFactory;
    }
 
-   public need.clarity.modules.visual.cosmetics.CosmeticRenderer a(AuraElementSettings settings) {
-      return this.i.apply(settings);
+   public need.clarity.modules.visual.cosmetics.CosmeticRenderer createRenderer(AuraElementSettings settings) {
+      return this.rendererFactory.apply(settings);
    }
 
-   public static AuraElement a(String displayName) {
+   public static AuraElement findByDisplayName(String displayName) {
       for (AuraElement element : values()) {
-         if (element.f.equalsIgnoreCase(displayName)) {
+         if (element.displayName.equalsIgnoreCase(displayName)) {
             return element;
          }
       }
 
-      return a;
+      return FLAME;
    }
 
 }

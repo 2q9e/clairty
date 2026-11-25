@@ -28,52 +28,29 @@ public enum HatStyle {
    FLOATING_CROWN("Crowns", "Floating Crown", need.clarity.modules.visual.cosmetics.hats.FloatingCrownRenderer::new),
    CHINA_HAT("Misc", "China Hat", need.clarity.modules.visual.cosmetics.hats.ChinaHatRenderer::new);
 
-   public static final HatStyle a = CAT_EARS;
-   public static final HatStyle b = FOX_EARS;
-   public static final HatStyle c = BUNNY_EARS;
-   public static final HatStyle d = BEAR_EARS;
-   public static final HatStyle e = DEMON_HORNS;
-   public static final HatStyle f = STAG_ANTLERS;
-   public static final HatStyle g = REINDEER_ANTLERS;
-   public static final HatStyle h = UNICORN_HORN;
-   public static final HatStyle i = VIKING_HORNS;
-   public static final HatStyle j = CLASSIC_RING;
-   public static final HatStyle k = DOUBLE_RING;
-   public static final HatStyle l = THORN_HALO;
-   public static final HatStyle m = ORBITING_ORBS;
-   public static final HatStyle n = RUNIC_HALO;
-   public static final HatStyle o = ROYAL_CROWN;
-   public static final HatStyle p = SPIKED_CROWN;
-   public static final HatStyle q = LAUREL_WREATH;
-   public static final HatStyle r = TIARA;
-   public static final HatStyle s = FLAME_CROWN;
-   public static final HatStyle t = ICE_CROWN;
-   public static final HatStyle u = FLOATING_CROWN;
-   public static final HatStyle v = CHINA_HAT;
-
-   public static final List<String> w = List.of("Ears", "Horns", "Halos", "Crowns", "Misc");
-   public final String x;
-   public final String y;
-   private final Function<HatRenderSettings, need.clarity.modules.visual.cosmetics.CosmeticRenderer> z;
+   public static final List<String> CATEGORIES = List.of("Ears", "Horns", "Halos", "Crowns", "Misc");
+   public final String category;
+   public final String displayName;
+   private final Function<HatRenderSettings, need.clarity.modules.visual.cosmetics.CosmeticRenderer> rendererFactory;
 
    private HatStyle(
       String category,
       String displayName,
       Function<HatRenderSettings, need.clarity.modules.visual.cosmetics.CosmeticRenderer> rendererFactory
    ) {
-      this.x = category;
-      this.y = displayName;
-      this.z = rendererFactory;
+      this.category = category;
+      this.displayName = displayName;
+      this.rendererFactory = rendererFactory;
    }
 
-   public need.clarity.modules.visual.cosmetics.CosmeticRenderer a(HatRenderSettings settings) {
-      return this.z.apply(settings);
+   public need.clarity.modules.visual.cosmetics.CosmeticRenderer createRenderer(HatRenderSettings settings) {
+      return this.rendererFactory.apply(settings);
    }
 
-   public static List<HatStyle> a(String category) {
+   public static List<HatStyle> findByCategory(String category) {
       ArrayList<HatStyle> matchingStyles = new ArrayList<>();
       for (HatStyle style : values()) {
-         if (style.x.equals(category)) {
+         if (style.category.equals(category)) {
             matchingStyles.add(style);
          }
       }
@@ -81,14 +58,14 @@ public enum HatStyle {
       return matchingStyles;
    }
 
-   public static HatStyle b(String displayName) {
+   public static HatStyle findByDisplayName(String displayName) {
       for (HatStyle style : values()) {
-         if (style.y.equalsIgnoreCase(displayName)) {
+         if (style.displayName.equalsIgnoreCase(displayName)) {
             return style;
          }
       }
 
-      return v;
+      return CHINA_HAT;
    }
 
 }

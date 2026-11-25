@@ -130,8 +130,8 @@ public class Aura extends ModuleBase {
       boolean lightningArcs = LIGHTNING_ARCS_STYLE.equals(styleName);
       boolean groundRunes = GROUND_RUNES_STYLE.equals(styleName);
       boolean elemental = ELEMENTAL_STYLE.equals(styleName);
-      AuraOrbitStyle orbitStyle = need.clarity.modules.visual.cosmetics.aura.AuraOrbitStyle.a(this.getSetting("Orbit Style", "Shards"));
-      AuraElement element = need.clarity.modules.visual.cosmetics.aura.AuraElement.a(this.getSetting("Element", "Flame"));
+      AuraOrbitStyle orbitStyle = need.clarity.modules.visual.cosmetics.aura.AuraOrbitStyle.findByDisplayName(this.getSetting("Orbit Style", "Shards"));
+      AuraElement element = need.clarity.modules.visual.cosmetics.aura.AuraElement.findByDisplayName(this.getSetting("Element", "Flame"));
       float scale = this.getSetting("Scale", 1.0F);
       float opacity = clampOpacity(this.getSetting("Opacity", 1.0F));
       float heightOffset = this.getSetting("Height", 0.0F);
@@ -141,8 +141,8 @@ public class Aura extends ModuleBase {
       int primaryColor = ThemeColors.resolveRgb(this.getSetting("Color", ""), -9443329, false) & 16777215;
       int secondaryColor = ThemeColors.resolveRgb(this.getSetting("Second Color", ""), -5936129, true) & 16777215;
       if (elemental && this.getSetting("Natural Colors", true)) {
-         primaryColor = element.g;
-         secondaryColor = element.h;
+         primaryColor = element.primaryColor;
+         secondaryColor = element.secondaryColor;
       }
 
       long renderTimeNanos = System.nanoTime();
@@ -226,7 +226,7 @@ public class Aura extends ModuleBase {
       renderContext.cameraPosition = new double[]{cameraPosition.x, cameraPosition.y, cameraPosition.z};
       renderContext.setTransform(transform, scale);
       if (orbiting) {
-         orbitStyle.a(orbitSettings).render(renderContext);
+         orbitStyle.createRenderer(orbitSettings).render(renderContext);
       } else if (energySphere) {
          double sphereRadius = this.getSetting("Sphere Radius", 1.2F).floatValue();
          int sphereDetail = "Low".equalsIgnoreCase(this.getSetting("Sphere Detail", "High")) ? 2 : 3;
@@ -252,7 +252,7 @@ public class Aura extends ModuleBase {
       } else if (elemental) {
          double elementRadius = this.getSetting("Radius", 1.0F).floatValue() * motion.radius();
          AuraElementSettings elementSettings = new AuraElementSettings(elementRadius, player.getBbHeight());
-         element.a(elementSettings).render(renderContext);
+         element.createRenderer(elementSettings).render(renderContext);
       }
 
       batch.end();

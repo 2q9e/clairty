@@ -73,7 +73,7 @@ public class Hats extends ModuleBase {
                LocalPlayer player = minecraftClient.player;
                String hatName = this.getSetting("Hat", "China Hat");
                int hatStyleIndex = CosmeticFx.hatStyle(hatName);
-               need.clarity.modules.visual.cosmetics.hats.HatStyle hatStyle = need.clarity.modules.visual.cosmetics.hats.HatStyle.b(hatName);
+               need.clarity.modules.visual.cosmetics.hats.HatStyle hatStyle = need.clarity.modules.visual.cosmetics.hats.HatStyle.findByDisplayName(hatName);
                float renderScale = this.getSetting("Scale", 1.0F);
                float opacity = a(this.getSetting("Opacity", 1.0F));
                float heightOffset = this.getSetting("Height", 0.0F);
@@ -202,7 +202,7 @@ public class Hats extends ModuleBase {
                   cameraPositionComponents[2] = cameraZ;
                   renderContext.cameraPosition = cameraPositionComponents;
                   renderContext.setTransform(cosmeticTransform, renderScale);
-                  hatStyle.a(renderSettings).render(renderContext);
+                  hatStyle.createRenderer(renderSettings).render(renderContext);
                   cosmeticBatch.end();
                }
             }
