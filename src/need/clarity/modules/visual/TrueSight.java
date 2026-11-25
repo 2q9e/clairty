@@ -14,13 +14,13 @@ public class TrueSight extends ModuleBase {
 
    @Override
    public void onTick() {
-      Minecraft var4 = Minecraft.getInstance();
-      if (var4 != null && var4.level != null && var4.player != null) {
-         boolean var5 = this.getSetting("Hide Self", true);
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft != null && minecraft.level != null && minecraft.player != null) {
+         boolean hideSelf = this.getSetting("Hide Self", true);
 
-         for (Entity var7 : var4.level.entitiesForRendering()) {
-            if ((var7 != var4.player || !var5) && var7.isInvisible()) {
-               var7.setInvisible(false);
+         for (Entity entity : minecraft.level.entitiesForRendering()) {
+            if ((entity != minecraft.player || !hideSelf) && entity.isInvisible()) {
+               entity.setInvisible(false);
             }
          }
       }

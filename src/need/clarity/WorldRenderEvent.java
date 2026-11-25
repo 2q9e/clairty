@@ -10,27 +10,26 @@ public final class WorldRenderEvent {
    private WorldRenderEvent() {
    }
 
-   public static void register(WorldRenderEvent$Listener var0) {
-      if (!LISTENERS.contains(var0)) {
-         LISTENERS.add(var0);
+   public static void register(WorldRenderEvent$Listener listener) {
+      if (!LISTENERS.contains(listener)) {
+         LISTENERS.add(listener);
       }
    }
 
-   public static void unregister(WorldRenderEvent$Listener var0) {
-      LISTENERS.remove(var0);
+   public static void unregister(WorldRenderEvent$Listener listener) {
+      LISTENERS.remove(listener);
    }
 
-   public static void fire(PoseStack var0, float var1) {
-      for (WorldRenderEvent$Listener var6 : LISTENERS) {
+   public static void fire(PoseStack poseStack, float partialTick) {
+      for (WorldRenderEvent$Listener listener : LISTENERS) {
          try {
-            var6.onWorldRender(var0, var1);
-         } catch (Throwable var7) {
+            listener.onWorldRender(poseStack, partialTick);
+         } catch (Throwable ignored) {
          }
       }
    }
 
    static {
-      CopyOnWriteArrayList var0 = new CopyOnWriteArrayList();
-      LISTENERS = var0;
+      LISTENERS = new CopyOnWriteArrayList<>();
    }
 }

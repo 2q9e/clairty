@@ -13,17 +13,26 @@ final class CorpseFx$Corpse {
    final double[] box;
 
    CorpseFx$Corpse(
-      CorpseFx$Slot var1, double[] var2, double[] var3, double[] var4, double var5, long var7, int var9, float var10, double[] var11, double[] var12
+      CorpseFx$Slot slot,
+      double[] origin,
+      double[] horizontalAxis,
+      double[] verticalAxis,
+      double groundHeight,
+      long createdAtMillis,
+      int style,
+      float randomSeed,
+      double[] anchor,
+      double[] bounds
    ) {
-      this.slot = var1;
-      this.o = var2;
-      this.u = var3;
-      this.v = var4;
-      this.ground = var5;
-      this.t = var7;
-      this.style = var9;
-      this.seed = var10;
-      this.anchor = var11;
-      this.box = var12;
+      this.slot = slot;
+      this.o = origin;
+      this.u = horizontalAxis;
+      this.v = verticalAxis;
+      this.ground = groundHeight;
+      this.t = createdAtMillis;
+      this.style = style;
+      this.seed = randomSeed;
+      this.anchor = anchor;
+      this.box = bounds;
    }
 }

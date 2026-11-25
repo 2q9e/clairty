@@ -13,22 +13,21 @@ public final class KillEffectTimeline {
       this(8);
    }
 
-   public KillEffectTimeline(int var1) {
-      ArrayList var3 = new ArrayList();
-      this.b = var3;
-      this.c = Math.max(1, var1);
+   public KillEffectTimeline(int capacity) {
+      this.b = new ArrayList<>();
+      this.c = Math.max(1, capacity);
    }
 
-   public void a(KillEffectInstance var1) {
-      this.b.add(var1);
+   public void a(KillEffectInstance instance) {
+      this.b.add(instance);
 
       while (this.b.size() > this.c) {
          this.b.remove(0);
       }
    }
 
-   public void a(double var1) {
-      this.b.removeIf(var2 -> var2.b(var1));
+   public void a(double currentTime) {
+      this.b.removeIf(instance -> instance.b(currentTime));
    }
 
    public void a() {
@@ -47,9 +46,9 @@ public final class KillEffectTimeline {
       return Collections.unmodifiableList(this.b);
    }
 
-   public static int a(int var0, long var1) {
-      long var8 = var0 * -7046029254386353131L + var1 * -4658895280553007687L;
-      long var49 = (var8 ^ var8 >>> 31) * -7723592293110705685L;
-      return (int)(var49 ^ var49 >>> 29);
+   public static int a(int value, long salt) {
+      long mixedValue = value * -7046029254386353131L + salt * -4658895280553007687L;
+      long scrambledValue = (mixedValue ^ mixedValue >>> 31) * -7723592293110705685L;
+      return (int)(scrambledValue ^ scrambledValue >>> 29);
    }
 }

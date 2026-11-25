@@ -6,18 +6,18 @@ public record AuraParticleSettings(int count, double reach, double rate, int bud
       return new AuraParticleSettings(6, 1.2, 20.0, 600);
    }
 
-   public AuraParticleSettings a(int var1) {
-      return new AuraParticleSettings(this.count, this.reach, this.rate, var1);
+   public AuraParticleSettings a(int budget) {
+      return new AuraParticleSettings(this.count, this.reach, this.rate, budget);
    }
 
    /** Returns the quality tier supported by this count and budget. */
    public int b() {
-      int var14 = Math.min(12, this.count);
-      int var4 = Math.max(1, var14);
+      int cappedCount = Math.min(12, this.count);
+      int effectiveCount = Math.max(1, cappedCount);
 
-      for (int var5 = 0; var5 < 4; var5++) {
-         if (AuraParticleOrbitRenderer.a(var5) * var4 <= this.budget) {
-            return var5;
+      for (int qualityLevel = 0; qualityLevel < 4; qualityLevel++) {
+         if (AuraParticleOrbitRenderer.a(qualityLevel) * effectiveCount <= this.budget) {
+            return qualityLevel;
          }
       }
 
@@ -26,9 +26,9 @@ public record AuraParticleSettings(int count, double reach, double rate, int bud
 
    /** Returns the effective particle count after applying the budget. */
    public int c() {
-      int var12 = Math.min(12, this.count);
-      int var16 = Math.min(Math.max(1, var12), this.budget / AuraParticleOrbitRenderer.a(3));
-      return Math.max(1, var16);
+      int cappedCount = Math.min(12, this.count);
+      int budgetLimitedCount = Math.min(Math.max(1, cappedCount), this.budget / AuraParticleOrbitRenderer.a(3));
+      return Math.max(1, budgetLimitedCount);
    }
 
    // Preserve the obfuscated accessor names used by existing source callers.
@@ -57,7 +57,7 @@ public record AuraParticleSettings(int count, double reach, double rate, int bud
       return this.hashCode();
    }
 
-   public final boolean a(Object var1) {
-      return this.equals(var1);
+   public final boolean a(Object other) {
+      return this.equals(other);
    }
 }

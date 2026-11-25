@@ -18,19 +18,19 @@ public enum AuraOrbitStyle {
    public final String f;
    private final Function<AuraOrbitSettings, need.clarity.modules.visual.cosmetics.CosmeticRenderer> g;
 
-   private AuraOrbitStyle(String var3, Function<AuraOrbitSettings, need.clarity.modules.visual.cosmetics.CosmeticRenderer> var4) {
-      this.f = var3;
-      this.g = var4;
+   private AuraOrbitStyle(String displayName, Function<AuraOrbitSettings, need.clarity.modules.visual.cosmetics.CosmeticRenderer> rendererFactory) {
+      this.f = displayName;
+      this.g = rendererFactory;
    }
 
-   public need.clarity.modules.visual.cosmetics.CosmeticRenderer a(AuraOrbitSettings var1) {
-      return this.g.apply(var1);
+   public need.clarity.modules.visual.cosmetics.CosmeticRenderer a(AuraOrbitSettings settings) {
+      return this.g.apply(settings);
    }
 
-   public static AuraOrbitStyle a(String var0) {
-      for (AuraOrbitStyle var6 : values()) {
-         if (var6.f.equalsIgnoreCase(var0)) {
-            return var6;
+   public static AuraOrbitStyle a(String displayName) {
+      for (AuraOrbitStyle style : values()) {
+         if (style.f.equalsIgnoreCase(displayName)) {
+            return style;
          }
       }
 
