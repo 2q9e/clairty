@@ -23,11 +23,10 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import need.clarity.util.OpaqueControlFlow;
 
 public class WindCharge extends ModuleBase {
    public static WindCharge instance;
-   private String phase = "IDLE";
+   private Phase phase = Phase.IDLE;
    private int phaseTicks = 0;
    private int shotsFired = 0;
    private boolean blockOverhead = false;
@@ -72,38 +71,38 @@ public class WindCharge extends ModuleBase {
             boolean responseReceived = packet instanceof ClientboundExplodePacket;
             if (!responseReceived && packet instanceof ClientboundSetEntityMotionPacket motionPacket) {
                Minecraft minecraft = Minecraft.getInstance();
-               boolean var26;
+               boolean isMotionForLocalPlayer;
                if (minecraft.player != null && motionPacket.getId() == minecraft.player.getId()) {
-                  var26 = true;
+                  isMotionForLocalPlayer = true;
                } else {
-                  var26 = false;
+                  isMotionForLocalPlayer = false;
                }
 
-               responseReceived = var26;
+               responseReceived = isMotionForLocalPlayer;
             }
 
             if (responseReceived) {
                this.serverResponseReceived = true;
             }
-         } catch (Throwable var27) {
+         } catch (Throwable ignored) {
          }
       }
    }
 
    private void onMovement(MovementEvent event) {
-      Minecraft var4 = Minecraft.getInstance();
-      if (var4.player != null) {
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player != null) {
          if (this.queuedUseCount > 0) {
-            int var5 = this.queuedUseCount;
+            int queuedUseCount = this.queuedUseCount;
             this.queuedUseCount = 0;
 
-            for (int var6 = 0; var6 < var5; var6++) {
-               this.useWindCharge(var4);
+            for (int useIndex = 0; useIndex < queuedUseCount; useIndex++) {
+               this.useWindCharge(minecraft);
             }
          }
 
          if (this.jumpRequested && this.shouldJump()) {
-            if (var4.player.onGround()) {
+            if (minecraft.player.onGround()) {
                event.jump = true;
                this.jumpRequested = false;
             }
@@ -113,7 +112,7 @@ public class WindCharge extends ModuleBase {
 
    private void updateSilentRotation() {
       if (this.isEnabled() && this.isSilentAimEnabled() && this.rotationPending) {
-         if ("IDLE".equals(this.phase) || "DONE".equals(this.phase)) {
+         if (this.phase == Phase.IDLE || this.phase == Phase.DONE) {
             this.rotationPending = false;
          } else if (Minecraft.getInstance().player != null) {
             AimAssist.setSilentRotation(this.appliedYaw, this.appliedPitch);
@@ -130,18 +129,18 @@ public class WindCharge extends ModuleBase {
    }
 
    private int configuredAimTicks() {
-      int var8 = this.getSetting("Aim Ticks", 1);
-      return Math.max(1, var8);
+      int configuredTicks = this.getSetting("Aim Ticks", 1);
+      return Math.max(1, configuredTicks);
    }
 
    private int configuredRestoreTicks() {
-      int var8 = this.getSetting("Restore Ticks", 1);
-      return Math.max(1, var8);
+      int configuredTicks = this.getSetting("Restore Ticks", 1);
+      return Math.max(1, configuredTicks);
    }
 
    private int configuredShotDelay() {
-      int var8 = this.getSetting("Shot Delay", 10);
-      return Math.max(0, var8);
+      int configuredTicks = this.getSetting("Shot Delay", 10);
+      return Math.max(0, configuredTicks);
    }
 
    private boolean isComboEnabled() {
@@ -149,9 +148,9 @@ public class WindCharge extends ModuleBase {
    }
 
    private int configuredComboCount() {
-      int var10 = this.getSetting("Combo Count", 3);
-      int var7 = Math.max(2, var10);
-      return Math.min(10, var7);
+      int configuredCount = this.getSetting("Combo Count", 3);
+      int minimumCount = Math.max(2, configuredCount);
+      return Math.min(10, minimumCount);
    }
 
    private boolean shouldJump() {
@@ -159,8 +158,8 @@ public class WindCharge extends ModuleBase {
    }
 
    private int configuredUpRange() {
-      int var8 = this.getSetting("Up Range", 3);
-      return Math.max(1, var8);
+      int configuredRange = this.getSetting("Up Range", 3);
+      return Math.max(1, configuredRange);
    }
 
    private String configuredMode() {
@@ -168,14 +167,14 @@ public class WindCharge extends ModuleBase {
    }
 
    private int configuredDelay() {
-      int var8 = this.getSetting("Delay", 10);
-      return Math.max(1, var8);
+      int configuredTicks = this.getSetting("Delay", 10);
+      return Math.max(1, configuredTicks);
    }
 
    @Override
    public void onEnable() {
-      Minecraft var5 = Minecraft.getInstance();
-      if (var5.player == null) {
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player == null) {
          this.setEnabled(false);
       } else {
          this.windChargeSlot = this.findWindChargeSlot();
@@ -183,19 +182,19 @@ public class WindCharge extends ModuleBase {
             this.setEnabled(false);
          } else {
             this.originalSelectedSlot = -1;
-            this.serverSelectedSlot = var5.player.getInventory().getSelectedSlot();
-            this.originalYaw = var5.player.getYRot();
-            this.originalPitch = var5.player.getXRot();
+            this.serverSelectedSlot = minecraft.player.getInventory().getSelectedSlot();
+            this.originalYaw = minecraft.player.getYRot();
+            this.originalPitch = minecraft.player.getXRot();
             this.blockOverhead = this.hasBlockAbove();
-            float var51;
+            float targetPitch;
             if (this.blockOverhead) {
-               var51 = -90.0F;
+               targetPitch = -90.0F;
             } else {
-               var51 = Math.max(-90.0F, Math.min(90.0F, this.configuredTargetPitch()));
+               targetPitch = Math.max(-90.0F, Math.min(90.0F, this.configuredTargetPitch()));
             }
 
-            this.targetPitch = var51;
-            this.phase = "AIM";
+            this.targetPitch = targetPitch;
+            this.phase = Phase.AIM;
             this.phaseTicks = 0;
             this.shotsFired = 0;
             this.serverResponseReceived = false;
@@ -208,48 +207,41 @@ public class WindCharge extends ModuleBase {
 
    @Override
    public void onDisable() {
-      Minecraft var10000 = Minecraft.getInstance();
+      Minecraft minecraft = Minecraft.getInstance();
       this.rotationPending = false;
       this.jumpRequested = false;
       this.queuedUseCount = 0;
       this.restoreOvertickState();
-      if (var10000.player != null) {
+      if (minecraft.player != null) {
          this.setSelectedHotbarSlot(this.originalSelectedSlot);
          if (this.isSilentAimEnabled()) {
             AimAssist.clearSilentRotation();
          }
       }
 
-      this.phase = "IDLE";
+      this.phase = Phase.IDLE;
    }
 
    private static Overtick getOvertickModule() {
-      ModuleBase var7 = ModuleRegistry.get("Overtick");
-      Overtick var8;
-      if (var7 instanceof Overtick) {
-         var8 = (Overtick)var7;
+      ModuleBase module = ModuleRegistry.get("Overtick");
+      Overtick overtick;
+      if (module instanceof Overtick overtickModule) {
+         overtick = overtickModule;
       } else {
-         var8 = null;
+         overtick = null;
       }
 
-      return var8;
+      return overtick;
    }
 
    private void enableOvertickForRoutine() {
-      Overtick var3 = getOvertickModule();
-      if (var3 != null) {
-         boolean var12;
-         if (!var3.isEnabled()) {
-            var12 = true;
-         } else {
-            var12 = false;
-         }
-
-         this.enabledOvertickForRoutine = var12;
+      Overtick overtick = getOvertickModule();
+      if (overtick != null) {
+         this.enabledOvertickForRoutine = !overtick.isEnabled();
          if (this.enabledOvertickForRoutine) {
             try {
-               var3.setEnabled(true);
-            } catch (Throwable var13) {
+               overtick.setEnabled(true);
+            } catch (Throwable ignored) {
             }
          }
       }
@@ -261,18 +253,18 @@ public class WindCharge extends ModuleBase {
          if (overtick != null) {
             try {
                overtick.flushQueuedPackets();
-            } catch (Throwable var6) {
+            } catch (Throwable ignored) {
             }
 
             try {
                overtick.prepareForDisable();
-            } catch (Throwable var5) {
+            } catch (Throwable ignored) {
             }
 
             if (overtick.isEnabled()) {
                try {
                   overtick.setEnabled(false);
-               } catch (Throwable var4) {
+               } catch (Throwable ignored) {
                }
             }
          }
@@ -283,81 +275,36 @@ public class WindCharge extends ModuleBase {
 
    @Override
    public void onTick() {
-      Minecraft var5 = Minecraft.getInstance();
-      if (var5.player != null && var5.level != null) {
-         String var6 = this.phase;
-         byte var7 = -1;
-         int var260 = var6.hashCode() ^ 1924002562;
-         switch (OpaqueControlFlow.transformSwitchKey(var260)) {
-            case 38050507:
-               if (var6.equals("SWITCH")) {
-                  var7 = 1;
-               }
-               break;
-            case 189644442:
-               if (var6.equals("RESTORE")) {
-                  var7 = 5;
-               }
-               break;
-            case 232976323:
-               if (var6.equals("WAIT")) {
-                  var7 = 3;
-               }
-               break;
-            case 233904665:
-               if (var6.equals("FIRE")) {
-                  var7 = 2;
-               }
-               break;
-            case 233996533:
-               if (var6.equals("DONE")) {
-                  var7 = 6;
-               }
-               break;
-            case 234176234:
-               if (var6.equals("JUMP")) {
-                  var7 = 4;
-               }
-               break;
-            case 237976006:
-               if (var6.equals("AIM")) {
-                  var7 = 0;
-               }
-         }
-
-         var260 = var7 ^ 1800453446;
-         switch (OpaqueControlFlow.transformSwitchKey(var260)) {
-            case 267126241:
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player != null && minecraft.level != null) {
+         switch (this.phase) {
+            case RESTORE -> {
                if (this.phaseTicks == 0) {
                   this.setSelectedHotbarSlot(this.originalSelectedSlot);
                }
 
-               int var198 = this.phaseTicks + 1;
-               this.phaseTicks = var198;
-               float var253 = Math.min(1.0F, (float)this.phaseTicks / this.configuredRestoreTicks());
-               float var255 = this.targetPitch + (this.originalPitch - this.targetPitch) * var253;
-               this.applyRotation(this.originalYaw, this.snapRotationToSensitivity(var255));
+               this.phaseTicks = this.phaseTicks + 1;
+               float restoreProgress = Math.min(1.0F, (float)this.phaseTicks / this.configuredRestoreTicks());
+               float interpolatedPitch = this.targetPitch + (this.originalPitch - this.targetPitch) * restoreProgress;
+               this.applyRotation(this.originalYaw, this.snapRotationToSensitivity(interpolatedPitch));
                if (this.phaseTicks >= this.configuredRestoreTicks()) {
                   this.applyRotation(this.originalYaw, this.originalPitch);
                   if (this.isSilentAimEnabled()) {
                      AimAssist.clearSilentRotation();
                   }
 
-                  this.phase = "DONE";
+                  this.phase = Phase.DONE;
                }
-               break;
-            case 267126243:
+            }
+            case FIRE -> {
                if (this.phaseTicks == 0) {
                   this.applyRotation(this.originalYaw, this.snapRotationToSensitivity(this.targetPitch));
-                  int var160 = this.queuedUseCount + 1;
-                  this.queuedUseCount = var160;
-                  int var162 = this.shotsFired + 1;
-                  this.shotsFired = var162;
+                  this.queuedUseCount = this.queuedUseCount + 1;
+                  this.shotsFired = this.shotsFired + 1;
                }
 
                if (this.isComboEnabled() && this.shotsFired < this.configuredComboCount()) {
-                  int var166 = this.phaseTicks + 1;
-                  this.phaseTicks = var166;
+                  this.phaseTicks = this.phaseTicks + 1;
                   if (this.phaseTicks > this.configuredShotDelay()) {
                      this.phaseTicks = 0;
                   }
@@ -368,73 +315,70 @@ public class WindCharge extends ModuleBase {
                   }
 
                   this.restorePlayerRotation();
-                  this.phase = "WAIT";
+                  this.phase = Phase.WAIT;
                }
-               break;
-            case 267126245:
-               int var137 = this.phaseTicks + 1;
-               this.phaseTicks = var137;
-               boolean var8 = "Hold".equalsIgnoreCase(this.configuredMode());
+            }
+            case WAIT -> {
+               this.phaseTicks = this.phaseTicks + 1;
+               boolean holdMode = "Hold".equalsIgnoreCase(this.configuredMode());
                Overtick overtick = getOvertickModule();
                if (this.serverResponseReceived && !this.serverResponseHandled) {
                   this.jumpRequested = true;
                   this.serverResponseHandled = true;
                   this.phaseTicks = 0;
-               } else if (var8) {
+               } else if (holdMode) {
                   if (overtick == null || !overtick.hasQueuedPackets()) {
                      this.serverResponseReceived = false;
                      this.serverResponseHandled = false;
                      this.restoreOvertickState();
                      this.phaseTicks = 0;
-                     this.phase = "RESTORE";
+                     this.phase = Phase.RESTORE;
                   }
                } else if (this.serverResponseHandled) {
                   this.serverResponseReceived = false;
                   this.serverResponseHandled = false;
                   this.phaseTicks = 0;
-                  this.phase = "RESTORE";
+                  this.phase = Phase.RESTORE;
                }
 
-               int var10000 = this.phaseTicks;
-               int var223 = this.configuredDelay();
-               if (var10000 > Math.max(MAX_WAIT_TICKS, var223) && !this.serverResponseReceived && !this.serverResponseHandled) {
+               int maximumWaitTicks = Math.max(MAX_WAIT_TICKS, this.configuredDelay());
+               if (this.phaseTicks > maximumWaitTicks && !this.serverResponseReceived && !this.serverResponseHandled) {
                   this.restoreOvertickState();
                   this.phaseTicks = 0;
-                  String var148;
                   if (this.shouldJump()) {
-                     var148 = "JUMP";
+                     this.phase = Phase.JUMP;
                   } else {
-                     var148 = "RESTORE";
+                     this.phase = Phase.RESTORE;
                   }
-
-                  this.phase = var148;
                }
-               break;
-            case 267126247:
-               int var179 = this.phaseTicks + 1;
-               this.phaseTicks = var179;
-               float var252 = Math.min(1.0F, (float)this.phaseTicks / this.configuredAimTicks());
-               float var254 = this.originalPitch + (this.targetPitch - this.originalPitch) * var252;
-               this.applyRotation(this.originalYaw, this.snapRotationToSensitivity(var254));
+            }
+            case AIM -> {
+               this.phaseTicks = this.phaseTicks + 1;
+               float aimProgress = Math.min(1.0F, (float)this.phaseTicks / this.configuredAimTicks());
+               float interpolatedPitch = this.originalPitch + (this.targetPitch - this.originalPitch) * aimProgress;
+               this.applyRotation(this.originalYaw, this.snapRotationToSensitivity(interpolatedPitch));
                if (this.phaseTicks >= this.configuredAimTicks()) {
                   this.phaseTicks = 0;
-                  this.phase = "SWITCH";
+                  this.phase = Phase.SWITCH;
                }
-               break;
-            case 267126249:
+            }
+            case SWITCH -> {
                if (this.shotsFired == 0) {
                   this.setSelectedHotbarSlot(this.windChargeSlot);
                }
 
                this.phaseTicks = 0;
-               this.phase = "FIRE";
-               break;
-            case 267126268:
+               this.phase = Phase.FIRE;
+            }
+            case DONE -> {
                this.setEnabled(false);
-               break;
-            case 267126271:
+            }
+            case JUMP -> {
                this.jumpRequested = true;
-               this.phase = "RESTORE";
+               this.phase = Phase.RESTORE;
+            }
+            case IDLE -> {
+            }
          }
       } else {
          this.rotationPending = false;
@@ -445,32 +389,32 @@ public class WindCharge extends ModuleBase {
    }
 
    private void applyRotation(float yaw, float pitch) {
-      Minecraft var5 = Minecraft.getInstance();
-      if (var5.player != null) {
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player != null) {
          this.appliedYaw = yaw;
          this.appliedPitch = pitch;
          this.rotationPending = true;
          if (this.isSilentAimEnabled()) {
             AimAssist.setSilentRotation(yaw, pitch);
          } else {
-            var5.player.setYRot(yaw);
-            var5.player.setXRot(pitch);
+            minecraft.player.setYRot(yaw);
+            minecraft.player.setXRot(pitch);
          }
       }
    }
 
    private float snapRotationToSensitivity(float pitch) {
-      Minecraft var4 = Minecraft.getInstance();
+      Minecraft minecraft = Minecraft.getInstance();
 
-      float var5;
+      float sensitivityStep;
       try {
-         float var8 = (float)((Double)var4.options.sensitivity().get()).doubleValue() * 0.6F + 0.2F;
-         var5 = var8 * var8 * var8 * 8.0F * 0.15F;
-      } catch (Throwable var9) {
-         var5 = 0.15F;
+         float normalizedSensitivity = (float)((Double)minecraft.options.sensitivity().get()).doubleValue() * 0.6F + 0.2F;
+         sensitivityStep = normalizedSensitivity * normalizedSensitivity * normalizedSensitivity * 8.0F * 0.15F;
+      } catch (Throwable ignored) {
+         sensitivityStep = 0.15F;
       }
 
-      return var5 < 1.0E-4F ? pitch : Math.round(pitch / var5) * var5;
+      return sensitivityStep < 1.0E-4F ? pitch : Math.round(pitch / sensitivityStep) * sensitivityStep;
    }
 
    private void useWindCharge(Minecraft minecraft) {
@@ -485,26 +429,26 @@ public class WindCharge extends ModuleBase {
          }
 
          minecraft.gameMode.useItem(player, InteractionHand.MAIN_HAND);
-      } catch (Throwable var6) {
+      } catch (Throwable ignored) {
       }
    }
 
    private void restorePlayerRotation() {
-      Minecraft var3 = Minecraft.getInstance();
-      if (var3.player != null) {
-         var3.player.setYRot(this.originalYaw);
-         var3.player.setXRot(this.originalPitch);
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player != null) {
+         minecraft.player.setYRot(this.originalYaw);
+         minecraft.player.setXRot(this.originalPitch);
       }
    }
 
    private boolean hasBlockAbove() {
-      Minecraft var4 = Minecraft.getInstance();
-      if (var4.player != null && var4.level != null) {
-         BlockPos var5 = var4.player.blockPosition();
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player != null && minecraft.level != null) {
+         BlockPos playerBlockPosition = minecraft.player.blockPosition();
 
-         for (int var6 = 1; var6 <= this.configuredUpRange(); var6++) {
-            BlockState var7 = var4.level.getBlockState(var5.above(var6));
-            if (var7 != null && !var7.isAir()) {
+         for (int verticalOffset = 1; verticalOffset <= this.configuredUpRange(); verticalOffset++) {
+            BlockState blockState = minecraft.level.getBlockState(playerBlockPosition.above(verticalOffset));
+            if (blockState != null && !blockState.isAir()) {
                return true;
             }
          }
@@ -516,16 +460,16 @@ public class WindCharge extends ModuleBase {
    }
 
    private int findWindChargeSlot() {
-      Minecraft var3 = Minecraft.getInstance();
-      if (var3.player == null) {
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player == null) {
          return -1;
       } else {
-         Inventory var4 = var3.player.getInventory();
+         Inventory inventory = minecraft.player.getInventory();
 
-         for (int var5 = 0; var5 < 9; var5++) {
-            ItemStack var6 = var4.getItem(var5);
-            if (!var6.isEmpty() && String.valueOf(var6.getItem().getDescriptionId()).contains("wind_charge")) {
-               return var5;
+         for (int hotbarSlot = 0; hotbarSlot < 9; hotbarSlot++) {
+            ItemStack itemStack = inventory.getItem(hotbarSlot);
+            if (!itemStack.isEmpty() && String.valueOf(itemStack.getItem().getDescriptionId()).contains("wind_charge")) {
+               return hotbarSlot;
             }
          }
 
@@ -535,21 +479,32 @@ public class WindCharge extends ModuleBase {
 
    private void setSelectedHotbarSlot(int slot) {
       if (slot >= 0 && slot <= 8) {
-         Minecraft var4 = Minecraft.getInstance();
-         if (var4.player != null) {
+         Minecraft minecraft = Minecraft.getInstance();
+         if (minecraft.player != null) {
             if (this.originalSelectedSlot == -1) {
-               this.originalSelectedSlot = var4.player.getInventory().getSelectedSlot();
+               this.originalSelectedSlot = minecraft.player.getInventory().getSelectedSlot();
             }
 
             if (slot != this.serverSelectedSlot && slot != this.lastRequestedSlot) {
                this.lastRequestedSlot = slot;
 
                try {
-                  InventoryHelper.setSelected(var4.player.getInventory(), slot);
-               } catch (Throwable var5) {
+                  InventoryHelper.setSelected(minecraft.player.getInventory(), slot);
+               } catch (Throwable ignored) {
                }
             }
          }
       }
+   }
+
+   private enum Phase {
+      IDLE,
+      AIM,
+      SWITCH,
+      FIRE,
+      WAIT,
+      JUMP,
+      RESTORE,
+      DONE
    }
 }
