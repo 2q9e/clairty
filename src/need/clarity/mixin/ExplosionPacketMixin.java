@@ -18,8 +18,15 @@ public class ExplosionPacketMixin {
       )}
    )
    private boolean clarity$explosionEmitter(
-      ClientLevel var1, ParticleOptions var2, double var3, double var5, double var7, double var9, double var11, double var13
+      ClientLevel level,
+      ParticleOptions particle,
+      double x,
+      double y,
+      double z,
+      double velocityX,
+      double velocityY,
+      double velocityZ
    ) {
-      return !Modules.noRenderHideExplosionAt(var3, var5, var7);
+      return !Modules.noRenderHideExplosionAt(x, y, z);
    }
 }

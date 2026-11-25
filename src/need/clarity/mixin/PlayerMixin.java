@@ -19,11 +19,11 @@ public class PlayerMixin {
          target = "Lnet/minecraft/world/entity/player/Player;getLookAngle()Lnet/minecraft/world/phys/Vec3;"
       )
    )
-   private Vec3 cl$redirectSwimmingLookVector(Player var1) {
-      Minecraft var2 = Minecraft.getInstance();
-      return var1 == var2.player && LocalPlayerRotationState.silentActive && Movement.shouldApplyRotationFix()
+   private Vec3 cl$redirectSwimmingLookVector(Player player) {
+      Minecraft minecraft = Minecraft.getInstance();
+      return player == minecraft.player && LocalPlayerRotationState.silentActive && Movement.shouldApplyRotationFix()
          ? Rotation.getRotationVector(LocalPlayerRotationState.tickServerPitch, LocalPlayerRotationState.tickServerYaw)
-         : var1.getLookAngle();
+         : player.getLookAngle();
    }
 
    @Redirect(
@@ -33,8 +33,8 @@ public class PlayerMixin {
          target = "Lnet/minecraft/world/entity/player/Player;getYRot()F"
       )
    )
-   private float cl$redirectAttackYaw(Player var1) {
-      Minecraft var2 = Minecraft.getInstance();
-      return var1 == var2.player && LocalPlayerRotationState.silentActive ? var1.getYRot() : var1.getYRot();
+   private float cl$redirectAttackYaw(Player player) {
+      Minecraft minecraft = Minecraft.getInstance();
+      return player == minecraft.player && LocalPlayerRotationState.silentActive ? player.getYRot() : player.getYRot();
    }
 }

@@ -18,12 +18,20 @@ public class SpriteContentsMixin {
       method = {"<init>(Lnet/minecraft/resources/Identifier;Lnet/minecraft/client/resources/metadata/animation/FrameSize;Lcom/mojang/blaze3d/platform/NativeImage;Ljava/util/Optional;Ljava/util/List;Ljava/util/Optional;)V"},
       at = {@At("TAIL")}
    )
-   private void cl$themeRecolor(Identifier var1, FrameSize var2, NativeImage var3, Optional<?> var4, List<?> var5, Optional<?> var6, CallbackInfo var7) {
+   private void cl$themeRecolor(
+      Identifier spriteId,
+      FrameSize frameSize,
+      NativeImage image,
+      Optional<?> animationMetadata,
+      List<?> frameMetadata,
+      Optional<?> mipmapMetadata,
+      CallbackInfo callbackInfo
+   ) {
       try {
-         if (var1 != null && Modules.themeTexturesShouldRecolor(var1.getPath())) {
-            Modules.themeTexturesRecolor(var3);
+         if (spriteId != null && Modules.themeTexturesShouldRecolor(spriteId.getPath())) {
+            Modules.themeTexturesRecolor(image);
          }
-      } catch (Throwable var8) {
+      } catch (Throwable ignored) {
       }
    }
 }
