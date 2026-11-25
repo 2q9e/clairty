@@ -1,19 +1,19 @@
 package need.clarity.modules.visual.cosmetics.target_esp;
 
 public final class HologramScanRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
-   private static final double a = 0.6;
-   private final TargetEffectSettings b;
+   private static final double SCAN_CYCLE_SCALE = 0.6;
+   private final TargetEffectSettings effectSettings;
 
    public HologramScanRenderer() {
       this(TargetEffectSettings.defaults());
    }
 
    public HologramScanRenderer(TargetEffectSettings effectSettings) {
-      this.b = effectSettings;
+      this.effectSettings = effectSettings;
    }
 
-   static double a(double progress) {
-      double scanProgress = TargetEffectMath.wrapUnitInterval(progress * 0.6);
+   static double calculateScanProgress(double progress) {
+      double scanProgress = TargetEffectMath.wrapUnitInterval(progress * SCAN_CYCLE_SCALE);
       double unitValue = 1.0;
       double doubleCycle = 2.0;
       double wavePhase = scanProgress;
@@ -31,8 +31,8 @@ public final class HologramScanRenderer implements need.clarity.modules.visual.c
          animationTime = 0.0;
       }
 
-      double ageProgress = this.b.ageProgress();
-      double heightScale = this.b.heightScale();
+      double ageProgress = this.effectSettings.ageProgress();
+      double heightScale = this.effectSettings.heightScale();
       double cameraScale;
       if (context.getRenderScale() > 1.0E-6) {
          cameraScale = context.getRenderScale();
@@ -40,9 +40,9 @@ public final class HologramScanRenderer implements need.clarity.modules.visual.c
          cameraScale = 1.0;
       }
 
-      double halfHeight = this.b.verticalExtent();
+      double halfHeight = this.effectSettings.verticalExtent();
       double effectHeight = 2.0 * halfHeight;
-      double horizontalRadius = this.b.horizontalExtent() * (0.55 + 0.45 * ageProgress);
+      double horizontalRadius = this.effectSettings.horizontalExtent() * (0.55 + 0.45 * ageProgress);
       double opacity = 0.3 + 0.7 * ageProgress;
       if (context.animate) {
          opacity *= 0.94 + 0.06 * Math.sin(animationTime * 31.0);
@@ -51,18 +51,18 @@ public final class HologramScanRenderer implements need.clarity.modules.visual.c
          }
       }
 
-      double scanProgress = a(this.b.phase());
+      double scanProgress = calculateScanProgress(this.effectSettings.phase());
       double directionSign = -halfHeight;
       double scanOffset = effectHeight * scanProgress;
       double scanHeight = directionSign + scanOffset;
       double phaseDirection;
-      if (TargetEffectMath.wrapUnitInterval(this.b.phase() * 0.6) < 0.5) {
+      if (TargetEffectMath.wrapUnitInterval(this.effectSettings.phase() * SCAN_CYCLE_SCALE) < 0.5) {
          phaseDirection = 1.0;
       } else {
          phaseDirection = -1.0;
       }
 
-      double speed = this.b.directionSign();
+      double speed = this.effectSettings.directionSign();
       double directedSpeed = phaseDirection * speed;
       int accentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.secondaryColor, 0.55);
       double[] cameraPosition = context.getCameraPositionInLocalSpace();
@@ -129,7 +129,7 @@ public final class HologramScanRenderer implements need.clarity.modules.visual.c
             transparentAccent,
             transparentAccent
          );
-         double scanPlaneHeight = a(scanHeight + scanDirection * scanTravel, halfHeight);
+         double scanPlaneHeight = clampHeight(scanHeight + scanDirection * scanTravel, halfHeight);
          double innerBandHeight = scanHeight + scanDirection * wallHalfHeight;
          if (Math.abs(scanPlaneHeight - innerBandHeight) > 1.0E-4) {
             double scanCoverageRatio = Math.min(1.0, Math.abs(scanPlaneHeight - innerBandHeight) / scanTravel);
@@ -221,7 +221,7 @@ public final class HologramScanRenderer implements need.clarity.modules.visual.c
       }
    }
 
-   private static double a(double height, double heightLimit) {
+   private static double clampHeight(double height, double heightLimit) {
       double clampedHeight;
       if (height < -heightLimit) {
          clampedHeight = -heightLimit;
