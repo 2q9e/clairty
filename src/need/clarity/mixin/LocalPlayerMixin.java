@@ -59,54 +59,54 @@ public abstract class LocalPlayerMixin {
       method = {"tick"},
       at = {@At("HEAD")}
    )
-   private void cl$silentRotationHead(CallbackInfo var1) {
+   private void cl$silentRotationHead(CallbackInfo callbackInfo) {
       this.cl$silentApplied = false;
       LocalPlayerRotationState.silentActive = false;
-      LocalPlayer var2 = (LocalPlayer)(Object)this;
+      LocalPlayer localPlayer = (LocalPlayer)(Object)this;
       if (!Rotation.hasSilentRotation()) {
          this.cl$haveLast = true;
-         this.cl$lastYaw = var2.getYRot();
-         this.cl$lastPitch = var2.getXRot();
+         this.cl$lastYaw = localPlayer.getYRot();
+         this.cl$lastPitch = localPlayer.getXRot();
       } else {
          if (!this.cl$haveLast) {
-            this.cl$lastYaw = var2.getYRot();
-            this.cl$lastPitch = var2.getXRot();
+            this.cl$lastYaw = localPlayer.getYRot();
+            this.cl$lastPitch = localPlayer.getXRot();
             this.cl$haveLast = true;
          }
 
-         float var3 = Rotation.getSilentServerYaw();
-         float var4 = Mth.clamp(Rotation.getSilentServerPitch(), -90.0F, 90.0F);
-         if (Float.isFinite(var3) && Float.isFinite(var4)) {
+         float silentServerYaw = Rotation.getSilentServerYaw();
+         float silentServerPitch = Mth.clamp(Rotation.getSilentServerPitch(), -90.0F, 90.0F);
+         if (Float.isFinite(silentServerYaw) && Float.isFinite(silentServerPitch)) {
             if (RotationGcd.enabled()) {
-               this.cl$tickServerYaw = RotationGcd.snapYaw(this.cl$lastYaw, var3);
-               this.cl$tickServerPitch = RotationGcd.snapPitch(this.cl$lastPitch, var4);
+               this.cl$tickServerYaw = RotationGcd.snapYaw(this.cl$lastYaw, silentServerYaw);
+               this.cl$tickServerPitch = RotationGcd.snapPitch(this.cl$lastPitch, silentServerPitch);
             } else {
-               this.cl$tickServerYaw = var3;
-               this.cl$tickServerPitch = var4;
+               this.cl$tickServerYaw = silentServerYaw;
+               this.cl$tickServerPitch = silentServerPitch;
             }
 
             this.cl$lastYaw = this.cl$tickServerYaw;
             this.cl$lastPitch = this.cl$tickServerPitch;
             Rotation.commitSnappedRotation(this.cl$tickServerYaw, this.cl$tickServerPitch);
-            this.cl$sYaw = var2.getYRot();
-            this.cl$sPitch = var2.getXRot();
+            this.cl$sYaw = localPlayer.getYRot();
+            this.cl$sPitch = localPlayer.getXRot();
             this.cl$sRenderYaw = this.yBob;
             this.cl$sRenderPitch = this.xBob;
-            this.cl$sHeadYaw = var2.yHeadRot;
-            this.cl$sBodyYaw = var2.yBodyRot;
+            this.cl$sHeadYaw = localPlayer.yHeadRot;
+            this.cl$sBodyYaw = localPlayer.yBodyRot;
             LocalPlayerRotationState.tickServerYaw = this.cl$tickServerYaw;
             LocalPlayerRotationState.tickServerPitch = this.cl$tickServerPitch;
             LocalPlayerRotationState.realYaw = this.cl$sYaw;
             LocalPlayerRotationState.silentActive = true;
-            LocalPlayerRotationState.tickServerTick = var2.tickCount;
+            LocalPlayerRotationState.tickServerTick = localPlayer.tickCount;
             Modules.serverRotationsCaptureLast(Modules.serverRotationsPitchLerp(1.0F));
-            var2.setYRot(this.cl$tickServerYaw);
-            var2.setXRot(this.cl$tickServerPitch);
+            localPlayer.setYRot(this.cl$tickServerYaw);
+            localPlayer.setXRot(this.cl$tickServerPitch);
             Modules.serverRotationsCaptureCurrent(this.cl$tickServerPitch);
             this.cl$silentApplied = true;
          } else {
-            this.cl$lastYaw = var2.getYRot();
-            this.cl$lastPitch = var2.getXRot();
+            this.cl$lastYaw = localPlayer.getYRot();
+            this.cl$lastPitch = localPlayer.getXRot();
          }
       }
    }
@@ -115,28 +115,28 @@ public abstract class LocalPlayerMixin {
       method = {"tick"},
       at = {@At("RETURN")}
    )
-   private void cl$silentRotationReturn(CallbackInfo var1) {
+   private void cl$silentRotationReturn(CallbackInfo callbackInfo) {
       LocalPlayerRotationState.silentActive = false;
       if (this.cl$silentApplied) {
          this.cl$silentApplied = false;
-         LocalPlayer var2 = (LocalPlayer)(Object)this;
-         var2.setYRot(this.cl$sYaw);
-         var2.setXRot(this.cl$sPitch);
-         var2.yRotO = this.cl$sYaw;
-         var2.xRotO = this.cl$sPitch;
-         float var3 = Modules.serverRotationsApply() ? this.cl$tickServerYaw : this.cl$sYaw;
-         var2.yHeadRotO = this.cl$sHeadYaw;
-         var2.yHeadRot = var3;
-         float var4 = this.cl$sBodyYaw + Mth.wrapDegrees(var3 - this.cl$sBodyYaw) * 0.22F;
-         float var5 = Mth.wrapDegrees(var3 - var4);
-         if (var5 > 50.0F) {
-            var4 = var3 - 50.0F;
-         } else if (var5 < -50.0F) {
-            var4 = var3 + 50.0F;
+         LocalPlayer localPlayer = (LocalPlayer)(Object)this;
+         localPlayer.setYRot(this.cl$sYaw);
+         localPlayer.setXRot(this.cl$sPitch);
+         localPlayer.yRotO = this.cl$sYaw;
+         localPlayer.xRotO = this.cl$sPitch;
+         float serverHeadYaw = Modules.serverRotationsApply() ? this.cl$tickServerYaw : this.cl$sYaw;
+         localPlayer.yHeadRotO = this.cl$sHeadYaw;
+         localPlayer.yHeadRot = serverHeadYaw;
+         float bodyYaw = this.cl$sBodyYaw + Mth.wrapDegrees(serverHeadYaw - this.cl$sBodyYaw) * 0.22F;
+         float headToBodyYawDifference = Mth.wrapDegrees(serverHeadYaw - bodyYaw);
+         if (headToBodyYawDifference > 50.0F) {
+            bodyYaw = serverHeadYaw - 50.0F;
+         } else if (headToBodyYawDifference < -50.0F) {
+            bodyYaw = serverHeadYaw + 50.0F;
          }
 
-         var2.yBodyRotO = this.cl$sBodyYaw;
-         var2.yBodyRot = var4;
+         localPlayer.yBodyRotO = this.cl$sBodyYaw;
+         localPlayer.yBodyRot = bodyYaw;
          this.yBobO = this.cl$sRenderYaw;
          this.xBobO = this.cl$sRenderPitch;
          this.yBob = this.cl$sRenderYaw + (this.cl$sYaw - this.cl$sRenderYaw) * 0.5F;
@@ -149,17 +149,17 @@ public abstract class LocalPlayerMixin {
       at = {@At("HEAD")},
       require = 0
    )
-   private void cl$diagSendPosition(CallbackInfo var1) {
+   private void cl$diagSendPosition(CallbackInfo callbackInfo) {
       if (Diag.enabled()) {
-         long var2 = System.currentTimeMillis();
-         if (var2 - this.cl$lastSendDiag >= 1000L) {
-            this.cl$lastSendDiag = var2;
-            LocalPlayer var4 = (LocalPlayer)(Object)this;
+         long currentTimeMillis = System.currentTimeMillis();
+         if (currentTimeMillis - this.cl$lastSendDiag >= 1000L) {
+            this.cl$lastSendDiag = currentTimeMillis;
+            LocalPlayer localPlayer = (LocalPlayer)(Object)this;
             Diag.log(
                "sendPosition yaw="
-                  + var4.getYRot()
+                  + localPlayer.getYRot()
                   + " pitch="
-                  + var4.getXRot()
+                  + localPlayer.getXRot()
                   + " silentActive="
                   + LocalPlayerRotationState.silentActive
                   + " committed="
