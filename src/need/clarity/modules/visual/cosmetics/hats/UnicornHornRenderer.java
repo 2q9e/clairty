@@ -11,92 +11,92 @@ public final class UnicornHornRenderer implements need.clarity.modules.visual.co
       this(HatRenderSettings.a());
    }
 
-   public UnicornHornRenderer(HatRenderSettings var1) {
-      this.e = var1;
+   public UnicornHornRenderer(HatRenderSettings renderSettings) {
+      this.e = renderSettings;
    }
 
    @Override
-   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext var1) {
-      double var134;
-      if (var1.d) {
-         var134 = var1.c;
+   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
+      double animationTime;
+      if (renderContext.d) {
+         animationTime = renderContext.c;
       } else {
-         var134 = 0.0;
+         animationTime = 0.0;
       }
 
-      double var29 = var134;
-      int var31 = var1.a;
-      int var32 = var1.b;
-      double var33 = 0.5 + 0.5 * Math.sin(var134 * 2.0);
-      var1.b();
-      var1.a(0.0, -0.03, 0.17);
-      var1.c(0.32);
-      double var16 = 2.2;
-      double var19 = 0.16;
-      int var0 = -1592772;
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler var357 = (var4, var6) -> {
-         double var23 = 0.5 + 0.5 * Math.cos(3.0 * var4 * (Math.PI * 2) - 13.823007675795091 * var6);
+      double elapsedAnimationTime = animationTime;
+      int primaryColor = renderContext.a;
+      int secondaryColor = renderContext.b;
+      double animationPulse = 0.5 + 0.5 * Math.sin(animationTime * 2.0);
+      renderContext.b();
+      renderContext.a(0.0, -0.03, 0.17);
+      renderContext.c(0.32);
+      double hornLength = 2.2;
+      double hornWidth = 0.16;
+      int accentColor = -1592772;
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler hornColorSampler = (sampleAngle, sampleHeight) -> {
+         double stripeIntensity = 0.5 + 0.5 * Math.cos(3.0 * sampleAngle * (Math.PI * 2) - 13.823007675795091 * sampleHeight);
          return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(
                need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
-                  need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(var32, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(var31, 0.35), var23),
-                  need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(var31, 0.7),
+                  need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(secondaryColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.35), stripeIntensity),
+                  need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.7),
                   0.15
                ),
-               0.55 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((var6 - 0.55) / 0.45) + 0.12 * var33 * var6
+               0.55 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((sampleHeight - 0.55) / 0.45) + 0.12 * animationPulse * sampleHeight
             ),
-            0.72 + 0.28 * var23
+            0.72 + 0.28 * stripeIntensity
          );
       };
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1, 0.0, 0.062, 0.56, 3, var16, var19, 9, 12, var357);
-      double[] var10001 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, -0.02, 0.0);
-      double[] var10002 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.05, 0.0);
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler var333 = (var1x, var3) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(
-         var0, 0.8 + 0.25 * Math.cos(var1x * (Math.PI * 2)) + 0.1 * var3
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.0, 0.062, 0.56, 3, hornLength, hornWidth, 9, 12, hornColorSampler);
+      double[] lowerTailPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, -0.02, 0.0);
+      double[] upperTailPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.05, 0.0);
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler lowerAccentSampler = (sampleAngle, sampleHeight) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(
+         accentColor, 0.8 + 0.25 * Math.cos(sampleAngle * (Math.PI * 2)) + 0.1 * sampleHeight
       );
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1, var10001, var10002, 0.072, 0.066, 8, var333, true);
-      var10001 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.05, 0.0);
-      var10002 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.062, 0.0);
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler var335 = (var1x, var3) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(var0, 0.25), 0.9
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, lowerTailPoint, upperTailPoint, 0.072, 0.066, 8, lowerAccentSampler, true);
+      lowerTailPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.05, 0.0);
+      upperTailPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.062, 0.0);
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler upperAccentSampler = (sampleAngle, sampleHeight) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(accentColor, 0.25), 0.9
       );
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1, var10001, var10002, 0.074, 0.074, 8, var335, true);
-      double var10004 = 0.017 * (1.0 + 0.2 * var33);
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler var352 = (var3, var5) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(var31, 0.6), 0.35 + 0.25 * var33
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, lowerTailPoint, upperTailPoint, 0.074, 0.074, 8, upperAccentSampler, true);
+      double glowRadius = 0.017 * (1.0 + 0.2 * animationPulse);
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler glowSampler = (sampleAngle, sampleHeight) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.6), 0.35 + 0.25 * animationPulse
       );
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1, 0.0, 0.56, 0.0, var10004, 8, 4, var352);
-      double var36 = var134 * this.e.h() * 4.0;
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.0, 0.56, 0.0, glowRadius, 8, 4, glowSampler);
+      double sparkleRotation = animationTime * this.e.h() * 4.0;
 
-      for (int var38 = 0; var38 < 3; var38++) {
-         double var39 = need.clarity.modules.visual.cosmetics.hats.HatGeometryUtils.a(var29 * 0.33 + var38 / 3.0);
-         double var41 = 0.06 + var39 * 0.4600000000000001;
-         double var43 = 0.1 + 0.03 * Math.sin(var39 * (Math.PI * 2) * 2.0 + var38);
-         double var45 = var36 * (Math.PI * 2) + var38 * 2.1 + var39 * 3.0;
-         double var47 = 0.052 * Math.sin(Math.PI * var39);
-         if (!(var47 < 0.004)) {
-            int var136;
-            if (var38 == 1) {
-               var136 = var32;
+      for (int sparkleIndex = 0; sparkleIndex < 3; sparkleIndex++) {
+         double sparkleProgress = need.clarity.modules.visual.cosmetics.hats.HatGeometryUtils.a(elapsedAnimationTime * 0.33 + sparkleIndex / 3.0);
+         double sparkleHeight = 0.06 + sparkleProgress * 0.4600000000000001;
+         double sparkleRadius = 0.1 + 0.03 * Math.sin(sparkleProgress * (Math.PI * 2) * 2.0 + sparkleIndex);
+         double sparkleAngle = sparkleRotation * (Math.PI * 2) + sparkleIndex * 2.1 + sparkleProgress * 3.0;
+         double sparkleWidth = 0.052 * Math.sin(Math.PI * sparkleProgress);
+         if (!(sparkleWidth < 0.004)) {
+            int sparkleBaseColor;
+            if (sparkleIndex == 1) {
+               sparkleBaseColor = secondaryColor;
             } else {
-               var136 = var31;
+               sparkleBaseColor = primaryColor;
             }
 
-            double var151 = 0.75;
-            int var49 = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(var136, var151), 0.95 * Math.sin(Math.PI * var39));
-            double var50 = var29 * 1.4 + var38;
+            double sparkleAlpha = 0.75;
+            int sparkleColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(sparkleBaseColor, sparkleAlpha), 0.95 * Math.sin(Math.PI * sparkleProgress));
+            double sparklePhase = elapsedAnimationTime * 1.4 + sparkleIndex;
 
-            for (int var52 = 0; var52 < 2; var52++) {
-               var1.b().a(var43 * Math.cos(var45), var41, var43 * Math.sin(var45)).b(var50 + var52 * Math.PI / 2.0).c(Math.PI / 2);
-               double var320 = var47 * 0.22;
-               double var338 = Math.PI / 4;
-               need.clarity.modules.visual.cosmetics.CosmeticColorSampler var348 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var49);
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var1, 0.0, 4, var47, var320, var338, var348);
-               var1.c();
+            for (int sparkleLayer = 0; sparkleLayer < 2; sparkleLayer++) {
+               renderContext.b().a(sparkleRadius * Math.cos(sparkleAngle), sparkleHeight, sparkleRadius * Math.sin(sparkleAngle)).b(sparklePhase + sparkleLayer * Math.PI / 2.0).c(Math.PI / 2);
+               double sparkleTubeRadius = sparkleWidth * 0.22;
+               double sparkleTubeAngle = Math.PI / 4;
+               need.clarity.modules.visual.cosmetics.CosmeticColorSampler sparkleSampler = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(sparkleColor);
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.0, 4, sparkleWidth, sparkleTubeRadius, sparkleTubeAngle, sparkleSampler);
+               renderContext.c();
             }
          }
       }
 
-      var1.c();
+      renderContext.c();
    }
 }
