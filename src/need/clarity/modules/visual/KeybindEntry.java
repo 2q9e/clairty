@@ -1,15 +1,15 @@
 package need.clarity.modules.visual;
 
 public final class KeybindEntry {
-   public final String a;
-   public final String b;
-   public final String c;
-   public final boolean d;
+   public final String moduleName;
+   public final String key;
+   public final String mode;
+   public final boolean enabled;
 
-   KeybindEntry(String var1, String var2, String var3, boolean var4) {
-      this.a = var1;
-      this.b = var2;
-      this.c = var3;
-      this.d = var4;
+   KeybindEntry(String moduleName, String key, String mode, boolean enabled) {
+      this.moduleName = moduleName;
+      this.key = key;
+      this.mode = mode;
+      this.enabled = enabled;
    }
 }

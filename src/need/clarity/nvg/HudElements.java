@@ -94,7 +94,7 @@ public final class HudElements {
          return true;
       } else if (Notifications.hasActiveNotifications()) {
          return true;
-      } else if (KeybindList.a != null && KeybindList.a.isEnabled()) {
+      } else if (KeybindList.instance != null && KeybindList.instance.isEnabled()) {
          return true;
       } else if (MusicPlayer.instance != null && MusicPlayer.instance.isEnabled()) {
          return true;
@@ -114,7 +114,7 @@ public final class HudElements {
          canvasWidth = screenWidth;
          canvasHeight = screenHeight;
          drawInfo(nanoVgContext, minecraft);
-         drawKeybindList(nanoVgContext, minecraft, screenWidth, screenHeight);
+         drawKeybindList(nanoVgContext, screenWidth, screenHeight);
          drawMusicPlayer(nanoVgContext, minecraft, screenWidth, screenHeight);
          drawNametags(nanoVgContext, minecraft, screenWidth, screenHeight);
          drawMobOwners(nanoVgContext, minecraft, screenWidth, screenHeight);
@@ -1249,9 +1249,9 @@ public final class HudElements {
          strength = Math.max(strength, targetHud.getBlurStrength());
       }
 
-      KeybindList keybindList = KeybindList.a;
-      if (keybindList != null && keybindList.isEnabled() && keybindList.y() && keybindList.C()) {
-         strength = Math.max(strength, keybindList.D());
+      KeybindList keybindList = KeybindList.instance;
+      if (keybindList != null && keybindList.isEnabled() && keybindList.isBackgroundEnabled() && keybindList.isBlurEnabled()) {
+         strength = Math.max(strength, keybindList.getBlurStrength());
       }
 
       MusicPlayer musicPlayer = MusicPlayer.instance;
@@ -1506,1483 +1506,683 @@ public final class HudElements {
       }
    }
 
-   // $VF: Handled exception range with multiple entry points by splitting it
-   // $VF: Duplicated exception handlers to handle obfuscated exceptions
-   private static void drawMusicPlayer(long var0, Minecraft var2, float var3, float var4) {
-      int var884 = 1244933222;
-      var884 = 2117265694;
-      MusicPlayer var20 = MusicPlayer.instance;
-      if (var20 == null) {
-         var884 = 1752639799;
-      } else {
-         var884 = 852682127;
-         if (var20.isEnabled()) {
-            var884 = 183978618;
-            MediaBridge$Snapshot var21 = MediaBridge.get();
-            boolean var445;
-            if (!var21.active) {
-               var884 = 2133585786;
-               var445 = true;
-               var884 = 1742507926;
-               var884 = 1430329631;
-               var884 = 1641520109;
-            } else {
-               var884 = 1537558731;
-               var445 = false;
-               var884 = 1641520109;
-            }
-
-            boolean var437;
-            label541: {
-               label540: {
-                  label549: {
-                     if (var445) {
-                        var884 = 338832631;
-                        if (var20.hideWhenIdle()) {
-                           var884 = 1135068909;
-                           break label549;
-                        }
-
-                        var884 = 1448101295;
-                     } else {
-                        var884 = 1448101295;
-                     }
-
-                     if (var445) {
-                        var884 = 299189734;
-                        break label540;
-                     }
-
-                     var884 = 1879733108;
-                     if (var21.playing) {
-                        var884 = 299189734;
-                        break label540;
-                     }
-
-                     var884 = 389662239;
-                     if (!var20.hideWhenPaused()) {
-                        var884 = 299189734;
-                        break label540;
-                     }
-
-                     var884 = 1135068909;
-                  }
-
-                  var437 = false;
-                  var884 = 1202049717;
-                  break label541;
-               }
-
-               var437 = true;
-               var884 = 918613550;
-               var884 = 788011956;
-               var884 = 1202049717;
-            }
-
-            boolean var23 = var437;
-            if (HudLayout.isEditing()) {
-               var884 = 1854260840;
-               var23 = true;
-               var884 = 1942300120;
-            } else {
-               var884 = 1942300120;
-            }
-
-            float var81 = musicPlayerAnimation;
-            float var549;
-            if (var23) {
-               var884 = 1459087248;
-               var549 = 1.0F;
-               var884 = 1617395804;
-               var884 = 1600265027;
-               var884 = 1920354742;
-            } else {
-               var884 = 1832896952;
-               var549 = 0.0F;
-               var884 = 1920354742;
-            }
-
-            float var7 = musicPlayerAnimation;
-            float var451 = (var549 - var7) * 0.18F;
-            musicPlayerAnimation = var81 + var451;
-            if (musicPlayerAnimation < 0.01F) {
-               var884 = 447465049;
-               return;
-            }
-
-            var884 = 410155692;
-            if (var21.artVersion != musicArtVersion) {
-               var884 = 147443421;
-               if (musicArtImage > 0) {
-                  var884 = 81521478;
-                  NanoVG.nvgDeleteImage(var0, musicArtImage);
-                  var884 = 910263367;
-               } else {
-                  var884 = 910263367;
-               }
-
-               musicArtImage = 0;
-               musicArtVersion = var21.artVersion;
-               if (var21.art != null) {
-                  var884 = 1739468934;
-                  label521:
-                  if (var21.art.length > 0) {
-                     var884 = 2086298412;
-
-                     label518: {
-                        label517: {
-                           label516: {
-                              label515: {
-                                 int var436;
-                                 label514: {
-                                    label551: {
-                                       try {
-                                          ByteBuffer var24 = BufferUtils.createByteBuffer(var21.art.length);
-                                          var24.put(var21.art).flip();
-                                          int var25 = NanoVG.nvgCreateImageMem(var0, 1, var24);
-                                          if (var25 > 0) {
-                                             var884 = 2089059860;
-                                             var436 = var25;
-                                             break label551;
-                                          }
-                                       } catch (Throwable var889) {
-                                          switch (OpaqueControlFlow.transformStateKey(var884)) {
-                                             case -489481885:
-                                                break label515;
-                                             case -467390301:
-                                             case 147633672:
-                                             case 1704088195:
-                                             default:
-                                                break label516;
-                                          }
-                                       }
-
-                                       var884 = 18454209;
-
-                                       try {
-                                          var436 = 0;
-                                          var884 = 1823623760;
-                                          break label514;
-                                       } catch (Throwable var888) {
-                                          switch (OpaqueControlFlow.transformStateKey(var884)) {
-                                             case -489481885:
-                                                break label515;
-                                             case -467390301:
-                                             case 147633672:
-                                             case 1704088195:
-                                             default:
-                                                break label516;
-                                          }
-                                       }
-                                    }
-
-                                    var884 = 517375758;
-                                    var884 = 342786874;
-                                    var884 = 1823623760;
-                                 }
-
-                                 try {
-                                    musicArtImage = var436;
-                                    var884 = 1038645158;
-                                    break label518;
-                                 } catch (Throwable var887) {
-                                    switch (OpaqueControlFlow.transformStateKey(var884)) {
-                                       case -489481885:
-                                          break;
-                                       case -467390301:
-                                       case 147633672:
-                                       case 1704088195:
-                                       default:
-                                          break label516;
-                                    }
-                                 }
-                              }
-
-                              var884 = 136902599;
-                              break label517;
-                           }
-
-                           var884 = 136902599;
-                        }
-
-                        musicArtImage = 0;
-                        var884 = 1693816367;
-                        break label521;
-                     }
-
-                     var884 = 1196628378;
-                     var884 = 604402777;
-                     var884 = 1693816367;
-                  } else {
-                     var884 = 1693816367;
-                  }
-               } else {
-                  var884 = 1693816367;
-               }
-            } else {
-               var884 = 1693816367;
-            }
-
-            boolean var26;
-            boolean var27;
-            boolean var449;
-            float var860;
-            float var862;
-            label487: {
-               var860 = var20.scale();
-               var862 = var20.opacity() * musicPlayerAnimation;
-               var26 = "Compact".equals(var20.layout());
-               var27 = var20.useThemeColors();
-               if (!var445) {
-                  var884 = 1154624506;
-                  if (!var21.playing) {
-                     var884 = 813623051;
-                     var449 = true;
-                     var884 = 1553936639;
-                     var884 = 727042409;
-                     var884 = 613328509;
-                     break label487;
-                  }
-
-                  var884 = 1154172659;
-               } else {
-                  var884 = 1154172659;
-               }
-
-               var449 = false;
-               var884 = 613328509;
-            }
-
-            float var443;
-            label481: {
-               if (var449) {
-                  var884 = 1604559438;
-                  if (var20.dimWhenPaused()) {
-                     var884 = 660621242;
-                     var443 = 0.62F;
-                     var884 = 1574390822;
-                     var884 = 570488249;
-                     var884 = 853716455;
-                     break label481;
-                  }
-
-                  var884 = 1387839088;
-               } else {
-                  var884 = 1387839088;
-               }
-
-               var443 = 1.0F;
-               var884 = 853716455;
-            }
-
-            int var448;
-            if (var27) {
-               var884 = 994232277;
-               var448 = ThemeColors.getAccentRgb();
-               var884 = 87922244;
-               var884 = 1036156142;
-               var884 = 1811766131;
-            } else {
-               var884 = 364962670;
-               var448 = var20.accentColorRgb();
-               var884 = 1811766131;
-            }
-
-            int var433;
-            if (var27) {
-               var884 = 659904919;
-               var433 = ThemeColors.getTextRgb();
-               var884 = 923498205;
-               var884 = 1708482136;
-               var884 = 254577153;
-            } else {
-               var884 = 1818441763;
-               var433 = var20.textColorRgb();
-               var884 = 254577153;
-            }
-
-            int var32 = ThemeColors.getMutedRgb();
-            int var446;
-            if (var27) {
-               var884 = 1758266439;
-               var446 = blendRgb(ThemeColors.getSurfaceRgb(), var448, 0.02F);
-               var884 = 1458026922;
-               var884 = 1811382458;
-               var884 = 1542176380;
-            } else {
-               var884 = 2036892467;
-               var446 = var20.backgroundColorRgb();
-               var884 = 1542176380;
-            }
-
-            int var34 = ThemeColors.getBorderRgb();
-            String var35;
-            String var36;
-            if (var445) {
-               var884 = 599052925;
-               var35 = "Nothing playing";
-               String var430;
-               if (var21.error != null) {
-                  var884 = 24853171;
-                  var430 = var21.error;
-                  var884 = 343485528;
-                  var884 = 1463246694;
-                  var884 = 1492910493;
-               } else {
-                  var884 = 1153574477;
-                  var430 = "Play something in Spotify or SoundCloud";
-                  var884 = 1492910493;
-               }
-
-               var36 = var430;
-               var884 = 1760894085;
-               var884 = 1819800160;
-               var884 = 979694707;
-            } else {
-               String var425;
-               label472: {
-                  var884 = 1481441342;
-                  if (var21.title != null) {
-                     var884 = 555706622;
-                     if (!var21.title.isBlank()) {
-                        var884 = 2007950571;
-                        var425 = var21.title;
-                        var884 = 601751883;
-                        break label472;
-                     }
-
-                     var884 = 1701992218;
-                  } else {
-                     var884 = 1701992218;
-                  }
-
-                  var425 = "Unknown title";
-                  var884 = 1098554005;
-                  var884 = 1557218548;
-                  var884 = 601751883;
-               }
-
-               var35 = var425;
-               String var140;
-               if (var21.artist == null) {
-                  var884 = 180230551;
-                  var140 = "";
-                  var884 = 1380986709;
-                  var884 = 858494573;
-                  var884 = 1776737056;
-               } else {
-                  var884 = 1434862319;
-                  var140 = var21.artist;
-                  var884 = 1776737056;
-               }
-
-               var36 = var140;
-               if (var20.showSource()) {
-                  var884 = 1335522024;
-                  if (var21.app != null) {
-                     var884 = 1050783312;
-                     if (!var21.app.isEmpty()) {
-                        var884 = 1337170919;
-                        String var151;
-                        if (var140.isEmpty()) {
-                           var884 = 139767141;
-                           var151 = var21.app;
-                           var884 = 439287539;
-                           var884 = 197966365;
-                           var884 = 1893424785;
-                        } else {
-                           var884 = 1361884364;
-                           var151 = var140 + " · " + var21.app;
-                           var884 = 1893424785;
-                        }
-
-                        var36 = var151;
-                        var884 = 979694707;
-                     } else {
-                        var884 = 979694707;
-                     }
-                  } else {
-                     var884 = 979694707;
-                  }
-               } else {
-                  var884 = 979694707;
-               }
-            }
-
-            boolean var442;
-            label466: {
-               if (var20.showArtist()) {
-                  var884 = 553523126;
-                  if (!var36.isEmpty()) {
-                     var884 = 1319472749;
-                     var442 = true;
-                     var884 = 404693435;
-                     var884 = 1889609834;
-                     var884 = 1069585201;
-                     break label466;
-                  }
-
-                  var884 = 1376485774;
-               } else {
-                  var884 = 1376485774;
-               }
-
-               var442 = false;
-               var884 = 1069585201;
-            }
-
-            boolean var422;
-            label460: {
-               if (var20.showProgressBar()) {
-                  var884 = 1719930907;
-                  if (!var445) {
-                     var884 = 186442702;
-                     var422 = true;
-                     var884 = 840028872;
-                     var884 = 304547118;
-                     var884 = 1477781532;
-                     break label460;
-                  }
-
-                  var884 = 2122612738;
-               } else {
-                  var884 = 2122612738;
-               }
-
-               var422 = false;
-               var884 = 1477781532;
-            }
-
-            boolean var444;
-            label454: {
-               if (var20.showTimes()) {
-                  var884 = 646695919;
-                  if (!var445) {
-                     var884 = 373649123;
-                     var444 = true;
-                     var884 = 1253950100;
-                     var884 = 1591752222;
-                     var884 = 175403974;
-                     break label454;
-                  }
-
-                  var884 = 1895735449;
-               } else {
-                  var884 = 1895735449;
-               }
-
-               var444 = false;
-               var884 = 175403974;
-            }
-
-            float var421;
-            if (var26) {
-               var884 = 1304867168;
-               var421 = 8.0F;
-               var884 = 1337609163;
-               var884 = 769593269;
-               var884 = 935843680;
-            } else {
-               var884 = 693545225;
-               var421 = 10.0F;
-               var884 = 935843680;
-            }
-
-            float var40 = var421 * var860;
-            float var420;
-            if (var26) {
-               var884 = 1137132846;
-               var420 = 12.0F;
-               var884 = 1380678743;
-               var884 = 1761709221;
-               var884 = 832650551;
-            } else {
-               var884 = 1203390780;
-               var420 = 13.0F;
-               var884 = 832650551;
-            }
-
-            float var41 = var420 * var860;
-            float var167;
-            if (var26) {
-               var884 = 2053487664;
-               var167 = 10.0F;
-               var884 = 1033136681;
-               var884 = 1794707590;
-               var884 = 1261690718;
-            } else {
-               var884 = 1970970932;
-               var167 = 11.0F;
-               var884 = 1261690718;
-            }
-
-            float var42 = var167 * var860;
-            float var43 = 10.0F * var860;
-            float var447;
-            if (var26) {
-               var884 = 1437266733;
-               var447 = 15.0F;
-               var884 = 33151536;
-               var884 = 1930339269;
-               var884 = 1607918064;
-            } else {
-               var884 = 1059393886;
-               var447 = 17.0F;
-               var884 = 1607918064;
-            }
-
-            float var44 = var447 * var860;
-            float var419;
-            if (var26) {
-               var884 = 1338425989;
-               var419 = 13.0F;
-               var884 = 368697767;
-               var884 = 60015432;
-               var884 = 577726065;
-            } else {
-               var884 = 97747277;
-               var419 = 14.0F;
-               var884 = 577726065;
-            }
-
-            float var45 = var419 * var860;
-            float var46 = 3.0F * var860;
-            float var863;
-            if (var26) {
-               float var541;
-               label445: {
-                  var884 = 298194477;
-                  if (!var442) {
-                     var884 = 740452430;
-                     if (!var444) {
-                        var884 = 166627630;
-                        var541 = 0.0F;
-                        var884 = 20556176;
-                        break label445;
-                     }
-
-                     var884 = 486328167;
-                  } else {
-                     var884 = 486328167;
-                  }
-
-                  var541 = var45;
-                  var884 = 595248399;
-                  var884 = 1010866826;
-                  var884 = 20556176;
-               }
-
-               var863 = var44 + var541;
-               var884 = 837821412;
-               var884 = 954027893;
-               var884 = 106933633;
-            } else {
-               label553: {
-                  var884 = 1787135025;
-                  float var551;
-                  if (var442) {
-                     var884 = 1883234932;
-                     var551 = var45;
-                     var884 = 1951858081;
-                     var884 = 2082428901;
-                     var884 = 642100712;
-                  } else {
-                     var884 = 186745180;
-                     var551 = 0.0F;
-                     var884 = 642100712;
-                  }
-
-                  var863 = var44 + var551;
-                  if (!var422) {
-                     var884 = 335901006;
-                     if (!var444) {
-                        var884 = 106933633;
-                        break label553;
-                     }
-
-                     var884 = 1766067425;
-                  } else {
-                     var884 = 1766067425;
-                  }
-
-                  float var544 = 6.0F * var860;
-                  float var627;
-                  if (var422) {
-                     var884 = 117343083;
-                     var627 = var46;
-                     var884 = 1675464698;
-                     var884 = 1155279974;
-                     var884 = 1518966554;
-                  } else {
-                     var884 = 699973866;
-                     var627 = 0.0F;
-                     var884 = 1518966554;
-                  }
-
-                  float var545 = var544 + var627;
-                  float var622;
-                  if (var444) {
-                     var884 = 821611128;
-                     float var625;
-                     if (var422) {
-                        var884 = 555082176;
-                        var625 = 4.0F * var860;
-                        var884 = 1045080624;
-                        var884 = 1923228876;
-                        var884 = 738789883;
-                     } else {
-                        var884 = 1745233050;
-                        var625 = 0.0F;
-                        var884 = 738789883;
-                     }
-
-                     float var658 = 11.0F * var860;
-                     var622 = var625 + var658;
-                     var884 = 310777252;
-                     var884 = 182626322;
-                     var884 = 965620290;
-                  } else {
-                     var884 = 381414491;
-                     var622 = 0.0F;
-                     var884 = 965620290;
-                  }
-
-                  float var546 = var545 + var622;
-                  var863 += var546;
-                  var884 = 106933633;
-               }
-            }
-
-            float var440;
-            if (var20.showArt()) {
-               var884 = 280315754;
-               if (var26) {
-                  var884 = 1303641887;
-                  var440 = Math.max(30.0F * var860, var863);
-                  var884 = 286299121;
-                  var884 = 1895520870;
-                  var884 = 444542272;
-               } else {
-                  var884 = 733938922;
-                  var440 = Math.max(44.0F * var860, var863);
-                  var884 = 1030469753;
-                  var884 = 1522689919;
-                  var884 = 444542272;
-               }
-            } else {
-               var884 = 1536215566;
-               var440 = 0.0F;
-               var884 = 444542272;
-            }
-
-            float var48;
-            float var49;
-            float var189;
-            float var550;
-            label432: {
-               var48 = Math.max(var440, var863);
-               var49 = var20.width() * var860;
-               var189 = var40 * 2.0F + var48;
-               if (var26) {
-                  var884 = 1062818386;
-                  if (var422) {
-                     var884 = 937487055;
-                     var550 = 4.0F * var860;
-                     var884 = 1632583849;
-                     var884 = 1200084981;
-                     var884 = 1755654862;
-                     break label432;
-                  }
-
-                  var884 = 552680747;
-               } else {
-                  var884 = 552680747;
-               }
-
-               var550 = 0.0F;
-               var884 = 1755654862;
-            }
-
-            float var50 = var189 + var550;
-            float var51 = var20.xOffset();
-            float var52 = var20.yOffset();
-            String var53 = var20.anchor();
-            byte var54 = -1;
-            int var886 = var53.hashCode() ^ 1755654862;
-            switch (OpaqueControlFlow.transformSwitchKey(var886)) {
-               case 20545908:
-                  var884 = 1022529532;
-                  if (var53.equals("Bottom Left")) {
-                     var884 = 239776213;
-                     var54 = 1;
-                     var884 = 1558520043;
-                     var884 = 1452391216;
-                     var884 = 1484968777;
-                  } else {
-                     var884 = 1484968777;
-                  }
-                  break;
-               case 155143395:
-                  var884 = 2096786121;
-                  if (var53.equals("Bottom Right")) {
-                     var884 = 1919812904;
-                     var54 = 2;
-                     var884 = 1484968777;
-                  } else {
-                     var884 = 1484968777;
-                  }
-                  break;
-               case 192061473:
-                  var884 = 1820900468;
-                  if (var53.equals("Top Right")) {
-                     var884 = 1190518486;
-                     var54 = 0;
-                     var884 = 863388750;
-                     var884 = 608619470;
-                     var884 = 1484968777;
-                  } else {
-                     var884 = 1484968777;
-                  }
-                  break;
-               default:
-                  var884 = 1484968777;
-            }
-
-            var886 = var54 ^ 1484968777;
-            float var865;
-            float var867;
-            switch (OpaqueControlFlow.transformSwitchKey(var886)) {
-               case 192750041:
-                  var884 = 2015057937;
-                  var865 = var51;
-                  var867 = var4 - var50 - var52;
-                  var884 = 1775469783;
-                  var884 = 874859595;
-                  var884 = 1634982029;
-                  break;
-               case 192750047:
-                  var884 = 63461006;
-                  var865 = var3 - var49 - var51;
-                  var867 = var52;
-                  var884 = 1078672878;
-                  var884 = 1558917500;
-                  var884 = 1634982029;
-                  break;
-               case 192750051:
-                  var884 = 1408029600;
-                  var865 = var3 - var49 - var51;
-                  var867 = var4 - var50 - var52;
-                  var884 = 1314839263;
-                  var884 = 1454405430;
-                  var884 = 1634982029;
-                  break;
-               default:
-                  var884 = 1110682804;
-                  var865 = var51;
-                  var867 = var52;
-                  var884 = 1634982029;
-            }
-
-            float var864 = Math.round(var865);
-            float var866 = Math.round(var867);
-            HudLayout.report("Music Player", var864, var866, var49, var50);
-            float var868 = var20.cornerRadius() * var860;
-            if (var20.backgroundEnabled()) {
-               boolean var229;
-               label423: {
-                  var884 = 1658528796;
-                  if (var20.blurEnabled()) {
-                     var884 = 221893719;
-                     if (fillBlurRRect(var0, var864, var866, var49, var50, var868, var862)) {
-                        var884 = 2140205607;
-                        var229 = true;
-                        var884 = 406785892;
-                        var884 = 439907513;
-                        var884 = 1689703528;
-                        break label423;
-                     }
-
-                     var884 = 1649073125;
-                  } else {
-                     var884 = 1649073125;
-                  }
-
-                  var229 = false;
-                  var884 = 1689703528;
-               }
-
-               float var822;
-               if (var229) {
-                  var884 = 749276905;
-                  var822 = var20.blurTint();
-                  var884 = 401840273;
-                  var884 = 1910296404;
-                  var884 = 348066590;
-               } else {
-                  var884 = 903599418;
-                  var822 = var20.backgroundOpacity();
-                  var884 = 348066590;
-               }
-
-               float var790 = var822 * var862;
-               int var757 = withAlpha(var446, var790);
-               ClarityDraw.fillRRect(var0, var864, var866, var49, var50, var868, var757);
-               if (var20.borderEnabled()) {
-                  var884 = 370052046;
-                  ClarityDraw.strokeRRect(var0, var864, var866, var49, var50, var868, 1.0F, withAlpha(blendRgb(var34, var448, 0.1F), var862));
-                  var884 = 346700305;
-               } else {
-                  var884 = 346700305;
-               }
-
-               if (var20.highlightEnabled()) {
-                  var884 = 1503494834;
-                  int var238 = ThemeColors.getSurfaceRgb();
-                  int var529;
-                  if (ThemeColors.isLight()) {
-                     var884 = 1921196697;
-                     var529 = 0;
-                     var884 = 1416016671;
-                     var884 = 31023838;
-                     var884 = 1019061456;
-                  } else {
-                     var884 = 2134438344;
-                     var529 = 16777215;
-                     var884 = 1019061456;
-                  }
-
-                  float var560 = 0.12F;
-                  int var760 = withAlpha(blendRgb(var238, var529, var560), 0.66F * var862);
-                  ClarityDraw.topHighlight(var0, var864, var866, var49, var50, var868, var760);
-                  var884 = 2049373646;
-               } else {
-                  var884 = 2049373646;
-               }
-            } else {
-               var884 = 2049373646;
-            }
-
-            float var870 = var864 + var40;
-            float var871 = var866 + var40;
-            if (var440 > 0.0F) {
-               var884 = 1853149925;
-               float var10000 = Math.min(var868 * 0.7F, var440 * 0.22F);
-               float var564 = var864 + var40;
-               float var635 = var871 + (var48 - var440) * 0.5F;
-               float var699 = var10000;
-               float var827 = var862 * var443;
-               drawMusicArt(var0, var564, var635, var440, var699, var21, var446, var448, var827, var449);
-               float var566;
-               if (var26) {
-                  var884 = 621490496;
-                  var566 = 8.0F;
-                  var884 = 1385803495;
-                  var884 = 1356318727;
-                  var884 = 535358702;
-               } else {
-                  var884 = 1606663915;
-                  var566 = 10.0F;
-                  var884 = 535358702;
-               }
-
-               float var567 = var566 * var860;
-               float var490 = var440 + var567;
-               var870 += var490;
-               var884 = 1451506775;
-            } else {
-               var884 = 1451506775;
-            }
-
-            float var872 = var864 + var49 - var40 - var870;
-            float var57 = var871 + (var48 - var863) * 0.5F;
-            drawOverflowText(var0, "inter-sb", var41, withAlpha(var433, var862 * var443), var870, var57 + var44 * 0.5F, var872, var44, var35, var20.scrollLongTitles());
-            if (var26) {
-               var884 = 286985908;
-               float var874 = var57 + var44 + var45 * 0.5F;
-               String var876 = null;
-               if (var444) {
-                  var884 = 500626536;
-                  String var383;
-                  if ("Elapsed / Total".equals(var20.timeMode())) {
-                     var884 = 1799993899;
-                     if (var21.durSec > 0.0) {
-                        var884 = 1625563493;
-                        var383 = formatMediaTime(var21.durSec);
-                        var884 = 423871841;
-                        var884 = 1469597362;
-                        var884 = 782350390;
-                     } else {
-                        var884 = 741243153;
-                        var383 = "--:--";
-                        var884 = 2077916851;
-                        var884 = 1982806532;
-                        var884 = 782350390;
-                     }
-                  } else {
-                     var884 = 1836029864;
-                     if (var21.durSec > 0.0) {
-                        var884 = 396198252;
-                        var383 = "-" + formatMediaTime(var21.remaining());
-                        var884 = 1564967476;
-                        var884 = 507582073;
-                        var884 = 782350390;
-                     } else {
-                        var884 = 1002707197;
-                        var383 = "--:--";
-                        var884 = 782350390;
-                     }
-                  }
-
-                  var876 = formatMediaTime(var21.position()) + " / " + var383;
-                  var884 = 1891670102;
-               } else {
-                  var884 = 1891670102;
-               }
-
-               float var379;
-               if (var876 != null) {
-                  var884 = 330154185;
-                  var379 = ClarityDraw.textWidth(var0, "inter-med", var43, 0.0F, var876);
-                  var884 = 715931638;
-                  var884 = 149229757;
-                  var884 = 1105529514;
-               } else {
-                  var884 = 886869695;
-                  var379 = 0.0F;
-                  var884 = 1105529514;
-               }
-
-               if (var442) {
-                  var884 = 2039758512;
-                  float var344 = 10.0F;
-                  float var626;
-                  if (var379 > 0.0F) {
-                     var884 = 398085709;
-                     var626 = var379 + 8.0F * var860;
-                     var884 = 1460457084;
-                     var884 = 782077535;
-                     var884 = 2077862288;
-                  } else {
-                     var884 = 1859934585;
-                     var626 = 0.0F;
-                     var884 = 2077862288;
-                  }
-
-                  float var518 = var872 - var626;
-                  float var880 = Math.max(var344, var518);
-                  ClarityDraw.text(var0, "inter-med", var42, 0.0F, withAlpha(var32, var862), 17, var870, var874, ellipsizeText(var0, "inter-med", var42, var36, var880));
-                  var884 = 1348963993;
-               } else {
-                  var884 = 1348963993;
-               }
-
-               if (var876 != null) {
-                  var884 = 1109430473;
-                  ClarityDraw.text(var0, "inter-med", var43, 0.0F, withAlpha(var32, var862), 20, var864 + var49 - var40, var874, var876);
-                  var884 = 110462772;
-               } else {
-                  var884 = 110462772;
-               }
-
-               if (var422) {
-                  var884 = 244377673;
-                  float var881 = var864 + var40;
-                  float var62 = var49 - var40 * 2.0F;
-                  float var63 = var866 + var50 - var40 * 0.5F - var46 * 0.5F - 1.0F;
-                  float var439;
-                  if (var21.durSec > 0.0) {
-                     var884 = 496125593;
-                     var439 = (float)Math.min(1.0, var21.position() / var21.durSec);
-                     var884 = 949419824;
-                     var884 = 561721722;
-                     var884 = 2009919209;
-                  } else {
-                     var884 = 1212891648;
-                     var439 = 0.0F;
-                     var884 = 2009919209;
-                  }
-
-                  ClarityDraw.fillRRect(var0, var881, var63, var62, var46 * 0.8F, var46 * 0.4F, withAlpha(blendRgb(var34, var433, 0.15F), 0.9F * var862));
-                  if (var439 > 0.0F) {
-                     var884 = 801438434;
-                     ClarityDraw.fillRRect(var0, var881, var63, Math.max(var46, var62 * var439), var46 * 0.8F, var46 * 0.4F, withAlpha(var448, var862 * var443));
-                     var884 = 1141959485;
-                  } else {
-                     var884 = 1141959485;
-                  }
-               } else {
-                  var884 = 1141959485;
-               }
-
-               return;
-            }
-
-            var884 = 1636540547;
-            float var58 = var57 + var44;
-            if (var442) {
-               var884 = 2132456004;
-               ClarityDraw.text(
-                  var0, "inter-med", var42, 0.0F, withAlpha(var32, var862), 17, var870, var58 + var45 * 0.5F, ellipsizeText(var0, "inter-med", var42, var36, var872)
-               );
-               var58 += var45;
-               var884 = 140804106;
-            } else {
-               var884 = 140804106;
-            }
-
-            if (!var422) {
-               var884 = 915086902;
-               if (!var444) {
-                  var884 = 233173541;
-                  return;
-               }
-
-               var884 = 955456579;
-            } else {
-               var884 = 955456579;
-            }
-
-            float var873 = var58 + 6.0F * var860;
-            if (var422) {
-               var884 = 2140913342;
-               float var281;
-               if (var21.durSec > 0.0) {
-                  var884 = 514458321;
-                  var281 = (float)Math.min(1.0, var21.position() / var21.durSec);
-                  var884 = 980197535;
-                  var884 = 1841848040;
-                  var884 = 603625682;
-               } else {
-                  var884 = 1083298824;
-                  var281 = 0.0F;
-                  var884 = 603625682;
-               }
-
-               ClarityDraw.fillRRect(var0, var870, var873, var872, var46, var46 * 0.5F, withAlpha(blendRgb(var34, var433, 0.15F), 0.9F * var862));
-               if (var281 > 0.0F) {
-                  var884 = 469884215;
-                  float var60 = Math.max(var46, var872 * var281);
-                  ClarityDraw.fillRRect(var0, var870, var873, var60, var46, var46 * 0.5F, withAlpha(var448, var862 * var443));
-                  float var61 = var46 * 0.95F;
-                  ClarityDraw.fillRRect(
-                     var0, var870 + var60 - var61, var873 + var46 * 0.5F - var61, var61 * 2.0F, var61 * 2.0F, var61, withAlpha(var433, 0.95F * var862 * var443)
-                  );
-                  var884 = 79813628;
-               } else {
-                  var884 = 79813628;
-               }
-
-               var873 += var46 + 4.0F * var860;
-               var884 = 1069305741;
-            } else {
-               var884 = 1069305741;
-            }
-
-            if (var444) {
-               var884 = 1165570184;
-               String var441;
-               if ("Elapsed / Total".equals(var20.timeMode())) {
-                  var884 = 106568521;
-                  if (var21.durSec > 0.0) {
-                     var884 = 462717517;
-                     var441 = formatMediaTime(var21.durSec);
-                     var884 = 800328012;
-                     var884 = 218089699;
-                     var884 = 1472377006;
-                  } else {
-                     var884 = 222708354;
-                     var441 = "--:--";
-                     var884 = 276869135;
-                     var884 = 488129368;
-                     var884 = 1472377006;
-                  }
-               } else {
-                  var884 = 923263399;
-                  if (var21.durSec > 0.0) {
-                     var884 = 609969411;
-                     var441 = "-" + formatMediaTime(var21.remaining());
-                     var884 = 102846185;
-                     var884 = 802605721;
-                     var884 = 1472377006;
-                  } else {
-                     var884 = 539318012;
-                     var441 = "--:--";
-                     var884 = 1472377006;
-                  }
-               }
-
-               float var877 = var873 + 5.5F * var860;
-               ClarityDraw.text(var0, "inter-med", var43, 0.0F, withAlpha(var32, var862), 17, var870, var877, formatMediaTime(var21.position()));
-               ClarityDraw.text(var0, "inter-med", var43, 0.0F, withAlpha(var32, var862), 20, var870 + var872, var877, var441);
-               var884 = 233173541;
-            } else {
-               var884 = 233173541;
-            }
-
-            return;
-         }
-
-         var884 = 1752639799;
+   private static void drawMusicPlayer(long nanoVgContext, Minecraft minecraft, float screenWidth, float screenHeight) {
+      MusicPlayer musicPlayer = MusicPlayer.instance;
+      if (musicPlayer == null || !musicPlayer.isEnabled()) {
+         musicPlayerAnimation = 0.0F;
+         return;
       }
 
-      musicPlayerAnimation = 0.0F;
+      MediaBridge$Snapshot snapshot = MediaBridge.get();
+      boolean isIdle = !snapshot.active;
+      boolean isPaused = !isIdle && !snapshot.playing;
+      boolean shouldShow = !(isIdle && musicPlayer.hideWhenIdle()) && !(isPaused && musicPlayer.hideWhenPaused());
+      if (HudLayout.isEditing()) {
+         shouldShow = true;
+      }
+
+      float animationTarget = shouldShow ? 1.0F : 0.0F;
+      musicPlayerAnimation += (animationTarget - musicPlayerAnimation) * 0.18F;
+      if (musicPlayerAnimation < 0.01F) {
+         return;
+      }
+
+      if (snapshot.artVersion != musicArtVersion) {
+         if (musicArtImage > 0) {
+            NanoVG.nvgDeleteImage(nanoVgContext, musicArtImage);
+         }
+
+         musicArtImage = 0;
+         musicArtVersion = snapshot.artVersion;
+         if (snapshot.art != null && snapshot.art.length > 0) {
+            try {
+               ByteBuffer artBuffer = BufferUtils.createByteBuffer(snapshot.art.length);
+               artBuffer.put(snapshot.art).flip();
+               int createdImage = NanoVG.nvgCreateImageMem(nanoVgContext, 1, artBuffer);
+               musicArtImage = createdImage > 0 ? createdImage : 0;
+            } catch (Throwable ignored) {
+               musicArtImage = 0;
+            }
+         }
+      }
+
+      float scale = musicPlayer.scale();
+      float opacity = musicPlayer.opacity() * musicPlayerAnimation;
+      boolean compactLayout = "Compact".equals(musicPlayer.layout());
+      boolean useThemeColors = musicPlayer.useThemeColors();
+      boolean showPauseOverlay = isPaused;
+      float pausedContentOpacity = showPauseOverlay && musicPlayer.dimWhenPaused() ? 0.62F : 1.0F;
+      int accentRgb = useThemeColors ? ThemeColors.getAccentRgb() : musicPlayer.accentColorRgb();
+      int textRgb = useThemeColors ? ThemeColors.getTextRgb() : musicPlayer.textColorRgb();
+      int mutedRgb = ThemeColors.getMutedRgb();
+      int panelRgb = useThemeColors ? blendRgb(ThemeColors.getSurfaceRgb(), accentRgb, 0.02F) : musicPlayer.backgroundColorRgb();
+      int borderRgb = ThemeColors.getBorderRgb();
+
+      String title;
+      String subtitle;
+      if (isIdle) {
+         title = "Nothing playing";
+         subtitle = snapshot.error != null ? snapshot.error : "Play something in Spotify or SoundCloud";
+      } else {
+         title = snapshot.title != null && !snapshot.title.isBlank() ? snapshot.title : "Unknown title";
+         subtitle = snapshot.artist == null ? "" : snapshot.artist;
+         if (musicPlayer.showSource() && snapshot.app != null && !snapshot.app.isEmpty()) {
+            subtitle = subtitle.isEmpty() ? snapshot.app : subtitle + " · " + snapshot.app;
+         }
+      }
+
+      boolean showSubtitle = musicPlayer.showArtist() && !subtitle.isEmpty();
+      boolean showProgress = musicPlayer.showProgressBar() && !isIdle;
+      boolean showTimes = musicPlayer.showTimes() && !isIdle;
+      float padding = (compactLayout ? 8.0F : 10.0F) * scale;
+      float titleFontSize = (compactLayout ? 12.0F : 13.0F) * scale;
+      float subtitleFontSize = (compactLayout ? 10.0F : 11.0F) * scale;
+      float timeFontSize = 10.0F * scale;
+      float titleLineHeight = (compactLayout ? 15.0F : 17.0F) * scale;
+      float subtitleLineHeight = (compactLayout ? 13.0F : 14.0F) * scale;
+      float progressHeight = 3.0F * scale;
+      float textBlockHeight = titleLineHeight;
+      if (compactLayout) {
+         if (showSubtitle || showTimes) {
+            textBlockHeight += subtitleLineHeight;
+         }
+      } else {
+         if (showSubtitle) {
+            textBlockHeight += subtitleLineHeight;
+         }
+         if (showProgress || showTimes) {
+            textBlockHeight += 6.0F * scale;
+            if (showProgress) {
+               textBlockHeight += progressHeight;
+            }
+            if (showTimes) {
+               textBlockHeight += (showProgress ? 4.0F * scale : 0.0F) + 11.0F * scale;
+            }
+         }
+      }
+
+      float artSize;
+      if (musicPlayer.showArt()) {
+         float minimumArtSize = (compactLayout ? 30.0F : 44.0F) * scale;
+         artSize = Math.max(minimumArtSize, textBlockHeight);
+      } else {
+         artSize = 0.0F;
+      }
+
+      float contentHeight = Math.max(artSize, textBlockHeight);
+      float panelWidth = musicPlayer.width() * scale;
+      float panelHeight = padding * 2.0F + contentHeight;
+      if (compactLayout && showProgress) {
+         panelHeight += 4.0F * scale;
+      }
+
+      float horizontalOffset = musicPlayer.xOffset();
+      float verticalOffset = musicPlayer.yOffset();
+      String anchor = musicPlayer.anchor();
+      float panelX;
+      float panelY;
+      switch (anchor) {
+         case "Top Right" -> {
+            panelX = screenWidth - panelWidth - horizontalOffset;
+            panelY = verticalOffset;
+         }
+         case "Bottom Left" -> {
+            panelX = horizontalOffset;
+            panelY = screenHeight - panelHeight - verticalOffset;
+         }
+         case "Bottom Right" -> {
+            panelX = screenWidth - panelWidth - horizontalOffset;
+            panelY = screenHeight - panelHeight - verticalOffset;
+         }
+         default -> {
+            panelX = horizontalOffset;
+            panelY = verticalOffset;
+         }
+      }
+
+      panelX = Math.round(panelX);
+      panelY = Math.round(panelY);
+      HudLayout.report("Music Player", panelX, panelY, panelWidth, panelHeight);
+      float panelCornerRadius = musicPlayer.cornerRadius() * scale;
+      if (musicPlayer.backgroundEnabled()) {
+         boolean blurWasDrawn = musicPlayer.blurEnabled()
+            && fillBlurRRect(nanoVgContext, panelX, panelY, panelWidth, panelHeight, panelCornerRadius, opacity);
+         float backgroundOpacity = blurWasDrawn ? musicPlayer.blurTint() : musicPlayer.backgroundOpacity();
+         ClarityDraw.fillRRect(
+            nanoVgContext,
+            panelX,
+            panelY,
+            panelWidth,
+            panelHeight,
+            panelCornerRadius,
+            withAlpha(panelRgb, backgroundOpacity * opacity)
+         );
+         if (musicPlayer.borderEnabled()) {
+            ClarityDraw.strokeRRect(
+               nanoVgContext,
+               panelX,
+               panelY,
+               panelWidth,
+               panelHeight,
+               panelCornerRadius,
+               1.0F,
+               withAlpha(blendRgb(borderRgb, accentRgb, 0.1F), opacity)
+            );
+         }
+
+         if (musicPlayer.highlightEnabled()) {
+            int highlightTargetRgb = ThemeColors.isLight() ? 0 : 16777215;
+            int highlightRgb = blendRgb(ThemeColors.getSurfaceRgb(), highlightTargetRgb, 0.12F);
+            ClarityDraw.topHighlight(
+               nanoVgContext,
+               panelX,
+               panelY,
+               panelWidth,
+               panelHeight,
+               panelCornerRadius,
+               withAlpha(highlightRgb, 0.66F * opacity)
+            );
+         }
+      }
+
+      float contentX = panelX + padding;
+      float contentY = panelY + padding;
+      if (artSize > 0.0F) {
+         float artY = panelY + padding + (contentHeight - artSize) * 0.5F;
+         float artCornerRadius = Math.min(panelCornerRadius * 0.7F, artSize * 0.22F);
+         drawMusicArt(
+            nanoVgContext,
+            contentX,
+            artY,
+            artSize,
+            artCornerRadius,
+            snapshot,
+            panelRgb,
+            accentRgb,
+            opacity * pausedContentOpacity,
+            showPauseOverlay
+         );
+         float artToTextGap = (compactLayout ? 8.0F : 10.0F) * scale;
+         contentX += artSize + artToTextGap;
+      }
+
+      float textWidth = panelX + panelWidth - padding - contentX;
+      float textTopY = panelY + padding + (contentHeight - textBlockHeight) * 0.5F;
+      float titleBaselineY = textTopY + titleLineHeight * 0.5F;
+      drawOverflowText(
+         nanoVgContext,
+         "inter-sb",
+         titleFontSize,
+         withAlpha(textRgb, opacity * pausedContentOpacity),
+         contentX,
+         titleBaselineY,
+         textWidth,
+         titleLineHeight,
+         title,
+         musicPlayer.scrollLongTitles()
+      );
+
+      if (compactLayout) {
+         if (showSubtitle || showTimes) {
+            float detailBaselineY = textTopY + titleLineHeight + subtitleLineHeight * 0.5F;
+            String timeLabel = null;
+            float timeLabelWidth = 0.0F;
+            if (showTimes) {
+               String comparisonTime;
+               if ("Elapsed / Total".equals(musicPlayer.timeMode())) {
+                  comparisonTime = snapshot.durSec > 0.0 ? formatMediaTime(snapshot.durSec) : "--:--";
+               } else {
+                  comparisonTime = snapshot.durSec > 0.0 ? "-" + formatMediaTime(snapshot.remaining()) : "--:--";
+               }
+
+               timeLabel = formatMediaTime(snapshot.position()) + " / " + comparisonTime;
+               timeLabelWidth = ClarityDraw.textWidth(nanoVgContext, "inter-med", timeFontSize, 0.0F, timeLabel);
+            }
+
+            if (showSubtitle) {
+               float subtitleWidth = textWidth;
+               if (timeLabelWidth > 0.0F) {
+                  subtitleWidth = Math.max(10.0F * scale, textWidth - timeLabelWidth - 8.0F * scale);
+               }
+
+               ClarityDraw.text(
+                  nanoVgContext,
+                  "inter-med",
+                  subtitleFontSize,
+                  0.0F,
+                  withAlpha(mutedRgb, opacity),
+                  17,
+                  contentX,
+                  detailBaselineY,
+                  ellipsizeText(nanoVgContext, "inter-med", subtitleFontSize, subtitle, subtitleWidth)
+               );
+            }
+
+            if (timeLabel != null) {
+               ClarityDraw.text(
+                  nanoVgContext,
+                  "inter-med",
+                  timeFontSize,
+                  0.0F,
+                  withAlpha(mutedRgb, opacity),
+                  20,
+                  panelX + panelWidth - padding,
+                  detailBaselineY,
+                  timeLabel
+               );
+            }
+         }
+
+         if (showProgress) {
+            float progressWidth = panelWidth - padding * 2.0F;
+            float progressX = panelX + padding;
+            float progressY = panelY + panelHeight - padding * 0.5F - progressHeight * 0.5F - 1.0F;
+            float progressRatio = snapshot.durSec > 0.0 ? (float)Math.min(1.0, snapshot.position() / snapshot.durSec) : 0.0F;
+            ClarityDraw.fillRRect(
+               nanoVgContext,
+               progressX,
+               progressY,
+               progressWidth,
+               progressHeight * 0.8F,
+               progressHeight * 0.4F,
+               withAlpha(blendRgb(borderRgb, textRgb, 0.15F), 0.9F * opacity)
+            );
+            if (progressRatio > 0.0F) {
+               ClarityDraw.fillRRect(
+                  nanoVgContext,
+                  progressX,
+                  progressY,
+                  Math.max(progressHeight, progressWidth * progressRatio),
+                  progressHeight * 0.8F,
+                  progressHeight * 0.4F,
+                  withAlpha(accentRgb, opacity * pausedContentOpacity)
+               );
+            }
+         }
+
+         return;
+      }
+
+      float detailBaselineY = textTopY + titleLineHeight + subtitleLineHeight * 0.5F;
+      if (showSubtitle) {
+         ClarityDraw.text(
+            nanoVgContext,
+            "inter-med",
+            subtitleFontSize,
+            0.0F,
+            withAlpha(mutedRgb, opacity),
+            17,
+            contentX,
+            detailBaselineY,
+            ellipsizeText(nanoVgContext, "inter-med", subtitleFontSize, subtitle, textWidth)
+         );
+         detailBaselineY += subtitleLineHeight;
+      }
+
+      if (!showProgress && !showTimes) {
+         return;
+      }
+
+      float progressY = detailBaselineY + 6.0F * scale;
+      if (showProgress) {
+         float progressRatio = snapshot.durSec > 0.0 ? (float)Math.min(1.0, snapshot.position() / snapshot.durSec) : 0.0F;
+         ClarityDraw.fillRRect(
+            nanoVgContext,
+            contentX,
+            progressY,
+            textWidth,
+            progressHeight,
+            progressHeight * 0.5F,
+            withAlpha(blendRgb(borderRgb, textRgb, 0.15F), 0.9F * opacity)
+         );
+         if (progressRatio > 0.0F) {
+            float filledWidth = Math.max(progressHeight, textWidth * progressRatio);
+            ClarityDraw.fillRRect(
+               nanoVgContext,
+               contentX,
+               progressY,
+               filledWidth,
+               progressHeight,
+               progressHeight * 0.5F,
+               withAlpha(accentRgb, opacity * pausedContentOpacity)
+            );
+            float progressKnobSize = progressHeight * 0.95F;
+            ClarityDraw.fillRRect(
+               nanoVgContext,
+               contentX + filledWidth - progressKnobSize,
+               progressY + progressHeight * 0.5F - progressKnobSize,
+               progressKnobSize * 2.0F,
+               progressKnobSize * 2.0F,
+               progressKnobSize,
+               withAlpha(textRgb, 0.95F * opacity * pausedContentOpacity)
+            );
+         }
+
+         progressY += progressHeight + 4.0F * scale;
+      }
+
+      if (showTimes) {
+         String comparisonTime;
+         if ("Elapsed / Total".equals(musicPlayer.timeMode())) {
+            comparisonTime = snapshot.durSec > 0.0 ? formatMediaTime(snapshot.durSec) : "--:--";
+         } else {
+            comparisonTime = snapshot.durSec > 0.0 ? "-" + formatMediaTime(snapshot.remaining()) : "--:--";
+         }
+
+         float timeBaselineY = progressY + 5.5F * scale;
+         ClarityDraw.text(
+            nanoVgContext,
+            "inter-med",
+            timeFontSize,
+            0.0F,
+            withAlpha(mutedRgb, opacity),
+            17,
+            contentX,
+            timeBaselineY,
+            formatMediaTime(snapshot.position())
+         );
+         ClarityDraw.text(
+            nanoVgContext,
+            "inter-med",
+            timeFontSize,
+            0.0F,
+            withAlpha(mutedRgb, opacity),
+            20,
+            contentX + textWidth,
+            timeBaselineY,
+            comparisonTime
+         );
+      }
    }
 
-   private static void drawKeybindList(long var0, Minecraft var2, float var3, float var4) {
-      KeybindList var16 = KeybindList.a;
-      if (var16 != null && var16.isEnabled()) {
-         List var17 = var16.M();
-         if (var17.isEmpty() && HudLayout.isEditing()) {
-            var17 = var16.L();
+   private static void drawKeybindList(long nanoVgContext, float screenWidth, float screenHeight) {
+      KeybindList keybindList = KeybindList.instance;
+      if (keybindList == null || !keybindList.isEnabled()) {
+         return;
+      }
+
+      List<KeybindEntry> entries = keybindList.getEntries();
+      if (entries.isEmpty() && HudLayout.isEditing()) {
+         entries = keybindList.getPreviewEntries();
+      }
+
+      int entryCount = entries.size();
+      if (entryCount == 0) {
+         return;
+      }
+
+      float scale = keybindList.getScale();
+      float opacity = keybindList.getOpacity();
+      float moduleNameFontSize = keybindList.getTextSize() * scale;
+      float keyFontSize = Math.max(8.0F, keybindList.getTextSize() - 1.0F) * scale;
+      float rowHeight = keybindList.getRowHeight() * scale;
+      float rowGap = keybindList.getRowGap() * scale;
+      float padding = keybindList.getPadding() * scale;
+      boolean showTitle = keybindList.isTitleVisible();
+      float titleFontSize = (keybindList.getTextSize() + 1.0F) * scale;
+      float titleBlockHeight = showTitle ? titleFontSize + 12.0F * scale : 0.0F;
+      String keyStyle = keybindList.getKeyStyle();
+      boolean pillStyle = "Pill".equals(keyStyle);
+      boolean bracketStyle = "Brackets".equals(keyStyle);
+      boolean showStateDot = keybindList.isStateDotVisible();
+      boolean dimDisabledEntries = keybindList.isDisabledEntriesDimmed();
+      boolean showHoldMode = keybindList.isModeVisible();
+      boolean alignKeysRight = !"Left".equals(keybindList.getKeyAlignment());
+      boolean useThemeColors = keybindList.isThemeColorsEnabled();
+      int accentRgb = ThemeColors.getAccentRgb();
+      int moduleNameRgb = useThemeColors ? ThemeColors.getTextRgb() : keybindList.getNameColor();
+      int keyRgb = useThemeColors ? accentRgb : keybindList.getKeyColor();
+      int mutedRgb = ThemeColors.getMutedRgb();
+      int enabledRgb = keybindList.getEnabledColor();
+      int disabledRgb = keybindList.getDisabledColor();
+      int panelRgb = useThemeColors ? blendRgb(ThemeColors.getSurfaceRgb(), accentRgb, 0.02F) : keybindList.getBackgroundColor();
+      int borderRgb = ThemeColors.getBorderRgb();
+      float stateDotColumnWidth = showStateDot ? 12.0F * scale : 0.0F;
+      float titleToKeyGap = 16.0F * scale;
+      String[] displayedKeys = new String[entryCount];
+      float[] moduleNameWidths = new float[entryCount];
+      float[] holdModeWidths = new float[entryCount];
+      float[] keyWidths = new float[entryCount];
+      float widestModuleName = 0.0F;
+      float widestKey = 0.0F;
+
+      for (int index = 0; index < entryCount; index++) {
+         KeybindEntry entry = entries.get(index);
+         String keyName = keybindList.isUppercaseKeys() ? entry.key.toUpperCase(Locale.ROOT) : entry.key;
+         displayedKeys[index] = bracketStyle ? "[" + keyName + "]" : keyName;
+         moduleNameWidths[index] = ClarityDraw.textWidth(nanoVgContext, "inter-med", moduleNameFontSize, 0.0F, entry.moduleName);
+         if (showHoldMode && "hold".equals(entry.mode)) {
+            holdModeWidths[index] = ClarityDraw.textWidth(nanoVgContext, "inter-med", moduleNameFontSize * 0.8F, 0.0F, " hold");
          }
 
-         int var18 = var17.size();
-         if (var18 != 0) {
-            float var19 = var16.d();
-            float var20 = var16.e();
-            float var21 = var16.f() * var19;
-            float var22 = Math.max(8.0F, var16.f() - 1.0F) * var19;
-            float var23 = var16.g() * var19;
-            float var24 = var16.h() * var19;
-            float var25 = var16.i() * var19;
-            boolean var26 = var16.o();
-            float var27 = (var16.f() + 1.0F) * var19;
-            float var353;
-            if (var26) {
-               var353 = var27 + 12.0F * var19;
-            } else {
-               var353 = 0.0F;
-            }
+         float keyTextWidth = ClarityDraw.textWidth(nanoVgContext, "inter-med", keyFontSize, 0.0F, displayedKeys[index]);
+         float pillPadding = pillStyle ? 12.0F * scale : 0.0F;
+         keyWidths[index] = keyTextWidth + pillPadding;
+         widestModuleName = Math.max(widestModuleName, moduleNameWidths[index] + holdModeWidths[index]);
+         widestKey = Math.max(widestKey, keyWidths[index]);
+      }
 
-            float var28 = var353;
-            String var29 = var16.r();
-            boolean var30 = "Pill".equals(var29);
-            boolean var31 = "Brackets".equals(var29);
-            boolean var32 = var16.v();
-            boolean var33 = var16.x();
-            boolean var34 = var16.u();
-            boolean var127;
-            if (!"Left".equals(var16.t())) {
-               var127 = true;
-            } else {
-               var127 = false;
-            }
-
-            boolean var35 = var127;
-            boolean var36 = var16.F();
-            int var37 = ThemeColors.getAccentRgb();
-            int var132;
-            if (var36) {
-               var132 = ThemeColors.getTextRgb();
-            } else {
-               var132 = var16.G();
-            }
-
-            int var38 = var132;
-            int var355;
-            if (var36) {
-               var355 = var37;
-            } else {
-               var355 = var16.H();
-            }
-
-            int var39 = var355;
-            int var40 = ThemeColors.getMutedRgb();
-            int var41 = var16.J();
-            int var42 = var16.K();
-            int var142;
-            if (var36) {
-               var142 = blendRgb(ThemeColors.getSurfaceRgb(), var37, 0.02F);
-            } else {
-               var142 = var16.I();
-            }
-
-            int var44 = ThemeColors.getBorderRgb();
-            String[] var45 = new String[var18];
-            float[] var46 = new float[var18];
-            float[] var47 = new float[var18];
-            float[] var48 = new float[var18];
-            float var49 = 0.0F;
-            float var50 = 0.0F;
-            float var354;
-            if (var32) {
-               var354 = 12.0F * var19;
-            } else {
-               var354 = 0.0F;
-            }
-
-            float var51 = var354;
-
-            for (int var52 = 0; var52 < var18; var52++) {
-               KeybindEntry var53 = (KeybindEntry)var17.get(var52);
-               String var164;
-               if (var16.s()) {
-                  var164 = var53.b.toUpperCase(Locale.ROOT);
-               } else {
-                  var164 = var53.b;
-               }
-
-               String var483;
-               if (var31) {
-                  var483 = "[" + var164 + "]";
-               } else {
-                  var483 = var164;
-               }
-
-               var45[var52] = var483;
-               var46[var52] = ClarityDraw.textWidth(var0, "inter-med", var21, 0.0F, var53.a);
-               float var474;
-               if (var34 && "hold".equals(var53.c)) {
-                  var474 = ClarityDraw.textWidth(var0, "inter-med", var21 * 0.8F, 0.0F, " hold");
-               } else {
-                  var474 = 0.0F;
-               }
-
-               var47[var52] = var474;
-               float var477 = ClarityDraw.textWidth(var0, "inter-med", var22, 0.0F, var45[var52]);
-               float var536;
-               if (var30) {
-                  var536 = 12.0F * var19;
-               } else {
-                  var536 = 0.0F;
-               }
-
-               float var478 = var477 + var536;
-               var48[var52] = var478;
-               var49 = Math.max(var49, var46[var52] + var47[var52]);
-               var50 = Math.max(var50, var48[var52]);
-            }
-
-            float var777 = 16.0F * var19;
-            String var778 = var16.p();
-            float var180;
-            if (var26) {
-               var180 = ClarityDraw.textWidth(var0, "inter-sb", var27, 0.0F, var778);
-            } else {
-               var180 = 0.0F;
-            }
-
-            float var55 = Math.max(var16.j() * var19, Math.max(var354 + var49 + var777 + var50, var180) + var25 * 2.0F);
-            float var56 = var25 * 2.0F + var353 + var18 * var23 + (var18 - 1) * var24;
-            float var57 = var16.b();
-            float var58 = var16.c();
-            String var59 = var16.a();
-            byte var60 = -1;
-            int var796 = var59.hashCode() ^ 1912587578;
-            switch (OpaqueControlFlow.transformSwitchKey(var796)) {
-               case 3299009:
-                  if (var59.equals("Bottom Left")) {
-                     var60 = 1;
-                  }
-                  break;
-               case 153148234:
-                  if (var59.equals("Bottom Right")) {
-                     var60 = 2;
-                  }
-                  break;
-               case 196122032:
-                  if (var59.equals("Top Right")) {
-                     var60 = 0;
-                  }
-            }
-
-            var796 = var60 ^ 824610327;
-            float var781;
-            float var783;
-            switch (OpaqueControlFlow.transformSwitchKey(var796)) {
-               case 255492714:
-                  var781 = var3 - var55 - var57;
-                  var783 = var58;
-                  break;
-               case 255492716:
-                  var781 = var57;
-                  var783 = var4 - var56 - var58;
-                  break;
-               case 255492718:
-                  var781 = var3 - var55 - var57;
-                  var783 = var4 - var56 - var58;
-                  break;
-               default:
-                  var781 = var57;
-                  var783 = var58;
-            }
-
-            float var780 = Math.round(var781);
-            float var782 = Math.round(var783);
-            HudLayout.report("Keybind List", var780, var782, var55, var56);
-            float var784 = var16.k() * var19;
-            if (var16.y()) {
-               boolean var226;
-               if (var16.C() && fillBlurRRect(var0, var780, var782, var55, var56, var784, var20)) {
-                  var226 = true;
-               } else {
-                  var226 = false;
-               }
-
-               float var710;
-               if (var226) {
-                  var710 = var16.E();
-               } else {
-                  var710 = var16.z();
-               }
-
-               float var711 = var710 * var20;
-               int var675 = withAlpha(var142, var711);
-               ClarityDraw.fillRRect(var0, var780, var782, var55, var56, var784, var675);
-               if (var16.A()) {
-                  ClarityDraw.strokeRRect(var0, var780, var782, var55, var56, var784, 1.0F, withAlpha(blendRgb(var44, var37, 0.1F), var20));
-               }
-
-               if (var16.B()) {
-                  int var235 = ThemeColors.getSurfaceRgb();
-                  int var408;
-                  if (ThemeColors.isLight()) {
-                     var408 = 0;
-                  } else {
-                     var408 = 16777215;
-                  }
-
-                  float var497 = 0.12F;
-                  int var678 = withAlpha(blendRgb(var235, var408, var497), 0.66F * var20);
-                  ClarityDraw.topHighlight(var0, var780, var782, var55, var56, var784, var678);
-               }
-            }
-
-            if (var26) {
-               float var786 = var782 + var25 + var27 * 0.5F;
-               int var10004 = withAlpha(var355, var20);
-               float var680 = var780 + var25;
-               ClarityDraw.text(var0, "inter-sb", var27, 0.0F, var10004, 17, var680, var786, var778);
-               if (var16.q()) {
-                  ClarityDraw.fillRRect(
-                     var0,
-                     var780 + var25,
-                     var782 + var25 + var353 - 5.0F * var19,
-                     var55 - var25 * 2.0F,
-                     1.0F,
-                     0.5F,
-                     withAlpha(blendRgb(var44, var37, 0.1F), 0.9F * var20)
-                  );
-               }
-            }
-
-            HashSet var250 = new HashSet();
-            HashSet var787 = var250;
-
-            for (byte var788 = 0; var788 < var18; var788 += 1) {
-               KeybindEntry var62 = (KeybindEntry)var17.get(var788);
-               var787.add(var62.a);
-               Map<String, Float> var261 = keybindAnimations;
-               String var418 = var62.a;
-               float var530;
-               if (var62.d) {
-                  var530 = 1.0F;
-               } else {
-                  var530 = 0.0F;
-               }
-
-               Float var505 = var530;
-               float var63 = var261.getOrDefault(var418, var505);
-               float var453;
-               if (var62.d) {
-                  var453 = 1.0F;
-               } else {
-                  var453 = 0.0F;
-               }
-
-               float var422 = (var453 - var63) * 0.18F;
-               float var789 = var63 + var422;
-               keybindAnimations.put(var62.a, var789);
-               float var64 = var782 + var25 + var28 + var788 * (var23 + var24);
-               float var65 = var64 + var23 * 0.5F + 0.5F;
-               if (var16.w() && var789 > 0.02F) {
-                  ClarityDraw.fillRRect(
-                     var0, var780 + var25 * 0.5F, var64, var55 - var25, var23, Math.min(var784, var23 * 0.4F), withAlpha(var41, 0.1F * var789 * var20)
-                  );
-               }
-
-               float var66 = var780 + var25;
-               if (var32) {
-                  float var67 = 3.5F * var19;
-                  ClarityDraw.fillRRect(
-                     var0, var66 + var67, var65 - var67, var67 * 2.0F, var67 * 2.0F, var67, withAlpha(blendRgb(var42, var41, var789), (0.55F + 0.45F * var789) * var20)
-                  );
-               }
-
-               float var790 = var66 + var51;
-               int var352;
-               if (var33) {
-                  var352 = blendRgb(var40, var38, var789);
-               } else {
-                  var352 = var38;
-               }
-
-               int var798 = withAlpha(var352, var20);
-               String var760 = var62.a;
-               ClarityDraw.text(var0, "inter-med", var21, 0.0F, var798, 17, var790, var65, var760);
-               if (var47[var788] > 0.0F) {
-                  float var10002 = var21 * 0.8F;
-                  var798 = withAlpha(var40, 0.8F * var20);
-                  float var694 = var790 + var46[var788];
-                  float var734 = var65 + 0.5F;
-                  String var763 = " hold";
-                  ClarityDraw.text(var0, "inter-med", var10002, 0.0F, var798, 17, var694, var734, var763);
-               }
-
-               int var350;
-               if (var33) {
-                  var350 = blendRgb(var40, var39, 0.45F + 0.55F * var789);
-               } else {
-                  var350 = var39;
-               }
-
-               float var69 = var780 + var55 - var25;
-               float var70 = var780 + var25 + var51 + var49 + var777;
-               float var351;
-               if (var35) {
-                  var351 = var69 - var48[var788];
-               } else {
-                  var351 = var70;
-               }
-
-               if (var30) {
-                  float var72 = Math.min(var23 - 4.0F * var19, var22 + 8.0F * var19);
-                  ClarityDraw.fillRRect(
-                     var0, var351, var65 - var72 * 0.5F, var48[var788], var72, Math.min(6.0F * var19, var72 * 0.5F), withAlpha(var350, 0.14F * var20)
-                  );
-                  ClarityDraw.strokeRRect(
-                     var0, var351, var65 - var72 * 0.5F, var48[var788], var72, Math.min(6.0F * var19, var72 * 0.5F), 1.0F, withAlpha(var350, 0.35F * var20)
-                  );
-                  var798 = withAlpha(var350, var20);
-                  float var705 = var351 + var48[var788] * 0.5F;
-                  String var770 = var45[var788];
-                  ClarityDraw.text(var0, "inter-med", var22, 0.0F, var798, 18, var705, var65, var770);
-               } else {
-                  String var528 = "inter-med";
-                  float var603 = 0.0F;
-                  int var636 = withAlpha(var350, var20);
-                  byte var668;
-                  if (var35) {
-                     var668 = 20;
-                  } else {
-                     var668 = 17;
-                  }
-
-                  float var707;
-                  if (var35) {
-                     var707 = var69;
-                  } else {
-                     var707 = var70;
-                  }
-
-                  String var772 = var45[var788];
-                  ClarityDraw.text(var0, var528, var22, var603, var636, var668, var707, var65, var772);
-               }
-            }
-
-            keybindAnimations.keySet().retainAll(var787);
+      String titleText = keybindList.getTitleText();
+      float titleWidth = showTitle ? ClarityDraw.textWidth(nanoVgContext, "inter-sb", titleFontSize, 0.0F, titleText) : 0.0F;
+      float contentWidth = stateDotColumnWidth + widestModuleName + titleToKeyGap + widestKey;
+      float panelWidth = Math.max(keybindList.getMinWidth() * scale, Math.max(contentWidth, titleWidth) + padding * 2.0F);
+      float panelHeight = padding * 2.0F + titleBlockHeight + entryCount * rowHeight + (entryCount - 1) * rowGap;
+      float horizontalOffset = keybindList.getXOffset();
+      float verticalOffset = keybindList.getYOffset();
+      String anchor = keybindList.getAnchor();
+      float panelX;
+      float panelY;
+      switch (anchor) {
+         case "Top Right" -> {
+            panelX = screenWidth - panelWidth - horizontalOffset;
+            panelY = verticalOffset;
+         }
+         case "Bottom Left" -> {
+            panelX = horizontalOffset;
+            panelY = screenHeight - panelHeight - verticalOffset;
+         }
+         case "Bottom Right" -> {
+            panelX = screenWidth - panelWidth - horizontalOffset;
+            panelY = screenHeight - panelHeight - verticalOffset;
+         }
+         default -> {
+            panelX = horizontalOffset;
+            panelY = verticalOffset;
          }
       }
+
+      panelX = Math.round(panelX);
+      panelY = Math.round(panelY);
+      HudLayout.report("Keybind List", panelX, panelY, panelWidth, panelHeight);
+      float panelCornerRadius = keybindList.getCornerRadius() * scale;
+      if (keybindList.isBackgroundEnabled()) {
+         boolean blurWasDrawn = keybindList.isBlurEnabled()
+            && fillBlurRRect(nanoVgContext, panelX, panelY, panelWidth, panelHeight, panelCornerRadius, opacity);
+         float backgroundOpacity = (blurWasDrawn ? keybindList.getBlurTint() : keybindList.getBackgroundOpacity()) * opacity;
+         ClarityDraw.fillRRect(
+            nanoVgContext,
+            panelX,
+            panelY,
+            panelWidth,
+            panelHeight,
+            panelCornerRadius,
+            withAlpha(panelRgb, backgroundOpacity)
+         );
+         if (keybindList.isBorderEnabled()) {
+            ClarityDraw.strokeRRect(
+               nanoVgContext,
+               panelX,
+               panelY,
+               panelWidth,
+               panelHeight,
+               panelCornerRadius,
+               1.0F,
+               withAlpha(blendRgb(borderRgb, accentRgb, 0.1F), opacity)
+            );
+         }
+
+         if (keybindList.isHighlightEnabled()) {
+            int highlightTargetRgb = ThemeColors.isLight() ? 0 : 16777215;
+            int highlightRgb = blendRgb(ThemeColors.getSurfaceRgb(), highlightTargetRgb, 0.12F);
+            ClarityDraw.topHighlight(
+               nanoVgContext,
+               panelX,
+               panelY,
+               panelWidth,
+               panelHeight,
+               panelCornerRadius,
+               withAlpha(highlightRgb, 0.66F * opacity)
+            );
+         }
+      }
+
+      if (showTitle) {
+         float titleBaselineY = panelY + padding + titleFontSize * 0.5F;
+         ClarityDraw.text(
+            nanoVgContext,
+            "inter-sb",
+            titleFontSize,
+            0.0F,
+            withAlpha(keyRgb, opacity),
+            17,
+            panelX + padding,
+            titleBaselineY,
+            titleText
+         );
+         if (keybindList.isTitleDividerVisible()) {
+            ClarityDraw.fillRRect(
+               nanoVgContext,
+               panelX + padding,
+               panelY + padding + titleBlockHeight - 5.0F * scale,
+               panelWidth - padding * 2.0F,
+               1.0F,
+               0.5F,
+               withAlpha(blendRgb(borderRgb, accentRgb, 0.1F), 0.9F * opacity)
+            );
+         }
+      }
+
+      Set<String> visibleModuleNames = new HashSet<>();
+      for (int index = 0; index < entryCount; index++) {
+         KeybindEntry entry = entries.get(index);
+         visibleModuleNames.add(entry.moduleName);
+         float animationTarget = entry.enabled ? 1.0F : 0.0F;
+         float currentAnimation = keybindAnimations.getOrDefault(entry.moduleName, animationTarget);
+         float entryAnimation = currentAnimation + (animationTarget - currentAnimation) * 0.18F;
+         keybindAnimations.put(entry.moduleName, entryAnimation);
+         float rowY = panelY + padding + titleBlockHeight + index * (rowHeight + rowGap);
+         float rowCenterY = rowY + rowHeight * 0.5F + 0.5F;
+         if (keybindList.isRowHighlightEnabled() && entryAnimation > 0.02F) {
+            ClarityDraw.fillRRect(
+               nanoVgContext,
+               panelX + padding * 0.5F,
+               rowY,
+               panelWidth - padding,
+               rowHeight,
+               Math.min(panelCornerRadius, rowHeight * 0.4F),
+               withAlpha(enabledRgb, 0.1F * entryAnimation * opacity)
+            );
+         }
+
+         float moduleNameX = panelX + padding;
+         if (showStateDot) {
+            float dotRadius = 3.5F * scale;
+            ClarityDraw.fillRRect(
+               nanoVgContext,
+               moduleNameX + dotRadius,
+               rowCenterY - dotRadius,
+               dotRadius * 2.0F,
+               dotRadius * 2.0F,
+               dotRadius,
+               withAlpha(blendRgb(disabledRgb, enabledRgb, entryAnimation), (0.55F + 0.45F * entryAnimation) * opacity)
+            );
+         }
+
+         float moduleTextX = moduleNameX + stateDotColumnWidth;
+         int moduleTextRgb = dimDisabledEntries ? blendRgb(mutedRgb, moduleNameRgb, entryAnimation) : moduleNameRgb;
+         ClarityDraw.text(
+            nanoVgContext,
+            "inter-med",
+            moduleNameFontSize,
+            0.0F,
+            withAlpha(moduleTextRgb, opacity),
+            17,
+            moduleTextX,
+            rowCenterY,
+            entry.moduleName
+         );
+         if (holdModeWidths[index] > 0.0F) {
+            ClarityDraw.text(
+               nanoVgContext,
+               "inter-med",
+               moduleNameFontSize * 0.8F,
+               0.0F,
+               withAlpha(mutedRgb, 0.8F * opacity),
+               17,
+               moduleTextX + moduleNameWidths[index],
+               rowCenterY + 0.5F,
+               " hold"
+            );
+         }
+
+         int entryKeyRgb = dimDisabledEntries
+            ? blendRgb(mutedRgb, keyRgb, 0.45F + 0.55F * entryAnimation)
+            : keyRgb;
+         float rightEdge = panelX + panelWidth - padding;
+         float leftKeyColumnX = panelX + padding + stateDotColumnWidth + widestModuleName + titleToKeyGap;
+         float keyX = alignKeysRight ? rightEdge - keyWidths[index] : leftKeyColumnX;
+         if (pillStyle) {
+            float pillHeight = Math.min(rowHeight - 4.0F * scale, keyFontSize + 8.0F * scale);
+            float pillY = rowCenterY - pillHeight * 0.5F;
+            float pillRadius = Math.min(6.0F * scale, pillHeight * 0.5F);
+            ClarityDraw.fillRRect(
+               nanoVgContext,
+               keyX,
+               pillY,
+               keyWidths[index],
+               pillHeight,
+               pillRadius,
+               withAlpha(entryKeyRgb, 0.14F * opacity)
+            );
+            ClarityDraw.strokeRRect(
+               nanoVgContext,
+               keyX,
+               pillY,
+               keyWidths[index],
+               pillHeight,
+               pillRadius,
+               1.0F,
+               withAlpha(entryKeyRgb, 0.35F * opacity)
+            );
+            ClarityDraw.text(
+               nanoVgContext,
+               "inter-med",
+               keyFontSize,
+               0.0F,
+               withAlpha(entryKeyRgb, opacity),
+               18,
+               keyX + keyWidths[index] * 0.5F,
+               rowCenterY,
+               displayedKeys[index]
+            );
+         } else {
+            int textAlignment = alignKeysRight ? 20 : 17;
+            float keyTextX = alignKeysRight ? rightEdge : leftKeyColumnX;
+            ClarityDraw.text(
+               nanoVgContext,
+               "inter-med",
+               keyFontSize,
+               0.0F,
+               withAlpha(entryKeyRgb, opacity),
+               textAlignment,
+               keyTextX,
+               rowCenterY,
+               displayedKeys[index]
+            );
+         }
+      }
+
+      keybindAnimations.keySet().retainAll(visibleModuleNames);
    }
 
    public static void onContextDestroyed() {
