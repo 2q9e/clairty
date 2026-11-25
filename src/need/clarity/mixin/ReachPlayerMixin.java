@@ -16,9 +16,9 @@ public abstract class ReachPlayerMixin {
          target = "Lnet/minecraft/client/player/LocalPlayer;blockInteractionRange()D"
       )
    )
-   private double reach$blockInteractionRange(LocalPlayer var1) {
-      float var2 = Modules.reachBlock();
-      return var2 > 0.0F ? var2 : var1.blockInteractionRange();
+   private double reach$blockInteractionRange(LocalPlayer player) {
+      float blockReach = Modules.reachBlock();
+      return blockReach > 0.0F ? blockReach : player.blockInteractionRange();
    }
 
    @Redirect(
@@ -28,8 +28,8 @@ public abstract class ReachPlayerMixin {
          target = "Lnet/minecraft/client/player/LocalPlayer;entityInteractionRange()D"
       )
    )
-   private double reach$entityInteractionRange(LocalPlayer var1) {
-      float var2 = Modules.reachEntity();
-      return var2 > 0.0F ? var2 : var1.entityInteractionRange();
+   private double reach$entityInteractionRange(LocalPlayer player) {
+      float entityReach = Modules.reachEntity();
+      return entityReach > 0.0F ? entityReach : player.entityInteractionRange();
    }
 }

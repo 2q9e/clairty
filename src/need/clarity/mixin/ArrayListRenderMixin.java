@@ -16,11 +16,15 @@ public class ArrayListRenderMixin {
       method = {"render"},
       at = {@At("TAIL")}
    )
-   private void clarity$arrayListOverlay(GuiGraphics var1, DeltaTracker var2, CallbackInfo var3) {
-      Minecraft var4 = Minecraft.getInstance();
-      if (var4 != null) {
+   private void clarity$arrayListOverlay(GuiGraphics guiGraphics, DeltaTracker deltaTracker, CallbackInfo callbackInfo) {
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft != null) {
          RenderApi.arrayListRender(
-            var1, var4.getWindow().getGuiScaledWidth(), var4.getWindow().getGuiScaledHeight(), var4.getWindow().getWidth(), var4.getWindow().getHeight()
+            guiGraphics,
+            minecraft.getWindow().getGuiScaledWidth(),
+            minecraft.getWindow().getGuiScaledHeight(),
+            minecraft.getWindow().getWidth(),
+            minecraft.getWindow().getHeight()
          );
       }
    }

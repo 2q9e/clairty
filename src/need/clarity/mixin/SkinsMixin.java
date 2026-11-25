@@ -23,13 +23,13 @@ public abstract class SkinsMixin {
       at = {@At("RETURN")},
       cancellable = true
    )
-   private void clarity$overrideSkin(CallbackInfoReturnable<PlayerSkin> var1) {
-      Minecraft var2 = Minecraft.getInstance();
-      if (var2 != null && var2.player != null && this.profile != null) {
-         if (this.profile.id().equals(var2.player.getUUID())) {
-            PlayerSkin var3 = Modules.skinChangerOverride((PlayerSkin)var1.getReturnValue());
-            if (var3 != null) {
-               var1.setReturnValue(var3);
+   private void clarity$overrideSkin(CallbackInfoReturnable<PlayerSkin> callbackInfo) {
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft != null && minecraft.player != null && this.profile != null) {
+         if (this.profile.id().equals(minecraft.player.getUUID())) {
+            PlayerSkin replacementSkin = Modules.skinChangerOverride((PlayerSkin)callbackInfo.getReturnValue());
+            if (replacementSkin != null) {
+               callbackInfo.setReturnValue(replacementSkin);
             }
          }
       }

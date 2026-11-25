@@ -15,13 +15,13 @@ public class TextureContentsMixin {
       method = {"load"},
       at = {@At("RETURN")}
    )
-   private static void cl$themeRecolor(ResourceManager var0, Identifier var1, CallbackInfoReturnable<TextureContents> var2) {
+   private static void cl$themeRecolor(ResourceManager resourceManager, Identifier textureId, CallbackInfoReturnable<TextureContents> callbackInfo) {
       try {
-         TextureContents var3 = (TextureContents)var2.getReturnValue();
-         if (var3 != null && var1 != null && Modules.themeTexturesShouldRecolor(var1.getPath())) {
-            Modules.themeTexturesRecolor(var3.image());
+         TextureContents textureContents = (TextureContents)callbackInfo.getReturnValue();
+         if (textureContents != null && textureId != null && Modules.themeTexturesShouldRecolor(textureId.getPath())) {
+            Modules.themeTexturesRecolor(textureContents.image());
          }
-      } catch (Throwable var4) {
+      } catch (Throwable ignored) {
       }
    }
 }
