@@ -22,39 +22,37 @@ public enum KillEffectStyle {
    public final int i;
    private final Function<KillEffectSettings, need.clarity.modules.visual.cosmetics.CosmeticRenderer> j;
 
-   private KillEffectStyle(String var3, Function<KillEffectSettings, need.clarity.modules.visual.cosmetics.CosmeticRenderer> var4) {
-      this(var3, var4, 0, 0);
+   private KillEffectStyle(String displayName, Function<KillEffectSettings, need.clarity.modules.visual.cosmetics.CosmeticRenderer> rendererFactory) {
+      this(displayName, rendererFactory, 0, 0);
    }
 
-   private KillEffectStyle(String var3, Function<KillEffectSettings, need.clarity.modules.visual.cosmetics.CosmeticRenderer> var4, int var5, int var6) {
-      this.g = var3;
-      this.j = var4;
-      this.h = var5;
-      this.i = var6;
+   private KillEffectStyle(
+      String displayName,
+      Function<KillEffectSettings, need.clarity.modules.visual.cosmetics.CosmeticRenderer> rendererFactory,
+      int primaryColor,
+      int secondaryColor
+   ) {
+      this.g = displayName;
+      this.j = rendererFactory;
+      this.h = primaryColor;
+      this.i = secondaryColor;
    }
 
    public boolean a() {
-      boolean var5;
-      if (this.h == 0 && this.i == 0) {
-         var5 = false;
-      } else {
-         var5 = true;
-      }
-
-      return var5;
+      return this.h != 0 || this.i != 0;
    }
 
-   public need.clarity.modules.visual.cosmetics.CosmeticRenderer a(KillEffectSettings var1) {
-      return this.j.apply(var1);
+   public need.clarity.modules.visual.cosmetics.CosmeticRenderer a(KillEffectSettings settings) {
+      return this.j.apply(settings);
    }
 
-   public static KillEffectStyle a(String var0) {
-      if (var0 == null) {
+   public static KillEffectStyle a(String displayName) {
+      if (displayName == null) {
          return null;
       } else {
-         for (KillEffectStyle var6 : values()) {
-            if (var6.g.equalsIgnoreCase(var0)) {
-               return var6;
+         for (KillEffectStyle style : values()) {
+            if (style.g.equalsIgnoreCase(displayName)) {
+               return style;
             }
          }
 

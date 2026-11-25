@@ -56,33 +56,35 @@ public enum HatStyle {
    public final String y;
    private final Function<HatRenderSettings, need.clarity.modules.visual.cosmetics.CosmeticRenderer> z;
 
-   private HatStyle(String var3, String var4, Function<HatRenderSettings, need.clarity.modules.visual.cosmetics.CosmeticRenderer> var5) {
-      this.x = var3;
-      this.y = var4;
-      this.z = var5;
+   private HatStyle(
+      String category,
+      String displayName,
+      Function<HatRenderSettings, need.clarity.modules.visual.cosmetics.CosmeticRenderer> rendererFactory
+   ) {
+      this.x = category;
+      this.y = displayName;
+      this.z = rendererFactory;
    }
 
-   public need.clarity.modules.visual.cosmetics.CosmeticRenderer a(HatRenderSettings var1) {
-      return this.z.apply(var1);
+   public need.clarity.modules.visual.cosmetics.CosmeticRenderer a(HatRenderSettings settings) {
+      return this.z.apply(settings);
    }
 
-   public static List<HatStyle> a(String var0) {
-      ArrayList var1 = new ArrayList();
-      ArrayList var2 = var1;
-
-      for (HatStyle var6 : values()) {
-         if (var6.x.equals(var0)) {
-            var2.add(var6);
+   public static List<HatStyle> a(String category) {
+      ArrayList<HatStyle> matchingStyles = new ArrayList<>();
+      for (HatStyle style : values()) {
+         if (style.x.equals(category)) {
+            matchingStyles.add(style);
          }
       }
 
-      return var2;
+      return matchingStyles;
    }
 
-   public static HatStyle b(String var0) {
-      for (HatStyle var6 : values()) {
-         if (var6.y.equalsIgnoreCase(var0)) {
-            return var6;
+   public static HatStyle b(String displayName) {
+      for (HatStyle style : values()) {
+         if (style.y.equalsIgnoreCase(displayName)) {
+            return style;
          }
       }
 
