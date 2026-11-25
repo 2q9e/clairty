@@ -209,8 +209,8 @@ public class Aura extends ModuleBase {
          return;
       }
 
-      CosmeticAnchor anchor = !groundRunes && !elemental ? CosmeticAnchor.d : CosmeticAnchor.c;
-      need.clarity.modules.visual.cosmetics.CosmeticTransform transform = anchor.a(entityPose).withOffsetTranslation(0.0, heightOffset, 0.0);
+      CosmeticAnchor anchor = !groundRunes && !elemental ? CosmeticAnchor.CENTER : CosmeticAnchor.FEET;
+      need.clarity.modules.visual.cosmetics.CosmeticTransform transform = anchor.createTransform(entityPose).withOffsetTranslation(0.0, heightOffset, 0.0);
       byte wallMode;
       if (Chams.instance != null && Chams.instance.isEnabled() && Chams.throughWalls() && !Chams.hideSelf()) {
          wallMode = 2;

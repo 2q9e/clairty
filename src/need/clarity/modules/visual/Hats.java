@@ -146,8 +146,8 @@ public class Hats extends ModuleBase {
                CosmeticEntityPose entityRenderPose = new CosmeticEntityPose(
                   interpolatedX, interpolatedY, interpolatedZ, bodyYawDegrees, headYawDegrees, pitchDegrees, entityHeight, crouching, swimming, fallFlying, headTiltFollowFactor
                );
-               CosmeticAnchor cosmeticAnchor = CosmeticAnchor.a;
-               CosmeticTransform cosmeticTransform = cosmeticAnchor.a(entityRenderPose).withOffsetTranslation(0.0, 0.234 + heightOffset, 0.0);
+               CosmeticAnchor cosmeticAnchor = CosmeticAnchor.HEAD;
+               CosmeticTransform cosmeticTransform = cosmeticAnchor.createTransform(entityRenderPose).withOffsetTranslation(0.0, 0.234 + heightOffset, 0.0);
                if (hatStyleIndex >= 0) {
                   double animationElapsedSeconds = (System.nanoTime() - this.d) / 1.0E9;
                   double hatScale = renderScale;

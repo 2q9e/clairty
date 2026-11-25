@@ -242,14 +242,14 @@ public class TargetESP extends ModuleBase {
 
       int primaryColor = this.applyHitFlashColor(primaryRgb);
       int secondaryColor = this.applyHitFlashColor(secondaryRgb);
-      CosmeticEntityPose entityPose = CosmeticEntityPose.a(
+      CosmeticEntityPose entityPose = CosmeticEntityPose.fromBodyPose(
          target.xOld + (target.getX() - target.xOld) * tickDelta,
          target.yOld + (target.getY() - target.yOld) * tickDelta,
          target.zOld + (target.getZ() - target.zOld) * tickDelta,
          0.0,
          target.getBbHeight()
       );
-      CosmeticTransform targetTransform = CosmeticAnchor.d.a(entityPose);
+      CosmeticTransform targetTransform = CosmeticAnchor.CENTER.createTransform(entityPose);
       double targetWidth = target.getBbWidth();
       double targetHeight = target.getBbHeight();
       need.clarity.modules.visual.cosmetics.target_esp.TargetEffectSettings effectSettings = new need.clarity.modules.visual.cosmetics.target_esp.TargetEffectSettings(

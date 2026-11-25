@@ -144,14 +144,14 @@ public class Wings extends ModuleBase {
             int wingStyleIndex = CosmeticFx.wingStyle(this.getSetting("Style", "Angel"));
             if (wingStyleIndex >= 0) {
                float bodyYaw = player.yBodyRotO + (player.yBodyRot - player.yBodyRotO) * partialTick;
-               CosmeticAnchor cosmeticAnchor = CosmeticAnchor.b;
+               CosmeticAnchor cosmeticAnchor = CosmeticAnchor.BACK;
                double positionX = interpolatedPosition.x;
                double positionY = interpolatedPosition.y;
                double positionZ = interpolatedPosition.z;
                double bodyYawForPose = bodyYaw;
                double playerHeight = player.getBbHeight();
-               CosmeticEntityPose entityPose = CosmeticEntityPose.a(positionX, positionY, positionZ, bodyYawForPose, playerHeight);
-               CosmeticTransform cosmeticTransform = cosmeticAnchor.a(entityPose);
+               CosmeticEntityPose entityPose = CosmeticEntityPose.fromBodyPose(positionX, positionY, positionZ, bodyYawForPose, playerHeight);
+               CosmeticTransform cosmeticTransform = cosmeticAnchor.createTransform(entityPose);
                double[] anchorPosition = new double[3];
                double anchorX = cosmeticTransform.translationX;
                anchorPosition[0] = anchorX;
@@ -193,14 +193,14 @@ public class Wings extends ModuleBase {
       float verticalOffset
    ) {
       float bodyYaw = player.yBodyRotO + (player.yBodyRot - player.yBodyRotO) * partialTick;
-      CosmeticAnchor cosmeticAnchor = CosmeticAnchor.b;
+      CosmeticAnchor cosmeticAnchor = CosmeticAnchor.BACK;
       double positionX = interpolatedPosition.x;
       double positionY = interpolatedPosition.y;
       double positionZ = interpolatedPosition.z;
       double bodyYawForPose = bodyYaw;
       double playerHeight = player.getBbHeight();
-      CosmeticEntityPose entityPose = CosmeticEntityPose.a(positionX, positionY, positionZ, bodyYawForPose, playerHeight);
-      CosmeticTransform cosmeticTransform = cosmeticAnchor.a(entityPose);
+      CosmeticEntityPose entityPose = CosmeticEntityPose.fromBodyPose(positionX, positionY, positionZ, bodyYawForPose, playerHeight);
+      CosmeticTransform cosmeticTransform = cosmeticAnchor.createTransform(entityPose);
       double backAnchorZAxisX = cosmeticTransform.zAxisX;
       double backAnchorZAxisZ = cosmeticTransform.zAxisZ;
       double negativeBackAnchorXAxisX = -cosmeticTransform.xAxisX;

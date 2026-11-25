@@ -211,8 +211,8 @@ public class KillEffect extends ModuleBase {
       ClarityRenderUtils$CosmeticBatch cosmeticBatch = ClarityRenderUtils.beginCosmetics(poseStack, cosmeticRenderMode);
 
       for (KillEffectInstance effect : this.timeline.d()) {
-         CosmeticEntityPose entityPose = CosmeticEntityPose.a(effect.x(), effect.y(), effect.z(), 0.0, effect.height());
-         CosmeticTransform transform = CosmeticAnchor.FEET.a(entityPose);
+         CosmeticEntityPose entityPose = CosmeticEntityPose.fromBodyPose(effect.x(), effect.y(), effect.z(), 0.0, effect.height());
+         CosmeticTransform transform = CosmeticAnchor.FEET.createTransform(entityPose);
          KillEffectGroundFunction groundFunction = this.createGroundFunction(minecraft, transform, scale);
          KillEffectSettings settings = effect.a(currentTimeSeconds, groundFunction);
          KillEffectStyle style = effect.style();
