@@ -205,7 +205,7 @@ public class PlayerModel extends ModuleBase {
             var38[9] = var37.m12();
             var38[10] = var37.m22();
             var38[11] = var37.m32();
-            RenderType var40 = var7 || Chams.b != null && Chams.b.isEnabled() && Chams.h() && !Chams.i()
+            RenderType var40 = var7 || Chams.instance != null && Chams.instance.isEnabled() && Chams.throughWalls() && !Chams.hideSelf()
                ? KennyPipeline.throughWalls()
                : KennyPipeline.occluded();
             float var41 = RenderAnimations.getAnimationFactor();

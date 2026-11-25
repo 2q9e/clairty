@@ -240,7 +240,7 @@ public class Aura extends ModuleBase {
 
                   need.clarity.modules.visual.cosmetics.CosmeticTransform var65 = var255.a(var216).b(0.0, var40, 0.0);
                   byte var658;
-                  if (Chams.b != null && Chams.b.isEnabled() && Chams.h() && !Chams.i()) {
+                  if (Chams.instance != null && Chams.instance.isEnabled() && Chams.throughWalls() && !Chams.hideSelf()) {
                      var658 = 2;
                   } else {
                      byte var256;

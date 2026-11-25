@@ -11,48 +11,41 @@ final class ChamsApiAdapter implements IChams {
 
    @Override
    public boolean isEnabled() {
-      boolean var4;
-      if (Chams.b != null && Chams.b.isEnabled()) {
-         var4 = true;
-      } else {
-         var4 = false;
-      }
-
-      return var4;
+      return Chams.instance != null && Chams.instance.isEnabled();
    }
 
    @Override
    public boolean isNormal() {
-      return Chams.b();
+      return Chams.isNormalMode();
    }
 
    @Override
    public boolean isThroughWalls() {
-      return Chams.h();
+      return Chams.throughWalls();
    }
 
    @Override
    public boolean isHideSelf() {
-      return Chams.i();
+      return Chams.hideSelf();
    }
 
    @Override
    public boolean isRenderArmour() {
-      return Chams.f();
+      return Chams.renderArmour();
    }
 
    @Override
    public boolean isArmourThroughWalls() {
-      return Chams.g();
+      return Chams.armourThroughWalls();
    }
 
    @Override
-   public void updateState(Avatar var1, AvatarRenderState var2) {
-      Chams.a(var1, var2);
+   public void updateState(Avatar avatar, AvatarRenderState renderState) {
+      Chams.updateRenderState(avatar, renderState);
    }
 
    @Override
-   public Integer getStateTint(LivingEntityRenderState var1) {
-      return Chams.a(var1);
+   public Integer getStateTint(LivingEntityRenderState renderState) {
+      return Chams.getStateTint(renderState);
    }
 }

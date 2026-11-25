@@ -209,7 +209,7 @@ public class KillEffect extends ModuleBase {
                int var20 = ThemeColors.resolveRgb(this.getSetting("Color", ""), -12845218, false) & 16777215;
                int var21 = ThemeColors.resolveRgb(this.getSetting("Second Color", ""), -3604522, true) & 16777215;
                boolean var145;
-               if (Chams.b != null && Chams.b.isEnabled() && ChamsApi.isThroughWalls()) {
+               if (Chams.instance != null && Chams.instance.isEnabled() && ChamsApi.isThroughWalls()) {
                   var145 = true;
                } else {
                   var145 = false;

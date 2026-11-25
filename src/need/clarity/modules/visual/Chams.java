@@ -15,279 +15,184 @@ import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.scores.PlayerTeam;
-import need.clarity.util.OpaqueControlFlow;
 
 public class Chams extends ModuleBase {
-   public static final String[] a;
-   public static Chams b;
-   private static final Map<LivingEntityRenderState, Integer> c;
+   public static final String[] MODES = {"Color", "Normal"};
+   public static Chams instance;
+   private static final Map<LivingEntityRenderState, Integer> STATE_TINTS;
 
-   public static void a(Avatar var0, AvatarRenderState var1) {
-      if (b != null && b.isEnabled() && a(var0)) {
-         c.put(var1, b(var0));
+   public static void updateRenderState(Avatar avatar, AvatarRenderState renderState) {
+      if (instance != null && instance.isEnabled() && shouldApplyChams(avatar)) {
+         STATE_TINTS.put(renderState, tintFor(avatar));
       } else {
-         c.remove(var1);
+         STATE_TINTS.remove(renderState);
       }
    }
 
-   public static Integer a(LivingEntityRenderState var0) {
-      return b != null && b.isEnabled() ? c.get(var0) : null;
+   public static Integer getStateTint(LivingEntityRenderState renderState) {
+      return instance != null && instance.isEnabled() ? STATE_TINTS.get(renderState) : null;
    }
 
-   private static boolean a(Avatar var0) {
-      Minecraft var3 = Minecraft.getInstance();
-      if (var3 != null && var3.player != null && var0 instanceof Player) {
-         LocalPlayer var4 = var3.player;
-         if (var0 == var4 && i()) {
-            return false;
-         } else if (!var0.isAlive() || var0.isSpectator()) {
-            return false;
-         } else if (var0 != var4 && j() && a(var0, var4)) {
-            return false;
-         } else {
-            float var5 = m();
-            return !(var5 > 0.5F) || !(var4.distanceTo(var0) > var5);
-         }
-      } else {
+   private static boolean shouldApplyChams(Avatar avatar) {
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft == null || minecraft.player == null || !(avatar instanceof Player)) {
          return false;
       }
+
+      LocalPlayer localPlayer = minecraft.player;
+      if (avatar == localPlayer && hideSelf()) {
+         return false;
+      }
+      if (!avatar.isAlive() || avatar.isSpectator()) {
+         return false;
+      }
+      if (avatar != localPlayer && hideTeammates() && areTeammates(avatar, localPlayer)) {
+         return false;
+      }
+
+      float maxDistance = maxDistance();
+      return !(maxDistance > 0.5F) || !(localPlayer.distanceTo(avatar) > maxDistance);
    }
 
-   private static int b(Avatar var0) {
-      if (b()) {
-         int var41 = Math.round(a(e()) * 255.0F);
-         return Math.max(8, var41) << 24 | 16777215;
-      } else {
-         int var69;
-         if (k()) {
-            var69 = b((float)(System.nanoTime() / 1.0E9 * l() + var0.getX() * 0.03 + var0.getZ() * 0.03));
-         } else {
-            var69 = c() & 16777215;
-         }
-
-         int var48 = Math.round(a(d()) * 255.0F);
-         return Math.max(8, var48) << 24 | var69;
+   private static int tintFor(Avatar avatar) {
+      if (isNormalMode()) {
+         int alpha = Math.round(clampUnitInterval(normalOpacity()) * 255.0F);
+         return Math.max(8, alpha) << 24 | 0xFFFFFF;
       }
+
+      int rgb = chromaEnabled()
+         ? chromaColorForHue((float)(System.nanoTime() / 1.0E9 * chromaSpeed() + avatar.getX() * 0.03 + avatar.getZ() * 0.03))
+         : color() & 0xFFFFFF;
+      int alpha = Math.round(clampUnitInterval(opacity()) * 255.0F);
+      return Math.max(8, alpha) << 24 | rgb;
    }
 
    public Chams() {
       super("Chams", "Visual");
-      b = this;
-      ChamsApiAdapter var6 = new ChamsApiAdapter();
-      Bus.register(IChams.class, var6);
+      instance = this;
+      Bus.register(IChams.class, new ChamsApiAdapter());
    }
 
-   public static String a() {
-      if (b == null) {
-         return "Color";
-      } else {
-         String var3 = b.getSetting("Mode", "Color");
-         String[] var4 = a;
-         int var5 = var4.length;
-
-         for (int var6 = 0; var6 < var5; var6++) {
-            if (var4[var6].equals(var3)) {
-               return var3;
-            }
-         }
-
+   public static String mode() {
+      if (instance == null) {
          return "Color";
       }
-   }
 
-   public static boolean b() {
-      return "Normal".equals(a());
-   }
-
-   public static int c() {
-      return b == null ? -43776 : ThemeColors.resolveArgb(b.getSetting("Color", ""), -43776, false);
-   }
-
-   public static float d() {
-      float var6;
-      if (b != null) {
-         var6 = b.getSetting("Opacity", 0.85F);
-      } else {
-         var6 = 0.85F;
-      }
-
-      return var6;
-   }
-
-   public static float e() {
-      float var6;
-      if (b != null) {
-         var6 = b.getSetting("Normal Opacity", 1.0F);
-      } else {
-         var6 = 1.0F;
-      }
-
-      return var6;
-   }
-
-   public static boolean f() {
-      boolean var8;
-      if (!b() && (b == null || !b.getSetting("Render Armour", false))) {
-         var8 = false;
-      } else {
-         var8 = true;
-      }
-
-      return var8;
-   }
-
-   public static boolean g() {
-      boolean var8;
-      if (!b() && b != null && !b.getSetting("Armour Through Walls", true)) {
-         var8 = false;
-      } else {
-         var8 = true;
-      }
-
-      return var8;
-   }
-
-   public static boolean h() {
-      boolean var7;
-      if (b != null && b.getSetting("Through Walls", true)) {
-         var7 = true;
-      } else {
-         var7 = false;
-      }
-
-      return var7;
-   }
-
-   public static boolean i() {
-      boolean var7;
-      if (b != null && !b.getSetting("Hide Self", true)) {
-         var7 = false;
-      } else {
-         var7 = true;
-      }
-
-      return var7;
-   }
-
-   public static boolean j() {
-      boolean var7;
-      if (b != null && b.getSetting("Hide Teammates", false)) {
-         var7 = true;
-      } else {
-         var7 = false;
-      }
-
-      return var7;
-   }
-
-   public static boolean k() {
-      boolean var7;
-      if (b != null && b.getSetting("Chroma", false)) {
-         var7 = true;
-      } else {
-         var7 = false;
-      }
-
-      return var7;
-   }
-
-   public static float l() {
-      float var6;
-      if (b != null) {
-         var6 = b.getSetting("Chroma Speed", 0.3F);
-      } else {
-         var6 = 0.3F;
-      }
-
-      return var6;
-   }
-
-   public static float m() {
-      float var6;
-      if (b != null) {
-         var6 = b.getSetting("Max Distance", 0.0F);
-      } else {
-         var6 = 0.0F;
-      }
-
-      return var6;
-   }
-
-   private static float a(float var0) {
-      return Math.max(0.0F, Math.min(1.0F, var0));
-   }
-
-   private static boolean a(Entity var0, Entity var1) {
-      PlayerTeam var4 = var0.getTeam();
-      PlayerTeam var5 = var1.getTeam();
-      if (var4 != null && var5 != null) {
-         String var6 = var4.getName();
-         boolean var18;
-         if (var6 != null && var6.equals(var5.getName())) {
-            var18 = true;
-         } else {
-            var18 = false;
+      String selectedMode = instance.getSetting("Mode", "Color");
+      for (String supportedMode : MODES) {
+         if (supportedMode.equals(selectedMode)) {
+            return selectedMode;
          }
+      }
+      return "Color";
+   }
 
-         return var18;
-      } else {
+   public static boolean isNormalMode() {
+      return "Normal".equals(mode());
+   }
+
+   public static int color() {
+      return instance == null ? -43776 : ThemeColors.resolveArgb(instance.getSetting("Color", ""), -43776, false);
+   }
+
+   public static float opacity() {
+      return instance == null ? 0.85F : instance.getSetting("Opacity", 0.85F);
+   }
+
+   public static float normalOpacity() {
+      return instance == null ? 1.0F : instance.getSetting("Normal Opacity", 1.0F);
+   }
+
+   public static boolean renderArmour() {
+      return isNormalMode() || instance != null && instance.getSetting("Render Armour", false);
+   }
+
+   public static boolean armourThroughWalls() {
+      return isNormalMode() || instance == null || instance.getSetting("Armour Through Walls", true);
+   }
+
+   public static boolean throughWalls() {
+      return instance != null && instance.getSetting("Through Walls", true);
+   }
+
+   public static boolean hideSelf() {
+      return instance == null || instance.getSetting("Hide Self", true);
+   }
+
+   public static boolean hideTeammates() {
+      return instance != null && instance.getSetting("Hide Teammates", false);
+   }
+
+   public static boolean chromaEnabled() {
+      return instance != null && instance.getSetting("Chroma", false);
+   }
+
+   public static float chromaSpeed() {
+      return instance == null ? 0.3F : instance.getSetting("Chroma Speed", 0.3F);
+   }
+
+   public static float maxDistance() {
+      return instance == null ? 0.0F : instance.getSetting("Max Distance", 0.0F);
+   }
+
+   private static float clampUnitInterval(float value) {
+      return Math.max(0.0F, Math.min(1.0F, value));
+   }
+
+   private static boolean areTeammates(Entity first, Entity second) {
+      PlayerTeam firstTeam = first.getTeam();
+      PlayerTeam secondTeam = second.getTeam();
+      if (firstTeam == null || secondTeam == null) {
          return false;
       }
+      String firstTeamName = firstTeam.getName();
+      return firstTeamName != null && firstTeamName.equals(secondTeam.getName());
    }
 
-   private static int b(float var0) {
-      float var5 = (var0 - (float)Math.floor(var0)) * 6.0F;
-      int var6 = (int)var5;
-      float var7 = var5 - var6;
-      float var8 = 1.0F;
-      float var9 = var8 * (1.0F - var7);
-      float var10 = var8 * (1.0F - (1.0F - var7));
-      float var75;
-      float var76;
-      float var77;
-      switch (OpaqueControlFlow.transformSwitchKey(var6 % 6 ^ 921072770)) {
-         case 173979429:
-            var75 = var10;
-            var76 = 0.0F;
-            var77 = var8;
-            break;
-         case 173979483:
-            var75 = var9;
-            var76 = var8;
-            var77 = 0.0F;
-            break;
-         case 173979485:
-            var75 = var8;
-            var76 = var10;
-            var77 = 0.0F;
-            break;
-         case 173979486:
-            var75 = 0.0F;
-            var76 = var8;
-            var77 = var10;
-            break;
-         case 173979487:
-            var75 = 0.0F;
-            var76 = var9;
-            var77 = var8;
-            break;
-         default:
-            var75 = var8;
-            var76 = 0.0F;
-            var77 = var9;
+   private static int chromaColorForHue(float hue) {
+      float huePosition = (hue - (float)Math.floor(hue)) * 6.0F;
+      int hueSector = (int)huePosition;
+      float sectorOffset = huePosition - hueSector;
+      float descending = 1.0F - sectorOffset;
+      float red;
+      float green;
+      float blue;
+      switch (hueSector % 6) {
+         case 0 -> {
+            red = 1.0F;
+            green = sectorOffset;
+            blue = 0.0F;
+         }
+         case 1 -> {
+            red = descending;
+            green = 1.0F;
+            blue = 0.0F;
+         }
+         case 2 -> {
+            red = 0.0F;
+            green = 1.0F;
+            blue = sectorOffset;
+         }
+         case 3 -> {
+            red = 0.0F;
+            green = descending;
+            blue = 1.0F;
+         }
+         case 4 -> {
+            red = sectorOffset;
+            green = 0.0F;
+            blue = 1.0F;
+         }
+         default -> {
+            red = 1.0F;
+            green = 0.0F;
+            blue = descending;
+         }
       }
-
-      return (int)(var75 * 255.0F) << 16 | (int)(var76 * 255.0F) << 8 | (int)(var77 * 255.0F);
+      return (int)(red * 255.0F) << 16 | (int)(green * 255.0F) << 8 | (int)(blue * 255.0F);
    }
 
    static {
-      String[] var3 = new String[2];
-      String var2 = "Color";
-      var3[0] = var2;
-      String var7 = "Normal";
-      var3[1] = var7;
-      a = var3;
-      WeakHashMap var4 = new WeakHashMap();
-      c = Collections.synchronizedMap(var4);
+      STATE_TINTS = Collections.synchronizedMap(new WeakHashMap<>());
    }
 }

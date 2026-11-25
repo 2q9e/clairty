@@ -78,7 +78,7 @@ public class Wings extends ModuleBase {
             double var417 = var39.zOld + (var39.getZ() - var39.zOld) * var2;
             Vec3 var105 = new Vec3(var245, var347, var417);
             byte var491;
-            if (Chams.b != null && Chams.b.isEnabled() && Chams.h() && !Chams.i()) {
+            if (Chams.instance != null && Chams.instance.isEnabled() && Chams.throughWalls() && !Chams.hideSelf()) {
                var491 = 2;
             } else {
                byte var186;

@@ -172,7 +172,7 @@ public class Hats extends ModuleBase {
                   CosmeticFx.hat(var25, var48, var271, var319, var344, var28, var31, var367, var380, var390);
                } else {
                   byte var413;
-                  if (Chams.b != null && Chams.b.isEnabled() && Chams.h() && !Chams.i()) {
+                  if (Chams.instance != null && Chams.instance.isEnabled() && Chams.throughWalls() && !Chams.hideSelf()) {
                      var413 = 2;
                   } else {
                      byte var185;

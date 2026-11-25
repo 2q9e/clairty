@@ -255,7 +255,7 @@ public class TargetESP extends ModuleBase {
       double var341 = var29;
       need.clarity.modules.visual.cosmetics.target_esp.TargetEffectSettings var147 = new need.clarity.modules.visual.cosmetics.target_esp.TargetEffectSettings(var271, var315, var333, var341, var26);
       boolean var167;
-      if (Chams.b != null && Chams.b.isEnabled() && ChamsApi.isThroughWalls()) {
+      if (Chams.instance != null && Chams.instance.isEnabled() && ChamsApi.isThroughWalls()) {
          var167 = true;
       } else {
          var167 = false;
@@ -317,7 +317,7 @@ public class TargetESP extends ModuleBase {
             int var32 = this.a(ThemeColors.resolveRgb(this.getSetting("Image Colour", ""), -50373, false)) & 16777215;
             int var33 = Math.round(a(this.getSetting("Image Opacity", 0.9F)) * 255.0F);
             boolean var111;
-            if (Chams.b != null && Chams.b.isEnabled() && ChamsApi.isThroughWalls()) {
+            if (Chams.instance != null && Chams.instance.isEnabled() && ChamsApi.isThroughWalls()) {
                var111 = true;
             } else {
                var111 = false;
