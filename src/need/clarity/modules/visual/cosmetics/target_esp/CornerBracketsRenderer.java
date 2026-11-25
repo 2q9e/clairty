@@ -1,18 +1,18 @@
 package need.clarity.modules.visual.cosmetics.target_esp;
 
 public final class CornerBracketsRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
-   private static final double a = 2.4;
-   private static final double b = 0.026;
-   private static final double c = 0.062;
-   private static final double d = 0.052;
-   private final TargetEffectSettings e;
+   private static final double ACTIVATION_FADE_DURATION = 2.4;
+   private static final double SHORT_STROKE_WIDTH_SCALE = 0.026;
+   private static final double LONG_STROKE_WIDTH_SCALE = 0.062;
+   private static final double CENTER_HALO_RADIUS_SCALE = 0.052;
+   private final TargetEffectSettings effectSettings;
 
    public CornerBracketsRenderer() {
       this(TargetEffectSettings.defaults());
    }
 
    public CornerBracketsRenderer(TargetEffectSettings effectSettings) {
-      this.e = effectSettings;
+      this.effectSettings = effectSettings;
    }
 
    @Override
@@ -24,11 +24,11 @@ public final class CornerBracketsRenderer implements need.clarity.modules.visual
          elapsedAnimationTime = 0.0;
       }
 
-      double ageProgress = this.e.ageProgress();
-      double heightScale = this.e.heightScale();
+      double ageProgress = this.effectSettings.ageProgress();
+      double heightScale = this.effectSettings.heightScale();
       double activationFade;
       if (renderContext.animate) {
-         activationFade = Math.exp(-7.0 * TargetEffectMath.wrapUnitInterval(elapsedAnimationTime / 2.4));
+         activationFade = Math.exp(-7.0 * TargetEffectMath.wrapUnitInterval(elapsedAnimationTime / ACTIVATION_FADE_DURATION));
       } else {
          activationFade = 0.0;
       }
@@ -42,15 +42,15 @@ public final class CornerBracketsRenderer implements need.clarity.modules.visual
       }
 
       double expansionOffset = verticalBob + 0.075 * activationFade + (1.0 - ageProgress) * 0.55;
-      double outerXRadius = this.e.horizontalExtent() + expansionOffset;
-      double outerYRadius = this.e.verticalExtent() + expansionOffset;
-      double outerZRadius = this.e.horizontalExtent() + expansionOffset;
-      double horizontalBracketLength = a(0.72 * outerXRadius, 0.14, 0.7 * heightScale);
-      double depthBracketLength = a(0.72 * outerZRadius, 0.14, 0.7 * heightScale);
-      double verticalBracketLength = a(0.6 * outerYRadius, 0.16, 0.7 * heightScale);
-      double shortStrokeWidth = 0.026 * heightScale;
-      double longStrokeWidth = 0.062 * heightScale;
-      double centerHaloRadius = 0.052 * heightScale;
+      double outerXRadius = this.effectSettings.horizontalExtent() + expansionOffset;
+      double outerYRadius = this.effectSettings.verticalExtent() + expansionOffset;
+      double outerZRadius = this.effectSettings.horizontalExtent() + expansionOffset;
+      double horizontalBracketLength = clamp(0.72 * outerXRadius, 0.14, 0.7 * heightScale);
+      double depthBracketLength = clamp(0.72 * outerZRadius, 0.14, 0.7 * heightScale);
+      double verticalBracketLength = clamp(0.6 * outerYRadius, 0.16, 0.7 * heightScale);
+      double shortStrokeWidth = SHORT_STROKE_WIDTH_SCALE * heightScale;
+      double longStrokeWidth = LONG_STROKE_WIDTH_SCALE * heightScale;
+      double centerHaloRadius = CENTER_HALO_RADIUS_SCALE * heightScale;
       double[] cameraPosition = renderContext.getCameraPositionInLocalSpace();
       double cameraScale = renderContext.getRenderScale();
       int cornerIndex = 0;
@@ -111,7 +111,7 @@ public final class CornerBracketsRenderer implements need.clarity.modules.visual
       }
    }
 
-   private static double a(double value, double minimum, double maximum) {
+   private static double clamp(double value, double minimum, double maximum) {
       double clampedValue;
       if (value < minimum) {
          clampedValue = minimum;
