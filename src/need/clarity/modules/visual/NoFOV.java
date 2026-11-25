@@ -4,43 +4,43 @@ import need.clarity.modules.ModuleBase;
 import net.minecraft.client.Minecraft;
 
 public class NoFOV extends ModuleBase {
-   public static NoFOV a;
-   private Double b;
+   public static NoFOV instance;
+   private Double previousFovEffectScale;
 
    public NoFOV() {
       super("No FOV", "Visual");
-      a = this;
+      instance = this;
       if (this.isEnabled()) {
-         this.a();
+         this.disableFovEffects();
       }
    }
 
    @Override
    public void onEnable() {
-      this.a();
+      this.disableFovEffects();
    }
 
    @Override
    public void onDisable() {
-      this.b();
+      this.restoreFovEffectScale();
    }
 
-   private void a() {
-      Minecraft var3 = Minecraft.getInstance();
-      if (var3 != null && var3.options != null) {
-         if (this.b == null) {
-            this.b = (Double)var3.options.fovEffectScale().get();
+   private void disableFovEffects() {
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft != null && minecraft.options != null) {
+         if (this.previousFovEffectScale == null) {
+            this.previousFovEffectScale = (Double)minecraft.options.fovEffectScale().get();
          }
 
-         var3.options.fovEffectScale().set(0.0);
+         minecraft.options.fovEffectScale().set(0.0);
       }
    }
 
-   private void b() {
-      Minecraft var3 = Minecraft.getInstance();
-      if (var3 != null && var3.options != null && this.b != null) {
-         var3.options.fovEffectScale().set(this.b);
-         this.b = null;
+   private void restoreFovEffectScale() {
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft != null && minecraft.options != null && this.previousFovEffectScale != null) {
+         minecraft.options.fovEffectScale().set(this.previousFovEffectScale);
+         this.previousFovEffectScale = null;
       }
    }
 }
