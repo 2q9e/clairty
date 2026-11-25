@@ -91,7 +91,7 @@ final class KillEffectGeometry {
       }
    }
 
-   static double a(double[] values, double progress) {
+   static double sampleProfile(double[] values, double progress) {
       int valueCount = values.length;
       if (valueCount == 1) {
          return values[0];

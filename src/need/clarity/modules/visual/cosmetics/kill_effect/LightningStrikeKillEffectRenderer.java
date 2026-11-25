@@ -79,7 +79,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
    ) {
       if (!(alpha < 0.004)) {
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler colorSampler = (sideFraction, longitudinalFraction) -> {
-            double ribbonOpacity = alpha * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(opacitySamples, longitudinalFraction);
+            double ribbonOpacity = alpha * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.sampleProfile(opacitySamples, longitudinalFraction);
             double tailFade;
             if (fadeAtTail) {
                tailFade = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(longitudinalFraction / 0.22);
