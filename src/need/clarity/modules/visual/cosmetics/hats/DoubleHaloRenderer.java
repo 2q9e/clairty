@@ -12,7 +12,7 @@ public final class DoubleHaloRenderer implements need.clarity.modules.visual.cos
    private final HatRenderSettings i;
 
    public DoubleHaloRenderer() {
-      this(HatRenderSettings.a());
+      this(HatRenderSettings.defaults());
    }
 
    public DoubleHaloRenderer(HatRenderSettings renderSettings) {
@@ -49,7 +49,7 @@ public final class DoubleHaloRenderer implements need.clarity.modules.visual.cos
 
       double elapsedAnimationTime = animationTime;
       double verticalBob;
-      if (this.i.j() && renderContext.animate) {
+      if (this.i.bob() && renderContext.animate) {
          verticalBob = Math.sin(animationTime * 1.9) * 0.016;
       } else {
          verticalBob = 0.0;
@@ -71,7 +71,7 @@ public final class DoubleHaloRenderer implements need.clarity.modules.visual.cos
 
       double rotationAngle;
       if (renderContext.animate) {
-         rotationAngle = animationTime * this.i.h() * (Math.PI * 2);
+         rotationAngle = animationTime * this.i.spin() * (Math.PI * 2);
       } else {
          rotationAngle = 0.0;
       }

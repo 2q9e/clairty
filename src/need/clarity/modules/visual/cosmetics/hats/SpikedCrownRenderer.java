@@ -12,7 +12,7 @@ public final class SpikedCrownRenderer implements need.clarity.modules.visual.co
    private final HatRenderSettings i;
 
    public SpikedCrownRenderer() {
-      this(HatRenderSettings.a());
+      this(HatRenderSettings.defaults());
    }
 
    public SpikedCrownRenderer(HatRenderSettings renderSettings) {
@@ -40,7 +40,7 @@ public final class SpikedCrownRenderer implements need.clarity.modules.visual.co
       context.pushTransform();
       double translateX = 0.0;
       double translateY;
-      if (this.i.i()) {
+      if (this.i.helmet()) {
          translateY = 0.06;
       } else {
          translateY = 0.0;

@@ -5,7 +5,7 @@ public final class StagAntlersRenderer implements need.clarity.modules.visual.co
    private final HatRenderSettings b;
 
    public StagAntlersRenderer() {
-      this(HatRenderSettings.a());
+      this(HatRenderSettings.defaults());
    }
 
    public StagAntlersRenderer(HatRenderSettings renderSettings) {

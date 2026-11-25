@@ -12,7 +12,7 @@ public final class OrbitingOrbsHatRenderer implements need.clarity.modules.visua
    private final HatRenderSettings i;
 
    public OrbitingOrbsHatRenderer() {
-      this(HatRenderSettings.a());
+      this(HatRenderSettings.defaults());
    }
 
    public OrbitingOrbsHatRenderer(HatRenderSettings renderSettings) {
@@ -34,15 +34,15 @@ public final class OrbitingOrbsHatRenderer implements need.clarity.modules.visua
 
       double elapsedTime = animationTime;
       double verticalBob;
-      if (this.i.j() && renderContext.animate) {
+      if (this.i.bob() && renderContext.animate) {
          verticalBob = Math.sin(animationTime * 1.8) * 0.014;
       } else {
          verticalBob = 0.0;
       }
 
-      double orbitAngularSpeed = (Math.PI * 2) * this.i.h() * 2.5;
+      double orbitAngularSpeed = (Math.PI * 2) * this.i.spin() * 2.5;
       double orbitDirectionSign;
-      if (this.i.h() < 0.0) {
+      if (this.i.spin() < 0.0) {
          orbitDirectionSign = -1.0;
       } else {
          orbitDirectionSign = 1.0;

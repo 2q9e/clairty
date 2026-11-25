@@ -9,7 +9,7 @@ public final class DemonHornsRenderer implements need.clarity.modules.visual.cos
    private final HatRenderSettings d;
 
    public DemonHornsRenderer() {
-      this(HatRenderSettings.a());
+      this(HatRenderSettings.defaults());
    }
 
    public DemonHornsRenderer(HatRenderSettings renderSettings) {

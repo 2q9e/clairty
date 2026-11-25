@@ -10,7 +10,7 @@ public final class LaurelWreathRenderer implements need.clarity.modules.visual.c
    private final HatRenderSettings e;
 
    public LaurelWreathRenderer() {
-      this(HatRenderSettings.a());
+      this(HatRenderSettings.defaults());
    }
 
    public LaurelWreathRenderer(HatRenderSettings renderSettings) {
@@ -42,7 +42,7 @@ public final class LaurelWreathRenderer implements need.clarity.modules.visual.c
       context.pushTransform();
       double translateX = 0.0;
       double translateY;
-      if (this.e.i()) {
+      if (this.e.helmet()) {
          translateY = 0.05;
       } else {
          translateY = 0.0;

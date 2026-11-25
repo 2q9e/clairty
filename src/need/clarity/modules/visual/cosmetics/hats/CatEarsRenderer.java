@@ -7,7 +7,7 @@ public final class CatEarsRenderer implements need.clarity.modules.visual.cosmet
    private final HatRenderSettings b;
 
    public CatEarsRenderer() {
-      this(HatRenderSettings.a());
+      this(HatRenderSettings.defaults());
    }
 
    public CatEarsRenderer(HatRenderSettings settings) {

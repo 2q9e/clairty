@@ -7,7 +7,7 @@ public final class VikingHornsRenderer implements need.clarity.modules.visual.co
    private final HatRenderSettings b;
 
    public VikingHornsRenderer() {
-      this(HatRenderSettings.a());
+      this(HatRenderSettings.defaults());
    }
 
    public VikingHornsRenderer(HatRenderSettings settings) {

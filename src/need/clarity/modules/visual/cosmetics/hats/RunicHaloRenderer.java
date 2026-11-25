@@ -62,7 +62,7 @@ public final class RunicHaloRenderer implements CosmeticRenderer {
    private final HatRenderSettings settings;
 
    public RunicHaloRenderer() {
-      this(HatRenderSettings.a());
+      this(HatRenderSettings.defaults());
    }
 
    public RunicHaloRenderer(HatRenderSettings settings) {
@@ -91,8 +91,8 @@ public final class RunicHaloRenderer implements CosmeticRenderer {
    @Override
    public void render(CosmeticRenderContext context) {
       double animationTime = context.animate ? context.animationTime : 0.0;
-      double verticalPulse = settings.j() && context.animate ? Math.sin(animationTime * 1.7) * 0.014 : 0.0;
-      double haloRotation = context.animate ? animationTime * settings.h() * TWO_PI : 0.0;
+      double verticalPulse = settings.bob() && context.animate ? Math.sin(animationTime * 1.7) * 0.014 : 0.0;
+      double haloRotation = context.animate ? animationTime * settings.spin() * TWO_PI : 0.0;
       int firstColor = context.primaryColor;
       int secondColor = context.secondaryColor;
       context.pushTransform();

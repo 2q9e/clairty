@@ -13,7 +13,7 @@ public final class ChinaHatRenderer implements need.clarity.modules.visual.cosme
    public boolean i = true;
 
    public ChinaHatRenderer() {
-      this(HatRenderSettings.a());
+      this(HatRenderSettings.defaults());
    }
 
    public ChinaHatRenderer(HatRenderSettings settings) {
@@ -43,7 +43,7 @@ public final class ChinaHatRenderer implements need.clarity.modules.visual.cosme
    @Override
    public void render(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
       double hatHeight;
-      if (this.j.i()) {
+      if (this.j.helmet()) {
          hatHeight = 0.28;
       } else {
          hatHeight = 0.22;
@@ -51,14 +51,14 @@ public final class ChinaHatRenderer implements need.clarity.modules.visual.cosme
 
       double rotationAngle;
       if (renderContext.animate) {
-         rotationAngle = Math.toRadians(renderContext.animationTime * this.j.g() * 360.0);
+         rotationAngle = Math.toRadians(renderContext.animationTime * this.j.chinaSpin() * 360.0);
       } else {
          rotationAngle = 0.0;
       }
 
-      int[] paletteColors = this.j.d();
-      double primaryColorValue = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.clampUnit(this.j.f());
-      double secondaryColorValue = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.clampUnit(this.j.e());
+      int[] paletteColors = this.j.gradient();
+      double primaryColorValue = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.clampUnit(this.j.edgeAlpha());
+      double secondaryColorValue = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.clampUnit(this.j.centerAlpha());
       renderContext.pushTransform();
       renderContext.scaleTransform(0.9375);
       renderContext.translate(0.0, hatHeight - 0.3, 0.0);

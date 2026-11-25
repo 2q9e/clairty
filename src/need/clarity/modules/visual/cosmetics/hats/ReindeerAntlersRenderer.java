@@ -8,7 +8,7 @@ public final class ReindeerAntlersRenderer implements need.clarity.modules.visua
    private final HatRenderSettings b;
 
    public ReindeerAntlersRenderer() {
-      this(HatRenderSettings.a());
+      this(HatRenderSettings.defaults());
    }
 
    public ReindeerAntlersRenderer(HatRenderSettings renderSettings) {

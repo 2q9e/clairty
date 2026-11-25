@@ -9,7 +9,7 @@ public final class ClassicHaloRenderer implements need.clarity.modules.visual.co
    private final HatRenderSettings f;
 
    public ClassicHaloRenderer() {
-      this(HatRenderSettings.a());
+      this(HatRenderSettings.defaults());
    }
 
    public ClassicHaloRenderer(HatRenderSettings settings) {
@@ -30,7 +30,7 @@ public final class ClassicHaloRenderer implements need.clarity.modules.visual.co
       }
 
       double bobOffset;
-      if (this.f.j() && context.animate) {
+      if (this.f.bob() && context.animate) {
          bobOffset = Math.sin(animationTime * 2.0) * 0.018;
       } else {
          bobOffset = 0.0;
@@ -52,7 +52,7 @@ public final class ClassicHaloRenderer implements need.clarity.modules.visual.co
 
       double rotationAngle;
       if (context.animate) {
-         rotationAngle = animationTime * this.f.h() * Math.PI * 2.0;
+         rotationAngle = animationTime * this.f.spin() * Math.PI * 2.0;
       } else {
          rotationAngle = 0.0;
       }

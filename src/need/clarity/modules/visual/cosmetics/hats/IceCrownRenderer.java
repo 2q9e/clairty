@@ -13,7 +13,7 @@ public final class IceCrownRenderer implements need.clarity.modules.visual.cosme
    private final HatRenderSettings j;
 
    public IceCrownRenderer() {
-      this(HatRenderSettings.a());
+      this(HatRenderSettings.defaults());
    }
 
    public IceCrownRenderer(HatRenderSettings renderSettings) {
@@ -36,7 +36,7 @@ public final class IceCrownRenderer implements need.clarity.modules.visual.cosme
       context.pushTransform();
       double translationX = 0.0;
       double translationY;
-      if (this.j.i()) {
+      if (this.j.helmet()) {
          translationY = 0.06;
       } else {
          translationY = 0.0;

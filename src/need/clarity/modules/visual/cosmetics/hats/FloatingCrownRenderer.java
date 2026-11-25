@@ -15,7 +15,7 @@ public final class FloatingCrownRenderer implements need.clarity.modules.visual.
    private final HatRenderSettings j;
 
    public FloatingCrownRenderer() {
-      this(HatRenderSettings.a());
+      this(HatRenderSettings.defaults());
    }
 
    public FloatingCrownRenderer(HatRenderSettings renderSettings) {
@@ -37,14 +37,14 @@ public final class FloatingCrownRenderer implements need.clarity.modules.visual.
       int primaryShade = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.55);
       int secondaryShade = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.6);
       double crownVerticalOffset;
-      if (this.j.i()) {
+      if (this.j.helmet()) {
          crownVerticalOffset = 0.06;
       } else {
          crownVerticalOffset = 0.0;
       }
 
       double crownBob;
-      if (context.animate && this.j.j()) {
+      if (context.animate && this.j.bob()) {
          crownBob = 0.018 * Math.sin(animationTime * 1.7);
       } else {
          crownBob = 0.0;
@@ -94,7 +94,7 @@ public final class FloatingCrownRenderer implements need.clarity.modules.visual.
       context.translate(0.0, 0.2 + crownBobOffset, 0.0);
       context.rotateX(0.045 * animatedScale * Math.sin(animationTime * 1.3));
       context.rotateZ(0.045 * animatedScale * Math.cos(animationTime * 1.1));
-      context.rotateY(animationTime * this.j.h() * (Math.PI * 2));
+      context.rotateY(animationTime * this.j.spin() * (Math.PI * 2));
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler outerCrownBandColor = (position, shade) -> HatMeshPrimitives.waveHighlightColor(primaryColor, position, 0.3 + 0.45 * shade, animationTime, 0.12);
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.0, 0.05, 0.24, 0.262, 28, outerCrownBandColor, false, false);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler innerCrownBandColor = (position, shade) -> HatMeshPrimitives.waveHighlightColor(

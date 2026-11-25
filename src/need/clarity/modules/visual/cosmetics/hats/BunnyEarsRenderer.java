@@ -7,7 +7,7 @@ public final class BunnyEarsRenderer implements need.clarity.modules.visual.cosm
    private final HatRenderSettings b;
 
    public BunnyEarsRenderer() {
-      this(HatRenderSettings.a());
+      this(HatRenderSettings.defaults());
    }
 
    public BunnyEarsRenderer(HatRenderSettings settings) {

@@ -15,7 +15,7 @@ public final class RoyalCrownRenderer implements need.clarity.modules.visual.cos
    private final HatRenderSettings j;
 
    public RoyalCrownRenderer() {
-      this(HatRenderSettings.a());
+      this(HatRenderSettings.defaults());
    }
 
    public RoyalCrownRenderer(HatRenderSettings renderSettings) {
@@ -43,7 +43,7 @@ public final class RoyalCrownRenderer implements need.clarity.modules.visual.cos
       renderContext.pushTransform();
       double translateX = 0.0;
       double translateY;
-      if (this.j.i()) {
+      if (this.j.helmet()) {
          translateY = 0.06;
       } else {
          translateY = 0.0;

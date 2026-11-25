@@ -5,7 +5,7 @@ public final class HatRenderContext implements need.clarity.modules.visual.cosme
    private final HatRenderSettings b;
 
    public HatRenderContext() {
-      this(HatRenderSettings.a());
+      this(HatRenderSettings.defaults());
    }
 
    public HatRenderContext(HatRenderSettings settings) {

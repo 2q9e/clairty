@@ -16,7 +16,7 @@ public final class FlameCrownRenderer implements need.clarity.modules.visual.cos
    private final HatRenderSettings k;
 
    public FlameCrownRenderer() {
-      this(HatRenderSettings.a());
+      this(HatRenderSettings.defaults());
    }
 
    public FlameCrownRenderer(HatRenderSettings renderSettings) {
@@ -39,7 +39,7 @@ public final class FlameCrownRenderer implements need.clarity.modules.visual.cos
       context.pushTransform();
       double translateX = 0.0;
       double translateY;
-      if (this.k.i()) {
+      if (this.k.helmet()) {
          translateY = 0.06;
       } else {
          translateY = 0.0;

@@ -13,7 +13,7 @@ public final class ThornHaloRenderer implements need.clarity.modules.visual.cosm
    private final HatRenderSettings h;
 
    public ThornHaloRenderer() {
-      this(HatRenderSettings.a());
+      this(HatRenderSettings.defaults());
    }
 
    public ThornHaloRenderer(HatRenderSettings renderSettings) {
@@ -41,7 +41,7 @@ public final class ThornHaloRenderer implements need.clarity.modules.visual.cosm
 
       double elapsedAnimationTime = animationTime;
       double verticalBob;
-      if (this.h.j() && renderContext.animate) {
+      if (this.h.bob() && renderContext.animate) {
          verticalBob = Math.sin(animationTime * 1.8) * 0.016;
       } else {
          verticalBob = 0.0;
@@ -57,7 +57,7 @@ public final class ThornHaloRenderer implements need.clarity.modules.visual.cosm
       double animatedPhase = spikePhase;
       double ringRotation;
       if (renderContext.animate) {
-         ringRotation = animationTime * this.h.h() * (Math.PI * 2);
+         ringRotation = animationTime * this.h.spin() * (Math.PI * 2);
       } else {
          ringRotation = 0.0;
       }

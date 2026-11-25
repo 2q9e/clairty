@@ -8,7 +8,7 @@ public final class FoxEarsRenderer implements need.clarity.modules.visual.cosmet
    private final HatRenderSettings c;
 
    public FoxEarsRenderer() {
-      this(HatRenderSettings.a());
+      this(HatRenderSettings.defaults());
    }
 
    public FoxEarsRenderer(HatRenderSettings settings) {

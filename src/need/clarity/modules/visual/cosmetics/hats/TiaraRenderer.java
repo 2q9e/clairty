@@ -11,7 +11,7 @@ public final class TiaraRenderer implements need.clarity.modules.visual.cosmetic
    private final HatRenderSettings f;
 
    public TiaraRenderer() {
-      this(HatRenderSettings.a());
+      this(HatRenderSettings.defaults());
    }
 
    public TiaraRenderer(HatRenderSettings renderSettings) {
@@ -43,7 +43,7 @@ public final class TiaraRenderer implements need.clarity.modules.visual.cosmetic
       context.pushTransform();
       double translateX = 0.0;
       double translateY;
-      if (this.f.i()) {
+      if (this.f.helmet()) {
          translateY = 0.05;
       } else {
          translateY = 0.0;
