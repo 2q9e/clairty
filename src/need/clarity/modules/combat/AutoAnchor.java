@@ -2,7 +2,6 @@ package need.clarity.modules.combat;
 
 import java.lang.reflect.Field;
 import java.util.List;
-import java.util.function.Predicate;
 import need.clarity.PerFrameEvents;
 import need.clarity.mixin.KeyMappingAccessor;
 import need.clarity.modules.ModuleBase;
@@ -631,86 +630,82 @@ public class AutoAnchor extends ModuleBase {
       }
    }
 
-   private void placeGlowstoneFromSafeSideSilently(Minecraft var1) {
+   private void placeGlowstoneFromSafeSideSilently(Minecraft minecraft) {
       AimAssist.setSilentRotation(this.sideYaw, this.sidePitch);
-      if (!var1.player.getMainHandItem().is(Items.GLOWSTONE)) {
-         int var37 = this.findGlowstoneSlot(var1);
-         if (var37 == -1) {
-            this.restoreHotbarSelection(var1);
+      if (!minecraft.player.getMainHandItem().is(Items.GLOWSTONE)) {
+         int glowstoneSlot = this.findGlowstoneSlot(minecraft);
+         if (glowstoneSlot == -1) {
+            this.restoreHotbarSelection(minecraft);
             this.clearSilentRotationAndSafeSide();
             this.resetSequence();
          } else {
-            this.selectHotbarSlot(var1, var37);
+            this.selectHotbarSlot(minecraft, glowstoneSlot);
          }
       } else {
-         BlockHitResult var5 = this.safeSideHitResult(var1);
-         if (var5 != null) {
-            if (this.useItemOnBlock(var1, var5).consumesAction()) {
+         BlockHitResult safeSideHitResult = this.safeSideHitResult(minecraft);
+         if (safeSideHitResult != null) {
+            if (this.useItemOnBlock(minecraft, safeSideHitResult).consumesAction()) {
                this.phase = AutoAnchorPhase.SILENT_SAFE_ROTATE_TO_ANCHOR;
             }
          }
       }
    }
 
-   private void rotateToAnchorSilently(Minecraft var1) {
+   private void rotateToAnchorSilently(Minecraft minecraft) {
       if (this.anchorPosition != null) {
-         Direction var10000 = this.bestVisibleAnchorFace(var1, this.anchorPosition);
-         Vec3 var18 = var1.player.getEyePosition();
-         BlockPos var36 = this.anchorPosition;
-         Direction var50 = var10000;
-         Vec3 var37 = pointOnBlockFace(var36, var50);
-         float[] var9 = rotationsToward(var18, var37);
-         this.anchorYaw = var9[0];
-         this.anchorPitch = var9[1];
+         Direction anchorFace = this.bestVisibleAnchorFace(minecraft, this.anchorPosition);
+         Vec3 eyePosition = minecraft.player.getEyePosition();
+         Vec3 targetPoint = pointOnBlockFace(this.anchorPosition, anchorFace);
+         float[] targetRotation = rotationsToward(eyePosition, targetPoint);
+         this.anchorYaw = targetRotation[0];
+         this.anchorPitch = targetRotation[1];
       }
 
-      float var63 = settingAsFloat(this.getSetting("Safe Rotation Speed", 10));
-      float var64 = AimAssist.getSilentServerYaw();
-      float var65 = AimAssist.getSilentServerPitch();
-      float var10 = this.stepRotation(var64, this.anchorYaw, var63);
-      float var11 = this.stepRotation(var65, this.anchorPitch, var63);
-      AimAssist.setSilentRotation(var10, var11);
-      if (this.rotationReached(this.anchorYaw, this.anchorPitch, var10, var11)) {
+      float rotationSpeed = settingAsFloat(this.getSetting("Safe Rotation Speed", 10));
+      float currentServerYaw = AimAssist.getSilentServerYaw();
+      float currentServerPitch = AimAssist.getSilentServerPitch();
+      float nextYaw = this.stepRotation(currentServerYaw, this.anchorYaw, rotationSpeed);
+      float nextPitch = this.stepRotation(currentServerPitch, this.anchorPitch, rotationSpeed);
+      AimAssist.setSilentRotation(nextYaw, nextPitch);
+      if (this.rotationReached(this.anchorYaw, this.anchorPitch, nextYaw, nextPitch)) {
          this.phase = AutoAnchorPhase.SILENT_SAFE_EXPLODE;
       }
    }
 
-   private void explodeFromSafeSideSilently(Minecraft var1) {
+   private void explodeFromSafeSideSilently(Minecraft minecraft) {
       if (this.anchorPosition != null) {
-         Direction var10000 = this.bestVisibleAnchorFace(var1, this.anchorPosition);
-         Vec3 var14 = var1.player.getEyePosition();
-         BlockPos var56 = this.anchorPosition;
-         Direction var81 = var10000;
-         Vec3 var57 = pointOnBlockFace(var56, var81);
-         float[] var7 = rotationsToward(var14, var57);
-         this.anchorYaw = var7[0];
-         this.anchorPitch = var7[1];
+         Direction anchorFace = this.bestVisibleAnchorFace(minecraft, this.anchorPosition);
+         Vec3 eyePosition = minecraft.player.getEyePosition();
+         Vec3 targetPoint = pointOnBlockFace(this.anchorPosition, anchorFace);
+         float[] targetRotation = rotationsToward(eyePosition, targetPoint);
+         this.anchorYaw = targetRotation[0];
+         this.anchorPitch = targetRotation[1];
       }
 
       AimAssist.setSilentRotation(this.anchorYaw, this.anchorPitch);
       if (this.anchorPosition == null) {
-         this.restoreHotbarSelection(var1);
+         this.restoreHotbarSelection(minecraft);
          this.clearSilentRotationAndSafeSide();
          this.resetSequence();
-      } else if (!this.isRespawnAnchorAt(var1, this.anchorPosition)) {
-         this.restoreHotbarSelection(var1);
+      } else if (!this.isRespawnAnchorAt(minecraft, this.anchorPosition)) {
+         this.restoreHotbarSelection(minecraft);
          this.clearSilentRotationAndSafeSide();
          this.resetSequence();
       } else {
          if (this.detonationTimeoutTick < 0) {
-            this.detonationTimeoutTick = var1.player.tickCount + 10;
+            this.detonationTimeoutTick = minecraft.player.tickCount + 10;
          }
 
-         if (var1.player.tickCount > this.detonationTimeoutTick) {
-            this.restoreHotbarSelection(var1);
+         if (minecraft.player.tickCount > this.detonationTimeoutTick) {
+            this.restoreHotbarSelection(minecraft);
             this.clearSilentRotationAndSafeSide();
             this.resetSequence();
          } else {
-            this.restoreHotbarSelection(var1);
-            if (!var1.player.getMainHandItem().is(Items.GLOWSTONE)) {
-               Direction var90 = this.bestVisibleAnchorFace(var1, this.anchorPosition);
-               BlockHitResult var91 = hitResultOnBlockFace(this.anchorPosition, var90);
-               if (this.useItemOnBlock(var1, var91).consumesAction()) {
+            this.restoreHotbarSelection(minecraft);
+            if (!minecraft.player.getMainHandItem().is(Items.GLOWSTONE)) {
+               Direction anchorFace = this.bestVisibleAnchorFace(minecraft, this.anchorPosition);
+               BlockHitResult anchorHitResult = hitResultOnBlockFace(this.anchorPosition, anchorFace);
+               if (this.useItemOnBlock(minecraft, anchorHitResult).consumesAction()) {
                   this.clearSilentRotationAndSafeSide();
                   this.phase = AutoAnchorPhase.DONE;
                }
@@ -719,315 +714,303 @@ public class AutoAnchor extends ModuleBase {
       }
    }
 
-   private Player nearestTargetPlayer(Minecraft var1) {
-      List<? extends Player> var10000 = var1.level.players();
-      Player var7 = null;
-      double var8 = Double.MAX_VALUE;
+   private Player nearestTargetPlayer(Minecraft minecraft) {
+      List<? extends Player> players = minecraft.level.players();
+      Player nearestPlayer = null;
+      double nearestDistanceSquared = Double.MAX_VALUE;
 
-      for (Player var11 : var10000) {
-         if (var11 != var1.player) {
-            double var12 = var1.player.distanceToSqr(var11);
-            if (var12 < var8 && var12 < 64.0) {
-               var8 = var12;
-               var7 = var11;
+      for (Player player : players) {
+         if (player != minecraft.player) {
+            double distanceSquared = minecraft.player.distanceToSqr(player);
+            if (distanceSquared < nearestDistanceSquared && distanceSquared < 64.0) {
+               nearestDistanceSquared = distanceSquared;
+               nearestPlayer = player;
             }
          }
       }
 
-      return var7;
+      return nearestPlayer;
    }
 
-   private BlockPos findAnchorPlacementPosition(Minecraft var1, LivingEntity var2) {
-      Vec3 var19 = var1.player.getEyePosition();
-      double var20 = 20.25;
-      BlockPos var22 = var1.player.blockPosition();
-      BlockPos var24 = null;
-      double var25 = -1.0;
+   private BlockPos findAnchorPlacementPosition(Minecraft minecraft, LivingEntity target) {
+      Vec3 playerEyePosition = minecraft.player.getEyePosition();
+      double maximumPlayerReachSquared = 20.25;
+      BlockPos playerBlockPosition = minecraft.player.blockPosition();
+      BlockPos bestPlacementPosition = null;
+      double bestTargetScore = -1.0;
 
-      for (int var27 = -5; var27 <= 5; var27++) {
-         for (int var28 = -5; var28 <= 5; var28++) {
-            for (int var29 = -5; var29 <= 5; var29++) {
-               BlockPos var30 = var22.offset(var27, var28, var29);
-               if (var1.level.getBlockState(var30).isAir() || var1.level.getBlockState(var30).canBeReplaced()) {
-                  AABB var74 = new AABB(var30);
-                  ClientLevel var76 = var1.level;
-                  Class<LivingEntity> var152 = LivingEntity.class;
-                  Predicate var203 = var0 -> true;
-                  if (var76.getEntitiesOfClass(var152, var74, var203).isEmpty()) {
-                     Vec3 var32 = Vec3.atCenterOf(var30);
-                     if (!(var32.distanceToSqr(var19) > var20)) {
-                        boolean var33 = false;
-                        Direction[] var87 = new Direction[6];
-                        Direction var204 = Direction.DOWN;
-                        var87[0] = var204;
-                        Direction var205 = Direction.NORTH;
-                        var87[1] = var205;
-                        Direction var206 = Direction.SOUTH;
-                        var87[2] = var206;
-                        Direction var207 = Direction.WEST;
-                        var87[3] = var207;
-                        Direction var208 = Direction.EAST;
-                        var87[4] = var208;
-                        Direction var209 = Direction.UP;
-                        var87[5] = var209;
+      for (int offsetX = -5; offsetX <= 5; offsetX++) {
+         for (int offsetY = -5; offsetY <= 5; offsetY++) {
+            for (int offsetZ = -5; offsetZ <= 5; offsetZ++) {
+               BlockPos candidatePosition = playerBlockPosition.offset(offsetX, offsetY, offsetZ);
+               BlockState candidateState = minecraft.level.getBlockState(candidatePosition);
+               if (!candidateState.isAir() && !candidateState.canBeReplaced()) {
+                  continue;
+               }
 
-                        for (Direction var37 : var87) {
-                           BlockPos var38 = var30.relative(var37);
-                           BlockState var39 = var1.level.getBlockState(var38);
-                           if (var39.isSolid() && !var39.is(Blocks.BEDROCK)) {
-                              Direction var40 = var37.getOpposite();
-                              double var180 = var38.getX() + 0.5 + var40.getStepX() * 0.5;
-                              double var226 = var38.getY() + 0.5 + var40.getStepY() * 0.5;
-                              double var252 = var38.getZ() + 0.5 + var40.getStepZ() * 0.5;
-                              Vec3 var105 = new Vec3(var180, var226, var252);
-                              if (var105.distanceToSqr(var19) <= var20) {
-                                 var33 = true;
-                                 break;
-                              }
-                           }
-                        }
+               AABB candidateBounds = new AABB(candidatePosition);
+               if (!minecraft.level.getEntitiesOfClass(LivingEntity.class, candidateBounds, livingEntity -> true).isEmpty()) {
+                  continue;
+               }
 
-                        if (var33) {
-                           double var272 = var32.distanceTo(var2.getEyePosition());
-                           if (!(var272 >= 10.0)) {
-                              double var211 = var2.getX();
-                              double var236 = var2.getY() + var2.getBbHeight() * 0.5;
-                              double var262 = var2.getZ();
-                              Vec3 var162 = new Vec3(var211, var236, var262);
-                              double var274 = var32.distanceTo(var162);
-                              if (!(var274 > 3.0)) {
-                                 double var276 = this.sampleLineOfSight(var1, var32, var2);
-                                 if (!(var276 <= 0.0)) {
-                                    double var42 = 5.0 * (1.0 - var272 / 10.0) * var276 / Math.max(0.5, var274);
-                                    if (var42 > var25) {
-                                       var25 = var42;
-                                       var24 = var30;
-                                    }
-                                 }
-                              }
-                           }
-                        }
+               Vec3 candidateCenter = Vec3.atCenterOf(candidatePosition);
+               if (candidateCenter.distanceToSqr(playerEyePosition) > maximumPlayerReachSquared) {
+                  continue;
+               }
+
+               boolean hasSolidAnchorSupport = false;
+               Direction[] supportDirections = {
+                  Direction.DOWN, Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST, Direction.UP
+               };
+               for (Direction supportDirection : supportDirections) {
+                  BlockPos supportPosition = candidatePosition.relative(supportDirection);
+                  BlockState supportState = minecraft.level.getBlockState(supportPosition);
+                  if (supportState.isSolid() && !supportState.is(Blocks.BEDROCK)) {
+                     Direction exposedFace = supportDirection.getOpposite();
+                     Vec3 supportFaceCenter = new Vec3(
+                        supportPosition.getX() + 0.5 + exposedFace.getStepX() * 0.5,
+                        supportPosition.getY() + 0.5 + exposedFace.getStepY() * 0.5,
+                        supportPosition.getZ() + 0.5 + exposedFace.getStepZ() * 0.5
+                     );
+                     if (supportFaceCenter.distanceToSqr(playerEyePosition) <= maximumPlayerReachSquared) {
+                        hasSolidAnchorSupport = true;
+                        break;
                      }
                   }
                }
-            }
-         }
-      }
 
-      return var24;
-   }
-
-   private double sampleLineOfSight(Minecraft var1, Vec3 var2, LivingEntity var3) {
-      AABB var13 = var3.getBoundingBox();
-      int var14 = 0;
-      int var15 = 0;
-      double[] var37 = new double[2];
-      double var93 = var13.minX;
-      var37[0] = var93;
-      double var96 = var13.maxX;
-      var37[1] = var96;
-
-      for (double var19 : var37) {
-         double[] var46 = new double[2];
-         double var99 = var13.minY;
-         var46[0] = var99;
-         double var102 = var13.maxY;
-         var46[1] = var102;
-
-         for (double var24 : var46) {
-            double[] var55 = new double[2];
-            double var105 = var13.minZ;
-            var55[0] = var105;
-            double var108 = var13.maxZ;
-            var55[1] = var108;
-
-            for (double var10 : var55) {
-               Vec3 var63 = new Vec3(var19, var24, var10);
-               ClientLevel var65 = var1.level;
-               Block var9 = Block.COLLIDER;
-               Fluid var112 = Fluid.NONE;
-               ClipContext var81 = new ClipContext(var2, var63, var9, var112, var3);
-               if (var65.clip(var81).getType() == Type.MISS) {
-                  var14++;
+               if (!hasSolidAnchorSupport) {
+                  continue;
                }
 
-               var15++;
+               double targetEyeDistance = candidateCenter.distanceTo(target.getEyePosition());
+               if (targetEyeDistance >= 10.0) {
+                  continue;
+               }
+
+               Vec3 targetCenter = new Vec3(target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ());
+               double targetCenterDistance = candidateCenter.distanceTo(targetCenter);
+               if (targetCenterDistance > 3.0) {
+                  continue;
+               }
+
+               double lineOfSightFraction = this.sampleLineOfSight(minecraft, candidateCenter, target);
+               if (lineOfSightFraction <= 0.0) {
+                  continue;
+               }
+
+               double targetScore = ANCHOR_TARGET_SCORE_SCALE
+                  * (1.0 - targetEyeDistance / 10.0)
+                  * lineOfSightFraction
+                  / Math.max(0.5, targetCenterDistance);
+               if (targetScore > bestTargetScore) {
+                  bestTargetScore = targetScore;
+                  bestPlacementPosition = candidatePosition;
+               }
             }
          }
       }
 
-      double var73;
-      if (var15 == 0) {
-         var73 = 0.0;
-      } else {
-         var73 = (double)var14 / var15;
-      }
-
-      return var73;
+      return bestPlacementPosition;
    }
 
-   private BlockHitResult safeSideHitResult(Minecraft var1) {
+   private double sampleLineOfSight(Minecraft minecraft, Vec3 sourcePosition, LivingEntity target) {
+      AABB targetBounds = target.getBoundingBox();
+      int visibleSampleCount = 0;
+      int totalSampleCount = 0;
+      double[] sampleXCoordinates = {targetBounds.minX, targetBounds.maxX};
+
+      for (double sampleX : sampleXCoordinates) {
+         double[] sampleYCoordinates = {targetBounds.minY, targetBounds.maxY};
+         for (double sampleY : sampleYCoordinates) {
+            double[] sampleZCoordinates = {targetBounds.minZ, targetBounds.maxZ};
+            for (double sampleZ : sampleZCoordinates) {
+               Vec3 samplePosition = new Vec3(sampleX, sampleY, sampleZ);
+               ClipContext clipContext = new ClipContext(sourcePosition, samplePosition, Block.COLLIDER, Fluid.NONE, target);
+               if (minecraft.level.clip(clipContext).getType() == Type.MISS) {
+                  visibleSampleCount++;
+               }
+
+               totalSampleCount++;
+            }
+         }
+      }
+
+      return totalSampleCount == 0 ? 0.0 : (double)visibleSampleCount / totalSampleCount;
+   }
+
+   private BlockHitResult safeSideHitResult(Minecraft minecraft) {
       if (this.safeSidePosition == null) {
          return null;
-      } else if (!(
-         var1.hitResult instanceof BlockHitResult var13
-            && (var13.getBlockPos().relative(var13.getDirection()).equals(this.safeSidePosition) || var13.getBlockPos().equals(this.safeSidePosition))
-      )) {
-         for (Direction var16 : Direction.values()) {
-            BlockPos var17 = this.safeSidePosition.relative(var16);
-            if (!var17.equals(this.anchorPosition) && var1.level.getBlockState(var17).isSolid()) {
-               Vec3 var64 = Vec3.atCenterOf(var17)
-                  .add(var16.getOpposite().getStepX() * 0.5, var16.getOpposite().getStepY() * 0.5, var16.getOpposite().getStepZ() * 0.5);
-               Direction var72 = var16.getOpposite();
-               return new BlockHitResult(var64, var72, var17, false);
-            }
-         }
 
-         return null;
-      } else {
-         return var13;
+      if (minecraft.hitResult instanceof BlockHitResult currentHit
+         && (currentHit.getBlockPos().relative(currentHit.getDirection()).equals(this.safeSidePosition)
+            || currentHit.getBlockPos().equals(this.safeSidePosition))) {
+         return currentHit;
       }
+
+      for (Direction sideDirection : Direction.values()) {
+         BlockPos adjacentPosition = this.safeSidePosition.relative(sideDirection);
+         if (!adjacentPosition.equals(this.anchorPosition) && minecraft.level.getBlockState(adjacentPosition).isSolid()) {
+            Direction hitFace = sideDirection.getOpposite();
+            Vec3 hitLocation = Vec3.atCenterOf(adjacentPosition)
+               .add(hitFace.getStepX() * 0.5, hitFace.getStepY() * 0.5, hitFace.getStepZ() * 0.5);
+            return new BlockHitResult(hitLocation, hitFace, adjacentPosition, false);
+         }
+      }
+
+      return null;
    }
 
-   private static BlockHitResult hitResultOnBlockFace(BlockPos var0, Direction var1) {
-      Vec3 var4 = Vec3.atCenterOf(var0).add(var1.getStepX() * 0.5, var1.getStepY() * 0.5, var1.getStepZ() * 0.5);
-      return new BlockHitResult(var4, var1, var0, false);
+   private static BlockHitResult hitResultOnBlockFace(BlockPos blockPosition, Direction faceDirection) {
+      Vec3 hitLocation = Vec3.atCenterOf(blockPosition)
+         .add(faceDirection.getStepX() * 0.5, faceDirection.getStepY() * 0.5, faceDirection.getStepZ() * 0.5);
+      return new BlockHitResult(hitLocation, faceDirection, blockPosition, false);
    }
 
-   private boolean findSafeSideBlock(Minecraft var1, BlockPos var2) {
-      Vec3 var11 = var1.player.getEyePosition();
-      Vec3 var12 = Vec3.atCenterOf(var2);
-      Direction var160 = this.bestVisibleAnchorFace(var1, var2);
-      Vec3 var161 = pointOnBlockFace(var2, var160);
-      float[] var15 = rotationsToward(var11, var161);
-      this.anchorYaw = var15[0];
-      this.anchorPitch = var15[1];
-      float var16 = var1.player.getYRot();
-      float var17 = var1.player.getXRot();
-      AABB var18 = var1.player.getBoundingBox();
-      BlockPos var19 = null;
-      float var20 = Float.MAX_VALUE;
+   private boolean findSafeSideBlock(Minecraft minecraft, BlockPos anchorBlock) {
+      Vec3 playerEyePosition = minecraft.player.getEyePosition();
+      Vec3 anchorCenter = Vec3.atCenterOf(anchorBlock);
+      Direction anchorFace = this.bestVisibleAnchorFace(minecraft, anchorBlock);
+      Vec3 anchorFacePoint = pointOnBlockFace(anchorBlock, anchorFace);
+      float[] anchorRotation = rotationsToward(playerEyePosition, anchorFacePoint);
+      this.anchorYaw = anchorRotation[0];
+      this.anchorPitch = anchorRotation[1];
+      float playerYaw = minecraft.player.getYRot();
+      float playerPitch = minecraft.player.getXRot();
+      AABB playerBounds = minecraft.player.getBoundingBox();
+      BlockPos bestSafeSidePosition = null;
+      float bestRotationCost = Float.MAX_VALUE;
 
-      for (int var21 = -1; var21 <= 1; var21++) {
-         for (int var22 = -1; var22 <= 1; var22++) {
-            for (int var23 = -1; var23 <= 1; var23++) {
-               if (var21 != 0 || var22 != 0 || var23 != 0) {
-                  BlockPos var24 = var2.offset(var21, var22, var23);
-                  if (var1.level.getBlockState(var24).isAir() || var1.level.getBlockState(var24).canBeReplaced()) {
-                     AABB var173 = new AABB(var24);
-                     if (!var18.intersects(var173) && lineIntersectsBlock(var12, var11, var24)) {
-                        Vec3 var25 = null;
-                        float var26 = Float.MAX_VALUE;
+      for (int offsetX = -1; offsetX <= 1; offsetX++) {
+         for (int offsetY = -1; offsetY <= 1; offsetY++) {
+            for (int offsetZ = -1; offsetZ <= 1; offsetZ++) {
+               if (offsetX == 0 && offsetY == 0 && offsetZ == 0) {
+                  continue;
+               }
 
-                        for (Direction var30 : Direction.values()) {
-                           BlockPos var31 = var24.relative(var30);
-                           if (!var31.equals(var2) && var1.level.getBlockState(var31).isSolid()) {
-                              double var10000 = var24.getX() + 0.5 + var30.getStepX() * 0.5;
-                              double var34 = var24.getY() + 0.5 + var30.getStepY() * 0.5;
-                              double var36 = var24.getZ() + 0.5 + var30.getStepZ() * 0.5;
-                              double var234 = var10000;
-                              Vec3 var147 = new Vec3(var234, var34, var36);
-                              float[] var39 = rotationsToward(var11, var147);
-                              float var40 = Math.abs(wrapDegrees(var39[0] - var16)) + Math.abs(wrapDegrees(var39[1] - var17));
-                              if (var40 < var26) {
-                                 var26 = var40;
-                                 var25 = var147;
-                              }
-                           }
-                        }
+               BlockPos candidatePosition = anchorBlock.offset(offsetX, offsetY, offsetZ);
+               BlockState candidateState = minecraft.level.getBlockState(candidatePosition);
+               if (!candidateState.isAir() && !candidateState.canBeReplaced()) {
+                  continue;
+               }
 
-                        if (var25 != null) {
-                           float[] var245 = rotationsToward(var11, var25);
-                           float var246 = Math.abs(wrapDegrees(var245[0] - var16)) + Math.abs(wrapDegrees(var245[1] - var17));
-                           if (var246 < var20) {
-                              var20 = var246;
-                              var19 = var24;
-                              this.sideYaw = var245[0];
-                              this.sidePitch = var245[1];
-                           }
-                        }
+               AABB candidateBounds = new AABB(candidatePosition);
+               if (playerBounds.intersects(candidateBounds) || !lineIntersectsBlock(anchorCenter, playerEyePosition, candidatePosition)) {
+                  continue;
+               }
+
+               Vec3 bestCandidateFacePoint = null;
+               float bestCandidateRotationCost = Float.MAX_VALUE;
+               for (Direction faceDirection : Direction.values()) {
+                  BlockPos neighboringPosition = candidatePosition.relative(faceDirection);
+                  if (!neighboringPosition.equals(anchorBlock) && minecraft.level.getBlockState(neighboringPosition).isSolid()) {
+                     Vec3 facePoint = new Vec3(
+                        candidatePosition.getX() + 0.5 + faceDirection.getStepX() * 0.5,
+                        candidatePosition.getY() + 0.5 + faceDirection.getStepY() * 0.5,
+                        candidatePosition.getZ() + 0.5 + faceDirection.getStepZ() * 0.5
+                     );
+                     float[] candidateRotation = rotationsToward(playerEyePosition, facePoint);
+                     float rotationCost = Math.abs(wrapDegrees(candidateRotation[0] - playerYaw))
+                        + Math.abs(wrapDegrees(candidateRotation[1] - playerPitch));
+                     if (rotationCost < bestCandidateRotationCost) {
+                        bestCandidateRotationCost = rotationCost;
+                        bestCandidateFacePoint = facePoint;
                      }
+                  }
+               }
+
+               if (bestCandidateFacePoint != null) {
+                  float[] candidateRotation = rotationsToward(playerEyePosition, bestCandidateFacePoint);
+                  float rotationCost = Math.abs(wrapDegrees(candidateRotation[0] - playerYaw))
+                     + Math.abs(wrapDegrees(candidateRotation[1] - playerPitch));
+                  if (rotationCost < bestRotationCost) {
+                     bestRotationCost = rotationCost;
+                     bestSafeSidePosition = candidatePosition;
+                     this.sideYaw = candidateRotation[0];
+                     this.sidePitch = candidateRotation[1];
                   }
                }
             }
          }
       }
 
-      if (var19 == null) {
+      if (bestSafeSidePosition == null) {
          return false;
-      } else {
-         this.safeSidePosition = var19;
-         return true;
       }
+
+      this.safeSidePosition = bestSafeSidePosition;
+      return true;
    }
 
-   private static boolean lineIntersectsBlock(Vec3 var0, Vec3 var1, BlockPos var2) {
-      double var10000 = 1.0E-4;
-      double var11 = var2.getX();
-      double var13 = var11 + 1.0;
-      double var15 = var2.getY();
-      double var17 = var15 + 1.0;
-      double var19 = var2.getZ();
-      double var21 = var19 + 1.0;
-      double var23 = var1.x - var0.x;
-      double var25 = var1.y - var0.y;
-      double var27 = var1.z - var0.z;
-      double var29 = 0.0;
-      double var31 = 1.0;
-      if (Math.abs(var23) < 1.0E-10) {
-         if (var0.x <= var11 + 1.0E-4 || var0.x >= var13 - 1.0E-4) {
+   private static boolean lineIntersectsBlock(Vec3 lineStart, Vec3 lineEnd, BlockPos blockPosition) {
+      double epsilon = 1.0E-4;
+      double minimumX = blockPosition.getX();
+      double maximumX = minimumX + 1.0;
+      double minimumY = blockPosition.getY();
+      double maximumY = minimumY + 1.0;
+      double minimumZ = blockPosition.getZ();
+      double maximumZ = minimumZ + 1.0;
+      double deltaX = lineEnd.x - lineStart.x;
+      double deltaY = lineEnd.y - lineStart.y;
+      double deltaZ = lineEnd.z - lineStart.z;
+      double minimumIntersectionFraction = 0.0;
+      double maximumIntersectionFraction = 1.0;
+      if (Math.abs(deltaX) < 1.0E-10) {
+         if (lineStart.x <= minimumX + epsilon || lineStart.x >= maximumX - epsilon) {
             return false;
          }
       } else {
-         double var361 = (var11 - var0.x) / var23;
-         double var365 = (var13 - var0.x) / var23;
-         if (var361 > var365) {
-            var10000 = var361;
-            var361 = var365;
-            var365 = var10000;
+         double firstIntersection = (minimumX - lineStart.x) / deltaX;
+         double secondIntersection = (maximumX - lineStart.x) / deltaX;
+         if (firstIntersection > secondIntersection) {
+            double temporaryIntersection = firstIntersection;
+            firstIntersection = secondIntersection;
+            secondIntersection = temporaryIntersection;
          }
 
-         var29 = Math.max(var29, var361 + 1.0E-4);
-         var31 = Math.min(var31, var365 - 1.0E-4);
-         if (var29 > var31) {
+         minimumIntersectionFraction = Math.max(minimumIntersectionFraction, firstIntersection + epsilon);
+         maximumIntersectionFraction = Math.min(maximumIntersectionFraction, secondIntersection - epsilon);
+         if (minimumIntersectionFraction > maximumIntersectionFraction) {
             return false;
          }
       }
 
-      if (Math.abs(var25) < 1.0E-10) {
-         if (var0.y <= var15 + 1.0E-4 || var0.y >= var17 - 1.0E-4) {
+      if (Math.abs(deltaY) < 1.0E-10) {
+         if (lineStart.y <= minimumY + epsilon || lineStart.y >= maximumY - epsilon) {
             return false;
          }
       } else {
-         double var33 = (var15 - var0.y) / var25;
-         double var35 = (var17 - var0.y) / var25;
-         if (var33 > var35) {
-            var10000 = var33;
-            var33 = var35;
-            var35 = var10000;
+         double firstIntersection = (minimumY - lineStart.y) / deltaY;
+         double secondIntersection = (maximumY - lineStart.y) / deltaY;
+         if (firstIntersection > secondIntersection) {
+            double temporaryIntersection = firstIntersection;
+            firstIntersection = secondIntersection;
+            secondIntersection = temporaryIntersection;
          }
 
-         var29 = Math.max(var29, var33 + 1.0E-4);
-         var31 = Math.min(var31, var35 - 1.0E-4);
-         if (var29 > var31) {
+         minimumIntersectionFraction = Math.max(minimumIntersectionFraction, firstIntersection + epsilon);
+         maximumIntersectionFraction = Math.min(maximumIntersectionFraction, secondIntersection - epsilon);
+         if (minimumIntersectionFraction > maximumIntersectionFraction) {
             return false;
          }
       }
 
-      if (Math.abs(var27) < 1.0E-10) {
-         if (var0.z <= var19 + 1.0E-4 || var0.z >= var21 - 1.0E-4) {
+      if (Math.abs(deltaZ) < 1.0E-10) {
+         if (lineStart.z <= minimumZ + epsilon || lineStart.z >= maximumZ - epsilon) {
             return false;
          }
       } else {
-         double var359 = (var19 - var0.z) / var27;
-         double var363 = (var21 - var0.z) / var27;
-         if (var359 > var363) {
-            var10000 = var359;
-            var359 = var363;
-            var363 = var10000;
+         double firstIntersection = (minimumZ - lineStart.z) / deltaZ;
+         double secondIntersection = (maximumZ - lineStart.z) / deltaZ;
+         if (firstIntersection > secondIntersection) {
+            double temporaryIntersection = firstIntersection;
+            firstIntersection = secondIntersection;
+            secondIntersection = temporaryIntersection;
          }
 
-         if (Math.max(var29, var359 + 1.0E-4) > Math.min(var31, var363 - 1.0E-4)) {
+         if (Math.max(minimumIntersectionFraction, firstIntersection + epsilon)
+            > Math.min(maximumIntersectionFraction, secondIntersection - epsilon)) {
             return false;
          }
       }
@@ -1035,109 +1018,79 @@ public class AutoAnchor extends ModuleBase {
       return true;
    }
 
-   private Direction bestVisibleAnchorFace(Minecraft var1, BlockPos var2) {
-      float var11 = var1.player.getYRot();
-      float var12 = var1.player.getXRot();
-      Vec3 var13 = var1.player.getEyePosition();
-      Direction var14 = null;
-      float var15 = Float.MAX_VALUE;
+   private Direction bestVisibleAnchorFace(Minecraft minecraft, BlockPos anchorBlock) {
+      float playerYaw = minecraft.player.getYRot();
+      float playerPitch = minecraft.player.getXRot();
+      Vec3 playerEyePosition = minecraft.player.getEyePosition();
+      Direction bestVisibleFace = null;
+      float bestRotationCost = Float.MAX_VALUE;
 
-      for (Direction var19 : Direction.values()) {
-         if (!var1.level.getBlockState(var2.relative(var19)).isSolid()) {
-            Vec3 var20 = pointOnBlockFace(var2, var19);
-            ClientLevel var10000 = var1.level;
-            Block var8 = Block.COLLIDER;
-            Fluid var9 = Fluid.NONE;
-            LocalPlayer var94 = var1.player;
-            ClipContext var80 = new ClipContext(var13, var20, var8, var9, var94);
-            BlockHitResult var21 = var10000.clip(var80);
-            boolean var75;
-            if (var21.getType() != Type.MISS && (!(var21 instanceof BlockHitResult) || !var21.getBlockPos().equals(var2))) {
-               var75 = false;
-            } else {
-               var75 = true;
-            }
-
-            if (var75) {
-               float[] var95 = rotationsToward(var13, var20);
-               float var24 = Math.abs(wrapDegrees(var95[0] - var11)) + Math.abs(wrapDegrees(var95[1] - var12));
-               if (var24 < var15) {
-                  var15 = var24;
-                  var14 = var19;
+      for (Direction faceDirection : Direction.values()) {
+         if (!minecraft.level.getBlockState(anchorBlock.relative(faceDirection)).isSolid()) {
+            Vec3 facePoint = pointOnBlockFace(anchorBlock, faceDirection);
+            ClipContext clipContext = new ClipContext(playerEyePosition, facePoint, Block.COLLIDER, Fluid.NONE, minecraft.player);
+            BlockHitResult rayTrace = minecraft.level.clip(clipContext);
+            boolean faceIsVisible = rayTrace.getType() == Type.MISS || rayTrace.getBlockPos().equals(anchorBlock);
+            if (faceIsVisible) {
+               float[] rotation = rotationsToward(playerEyePosition, facePoint);
+               float rotationCost = Math.abs(wrapDegrees(rotation[0] - playerYaw))
+                  + Math.abs(wrapDegrees(rotation[1] - playerPitch));
+               if (rotationCost < bestRotationCost) {
+                  bestRotationCost = rotationCost;
+                  bestVisibleFace = faceDirection;
                }
             }
          }
       }
 
-      Direction var74;
-      if (var14 != null) {
-         var74 = var14;
-      } else {
-         var74 = Direction.UP;
-      }
-
-      return var74;
+      return bestVisibleFace != null ? bestVisibleFace : Direction.UP;
    }
 
-   private static Vec3 pointOnBlockFace(BlockPos var0, Direction var1) {
-      return Vec3.atCenterOf(var0).add(var1.getStepX() * 0.5, var1.getStepY() * 0.5, var1.getStepZ() * 0.5);
+   private static Vec3 pointOnBlockFace(BlockPos blockPosition, Direction faceDirection) {
+      return Vec3.atCenterOf(blockPosition)
+         .add(faceDirection.getStepX() * 0.5, faceDirection.getStepY() * 0.5, faceDirection.getStepZ() * 0.5);
    }
 
-   private boolean isAnchorFullyOccluded(Minecraft var1, BlockPos var2) {
-      if (var1.level != null && var1.player != null) {
-         Vec3 var14 = var1.player.getEyePosition();
-         Vec3 var15 = var1.player.position().add(0.0, 0.1, 0.0);
-         Vec3 var10000 = var14.add(var15).scale(0.5);
-         Vec3[] var45 = new Vec3[]{var14, null, null};
-         Vec3 var100 = var10000;
-         var45[1] = var100;
-         var45[2] = var15;
-         Vec3[] var18 = new Vec3[6];
-         Direction[] var19 = Direction.values();
-
-         for (int var20 = 0; var20 < 6; var20++) {
-            var18[var20] = pointOnBlockFace(var2, var19[var20]);
-         }
-
-         for (Vec3 var23 : var45) {
-            for (Vec3 var109 : var18) {
-               ClientLevel var66 = var1.level;
-               Vec3 var9 = var109;
-               Block var106 = Block.COLLIDER;
-               Fluid var12 = Fluid.NONE;
-               LocalPlayer var107 = var1.player;
-               ClipContext var91 = new ClipContext(var23, var9, var106, var12, var107);
-               BlockHitResult var28 = var66.clip(var91);
-               boolean var77;
-               if (var28.getType() != Type.MISS && (!(var28 instanceof BlockHitResult) || !var28.getBlockPos().equals(var2))) {
-                  var77 = false;
-               } else {
-                  var77 = true;
-               }
-
-               if (var77) {
-                  return false;
-               }
-            }
-         }
-
-         return true;
-      } else {
+   private boolean isAnchorFullyOccluded(Minecraft minecraft, BlockPos anchorBlock) {
+      if (minecraft.level == null || minecraft.player == null) {
          return false;
       }
+
+      Vec3 playerEyePosition = minecraft.player.getEyePosition();
+      Vec3 playerPosition = minecraft.player.position().add(0.0, 0.1, 0.0);
+      Vec3 playerMidpoint = playerEyePosition.add(playerPosition).scale(0.5);
+      Vec3[] rayStartPositions = {playerEyePosition, playerMidpoint, playerPosition};
+      Direction[] anchorFaces = Direction.values();
+      Vec3[] anchorFacePoints = new Vec3[anchorFaces.length];
+      for (int faceIndex = 0; faceIndex < anchorFaces.length; faceIndex++) {
+         anchorFacePoints[faceIndex] = pointOnBlockFace(anchorBlock, anchorFaces[faceIndex]);
+      }
+
+      for (Vec3 rayStart : rayStartPositions) {
+         for (Vec3 anchorFacePoint : anchorFacePoints) {
+            ClipContext clipContext = new ClipContext(rayStart, anchorFacePoint, Block.COLLIDER, Fluid.NONE, minecraft.player);
+            BlockHitResult rayTrace = minecraft.level.clip(clipContext);
+            boolean rayReachesAnchor = rayTrace.getType() == Type.MISS || rayTrace.getBlockPos().equals(anchorBlock);
+            if (rayReachesAnchor) {
+               return false;
+            }
+         }
+      }
+
+      return true;
    }
 
-   private static boolean isBindDown(Minecraft var0, String var1) {
-      if (var1 != null && !var1.isEmpty() && !"None".equalsIgnoreCase(var1)) {
-         long windowHandle = var0.getWindow().handle();
-         return switch (var1) {
+   private static boolean isBindDown(Minecraft minecraft, String bindName) {
+      if (bindName != null && !bindName.isEmpty() && !"None".equalsIgnoreCase(bindName)) {
+         long windowHandle = minecraft.getWindow().handle();
+         return switch (bindName) {
             case "Mouse 1" -> GLFW.glfwGetMouseButton(windowHandle, 0) == 1;
             case "Mouse 2" -> GLFW.glfwGetMouseButton(windowHandle, 1) == 1;
             case "Mouse 3" -> GLFW.glfwGetMouseButton(windowHandle, 2) == 1;
             case "Mouse 4" -> GLFW.glfwGetMouseButton(windowHandle, 3) == 1;
             case "Mouse 5" -> GLFW.glfwGetMouseButton(windowHandle, 4) == 1;
             default -> {
-               int keyCode = keyCodeForName(var1);
+               int keyCode = keyCodeForName(bindName);
                yield keyCode != -1 && GLFW.glfwGetKey(windowHandle, keyCode) == 1;
             }
          };
@@ -1193,30 +1146,24 @@ public class AutoAnchor extends ModuleBase {
       return "Silent".equals(this.getSetting("Safe Aim Mode", "Silent"));
    }
 
-   private boolean rotationReached(float var1, float var2, float var3, float var4) {
-      boolean var16;
-      if (Math.abs(wrapDegrees(var1 - var3)) < 2.0F && Math.abs(wrapDegrees(var2 - var4)) < 2.0F) {
-         var16 = true;
-      } else {
-         var16 = false;
-      }
-
-      return var16;
+   private boolean rotationReached(float targetYaw, float targetPitch, float currentYaw, float currentPitch) {
+      return Math.abs(wrapDegrees(targetYaw - currentYaw)) < ROTATION_ALIGNMENT_TOLERANCE_DEGREES
+         && Math.abs(wrapDegrees(targetPitch - currentPitch)) < ROTATION_ALIGNMENT_TOLERANCE_DEGREES;
    }
 
-   private float stepRotation(float var1, float var2, float var3) {
-      float var6 = wrapDegrees(var2 - var1);
-      float var19 = Math.min(Math.abs(var6), var3) * Math.signum(var6);
-      return var1 + var19;
+   private float stepRotation(float currentRotation, float targetRotation, float maximumStep) {
+      float remainingRotation = wrapDegrees(targetRotation - currentRotation);
+      float rotationStep = Math.min(Math.abs(remainingRotation), maximumStep) * Math.signum(remainingRotation);
+      return currentRotation + rotationStep;
    }
 
-   private void applyRotation(Minecraft var1, float var2, float var3, boolean var4) {
-      float var19 = Math.max(-90.0F, Math.min(90.0F, var3));
-      if (var4) {
-         AimAssist.setSilentRotation(var2, var19);
+   private void applyRotation(Minecraft minecraft, float yaw, float pitch, boolean useSilentAim) {
+      float clampedPitch = Math.max(-90.0F, Math.min(90.0F, pitch));
+      if (useSilentAim) {
+         AimAssist.setSilentRotation(yaw, clampedPitch);
       } else {
-         var1.player.setYRot(var2);
-         var1.player.setXRot(var19);
+         minecraft.player.setYRot(yaw);
+         minecraft.player.setXRot(clampedPitch);
       }
    }
 
@@ -1225,54 +1172,52 @@ public class AutoAnchor extends ModuleBase {
       this.safeSidePosition = null;
    }
 
-   private static float[] rotationsToward(Vec3 var0, Vec3 var1) {
-      Vec3 var7 = var1.subtract(var0);
-      double var10000 = Math.sqrt(var7.x * var7.x + var7.z * var7.z);
-      float var10 = (float)(Math.atan2(var7.x * -1.0, var7.z) * 180.0 / Math.PI);
-      double var35 = var7.y;
-      double var64 = var10000;
-      float var75 = (float)(Math.atan2(var35, var64) * -1.0 * 180.0 / Math.PI);
-      float[] var47 = new float[]{var10, 0.0F};
-      float var74 = var75;
-      var47[1] = var74;
-      return var47;
+   private static float[] rotationsToward(Vec3 sourcePosition, Vec3 targetPosition) {
+      Vec3 direction = targetPosition.subtract(sourcePosition);
+      double horizontalDistance = Math.sqrt(direction.x * direction.x + direction.z * direction.z);
+      float yaw = (float)(Math.atan2(direction.x * -1.0, direction.z) * 180.0 / Math.PI);
+      float pitch = (float)(Math.atan2(direction.y, horizontalDistance) * -1.0 * 180.0 / Math.PI);
+      return new float[]{yaw, pitch};
    }
 
-   private InteractionResult useItemOnBlock(Minecraft var1, BlockHitResult var2) {
-      InteractionResult var7 = var1.gameMode.useItemOn(var1.player, InteractionHand.MAIN_HAND, var2);
-      if (var7.consumesAction()) {
-         var1.player.swing(InteractionHand.MAIN_HAND);
-         this.setRightClickDelay(var1, USE_CLICK_DELAY_TICKS);
+   private InteractionResult useItemOnBlock(Minecraft minecraft, BlockHitResult blockHitResult) {
+      InteractionResult result = minecraft.gameMode.useItemOn(minecraft.player, InteractionHand.MAIN_HAND, blockHitResult);
+      if (result.consumesAction()) {
+         minecraft.player.swing(InteractionHand.MAIN_HAND);
+         this.setRightClickDelay(minecraft, USE_CLICK_DELAY_TICKS);
       }
 
-      return var7;
+      return result;
    }
 
-   private void clearUseInputAndDelay(Minecraft var1) {
-      ((KeyMappingAccessor)var1.options.keyUse).setClickCount(0);
-      this.setRightClickDelay(var1, USE_CLICK_DELAY_TICKS);
+   private void clearUseInputAndDelay(Minecraft minecraft) {
+      ((KeyMappingAccessor)minecraft.options.keyUse).setClickCount(0);
+      this.setRightClickDelay(minecraft, USE_CLICK_DELAY_TICKS);
    }
 
-   private void setRightClickDelay(Minecraft var1, int var2) {
+   private void setRightClickDelay(Minecraft minecraft, int delayTicks) {
       if (RIGHT_CLICK_DELAY_FIELD != null) {
          try {
-            RIGHT_CLICK_DELAY_FIELD.setInt(var1, var2);
-         } catch (IllegalAccessException var3) {
+            RIGHT_CLICK_DELAY_FIELD.setInt(minecraft, delayTicks);
+         } catch (IllegalAccessException ignored) {
          }
       }
    }
 
-   private BlockHitResult currentBlockHitResult(Minecraft var1) {
-      HitResult var4 = var1.hitResult;
-      return var4 instanceof BlockHitResult ? (BlockHitResult)var4 : null;
+   private BlockHitResult currentBlockHitResult(Minecraft minecraft) {
+      HitResult hitResult = minecraft.hitResult;
+      return hitResult instanceof BlockHitResult blockHitResult ? blockHitResult : null;
    }
 
-   private boolean isRespawnAnchorAt(Minecraft var1, BlockPos var2) {
-      return var2 != null && var1.level != null ? var1.level.getBlockState(var2).is(Blocks.RESPAWN_ANCHOR) : false;
+   private boolean isRespawnAnchorAt(Minecraft minecraft, BlockPos blockPosition) {
+      return blockPosition != null && minecraft.level != null
+         && minecraft.level.getBlockState(blockPosition).is(Blocks.RESPAWN_ANCHOR);
    }
 
-   private int anchorCharge(Minecraft var1, BlockPos var2) {
-      return !this.isRespawnAnchorAt(var1, var2) ? 0 : (Integer)var1.level.getBlockState(var2).getValue(RespawnAnchorBlock.CHARGE);
+   private int anchorCharge(Minecraft minecraft, BlockPos anchorBlock) {
+      return !this.isRespawnAnchorAt(minecraft, anchorBlock)
+         ? 0
+         : (Integer)minecraft.level.getBlockState(anchorBlock).getValue(RespawnAnchorBlock.CHARGE);
    }
 
    private void resetSequence() {
@@ -1289,78 +1234,82 @@ public class AutoAnchor extends ModuleBase {
       this.steppedPitch = 0.0F;
    }
 
-   private void restoreHotbarSelection(Minecraft var1) {
-      if (this.originalHotbarSlot >= 0 && var1.player != null) {
-         setSelectedHotbarSlot(var1.player.getInventory(), this.originalHotbarSlot);
+   private void restoreHotbarSelection(Minecraft minecraft) {
+      if (this.originalHotbarSlot >= 0 && minecraft.player != null) {
+         setSelectedHotbarSlot(minecraft.player.getInventory(), this.originalHotbarSlot);
       }
 
       this.originalHotbarSlot = -1;
    }
 
-   private int findGlowstoneSlot(Minecraft var1) {
-      for (int var4 = 0; var4 < 9; var4++) {
-         if (var1.player.getInventory().getItem(var4).is(Items.GLOWSTONE)) {
-            return var4;
+   private int findGlowstoneSlot(Minecraft minecraft) {
+      for (int hotbarSlot = 0; hotbarSlot < 9; hotbarSlot++) {
+         if (minecraft.player.getInventory().getItem(hotbarSlot).is(Items.GLOWSTONE)) {
+            return hotbarSlot;
          }
       }
 
       return -1;
    }
 
-   private void selectHotbarSlot(Minecraft var1, int var2) {
+   private void selectHotbarSlot(Minecraft minecraft, int hotbarSlot) {
       if (this.originalHotbarSlot == -1) {
-         this.originalHotbarSlot = selectedHotbarSlot(var1.player.getInventory());
+         this.originalHotbarSlot = selectedHotbarSlot(minecraft.player.getInventory());
       }
 
-      setSelectedHotbarSlot(var1.player.getInventory(), var2);
+      setSelectedHotbarSlot(minecraft.player.getInventory(), hotbarSlot);
    }
 
-   private static int selectedHotbarSlot(Inventory var0) {
-      return InventoryHelper.getSelected(var0);
+   private static int selectedHotbarSlot(Inventory inventory) {
+      return InventoryHelper.getSelected(inventory);
    }
 
-   private static void setSelectedHotbarSlot(Inventory var0, int var1) {
-      InventoryHelper.setSelected(var0, var1);
+   private static void setSelectedHotbarSlot(Inventory inventory, int hotbarSlot) {
+      InventoryHelper.setSelected(inventory, hotbarSlot);
    }
 
-   private static float wrapDegrees(float var0) {
-      float var17 = var0 % 360.0F;
-      if (var17 >= 180.0F) {
-         var17 -= 360.0F;
+   private static float wrapDegrees(float degrees) {
+      float wrappedDegrees = degrees % 360.0F;
+      if (wrappedDegrees >= 180.0F) {
+         wrappedDegrees -= 360.0F;
       }
 
-      if (var17 < -180.0F) {
-         var17 += 360.0F;
+      if (wrappedDegrees < -180.0F) {
+         wrappedDegrees += 360.0F;
       }
 
-      return var17;
+      return wrappedDegrees;
    }
 
-   private static int settingAsInt(Object var0) {
-      if (var0 == null) {
+   private static int settingAsInt(Object settingValue) {
+      if (settingValue == null) {
          return 0;
-      } else if (var0 instanceof Number) {
-         return ((Number)var0).intValue();
-      } else {
-         try {
-            return Integer.parseInt(var0.toString());
-         } catch (NumberFormatException var13) {
-            return 0;
-         }
+      }
+
+      if (settingValue instanceof Number number) {
+         return number.intValue();
+      }
+
+      try {
+         return Integer.parseInt(settingValue.toString());
+      } catch (NumberFormatException ignored) {
+         return 0;
       }
    }
 
-   private static float settingAsFloat(Object var0) {
-      if (var0 == null) {
+   private static float settingAsFloat(Object settingValue) {
+      if (settingValue == null) {
          return 0.0F;
-      } else if (var0 instanceof Number) {
-         return ((Number)var0).floatValue();
-      } else {
-         try {
-            return Float.parseFloat(var0.toString());
-         } catch (NumberFormatException var12) {
-            return 0.0F;
-         }
+      }
+
+      if (settingValue instanceof Number number) {
+         return number.floatValue();
+      }
+
+      try {
+         return Float.parseFloat(settingValue.toString());
+      } catch (NumberFormatException ignored) {
+         return 0.0F;
       }
    }
 }
