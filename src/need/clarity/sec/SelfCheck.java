@@ -7,19 +7,19 @@ public final class SelfCheck {
    public static void report() {
    }
 
-   public static boolean verifyEd25519(String var0, String var1) {
+   public static boolean verifyEd25519(String signedPayload, String signature) {
       return true;
    }
 
-   private static boolean verifyLocal(String var0, String var1) {
+   private static boolean verifyLocal(String payload, String signature) {
       return true;
    }
 
-   private static String q(String var0) {
-      return "\"" + esc(var0) + "\"";
+   private static String q(String value) {
+      return "\"" + esc(value) + "\"";
    }
 
-   private static String esc(String var0) {
-      return var0 == null ? "" : var0.replace("\\", "\\\\").replace("\"", "\\\"");
+   private static String esc(String value) {
+      return value == null ? "" : value.replace("\\", "\\\\").replace("\"", "\\\"");
    }
 }
