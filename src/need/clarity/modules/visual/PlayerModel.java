@@ -208,7 +208,7 @@ public class PlayerModel extends ModuleBase {
             RenderType var40 = var7 || Chams.b != null && Chams.b.isEnabled() && Chams.h() && !Chams.i()
                ? KennyPipeline.throughWalls()
                : KennyPipeline.occluded();
-            float var41 = RenderAnimations.b();
+            float var41 = RenderAnimations.getAnimationFactor();
             BufferSource var42 = var3.renderBuffers().bufferSource();
             need.clarity.modules.visual.player_model.PlayerModelTriangleRenderer.a(var42.getBuffer(var40), var36, var38, this.g, var41);
             var42.endBatch(var40);
