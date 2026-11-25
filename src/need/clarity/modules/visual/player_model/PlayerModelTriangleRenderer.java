@@ -10,87 +10,87 @@ public final class PlayerModelTriangleRenderer {
    private PlayerModelTriangleRenderer() {
    }
 
-   public static void a(VertexConsumer var0, double[] var1, double[] var2, double[][] var3, float var4) {
-      byte var22;
-      if (a(var1, 4) >= a(var1, 5)) {
-         var22 = 4;
+   public static void a(VertexConsumer vertexConsumer, double[] worldTransform, double[] viewMatrixValues, double[][] partTransforms, float animationFactor) {
+      byte farLegIndex;
+      if (a(worldTransform, 4) >= a(worldTransform, 5)) {
+         farLegIndex = 4;
       } else {
-         var22 = 5;
+         farLegIndex = 5;
       }
 
-      a(var0, var1, var2, var3, var22, var4);
-      byte var130;
-      if (var22 == 4) {
-         var130 = 5;
+      a(vertexConsumer, worldTransform, viewMatrixValues, partTransforms, farLegIndex, animationFactor);
+      byte nearLegIndex;
+      if (farLegIndex == 4) {
+         nearLegIndex = 5;
       } else {
-         var130 = 4;
+         nearLegIndex = 4;
       }
 
-      a(var0, var1, var2, var3, var130, var4);
-      int[] var12 = b;
-      double[] var13 = c;
-      var12[0] = 0;
-      var12[1] = 2;
-      var12[2] = 3;
+      a(vertexConsumer, worldTransform, viewMatrixValues, partTransforms, nearLegIndex, animationFactor);
+      int[] sortedPartIndices = b;
+      double[] sortedPartDistances = c;
+      sortedPartIndices[0] = 0;
+      sortedPartIndices[1] = 2;
+      sortedPartIndices[2] = 3;
 
-      for (int var14 = 0; var14 < 3; var14++) {
-         var13[var14] = a(var1, var12[var14]);
+      for (int partOrderIndex = 0; partOrderIndex < 3; partOrderIndex++) {
+         sortedPartDistances[partOrderIndex] = a(worldTransform, sortedPartIndices[partOrderIndex]);
       }
 
-      for (byte var140 = 1; var140 < 3; var140 += 1) {
-         int var15 = var12[var140];
-         double var16 = var13[var140];
+      for (byte sortIndex = 1; sortIndex < 3; sortIndex += 1) {
+         int partIndexToInsert = sortedPartIndices[sortIndex];
+         double partDistanceToInsert = sortedPartDistances[sortIndex];
 
-         int var18;
-         for (var18 = var140 - 1; var18 >= 0 && var13[var18] < var16; var18 += -1) {
-            var12[var18 + 1] = var12[var18];
-            var13[var18 + 1] = var13[var18];
+         int insertionIndex;
+         for (insertionIndex = sortIndex - 1; insertionIndex >= 0 && sortedPartDistances[insertionIndex] < partDistanceToInsert; insertionIndex += -1) {
+            sortedPartIndices[insertionIndex + 1] = sortedPartIndices[insertionIndex];
+            sortedPartDistances[insertionIndex + 1] = sortedPartDistances[insertionIndex];
          }
 
-         var12[var18 + 1] = var15;
-         var13[var18 + 1] = var16;
+         sortedPartIndices[insertionIndex + 1] = partIndexToInsert;
+         sortedPartDistances[insertionIndex + 1] = partDistanceToInsert;
       }
 
-      for (byte var141 = 0; var141 < 3; var141 += 1) {
-         a(var0, var1, var2, var3, var12[var141], var4);
+      for (byte renderOrderIndex = 0; renderOrderIndex < 3; renderOrderIndex += 1) {
+         a(vertexConsumer, worldTransform, viewMatrixValues, partTransforms, sortedPartIndices[renderOrderIndex], animationFactor);
       }
 
-      a(var0, var1, var2, var3, 1, var4);
-      if (a(var1, var3[1])) {
-         need.clarity.modules.visual.player_model.AffineMatrix3x4.a(var1, var3[1], a);
-         need.clarity.modules.visual.player_model.AffineMatrix3x4.a(var2, a, a);
-         need.clarity.modules.visual.player_model.PlayerModelGeometry.b().a(var0, a, var4);
+      a(vertexConsumer, worldTransform, viewMatrixValues, partTransforms, 1, animationFactor);
+      if (a(worldTransform, partTransforms[1])) {
+         need.clarity.modules.visual.player_model.AffineMatrix3x4.a(worldTransform, partTransforms[1], a);
+         need.clarity.modules.visual.player_model.AffineMatrix3x4.a(viewMatrixValues, a, a);
+         need.clarity.modules.visual.player_model.PlayerModelGeometry.b().a(vertexConsumer, a, animationFactor);
       }
    }
 
-   private static void a(VertexConsumer var0, double[] var1, double[] var2, double[][] var3, int var4, float var5) {
-      need.clarity.modules.visual.player_model.AffineMatrix3x4.a(var1, var3[var4], a);
-      need.clarity.modules.visual.player_model.AffineMatrix3x4.a(var2, a, a);
-      need.clarity.modules.visual.player_model.PlayerModelGeometry.a(var4).a(var0, a, var5);
+   private static void a(VertexConsumer vertexConsumer, double[] worldTransform, double[] viewMatrixValues, double[][] partTransforms, int partIndex, float animationFactor) {
+      need.clarity.modules.visual.player_model.AffineMatrix3x4.a(worldTransform, partTransforms[partIndex], a);
+      need.clarity.modules.visual.player_model.AffineMatrix3x4.a(viewMatrixValues, a, a);
+      need.clarity.modules.visual.player_model.PlayerModelGeometry.a(partIndex).a(vertexConsumer, a, animationFactor);
    }
 
-   private static double a(double[] var0, int var1) {
-      double[] var9 = need.clarity.modules.visual.player_model.PlayerModelGeometry.j[var1];
-      double var10 = need.clarity.modules.visual.player_model.AffineMatrix3x4.c(var0, var9[0], var9[1], var9[2]);
-      double var12 = need.clarity.modules.visual.player_model.AffineMatrix3x4.d(var0, var9[0], var9[1], var9[2]);
-      double var14 = need.clarity.modules.visual.player_model.AffineMatrix3x4.e(var0, var9[0], var9[1], var9[2]);
-      return var10 * var10 + var12 * var12 + var14 * var14;
+   private static double a(double[] worldTransform, int partIndex) {
+      double[] partAnchorPosition = need.clarity.modules.visual.player_model.PlayerModelGeometry.j[partIndex];
+      double worldX = need.clarity.modules.visual.player_model.AffineMatrix3x4.c(worldTransform, partAnchorPosition[0], partAnchorPosition[1], partAnchorPosition[2]);
+      double worldY = need.clarity.modules.visual.player_model.AffineMatrix3x4.d(worldTransform, partAnchorPosition[0], partAnchorPosition[1], partAnchorPosition[2]);
+      double worldZ = need.clarity.modules.visual.player_model.AffineMatrix3x4.e(worldTransform, partAnchorPosition[0], partAnchorPosition[1], partAnchorPosition[2]);
+      return worldX * worldX + worldY * worldY + worldZ * worldZ;
    }
 
-   private static boolean a(double[] var0, double[] var1) {
-      need.clarity.modules.visual.player_model.AffineMatrix3x4.a(var0, var1, a);
-      double var8 = a[0] * a[0] + a[4] * a[4] + a[8] * a[8];
-      if (var8 < 1.0E-12) {
+   private static boolean a(double[] worldTransform, double[] headTransform) {
+      need.clarity.modules.visual.player_model.AffineMatrix3x4.a(worldTransform, headTransform, a);
+      double headBasisLengthSquared = a[0] * a[0] + a[4] * a[4] + a[8] * a[8];
+      if (headBasisLengthSquared < 1.0E-12) {
          return true;
       } else {
-         boolean var41;
-         if (-(a[2] * a[3] + a[6] * a[7] + a[10] * a[11]) / var8 >= 0.3) {
-            var41 = true;
+         boolean isHeadVisible;
+         if (-(a[2] * a[3] + a[6] * a[7] + a[10] * a[11]) / headBasisLengthSquared >= 0.3) {
+            isHeadVisible = true;
          } else {
-            var41 = false;
+            isHeadVisible = false;
          }
 
-         return var41;
+         return isHeadVisible;
       }
    }
 }
