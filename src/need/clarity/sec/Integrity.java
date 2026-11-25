@@ -11,7 +11,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
-import need.clarity.util.OpaqueControlFlow;
 
 public final class Integrity {
    public static Map<String, Object> scan() {
@@ -226,7 +225,7 @@ public final class Integrity {
       dumperMarkers[12] = drMemoryMarker;
       String[] processMarkers = dumperMarkers;
       if (!Files.isDirectory(Path.of("/proc"))) {
-         try (Stream processes = ProcessHandle.allProcesses()) {
+         try (Stream<ProcessHandle> processes = ProcessHandle.allProcesses()) {
             processes.forEach(process -> {
                if (detectedDumpers.size() <= 12) {
                   String commandPath = process.info().command().orElse("");
@@ -253,7 +252,7 @@ public final class Integrity {
 
          return dumperProcesses;
       } else {
-         try (DirectoryStream procEntries = Files.newDirectoryStream(Path.of("/proc"), numericDirectoryFilter -> numericDirectoryFilter.getFileName().toString().chars().allMatch(Character::isDigit))) {
+         try (DirectoryStream<Path> procEntries = Files.newDirectoryStream(Path.of("/proc"), numericDirectoryFilter -> numericDirectoryFilter.getFileName().toString().chars().allMatch(Character::isDigit))) {
             for (Path procEntry : procEntries) {
                if (detectedDumpers.size() > 12) {
                   break;
@@ -293,141 +292,16 @@ public final class Integrity {
       }
    }
 
-   // $VF: Handled exception range with multiple entry points by splitting it
-   // $VF: Duplicated exception handlers to handle obfuscated exceptions
    private static boolean hasThread(String threadNameFragment) {
-      int controlFlowState = 1052502931;
-      controlFlowState = 789097201;
-
-      label119: {
-         label100: {
-            label99: {
-               label98: {
-                  label97: {
-                     label96: {
-                        label95: {
-                           Iterator threads;
-                           try {
-                              threads = Thread.getAllStackTraces().keySet().iterator();
-                              controlFlowState = 720467210;
-                           } catch (Throwable ignoredThreadScanFailure) {
-                              switch (OpaqueControlFlow.transformStateKey(controlFlowState)) {
-                                 case -725137749:
-                                    break label98;
-                                 case -186029717:
-                                    break label95;
-                                 case 1468770385:
-                                    break label96;
-                                 case 1902478376:
-                                    break label99;
-                                 case 2017810313:
-                                    break label97;
-                                 default:
-                                    throw new IllegalAccessException("Error in hash");
-                              }
-                           }
-
-                           label92:
-                           while (true) {
-                              label90: {
-                                 label89: {
-                                    try {
-                                       if (!threads.hasNext()) {
-                                          break label119;
-                                       }
-
-                                       controlFlowState = 2124229933;
-                                       Thread thread = (Thread)threads.next();
-                                       if (thread.getName() != null) {
-                                          controlFlowState = 237809797;
-                                          if (!thread.getName().contains(threadNameFragment)) {
-                                             break label89;
-                                          }
-
-                                          controlFlowState = 2056841429;
-                                          controlFlowState = 1338501697;
-                                          return true;
-                                       }
-                                    } catch (Throwable ignoredThreadReadFailure) {
-                                       switch (OpaqueControlFlow.transformStateKey(controlFlowState)) {
-                                          case -725137749:
-                                             break label98;
-                                          case -186029717:
-                                             break label92;
-                                          case 1468770385:
-                                             break label96;
-                                          case 1902478376:
-                                             break label99;
-                                          case 2017810313:
-                                             break label97;
-                                          default:
-                                             throw new IllegalAccessException("Error in hash");
-                                       }
-                                    }
-
-                                    controlFlowState = 519379059;
-                                    break label90;
-                                 }
-
-                                 controlFlowState = 519379059;
-                              }
-
-                              controlFlowState = 1141694141;
-                              controlFlowState = 966545309;
-                              controlFlowState = 720467210;
-                           }
-                        }
-
-                        controlFlowState = gcurbfybmtjtjyrc(controlFlowState, 345614780);
-                        break label100;
-                     }
-
-                     controlFlowState = 1089859995 ^ controlFlowState;
-                     break label100;
-                  }
-
-                  controlFlowState = 1158426208 ^ controlFlowState;
-                  break label100;
-               }
-
-               controlFlowState = 278686788 ^ controlFlowState;
-               break label100;
+      try {
+         for (Thread thread : Thread.getAllStackTraces().keySet()) {
+            if (thread.getName() != null && thread.getName().contains(threadNameFragment)) {
+               return true;
             }
-
-            controlFlowState = 1680356372 ^ controlFlowState;
          }
-
-         if (OpaqueControlFlow.transformStateKey(controlFlowState) != 1344545931) {
-            do {
-               while (OpaqueControlFlow.transformStateKey(controlFlowState) != 1468770385) {
-               }
-            } while (
-               OpaqueControlFlow.transformStateKey(controlFlowState) != (1224583746 ^ controlFlowState)
-                  || OpaqueControlFlow.transformStateKey(controlFlowState) != -169911143
-                  || OpaqueControlFlow.transformStateKey(controlFlowState) != (393852063 ^ controlFlowState)
-                  || OpaqueControlFlow.transformStateKey(controlFlowState) != (2035379991 ^ controlFlowState)
-                  || OpaqueControlFlow.transformStateKey(controlFlowState) != (78826342 ^ controlFlowState)
-                  || OpaqueControlFlow.transformStateKey(controlFlowState) != (1657660718 ^ controlFlowState)
-                  || OpaqueControlFlow.transformStateKey(controlFlowState) != 1247693299
-                  || OpaqueControlFlow.transformStateKey(controlFlowState) != (996205192 ^ controlFlowState)
-                  || OpaqueControlFlow.transformStateKey(controlFlowState) != (1478316989 ^ controlFlowState)
-            );
-
-            throw new IOException();
-         }
-
-         controlFlowState = 1782873709 ^ controlFlowState;
-         return (boolean)((byte)(4258556 ^ controlFlowState));
+      } catch (Throwable ignoredThreadScanFailure) {
       }
 
-      controlFlowState = 379247837;
-      controlFlowState = 929966937;
-      controlFlowState = 1766574398;
-      controlFlowState = 4258556;
-      return (boolean)((byte)(4258556 ^ controlFlowState));
-   }
-
-   private static int gcurbfybmtjtjyrc(int state, int xorMask) {
-      return xorMask ^ state;
+      return false;
    }
 }
