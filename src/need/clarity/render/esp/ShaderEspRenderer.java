@@ -81,25 +81,25 @@ public final class ShaderEspRenderer {
    private ShaderEspRenderer() {
    }
 
-   public static void setComboTarget(int var0) {
+   public static void setComboTarget(int targetId) {
       if (pendingId == Integer.MIN_VALUE) {
-         comboId = var0;
+         comboId = targetId;
       }
    }
 
-   public static void requestCorpse(int var0, int var1) {
-      pendingId = var0;
-      pendingStyle = var1;
+   public static void requestCorpse(int targetId, int style) {
+      pendingId = targetId;
+      pendingStyle = style;
       pendingAt = System.nanoTime();
-      comboId = var0;
+      comboId = targetId;
    }
 
-   public static boolean isHidden(int var0) {
-      Long var1 = hidden.get(var0);
-      if (var1 == null) {
+   public static boolean isHidden(int entityId) {
+      Long hiddenAtNanos = hidden.get(entityId);
+      if (hiddenAtNanos == null) {
          return false;
-      } else if (System.nanoTime() - var1 > 4000000000L) {
-         hidden.remove(var0);
+      } else if (System.nanoTime() - hiddenAtNanos > 4000000000L) {
+         hidden.remove(entityId);
          return false;
       } else {
          return true;
@@ -114,56 +114,56 @@ public final class ShaderEspRenderer {
       return espOn() || comboId != Integer.MIN_VALUE;
    }
 
-   public static void tagState(Entity var0, EntityRenderState var1) {
-      int var2 = -1;
-      if (var0 instanceof Player var3 && ShaderESP.a() && ShaderESP.a(var3)) {
-         var2 = ShaderESP.b(var3) & 16777215;
-      } else if (var0 instanceof ItemEntity && ItemESP.a() && ItemESP.a(var0)) {
-         var2 = ItemESP.b() & 16777215;
+   public static void tagState(Entity entity, EntityRenderState renderState) {
+      int outlineColor = -1;
+      if (entity instanceof Player player && ShaderESP.a() && ShaderESP.a(player)) {
+         outlineColor = ShaderESP.b(player) & 16777215;
+      } else if (entity instanceof ItemEntity && ItemESP.a() && ItemESP.a(entity)) {
+         outlineColor = ItemESP.b() & 16777215;
       }
 
-      boolean var9 = var0 != null && var0.getId() == comboId;
-      if (var2 >= 0 || var9) {
-         if (var2 < 0) {
-            var2 = 16646398;
+      boolean isComboTarget = entity != null && entity.getId() == comboId;
+      if (outlineColor >= 0 || isComboTarget) {
+         if (outlineColor < 0) {
+            outlineColor = 16646398;
          } else {
-            int var4 = var2 >> 16 & 0xFF;
-            int var5 = var2 >> 8 & 0xFF;
-            int var6 = var2 & 0xFF;
-            if (Math.max(var4, Math.max(var5, var6)) < 8) {
-               var2 = 526344;
+            int red = outlineColor >> 16 & 0xFF;
+            int green = outlineColor >> 8 & 0xFF;
+            int blue = outlineColor & 0xFF;
+            if (Math.max(red, Math.max(green, blue)) < 8) {
+               outlineColor = 526344;
             }
 
-            if (var2 == 0) {
-               var2 ^= 65793;
+            if (outlineColor == 0) {
+               outlineColor ^= 65793;
             }
 
-            if (var2 == 16646398) {
-               var2 ^= 131072;
+            if (outlineColor == 16646398) {
+               outlineColor ^= 131072;
             }
          }
 
-         if (var9) {
-            comboTagColor = var2;
+         if (isComboTarget) {
+            comboTagColor = outlineColor;
          }
 
-         var1.outlineColor = var2;
+         renderState.outlineColor = outlineColor;
          synchronized (tagged) {
-            tagged.put(var1, var2);
+            tagged.put(renderState, outlineColor);
          }
       }
    }
 
-   public static void afterExtract(LevelRenderState var0) {
+   public static void afterExtract(LevelRenderState renderState) {
       frame++;
-      boolean var1 = false;
+      boolean hasTaggedEntities = false;
       synchronized (tagged) {
-         if (!tagged.isEmpty() && anyOn() && var0 != null && var0.entityRenderStates != null) {
-            for (EntityRenderState var4 : var0.entityRenderStates) {
-               Integer var5 = tagged.get(var4);
-               if (var5 != null) {
-                  var4.outlineColor = var5;
-                  var1 = true;
+         if (!tagged.isEmpty() && anyOn() && renderState != null && renderState.entityRenderStates != null) {
+            for (EntityRenderState entityState : renderState.entityRenderStates) {
+               Integer outlineColor = tagged.get(entityState);
+               if (outlineColor != null) {
+                  entityState.outlineColor = outlineColor;
+                  hasTaggedEntities = true;
                }
             }
          }
@@ -171,51 +171,51 @@ public final class ShaderEspRenderer {
          tagged.clear();
       }
 
-      taggedThisFrame = var1;
-      if (var1) {
-         var0.haveGlowingEntities = true;
+      taggedThisFrame = hasTaggedEntities;
+      if (hasTaggedEntities) {
+         renderState.haveGlowingEntities = true;
       }
    }
 
    public static void captureMask() {
       if (taggedThisFrame && anyOn()) {
-         Minecraft var0 = Minecraft.getInstance();
-         if (var0 != null && var0.levelRenderer != null) {
-            RenderTarget var1 = var0.levelRenderer.entityOutlineTarget();
-            if (var1 != null && var1.width > 0 && var1.height > 0) {
+         Minecraft minecraft = Minecraft.getInstance();
+         if (minecraft != null && minecraft.levelRenderer != null) {
+            RenderTarget outlineTarget = minecraft.levelRenderer.entityOutlineTarget();
+            if (outlineTarget != null && outlineTarget.width > 0 && outlineTarget.height > 0) {
                try {
-                  try (RawGlStateCapture var2 = RawGlStateCapture.capture()) {
-                     if (ensure(mask, var1.width, var1.height, false)) {
-                        if (!RawFramebufferUtil.bindDirect(var1)) {
+                  try (RawGlStateCapture glStateCapture = RawGlStateCapture.capture()) {
+                     if (ensure(mask, outlineTarget.width, outlineTarget.height, false)) {
+                        if (!RawFramebufferUtil.bindDirect(outlineTarget)) {
                            return;
                         }
 
                         GlStateManager._disableScissorTest();
                         GL30.glBindFramebuffer(36009, mask.fbo);
-                        GL30.glBlitFramebuffer(0, 0, var1.width, var1.height, 0, 0, mask.w, mask.h, 16384, 9728);
+                        GL30.glBlitFramebuffer(0, 0, outlineTarget.width, outlineTarget.height, 0, 0, mask.w, mask.h, 16384, 9728);
                         maskFrame = frame;
                         return;
                      }
                   }
-               } catch (Throwable var7) {
+               } catch (Throwable ignored) {
                }
             }
          }
       }
    }
 
-   public static void registerOutlinePasses(List<?> var0) {
-      if (var0 != null) {
-         for (Object var2 : var0) {
-            if (var2 != null) {
-               outlinePasses.add(var2);
+   public static void registerOutlinePasses(List<?> passes) {
+      if (passes != null) {
+         for (Object renderPass : passes) {
+            if (renderPass != null) {
+               outlinePasses.add(renderPass);
             }
          }
       }
    }
 
-   public static boolean onOutlinePass(Object var0) {
-      if (taggedThisFrame && anyOn() && outlinePasses.contains(var0)) {
+   public static boolean onOutlinePass(Object renderPass) {
+      if (taggedThisFrame && anyOn() && outlinePasses.contains(renderPass)) {
          if (compositeFrame != frame) {
             captureMask();
             if (maskFrame == frame) {
@@ -255,40 +255,40 @@ public final class ShaderEspRenderer {
    // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
    private static void drawComposite() {
       if (ensureInit()) {
-         RenderTarget var1 = Minecraft.getInstance().getMainRenderTarget();
-         if (var1 != null && var1.width > 0 && var1.height > 0 && mask.fbo != 0) {
+         RenderTarget mainTarget = Minecraft.getInstance().getMainRenderTarget();
+         if (mainTarget != null && mainTarget.width > 0 && mainTarget.height > 0 && mask.fbo != 0) {
             tick();
 
-            try (RawGlStateCapture var2 = RawGlStateCapture.capture()) {
-               int[] var3 = new int[3];
+            try (RawGlStateCapture glStateCapture = RawGlStateCapture.capture()) {
+               int[] samplerBindings = new int[3];
 
-               for (int var4 = 0; var4 < 3; var4++) {
-                  GlStateManager._activeTexture(33984 + var4);
-                  var3[var4] = GL11.glGetInteger(35097);
+               for (int samplerIndex = 0; samplerIndex < 3; samplerIndex++) {
+                  GlStateManager._activeTexture(33984 + samplerIndex);
+                  samplerBindings[samplerIndex] = GL11.glGetInteger(35097);
                }
 
-               boolean var11 = false /* VF: Semaphore variable */;
+               boolean restoreSamplerBindingsOnExit = false /* VF: Semaphore variable */;
 
                try {
-                  var11 = true;
-                  draw(var1);
-                  var11 = false;
+                  restoreSamplerBindingsOnExit = true;
+                  draw(mainTarget);
+                  restoreSamplerBindingsOnExit = false;
                } finally {
-                  if (var11) {
-                     for (int var6 = 0; var6 < 3; var6++) {
-                        GL33.glBindSampler(var6, var3[var6]);
+                  if (restoreSamplerBindingsOnExit) {
+                     for (int restoredSamplerIndex = 0; restoredSamplerIndex < 3; restoredSamplerIndex++) {
+                        GL33.glBindSampler(restoredSamplerIndex, samplerBindings[restoredSamplerIndex]);
                      }
 
                      GlStateManager._activeTexture(33984);
                   }
                }
 
-               for (int var16 = 0; var16 < 3; var16++) {
-                  GL33.glBindSampler(var16, var3[var16]);
+               for (int samplerIndex = 0; samplerIndex < 3; samplerIndex++) {
+                  GL33.glBindSampler(samplerIndex, samplerBindings[samplerIndex]);
                }
 
                GlStateManager._activeTexture(33984);
-            } catch (Throwable var15) {
+            } catch (Throwable ignored) {
             }
          }
       }
@@ -298,138 +298,138 @@ public final class ShaderEspRenderer {
    // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
    private static void processCorpse() {
       if (pendingId != Integer.MIN_VALUE) {
-         int var0 = pendingId;
+         int entityId = pendingId;
          if (System.nanoTime() - pendingAt > 1500000000L) {
             pendingId = Integer.MIN_VALUE;
             comboId = Integer.MIN_VALUE;
          } else {
-            Minecraft var1 = Minecraft.getInstance();
-            Entity var2 = var1.level == null ? null : var1.level.getEntity(var0);
-            RenderTarget var3 = var1.getMainRenderTarget();
-            if (var2 != null && var3 != null && mask.fbo != 0) {
-               try (RawGlStateCapture var4 = RawGlStateCapture.capture()) {
+            Minecraft minecraft = Minecraft.getInstance();
+            Entity entity = minecraft.level == null ? null : minecraft.level.getEntity(entityId);
+            RenderTarget mainTarget = minecraft.getMainRenderTarget();
+            if (entity != null && mainTarget != null && mask.fbo != 0) {
+               try (RawGlStateCapture glStateCapture = RawGlStateCapture.capture()) {
                   if (capShader == null) {
                      capShader = new Shader("esp", "corpse_cap");
                   }
 
                   if (ensureInit()) {
-                     Matrix4f var5 = new Matrix4f();
-                     if (SkyShaderRenderer.levelViewProjection(var5)) {
-                        Vec3 var6 = ClarityRenderUtils.getCameraPos();
-                        float var7 = var1.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-                        Vec3 var8 = var2.getPosition(var7);
-                        AABB var9 = var2.getBoundingBox().move(var8.x - var2.getX(), var8.y - var2.getY(), var8.z - var2.getZ());
-                        double var10 = (var9.minX + var9.maxX) * 0.5;
-                        double var12 = (var9.minY + var9.maxY) * 0.5;
-                        double var14 = (var9.minZ + var9.maxZ) * 0.5;
-                        double var16 = Math.max(var9.getXsize(), var9.getYsize()) * 0.65 + 0.15;
-                        double var18 = 9.0;
-                        double var20 = 9.0;
-                        double var22 = -9.0;
-                        double var24 = -9.0;
-                        Vector4f var26 = new Vector4f();
+                     Matrix4f viewProjection = new Matrix4f();
+                     if (SkyShaderRenderer.levelViewProjection(viewProjection)) {
+                        Vec3 cameraPosition = ClarityRenderUtils.getCameraPos();
+                        float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+                        Vec3 interpolatedPosition = entity.getPosition(partialTick);
+                        AABB entityBounds = entity.getBoundingBox().move(interpolatedPosition.x - entity.getX(), interpolatedPosition.y - entity.getY(), interpolatedPosition.z - entity.getZ());
+                        double centerX = (entityBounds.minX + entityBounds.maxX) * 0.5;
+                        double centerY = (entityBounds.minY + entityBounds.maxY) * 0.5;
+                        double centerZ = (entityBounds.minZ + entityBounds.maxZ) * 0.5;
+                        double boundsRadius = Math.max(entityBounds.getXsize(), entityBounds.getYsize()) * 0.65 + 0.15;
+                        double minScreenX = 9.0;
+                        double minScreenY = 9.0;
+                        double maxScreenX = -9.0;
+                        double maxScreenY = -9.0;
+                        Vector4f clipPosition = new Vector4f();
 
-                        for (int var27 = 0; var27 < 8; var27++) {
-                           var26.set(
-                              (float)(var10 + ((var27 & 1) == 0 ? -var16 : var16) - var6.x),
-                              (float)(var12 + ((var27 & 2) == 0 ? -var16 : var16) - var6.y),
-                              (float)(var14 + ((var27 & 4) == 0 ? -var16 : var16) - var6.z),
+                        for (int cornerIndex = 0; cornerIndex < 8; cornerIndex++) {
+                           clipPosition.set(
+                              (float)(centerX + ((cornerIndex & 1) == 0 ? -boundsRadius : boundsRadius) - cameraPosition.x),
+                              (float)(centerY + ((cornerIndex & 2) == 0 ? -boundsRadius : boundsRadius) - cameraPosition.y),
+                              (float)(centerZ + ((cornerIndex & 4) == 0 ? -boundsRadius : boundsRadius) - cameraPosition.z),
                               1.0F
                            );
-                           var5.transform(var26);
-                           if (var26.w <= 0.05F) {
+                           viewProjection.transform(clipPosition);
+                           if (clipPosition.w <= 0.05F) {
                               pendingId = Integer.MIN_VALUE;
                               comboId = Integer.MIN_VALUE;
                               return;
                            }
 
-                           var18 = Math.min(var18, (double)(var26.x / var26.w));
-                           var22 = Math.max(var22, (double)(var26.x / var26.w));
-                           var20 = Math.min(var20, (double)(var26.y / var26.w));
-                           var24 = Math.max(var24, (double)(var26.y / var26.w));
+                           minScreenX = Math.min(minScreenX, (double)(clipPosition.x / clipPosition.w));
+                           maxScreenX = Math.max(maxScreenX, (double)(clipPosition.x / clipPosition.w));
+                           minScreenY = Math.min(minScreenY, (double)(clipPosition.y / clipPosition.w));
+                           maxScreenY = Math.max(maxScreenY, (double)(clipPosition.y / clipPosition.w));
                         }
 
-                        var18 = Math.max(-1.0, var18);
-                        var20 = Math.max(-1.0, var20);
-                        var22 = Math.min(1.0, var22);
-                        var24 = Math.min(1.0, var24);
-                        if (!(var22 - var18 < 0.005) && !(var24 - var20 < 0.005)) {
-                           double var82 = (var22 - var18) * 0.5 * var3.width;
-                           double var29 = (var24 - var20) * 0.5 * var3.height;
-                           double var31 = Math.min(1.0, 512.0 / Math.max(var82, var29));
-                           int var33 = Math.max(8, (int)Math.round(var82 * var31));
-                           int var34 = Math.max(8, (int)Math.round(var29 * var31));
-                           CorpseFx$Slot var35 = CorpseFx.acquire(var33, var34);
-                           int[] var36 = new int[2];
+                        minScreenX = Math.max(-1.0, minScreenX);
+                        minScreenY = Math.max(-1.0, minScreenY);
+                        maxScreenX = Math.min(1.0, maxScreenX);
+                        maxScreenY = Math.min(1.0, maxScreenY);
+                        if (!(maxScreenX - minScreenX < 0.005) && !(maxScreenY - minScreenY < 0.005)) {
+                           double capturePixelWidth = (maxScreenX - minScreenX) * 0.5 * mainTarget.width;
+                           double capturePixelHeight = (maxScreenY - minScreenY) * 0.5 * mainTarget.height;
+                           double captureScale = Math.min(1.0, 512.0 / Math.max(capturePixelWidth, capturePixelHeight));
+                           int captureWidth = Math.max(8, (int)Math.round(capturePixelWidth * captureScale));
+                           int captureHeight = Math.max(8, (int)Math.round(capturePixelHeight * captureScale));
+                           CorpseFx$Slot corpseSlot = CorpseFx.acquire(captureWidth, captureHeight);
+                           int[] samplerBindings = new int[2];
 
-                           for (int var37 = 0; var37 < 2; var37++) {
-                              GlStateManager._activeTexture(33984 + var37);
-                              var36[var37] = GL11.glGetInteger(35097);
+                           for (int samplerIndex = 0; samplerIndex < 2; samplerIndex++) {
+                              GlStateManager._activeTexture(33984 + samplerIndex);
+                              samplerBindings[samplerIndex] = GL11.glGetInteger(35097);
                            }
 
-                           boolean var72 = false /* VF: Semaphore variable */;
+                           boolean restoreSamplerBindingsOnExit = false /* VF: Semaphore variable */;
 
                            try {
-                              var72 = true;
+                              restoreSamplerBindingsOnExit = true;
                               GlStateManager._disableBlend();
                               GlStateManager._disableDepthTest();
                               GlStateManager._disableScissorTest();
                               GlStateManager._disableCull();
-                              GL30.glBindFramebuffer(36160, CorpseFx.fbo(var35));
+                              GL30.glBindFramebuffer(36160, CorpseFx.fbo(corpseSlot));
                               GL11.glDrawBuffer(36064);
-                              GlStateManager._viewport(0, 0, var33, var34);
+                              GlStateManager._viewport(0, 0, captureWidth, captureHeight);
                               bind(0, mask.tex);
-                              bind(1, RawFramebufferUtil.getColorTextureId(var3));
+                              bind(1, RawFramebufferUtil.getColorTextureId(mainTarget));
                               capShader.bind();
                               capShader.setUniform1i("Mask", 0);
                               capShader.setUniform1i("Scene", 1);
                               capShader.setUniform4f(
-                                 "uRect", (float)(var18 * 0.5 + 0.5), (float)(var20 * 0.5 + 0.5), (float)(var22 * 0.5 + 0.5), (float)(var24 * 0.5 + 0.5)
+                                 "uRect", (float)(minScreenX * 0.5 + 0.5), (float)(minScreenY * 0.5 + 0.5), (float)(maxScreenX * 0.5 + 0.5), (float)(maxScreenY * 0.5 + 0.5)
                               );
-                              int var83 = comboTagColor;
-                              capShader.setUniform3f("uTag", (var83 >> 16 & 0xFF) / 255.0F, (var83 >> 8 & 0xFF) / 255.0F, (var83 & 0xFF) / 255.0F);
+                              int tagColor = comboTagColor;
+                              capShader.setUniform3f("uTag", (tagColor >> 16 & 0xFF) / 255.0F, (tagColor >> 8 & 0xFF) / 255.0F, (tagColor & 0xFF) / 255.0F);
                               ShaderHelper.drawFullScreenQuad();
                               capShader.unbind();
-                              var72 = false;
+                              restoreSamplerBindingsOnExit = false;
                            } finally {
-                              if (var72) {
-                                 for (int var39 = 0; var39 < 2; var39++) {
-                                    GL33.glBindSampler(var39, var36[var39]);
+                              if (restoreSamplerBindingsOnExit) {
+                                 for (int restoredSamplerIndex = 0; restoredSamplerIndex < 2; restoredSamplerIndex++) {
+                                    GL33.glBindSampler(restoredSamplerIndex, samplerBindings[restoredSamplerIndex]);
                                  }
 
                                  GlStateManager._activeTexture(33984);
                               }
                            }
 
-                           for (int var84 = 0; var84 < 2; var84++) {
-                              GL33.glBindSampler(var84, var36[var84]);
+                           for (int samplerIndex = 0; samplerIndex < 2; samplerIndex++) {
+                              GL33.glBindSampler(samplerIndex, samplerBindings[samplerIndex]);
                            }
 
                            GlStateManager._activeTexture(33984);
-                           float[] var85 = new float[3];
-                           float[] var38 = new float[3];
-                           float[] var86 = new float[3];
-                           SkyShaderRenderer.cameraAxes(var85, var38, var86);
-                           double var40 = var10 - var6.x;
-                           double var42 = var12 - var6.y;
-                           double var44 = var14 - var6.z;
-                           var26.set((float)var40, (float)var42, (float)var44, 1.0F);
-                           var5.transform(var26);
-                           double var46 = var26.x / var26.w;
-                           double var48 = var26.y / var26.w;
-                           var26.set((float)(var40 + var85[0]), (float)(var42 + var85[1]), (float)(var44 + var85[2]), 1.0F);
-                           var5.transform(var26);
-                           double var50 = var26.x / var26.w - var46;
-                           var26.set((float)(var40 + var38[0]), (float)(var42 + var38[1]), (float)(var44 + var38[2]), 1.0F);
-                           var5.transform(var26);
-                           double var52 = var26.y / var26.w - var48;
-                           if (!(Math.abs(var50) < 1.0E-5) && !(Math.abs(var52) < 1.0E-5)) {
-                              double var54 = (var22 - var18) / var50;
-                              double var56 = (var24 - var20) / var52;
-                              double var58 = ((var18 + var22) * 0.5 - var46) / var50;
-                              double var60 = ((var20 + var24) * 0.5 - var48) / var52;
-                              CorpseFx.addAnchored(var35, new double[]{var10, var12, var14}, var58, var60, var54, var56, var9.minY, pendingStyle);
-                              hidden.put(var0, System.nanoTime());
+                           float[] cameraRightAxis = new float[3];
+                           float[] cameraUpAxis = new float[3];
+                           float[] cameraForwardAxis = new float[3];
+                           SkyShaderRenderer.cameraAxes(cameraRightAxis, cameraUpAxis, cameraForwardAxis);
+                           double relativeCenterX = centerX - cameraPosition.x;
+                           double relativeCenterY = centerY - cameraPosition.y;
+                           double relativeCenterZ = centerZ - cameraPosition.z;
+                           clipPosition.set((float)relativeCenterX, (float)relativeCenterY, (float)relativeCenterZ, 1.0F);
+                           viewProjection.transform(clipPosition);
+                           double clipCenterX = clipPosition.x / clipPosition.w;
+                           double clipCenterY = clipPosition.y / clipPosition.w;
+                           clipPosition.set((float)(relativeCenterX + cameraRightAxis[0]), (float)(relativeCenterY + cameraRightAxis[1]), (float)(relativeCenterZ + cameraRightAxis[2]), 1.0F);
+                           viewProjection.transform(clipPosition);
+                           double clipRightDelta = clipPosition.x / clipPosition.w - clipCenterX;
+                           clipPosition.set((float)(relativeCenterX + cameraUpAxis[0]), (float)(relativeCenterY + cameraUpAxis[1]), (float)(relativeCenterZ + cameraUpAxis[2]), 1.0F);
+                           viewProjection.transform(clipPosition);
+                           double clipUpDelta = clipPosition.y / clipPosition.w - clipCenterY;
+                           if (!(Math.abs(clipRightDelta) < 1.0E-5) && !(Math.abs(clipUpDelta) < 1.0E-5)) {
+                              double screenWidthPerUnit = (maxScreenX - minScreenX) / clipRightDelta;
+                              double screenHeightPerUnit = (maxScreenY - minScreenY) / clipUpDelta;
+                              double horizontalOffset = ((minScreenX + maxScreenX) * 0.5 - clipCenterX) / clipRightDelta;
+                              double verticalOffset = ((minScreenY + maxScreenY) * 0.5 - clipCenterY) / clipUpDelta;
+                              CorpseFx.addAnchored(corpseSlot, new double[]{centerX, centerY, centerZ}, horizontalOffset, verticalOffset, screenWidthPerUnit, screenHeightPerUnit, entityBounds.minY, pendingStyle);
+                              hidden.put(entityId, System.nanoTime());
                            }
                         } else {
                            pendingId = Integer.MIN_VALUE;
@@ -437,7 +437,7 @@ public final class ShaderEspRenderer {
                         }
                      }
                   }
-               } catch (Throwable var76) {
+               } catch (Throwable ignored) {
                } finally {
                   pendingId = Integer.MIN_VALUE;
                   comboId = Integer.MIN_VALUE;
@@ -450,73 +450,73 @@ public final class ShaderEspRenderer {
       }
    }
 
-   private static double[] unproject(Matrix4f var0, double var1, double var3, float var5, Vec3 var6) {
-      Vector4f var7 = new Vector4f((float)var1, (float)var3, var5, 1.0F);
-      var0.transform(var7);
-      return new double[]{var7.x / var7.w + var6.x, var7.y / var7.w + var6.y, var7.z / var7.w + var6.z};
+   private static double[] unproject(Matrix4f viewProjection, double screenX, double screenY, float depth, Vec3 cameraPosition) {
+      Vector4f clipPosition = new Vector4f((float)screenX, (float)screenY, depth, 1.0F);
+      viewProjection.transform(clipPosition);
+      return new double[]{clipPosition.x / clipPosition.w + cameraPosition.x, clipPosition.y / clipPosition.w + cameraPosition.y, clipPosition.z / clipPosition.w + cameraPosition.z};
    }
 
-   private static boolean draw(RenderTarget var0) {
-      int var1 = var0.width;
-      int var2 = var0.height;
-      float var3 = var2 / 1080.0F;
-      boolean var4 = ShaderESP.a();
-      String var5 = var4 ? ShaderESP.b() : "Glow";
-      boolean var6 = "Blur".equals(var5);
+   private static boolean draw(RenderTarget mainTarget) {
+      int width = mainTarget.width;
+      int height = mainTarget.height;
+      float pixelScale = height / 1080.0F;
+      boolean useShaderEsp = ShaderESP.a();
+      String mode = useShaderEsp ? ShaderESP.b() : "Glow";
+      boolean blurMode = "Blur".equals(mode);
       GlStateManager._disableBlend();
       GlStateManager._disableDepthTest();
       GlStateManager._disableScissorTest();
       GlStateManager._disableCull();
-      float var7 = var4 ? ShaderESP.e() : ItemESP.c();
-      float var8 = var6 ? Math.min(var7, 8.0F) : var7;
-      float var9 = Math.max(0.5F, var8 * var3 / 1.6F);
-      int var10 = var9 <= 6.0F ? 2 : 4;
-      ShaderEspRenderer$Target var11 = var10 == 2 ? g2a : g4a;
-      ShaderEspRenderer$Target var12 = var10 == 2 ? g2b : g4b;
-      if (ensure(var11, var1 / var10, var2 / var10, true) && ensure(var12, var1 / var10, var2 / var10, true)) {
+      float configuredStrength = useShaderEsp ? ShaderESP.e() : ItemESP.c();
+      float effectStrength = blurMode ? Math.min(configuredStrength, 8.0F) : configuredStrength;
+      float blurRadius = Math.max(0.5F, effectStrength * pixelScale / 1.6F);
+      int downsampleFactor = blurRadius <= 6.0F ? 2 : 4;
+      ShaderEspRenderer$Target glowTarget = downsampleFactor == 2 ? g2a : g4a;
+      ShaderEspRenderer$Target glowScratchTarget = downsampleFactor == 2 ? g2b : g4b;
+      if (ensure(glowTarget, width / downsampleFactor, height / downsampleFactor, true) && ensure(glowScratchTarget, width / downsampleFactor, height / downsampleFactor, true)) {
          bind(0, mask.tex);
-         target(var11);
+         target(glowTarget);
          downShader.bind();
          downShader.setUniform1i("Mask", 0);
          downShader.setUniform3f("uSkip", 0.99607843F, 0.0F, 0.99607843F);
          downShader.setUniform2f("srcTexel", 1.0F / mask.w, 1.0F / mask.h);
-         downShader.setUniform1f("spread", var10 == 2 ? 0.5F : 1.0F);
+         downShader.setUniform1f("spread", downsampleFactor == 2 ? 0.5F : 1.0F);
          ShaderHelper.drawFullScreenQuad();
          downShader.unbind();
-         blur(var11, var12, var9 / var10);
-         ShaderEspRenderer$Target var13 = null;
-         if (var6) {
-            float var14 = ShaderESP.i() * var3;
-            int var15 = var14 <= 8.0F ? 2 : 4;
-            var13 = var15 == 2 ? s2a : s4a;
-            ShaderEspRenderer$Target var16 = var15 == 2 ? s2b : s4b;
-            if (!ensure(var13, var1 / var15, var2 / var15, true) || !ensure(var16, var1 / var15, var2 / var15, true)) {
+         blur(glowTarget, glowScratchTarget, blurRadius / downsampleFactor);
+         ShaderEspRenderer$Target blurredSceneTarget = null;
+         if (blurMode) {
+            float sceneBlurStrength = ShaderESP.i() * pixelScale;
+            int sceneDownsampleFactor = sceneBlurStrength <= 8.0F ? 2 : 4;
+            blurredSceneTarget = sceneDownsampleFactor == 2 ? s2a : s4a;
+            ShaderEspRenderer$Target sceneScratchTarget = sceneDownsampleFactor == 2 ? s2b : s4b;
+            if (!ensure(blurredSceneTarget, width / sceneDownsampleFactor, height / sceneDownsampleFactor, true) || !ensure(sceneScratchTarget, width / sceneDownsampleFactor, height / sceneDownsampleFactor, true)) {
                return false;
             }
 
-            if (!RawFramebufferUtil.bindDirect(var0)) {
+            if (!RawFramebufferUtil.bindDirect(mainTarget)) {
                return false;
             }
 
-            GL30.glBindFramebuffer(36009, var13.fbo);
-            GL30.glBlitFramebuffer(0, 0, var1, var2, 0, 0, var13.w, var13.h, 16384, 9729);
-            if (var14 / var15 > 0.3F) {
-               blur(var13, var16, var14 / var15);
+            GL30.glBindFramebuffer(36009, blurredSceneTarget.fbo);
+            GL30.glBlitFramebuffer(0, 0, width, height, 0, 0, blurredSceneTarget.w, blurredSceneTarget.h, 16384, 9729);
+            if (sceneBlurStrength / sceneDownsampleFactor > 0.3F) {
+               blur(blurredSceneTarget, sceneScratchTarget, sceneBlurStrength / sceneDownsampleFactor);
             }
          }
 
-         if (!RawFramebufferUtil.bindDirect(var0)) {
+         if (!RawFramebufferUtil.bindDirect(mainTarget)) {
             return false;
          } else {
             GlStateManager._enableBlend();
             GlStateManager._blendFuncSeparate(1, 771, 1, 771);
             GL14.glBlendEquation(32774);
             bind(0, mask.tex);
-            bind(2, var11.tex);
-            if (var13 != null) {
-               bind(1, var13.tex);
+            bind(2, glowTarget.tex);
+            if (blurredSceneTarget != null) {
+               bind(1, blurredSceneTarget.tex);
             }
-            Shader var17 = switch (var5) {
+            Shader effectShader = switch (mode) {
                case "Blur" -> blurModeShader;
                case "Galaxy" -> galaxyShader;
                case "Prism" -> prismShader;
@@ -524,29 +524,29 @@ public final class ShaderEspRenderer {
                case "Scan" -> scanShader;
                default -> glowShader;
             };
-            float var18 = (float)(animTime % 3600.0);
-            var17.bind();
-            var17.setUniform1i("Mask", 0);
-            var17.setUniform1i("Scene", 1);
-            var17.setUniform1i("Glow", 2);
-            var17.setUniform2f("texel", 1.0F / var1, 1.0F / var2);
-            var17.setUniform1f("pxScale", var3);
-            var17.setUniform1f("time", var18);
-            var17.setUniform1i("chroma", var4 && ShaderESP.d() ? 1 : 0);
-            var17.setUniform1f("outline", var4 && !ShaderESP.h() ? 0.0F : 1.0F);
-            var17.setUniform1f("intensity", var4 ? ShaderESP.f() : 1.0F);
-            var17.setUniform1f("fill", var4 ? ShaderESP.g() : 0.3F);
-            var17.setUniform3f("uSkip", 0.99607843F, 0.0F, 0.99607843F);
-            var17.setUniform1f("tintAmount", ShaderESP.j());
-            var17.setUniform1f("aspect", (float)var1 / var2);
-            if (var17 == prismShader) {
-               float[][] var20 = SkyShaders.j();
-               var17.setUniform3f("uAccent", var20[0][0], var20[0][1], var20[0][2]);
-               var17.setUniform3f("uAccent2", var20[1][0], var20[1][1], var20[1][2]);
+            float animationTime = (float)(animTime % 3600.0);
+            effectShader.bind();
+            effectShader.setUniform1i("Mask", 0);
+            effectShader.setUniform1i("Scene", 1);
+            effectShader.setUniform1i("Glow", 2);
+            effectShader.setUniform2f("texel", 1.0F / width, 1.0F / height);
+            effectShader.setUniform1f("pxScale", pixelScale);
+            effectShader.setUniform1f("time", animationTime);
+            effectShader.setUniform1i("chroma", useShaderEsp && ShaderESP.d() ? 1 : 0);
+            effectShader.setUniform1f("outline", useShaderEsp && !ShaderESP.h() ? 0.0F : 1.0F);
+            effectShader.setUniform1f("intensity", useShaderEsp ? ShaderESP.f() : 1.0F);
+            effectShader.setUniform1f("fill", useShaderEsp ? ShaderESP.g() : 0.3F);
+            effectShader.setUniform3f("uSkip", 0.99607843F, 0.0F, 0.99607843F);
+            effectShader.setUniform1f("tintAmount", ShaderESP.j());
+            effectShader.setUniform1f("aspect", (float)width / height);
+            if (effectShader == prismShader) {
+               float[][] skyAccentColors = SkyShaders.j();
+               effectShader.setUniform3f("uAccent", skyAccentColors[0][0], skyAccentColors[0][1], skyAccentColors[0][2]);
+               effectShader.setUniform3f("uAccent2", skyAccentColors[1][0], skyAccentColors[1][1], skyAccentColors[1][2]);
             }
 
             ShaderHelper.drawFullScreenQuad();
-            var17.unbind();
+            effectShader.unbind();
             return true;
          }
       } else {
@@ -554,27 +554,27 @@ public final class ShaderEspRenderer {
       }
    }
 
-   private static void blur(ShaderEspRenderer$Target var0, ShaderEspRenderer$Target var1, float var2) {
-      var2 = Math.min(var2, 16.0F);
+   private static void blur(ShaderEspRenderer$Target sourceTarget, ShaderEspRenderer$Target scratchTarget, float blurRadius) {
+      blurRadius = Math.min(blurRadius, 16.0F);
       blurShader.bind();
       blurShader.setUniform1i("Source", 2);
-      blurShader.setUniform1f("sigma", var2);
-      target(var1);
-      bind(2, var0.tex);
-      blurShader.setUniform2f("direction", 1.0F / var0.w, 0.0F);
+      blurShader.setUniform1f("sigma", blurRadius);
+      target(scratchTarget);
+      bind(2, sourceTarget.tex);
+      blurShader.setUniform2f("direction", 1.0F / sourceTarget.w, 0.0F);
       ShaderHelper.drawFullScreenQuad();
-      target(var0);
-      bind(2, var1.tex);
-      blurShader.setUniform2f("direction", 0.0F, 1.0F / var1.h);
+      target(sourceTarget);
+      bind(2, scratchTarget.tex);
+      blurShader.setUniform2f("direction", 0.0F, 1.0F / scratchTarget.h);
       ShaderHelper.drawFullScreenQuad();
       blurShader.unbind();
    }
 
    private static void tick() {
-      long var0 = System.nanoTime();
-      double var2 = lastNanos == 0L ? 0.0 : Math.min(0.1, (var0 - lastNanos) / 1.0E9);
-      lastNanos = var0;
-      animTime = animTime + var2 * (ShaderESP.a() ? ShaderESP.k() : 1.0F);
+      long currentNanos = System.nanoTime();
+      double deltaSeconds = lastNanos == 0L ? 0.0 : Math.min(0.1, (currentNanos - lastNanos) / 1.0E9);
+      lastNanos = currentNanos;
+      animTime = animTime + deltaSeconds * (ShaderESP.a() ? ShaderESP.k() : 1.0F);
    }
 
    private static boolean ensureInit() {
@@ -598,7 +598,7 @@ public final class ShaderEspRenderer {
             GL33.glSamplerParameteri(samplerLinear, 10242, 33071);
             GL33.glSamplerParameteri(samplerLinear, 10243, 33071);
             initDone = true;
-         } catch (Exception var0) {
+         } catch (Exception ignored) {
             initFailed = true;
          }
 
@@ -606,75 +606,75 @@ public final class ShaderEspRenderer {
       }
    }
 
-   private static void target(ShaderEspRenderer$Target var0) {
-      GL30.glBindFramebuffer(36160, var0.fbo);
+   private static void target(ShaderEspRenderer$Target renderTarget) {
+      GL30.glBindFramebuffer(36160, renderTarget.fbo);
       GL11.glDrawBuffer(36064);
-      GlStateManager._viewport(0, 0, var0.w, var0.h);
+      GlStateManager._viewport(0, 0, renderTarget.w, renderTarget.h);
    }
 
-   private static void bind(int var0, int var1) {
-      GlStateManager._activeTexture(33984 + var0);
-      GlStateManager._bindTexture(var1);
-      GL33.glBindSampler(var0, samplerLinear);
+   private static void bind(int textureUnit, int textureId) {
+      GlStateManager._activeTexture(33984 + textureUnit);
+      GlStateManager._bindTexture(textureId);
+      GL33.glBindSampler(textureUnit, samplerLinear);
       GlStateManager._activeTexture(33984);
    }
 
-   private static boolean ensure(ShaderEspRenderer$Target var0, int var1, int var2, boolean var3) {
-      var1 = Math.max(1, var1);
-      var2 = Math.max(1, var2);
-      if (var0.fbo != 0 && var0.w == var1 && var0.h == var2) {
+   private static boolean ensure(ShaderEspRenderer$Target renderTarget, int width, int height, boolean floatingPoint) {
+      width = Math.max(1, width);
+      height = Math.max(1, height);
+      if (renderTarget.fbo != 0 && renderTarget.w == width && renderTarget.h == height) {
          return true;
       } else {
-         if (var0.tex == 0) {
-            var0.tex = GL11.glGenTextures();
+         if (renderTarget.tex == 0) {
+            renderTarget.tex = GL11.glGenTextures();
          }
 
          GlStateManager._activeTexture(33984);
-         int var4 = GL11.glGetInteger(32873);
-         GlStateManager._bindTexture(var0.tex);
+         int previousTexture = GL11.glGetInteger(32873);
+         GlStateManager._bindTexture(renderTarget.tex);
          GL11.glTexParameteri(3553, 10241, 9729);
          GL11.glTexParameteri(3553, 10240, 9729);
          GL11.glTexParameteri(3553, 10242, 33071);
          GL11.glTexParameteri(3553, 10243, 33071);
          GL11.glTexParameteri(3553, 33085, 0);
-         int var5 = GL11.glGetInteger(35055);
+         int previousPixelUnpackBuffer = GL11.glGetInteger(35055);
          GL15.glBindBuffer(35052, 0);
-         if (var3) {
-            GL11.glTexImage2D(3553, 0, 34842, var1, var2, 0, 6408, 5126, (FloatBuffer)null);
+         if (floatingPoint) {
+            GL11.glTexImage2D(3553, 0, 34842, width, height, 0, 6408, 5126, (FloatBuffer)null);
          } else {
-            GL11.glTexImage2D(3553, 0, 32856, var1, var2, 0, 6408, 5121, (ByteBuffer)null);
+            GL11.glTexImage2D(3553, 0, 32856, width, height, 0, 6408, 5121, (ByteBuffer)null);
          }
 
-         GL15.glBindBuffer(35052, var5);
-         GlStateManager._bindTexture(var4);
-         if (var0.fbo == 0) {
-            var0.fbo = GL30.glGenFramebuffers();
+         GL15.glBindBuffer(35052, previousPixelUnpackBuffer);
+         GlStateManager._bindTexture(previousTexture);
+         if (renderTarget.fbo == 0) {
+            renderTarget.fbo = GL30.glGenFramebuffers();
          }
 
-         int var6 = GL11.glGetInteger(36006);
-         GL30.glBindFramebuffer(36160, var0.fbo);
-         GL30.glFramebufferTexture2D(36160, 36064, 3553, var0.tex, 0);
-         boolean var7 = GL30.glCheckFramebufferStatus(36160) == 36053;
-         GL30.glBindFramebuffer(36160, var6);
-         var0.w = var7 ? var1 : 0;
-         var0.h = var7 ? var2 : 0;
-         if (!var7) {
+         int previousFramebuffer = GL11.glGetInteger(36006);
+         GL30.glBindFramebuffer(36160, renderTarget.fbo);
+         GL30.glFramebufferTexture2D(36160, 36064, 3553, renderTarget.tex, 0);
+         boolean framebufferComplete = GL30.glCheckFramebufferStatus(36160) == 36053;
+         GL30.glBindFramebuffer(36160, previousFramebuffer);
+         renderTarget.w = framebufferComplete ? width : 0;
+         renderTarget.h = framebufferComplete ? height : 0;
+         if (!framebufferComplete) {
          }
 
-         return var7;
+         return framebufferComplete;
       }
    }
 
    static {
-      Hooks.act1("ShaderEsp.tagState", var0 -> {
-         Object[] var1 = (Object[])var0;
-         tagState((Entity)var1[0], (EntityRenderState)var1[1]);
+      Hooks.act1("ShaderEsp.tagState", hookArgument -> {
+         Object[] hookArguments = (Object[])hookArgument;
+         tagState((Entity)hookArguments[0], (EntityRenderState)hookArguments[1]);
       });
-      Hooks.act1("ShaderEsp.afterExtract", var0 -> afterExtract((LevelRenderState)var0));
+      Hooks.act1("ShaderEsp.afterExtract", hookArgument -> afterExtract((LevelRenderState)hookArgument));
       Hooks.act0("ShaderEsp.captureMask", ShaderEspRenderer::captureMask);
       Hooks.bool0("ShaderEsp.onDoEntityOutline", ShaderEspRenderer::onDoEntityOutline);
-      Hooks.act1("ShaderEsp.registerOutlinePasses", var0 -> registerOutlinePasses((List<?>)var0));
+      Hooks.act1("ShaderEsp.registerOutlinePasses", hookArgument -> registerOutlinePasses((List<?>)hookArgument));
       Hooks.bool1("ShaderEsp.onOutlinePass", ShaderEspRenderer::onOutlinePass);
-      Hooks.bool1("ShaderEsp.isHidden", var0 -> isHidden(((Number)var0).intValue()));
+      Hooks.bool1("ShaderEsp.isHidden", hookArgument -> isHidden(((Number)hookArgument).intValue()));
    }
 }
