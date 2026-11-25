@@ -52,7 +52,7 @@ public final class ArrayListRenderer {
          return;
       }
 
-      ArrayList arrayList = ArrayList.a;
+      ArrayList arrayList = ArrayList.instance;
       boolean arrayListEnabled = arrayList != null && arrayList.isEnabled();
       boolean hudElementsEnabled = HudElements.enabled();
       if (!arrayListEnabled && !hudElementsEnabled) {
@@ -111,7 +111,7 @@ public final class ArrayListRenderer {
                NanoVG.nvgScale(INSTANCE.vg, pixelScale, pixelScale);
                HudLayout.beginFrame(logicalWidth, logicalHeight);
                if (arrayListEnabled) {
-                  ArrayList.a(INSTANCE.vg, logicalWidth, logicalHeight);
+                  ArrayList.render(INSTANCE.vg, logicalWidth, logicalHeight);
                }
 
                if (hudElementsEnabled) {
@@ -192,7 +192,7 @@ public final class ArrayListRenderer {
    }
 
    private boolean checkAnimationsSettled(ArrayList var1) {
-      return ArrayList.c();
+      return ArrayList.areAnimationsSettled();
    }
 
    private void ensureContext() {
