@@ -17,7 +17,7 @@ public final class AuraSwordRenderer implements need.clarity.modules.visual.cosm
    }
 
    @Override
-   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
+   public void render(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
       int orbitCount = this.f.clampOrbitCount(12);
       int orbitDetailLevel = this.f.qualityTierForCount(orbitCount);
       double animationTime;

@@ -202,7 +202,7 @@ public class Hats extends ModuleBase {
                   cameraPositionComponents[2] = cameraZ;
                   renderContext.cameraPosition = cameraPositionComponents;
                   renderContext.setTransform(cosmeticTransform, renderScale);
-                  hatStyle.a(renderSettings).a(renderContext);
+                  hatStyle.a(renderSettings).render(renderContext);
                   cosmeticBatch.end();
                }
             }

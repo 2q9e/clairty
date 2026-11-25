@@ -41,7 +41,7 @@ public final class ChinaHatRenderer implements need.clarity.modules.visual.cosme
    }
 
    @Override
-   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
+   public void render(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
       double hatHeight;
       if (this.j.i()) {
          hatHeight = 0.28;

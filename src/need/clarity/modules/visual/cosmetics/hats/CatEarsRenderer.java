@@ -15,7 +15,7 @@ public final class CatEarsRenderer implements need.clarity.modules.visual.cosmet
    }
 
    @Override
-   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
+   public void render(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
       double animationTime;
       if (renderContext.animate) {
          animationTime = renderContext.animationTime;

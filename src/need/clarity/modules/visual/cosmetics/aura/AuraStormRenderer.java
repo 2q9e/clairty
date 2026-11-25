@@ -22,7 +22,7 @@ public final class AuraStormRenderer implements need.clarity.modules.visual.cosm
    }
 
    @Override
-   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
+   public void render(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
       double elapsedTime;
       if (context.animate) {
          elapsedTime = context.animationTime;

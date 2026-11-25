@@ -13,7 +13,7 @@ public final class AuraShardRenderer implements need.clarity.modules.visual.cosm
    }
 
    @Override
-   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
+   public void render(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
       int shardCount = this.b.clampOrbitCount(12);
       int detailLevel = this.b.qualityTierForCount(shardCount);
       byte segmentCount;

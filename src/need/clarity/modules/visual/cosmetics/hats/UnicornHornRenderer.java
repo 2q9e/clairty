@@ -16,7 +16,7 @@ public final class UnicornHornRenderer implements need.clarity.modules.visual.co
    }
 
    @Override
-   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
+   public void render(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
       double animationTime;
       if (renderContext.animate) {
          animationTime = renderContext.animationTime;

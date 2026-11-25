@@ -20,7 +20,7 @@ public final class AuraOrbRenderer implements need.clarity.modules.visual.cosmet
    }
 
    @Override
-   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
+   public void render(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
       int orbCount = this.e.clampOrbitCount(12);
       int detailTier = this.e.qualityTierForCount(orbCount);
       byte outerOrbSegments;

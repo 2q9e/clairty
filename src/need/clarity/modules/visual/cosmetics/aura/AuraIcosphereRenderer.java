@@ -60,7 +60,7 @@ public final class AuraIcosphereRenderer implements need.clarity.modules.visual.
    }
 
    @Override
-   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
+   public void render(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
       IcosphereTopology topology = IcosphereTopology.a(this.d.e());
       AuraIcosphereSettings settings = this.d;
       AuraIcosphereState createdState = new AuraIcosphereState(renderContext, settings);

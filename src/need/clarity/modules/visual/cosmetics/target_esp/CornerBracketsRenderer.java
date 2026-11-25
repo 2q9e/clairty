@@ -16,7 +16,7 @@ public final class CornerBracketsRenderer implements need.clarity.modules.visual
    }
 
    @Override
-   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
+   public void render(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
       double elapsedAnimationTime;
       if (renderContext.animate) {
          elapsedAnimationTime = renderContext.animationTime;

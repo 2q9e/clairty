@@ -69,7 +69,7 @@ public final class AuraCircleRenderer implements CosmeticRenderer {
    }
 
    @Override
-   public void a(CosmeticRenderContext context) {
+   public void render(CosmeticRenderContext context) {
       double radius = this.settings.d();
       double animationTime = context.animate ? context.animationTime : 0.0;
       double orbitPhase = this.settings.e() * 0.35 * (Math.PI * 2);

@@ -226,7 +226,7 @@ public class Aura extends ModuleBase {
       renderContext.cameraPosition = new double[]{cameraPosition.x, cameraPosition.y, cameraPosition.z};
       renderContext.setTransform(transform, scale);
       if (orbiting) {
-         orbitStyle.a(orbitSettings).a(renderContext);
+         orbitStyle.a(orbitSettings).render(renderContext);
       } else if (energySphere) {
          double sphereRadius = this.getSetting("Sphere Radius", 1.2F).floatValue();
          int sphereDetail = "Low".equalsIgnoreCase(this.getSetting("Sphere Detail", "High")) ? 2 : 3;
@@ -236,7 +236,7 @@ public class Aura extends ModuleBase {
          need.clarity.modules.visual.cosmetics.aura.AuraIcosphereSettings sphereSettings = new need.clarity.modules.visual.cosmetics.aura.AuraIcosphereSettings(
             sphereRadius, sphereDetail, rippleSamples
          );
-         new AuraIcosphereRenderer(sphereSettings).a(renderContext);
+         new AuraIcosphereRenderer(sphereSettings).render(renderContext);
       } else if (lightningArcs) {
          int arcCount = this.getSetting("Arc Count", 6);
          double arcReach = this.getSetting("Arc Reach", 1.2F).floatValue() * motion.reach();
@@ -244,15 +244,15 @@ public class Aura extends ModuleBase {
          need.clarity.modules.visual.cosmetics.aura.AuraParticleSettings particleSettings = new need.clarity.modules.visual.cosmetics.aura.AuraParticleSettings(
             arcCount, arcReach, crackleRate, 600
          );
-         new need.clarity.modules.visual.cosmetics.aura.AuraParticleOrbitRenderer(particleSettings).a(renderContext);
+         new need.clarity.modules.visual.cosmetics.aura.AuraParticleOrbitRenderer(particleSettings).render(renderContext);
       } else if (groundRunes) {
          double circleRadius = this.getSetting("Circle Radius", 1.5F).floatValue() * motion.radius();
          AuraCircleSettings circleSettings = new AuraCircleSettings(circleRadius, this.orbitPhase);
-         new AuraCircleRenderer(circleSettings).a(renderContext);
+         new AuraCircleRenderer(circleSettings).render(renderContext);
       } else if (elemental) {
          double elementRadius = this.getSetting("Radius", 1.0F).floatValue() * motion.radius();
          AuraElementSettings elementSettings = new AuraElementSettings(elementRadius, player.getBbHeight());
-         element.a(elementSettings).a(renderContext);
+         element.a(elementSettings).render(renderContext);
       }
 
       batch.end();

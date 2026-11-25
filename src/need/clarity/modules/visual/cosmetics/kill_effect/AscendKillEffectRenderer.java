@@ -76,7 +76,7 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
    }
 
    @Override
-   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
+   public void render(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
       double ageProgress = this.m.b();
       double particleProgress = this.m.h();
       if (!(ageProgress >= 1.0)) {

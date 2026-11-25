@@ -14,7 +14,7 @@ public final class RotatingDiamondRenderer implements need.clarity.modules.visua
    }
 
    @Override
-   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
+   public void render(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
       double animationTime;
       if (context.animate) {
          animationTime = context.animationTime;

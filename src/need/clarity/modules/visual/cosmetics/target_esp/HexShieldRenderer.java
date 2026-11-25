@@ -44,7 +44,7 @@ public final class HexShieldRenderer implements need.clarity.modules.visual.cosm
    }
 
    @Override
-   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
+   public void render(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
             double ageProgress = this.effectSettings.ageProgress();
       double outerRadius = this.effectSettings.horizontalExtent() + 0.3;
       double shieldHalfHeight = this.effectSettings.verticalExtent() + 0.15;

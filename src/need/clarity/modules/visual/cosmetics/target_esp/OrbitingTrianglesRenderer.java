@@ -16,7 +16,7 @@ public final class OrbitingTrianglesRenderer implements need.clarity.modules.vis
    }
 
    @Override
-   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
+   public void render(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
       double animationClock;
       if (renderContext.animate) {
          animationClock = renderContext.animationTime;

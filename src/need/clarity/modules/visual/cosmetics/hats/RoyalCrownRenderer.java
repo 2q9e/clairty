@@ -27,7 +27,7 @@ public final class RoyalCrownRenderer implements need.clarity.modules.visual.cos
    }
 
    @Override
-   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
+   public void render(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
       double frameTime;
       if (renderContext.animate) {
          frameTime = renderContext.animationTime;

@@ -43,7 +43,7 @@ public final class ShatterKillEffectRenderer implements need.clarity.modules.vis
    }
 
    @Override
-   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
+   public void render(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
       double progress = this.n.b();
       double age = this.n.h();
       double lifetime = this.n.i();

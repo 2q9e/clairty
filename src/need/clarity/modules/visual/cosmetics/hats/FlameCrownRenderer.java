@@ -24,7 +24,7 @@ public final class FlameCrownRenderer implements need.clarity.modules.visual.cos
    }
 
    @Override
-   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
+   public void render(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
       double frameTime;
       if (context.animate) {
          frameTime = context.animationTime;

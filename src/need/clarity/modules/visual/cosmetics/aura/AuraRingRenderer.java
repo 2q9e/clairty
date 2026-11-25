@@ -15,7 +15,7 @@ public final class AuraRingRenderer implements need.clarity.modules.visual.cosme
    }
 
    @Override
-   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
+   public void render(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
       int orbitCount = this.d.clampOrbitCount(6);
       int styleVariant = this.d.qualityTierForCount(orbitCount);
       byte segmentCount;

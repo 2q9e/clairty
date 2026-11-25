@@ -17,7 +17,7 @@ public final class AuraRuneRenderer implements need.clarity.modules.visual.cosme
    }
 
    @Override
-   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
+   public void render(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
       int runeCount = this.f.clampOrbitCount(12);
       int detailLevel = this.f.qualityTierForCount(runeCount);
       double animationTime;

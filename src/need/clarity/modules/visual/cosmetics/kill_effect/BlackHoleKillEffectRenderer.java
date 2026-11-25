@@ -90,7 +90,7 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
    }
 
    @Override
-   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
+   public void render(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
       double animationProgress = this.settings.b();
       double phase = this.settings.h();
       if (!(animationProgress >= 1.0)) {

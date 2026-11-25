@@ -28,7 +28,7 @@ public final class TiaraRenderer implements need.clarity.modules.visual.cosmetic
    }
 
    @Override
-   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
+   public void render(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
       double animationTimeValue;
       if (context.animate) {
          animationTimeValue = context.animationTime;

@@ -138,7 +138,7 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
    }
 
    @Override
-   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
+   public void render(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
       double ageProgress = this.settings.b();
       double elapsedAge = this.settings.h();
       if (!(ageProgress >= 1.0)) {

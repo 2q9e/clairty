@@ -25,7 +25,7 @@ public final class SoulFlameRenderer implements need.clarity.modules.visual.cosm
    }
 
    @Override
-   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
+   public void render(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
       double animationTime = context.animate ? context.animationTime : 0.0;
       double ageProgress = this.settings.ageProgress();
       double heightScale = this.settings.heightScale();

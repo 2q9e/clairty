@@ -35,7 +35,7 @@ public final class AuraParticleOrbitRenderer implements CosmeticRenderer {
    }
 
    @Override
-   public void a(CosmeticRenderContext context) {
+   public void render(CosmeticRenderContext context) {
       int particleCount = this.settings.c();
       int qualityTier = this.settings.b();
       double[] cameraPosition = context.getCameraPositionInLocalSpace();

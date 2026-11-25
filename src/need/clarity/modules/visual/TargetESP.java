@@ -276,7 +276,7 @@ public class TargetESP extends ModuleBase {
       Vec3 cameraPosition = ClarityRenderUtils.getCameraPos();
       renderContext.cameraPosition = new double[]{cameraPosition.x, cameraPosition.y, cameraPosition.z};
       renderContext.setTransform(targetTransform, scale);
-      effectStyle.createRenderer(effectSettings).a(renderContext);
+      effectStyle.createRenderer(effectSettings).render(renderContext);
       batch.end();
    }
 

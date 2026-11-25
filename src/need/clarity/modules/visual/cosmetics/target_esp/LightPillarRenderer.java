@@ -18,7 +18,7 @@ public final class LightPillarRenderer implements need.clarity.modules.visual.co
    }
 
    @Override
-   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
+   public void render(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
       double rawAnimationTime;
       if (context.animate) {
          rawAnimationTime = context.animationTime;

@@ -96,7 +96,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
    }
 
    @Override
-   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
+   public void render(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
       double effectAge = this.settings.b();
       double strikeProgress = this.settings.h();
       double effectScale = this.settings.i();

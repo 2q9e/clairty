@@ -28,7 +28,7 @@ public final class AuraVoidRenderer implements need.clarity.modules.visual.cosme
    }
 
    @Override
-   public void a(CosmeticRenderContext context) {
+   public void render(CosmeticRenderContext context) {
       double animationPhase = context.animate ? context.animationTime : 0.0;
       double radius = 0.35 + 0.75 * this.settings.d();
       double bodyHeight = this.settings.e();

@@ -21,7 +21,7 @@ public final class ShockwaveKillEffectRenderer implements need.clarity.modules.v
    }
 
    @Override
-   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
+   public void render(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
       double ageProgress = this.d.b();
       double elapsedTime = this.d.h();
       int segmentCount = this.d.k();
