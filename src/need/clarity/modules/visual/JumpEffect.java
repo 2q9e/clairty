@@ -160,7 +160,7 @@ public class JumpEffect extends ModuleBase {
          long var21 = System.nanoTime();
          this.c.removeIf(var4 -> {
             boolean var15;
-            if ((var21 - var4.d()) / 1.0E9 > var14) {
+            if ((var21 - var4.timestampNanos()) / 1.0E9 > var14) {
                var15 = true;
             } else {
                var15 = false;
@@ -176,17 +176,17 @@ public class JumpEffect extends ModuleBase {
             WorldFx.begin();
 
             for (JumpEffectSample var324 : this.c) {
-               float var325 = (float)Math.min(1.0, (var21 - var324.d()) / 1.0E9 / var14);
-               float var326 = (float)(var324.c().x - var23.x);
-               float var31 = (float)(var324.c().y + 0.02 - var23.y);
-               float var32 = (float)(var324.c().z - var23.z);
+               float var325 = (float)Math.min(1.0, (var21 - var324.timestampNanos()) / 1.0E9 / var14);
+               float var326 = (float)(var324.origin().x - var23.x);
+               float var31 = (float)(var324.origin().y + 0.02 - var23.y);
+               float var32 = (float)(var324.origin().z - var23.z);
                float var34 = var16 * 1.25F;
-               WorldFx.vertex(var326 - var34, var31, var32 - var34, -1.25F, -1.25F, var24, var25, var26, 1.0F, var325, var324.e());
-               WorldFx.vertex(var326 + var34, var31, var32 - var34, 1.25F, -1.25F, var24, var25, var26, 1.0F, var325, var324.e());
-               WorldFx.vertex(var326 + var34, var31, var32 + var34, 1.25F, 1.25F, var24, var25, var26, 1.0F, var325, var324.e());
-               WorldFx.vertex(var326 - var34, var31, var32 - var34, -1.25F, -1.25F, var24, var25, var26, 1.0F, var325, var324.e());
-               WorldFx.vertex(var326 + var34, var31, var32 + var34, 1.25F, 1.25F, var24, var25, var26, 1.0F, var325, var324.e());
-               WorldFx.vertex(var326 - var34, var31, var32 + var34, -1.25F, 1.25F, var24, var25, var26, 1.0F, var325, var324.e());
+               WorldFx.vertex(var326 - var34, var31, var32 - var34, -1.25F, -1.25F, var24, var25, var26, 1.0F, var325, var324.seed());
+               WorldFx.vertex(var326 + var34, var31, var32 - var34, 1.25F, -1.25F, var24, var25, var26, 1.0F, var325, var324.seed());
+               WorldFx.vertex(var326 + var34, var31, var32 + var34, 1.25F, 1.25F, var24, var25, var26, 1.0F, var325, var324.seed());
+               WorldFx.vertex(var326 - var34, var31, var32 - var34, -1.25F, -1.25F, var24, var25, var26, 1.0F, var325, var324.seed());
+               WorldFx.vertex(var326 + var34, var31, var32 + var34, 1.25F, 1.25F, var24, var25, var26, 1.0F, var325, var324.seed());
+               WorldFx.vertex(var326 - var34, var31, var32 + var34, -1.25F, 1.25F, var24, var25, var26, 1.0F, var325, var324.seed());
             }
 
             float var323 = (float)(var21 / 1.0E9 % 3600.0);

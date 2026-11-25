@@ -5,48 +5,51 @@ import net.minecraft.world.phys.Vec3;
 
 /** A position and timing sample used by the jump effect renderer. */
 final class JumpEffectSample {
-   private final Vec3 a;
-   private final long b;
-   private final float c;
+   private final Vec3 origin;
+   private final long timestampNanos;
+   private final float seed;
 
-   JumpEffectSample(Vec3 origin, long time, float seed) {
-      this.a = origin;
-      this.b = time;
-      this.c = seed;
+   JumpEffectSample(Vec3 origin, long timestampNanos, float seed) {
+      this.origin = origin;
+      this.timestampNanos = timestampNanos;
+      this.seed = seed;
    }
 
-   public final String a() {
-      return "E[origin=" + this.a + ", time=" + this.b + ", seed=" + this.c + "]";
+   @Override
+   public final String toString() {
+      return "E[origin=" + this.origin + ", time=" + this.timestampNanos + ", seed=" + this.seed + "]";
    }
 
-   public final int b() {
-      int result = Objects.hashCode(this.a);
-      result = 31 * result + Long.hashCode(this.b);
-      result = 31 * result + Float.hashCode(this.c);
+   @Override
+   public final int hashCode() {
+      int result = Objects.hashCode(this.origin);
+      result = 31 * result + Long.hashCode(this.timestampNanos);
+      result = 31 * result + Float.hashCode(this.seed);
       return result;
    }
 
-   public final boolean a(Object other) {
+   @Override
+   public final boolean equals(Object other) {
       if (this == other) {
          return true;
       }
       if (!(other instanceof JumpEffectSample that)) {
          return false;
       }
-      return this.b == that.b
-         && Float.compare(this.c, that.c) == 0
-         && Objects.equals(this.a, that.a);
+      return this.timestampNanos == that.timestampNanos
+         && Float.compare(this.seed, that.seed) == 0
+         && Objects.equals(this.origin, that.origin);
    }
 
-   public Vec3 c() {
-      return this.a;
+   public Vec3 origin() {
+      return this.origin;
    }
 
-   public long d() {
-      return this.b;
+   public long timestampNanos() {
+      return this.timestampNanos;
    }
 
-   public float e() {
-      return this.c;
+   public float seed() {
+      return this.seed;
    }
 }
