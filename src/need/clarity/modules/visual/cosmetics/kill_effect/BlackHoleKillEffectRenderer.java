@@ -507,7 +507,7 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
          int[] vertexColors = new int[21];
 
          for (int vertexIndex = 0; vertexIndex <= 20; vertexIndex++) {
-            double[] centerlinePoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(armCenterline, vertexIndex);
+            double[] centerlinePoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.normalizedTangentAt(armCenterline, vertexIndex);
             double[] upDirection = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 1.0, 0.0);
             double[] tangentDirection = centerlinePoint;
             double[] outwardDirection = need.clarity.modules.visual.cosmetics.CosmeticGeometry.normalize(need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(upDirection, tangentDirection));

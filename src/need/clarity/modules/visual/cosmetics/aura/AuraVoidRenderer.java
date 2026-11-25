@@ -189,7 +189,7 @@ public final class AuraVoidRenderer implements need.clarity.modules.visual.cosme
       double[][] negativeEdge = new double[pointCount][];
 
       for (int pointIndex = 0; pointIndex < pointCount; pointIndex++) {
-         double[] point = CosmeticGeometry.a(path, pointIndex);
+         double[] point = CosmeticGeometry.normalizedTangentAt(path, pointIndex);
          double projection = CosmeticGeometry.dotProduct(direction, point);
          double[] offset = {
             direction[0] - point[0] * projection,

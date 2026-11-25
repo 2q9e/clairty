@@ -491,7 +491,7 @@ public final class CosmeticGeometry {
       }
    }
 
-   public static double[] a(double[][] points, int pointIndex) {
+   public static double[] normalizedTangentAt(double[][] points, int pointIndex) {
       return normalize(subtractVectors(points[Math.min(pointIndex + 1, points.length - 1)], points[Math.max(pointIndex - 1, 0)]));
    }
 
@@ -501,10 +501,10 @@ public final class CosmeticGeometry {
       if (pointCount >= 2) {
          double[][] normals = new double[pointCount][];
          double[][] binormals = new double[pointCount][];
-         double[] previousNormal = perpendicularBasis(a(path, 0))[0];
+         double[] previousNormal = perpendicularBasis(normalizedTangentAt(path, 0))[0];
 
          for (int pointIndex = 0; pointIndex < pointCount; pointIndex++) {
-            double[] tangent = a(path, pointIndex);
+            double[] tangent = normalizedTangentAt(path, pointIndex);
             double projection = dotProduct(previousNormal, tangent);
             double[] projectedNormal = {
                previousNormal[0] - tangent[0] * projection,
@@ -586,7 +586,7 @@ public final class CosmeticGeometry {
          double[][] binormals = new double[pointCount][];
 
          for (int pointIndex = 0; pointIndex < pointCount; pointIndex++) {
-            double[] tangent = a(path, pointIndex);
+            double[] tangent = normalizedTangentAt(path, pointIndex);
             double projection = dotProduct(referenceUp, tangent);
             double[] projectedUp = {
                referenceUp[0] - tangent[0] * projection,
