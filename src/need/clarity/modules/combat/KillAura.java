@@ -449,162 +449,131 @@ public class KillAura extends ModuleBase {
       }
    }
 
-   private long randomBetweenSetting(String var1, int var2, int var3) {
-      int var9 = this.getSetting(var1 + "_lo", var2);
-      int var10 = this.getSetting(var1 + "_hi", var3);
-      return var10 <= var9 ? Math.max(0, var9) : var9 + (long)(this.random.nextFloat() * (var10 - var9));
+   private long randomBetweenSetting(String settingName, int minimumFallback, int maximumFallback) {
+      int minimum = this.getSetting(settingName + "_lo", minimumFallback);
+      int maximum = this.getSetting(settingName + "_hi", maximumFallback);
+      return maximum <= minimum ? Math.max(0, minimum) : minimum + (long)(this.random.nextFloat() * (maximum - minimum));
    }
 
-   private double sampleAimNoise(double var1, int var3) {
-      int var14 = var3 * 3 % (this.noisePhases.length - 2);
-      return 0.5 * Math.sin(1.7 * var1 + this.noisePhases[var14]) + 0.3 * Math.sin(3.1 * var1 + this.noisePhases[var14 + 1]) + 0.2 * Math.sin(7.3 * var1 + this.noisePhases[var14 + 2]);
+   private double sampleAimNoise(double timeSeconds, int noiseChannel) {
+      int phaseIndex = noiseChannel * 3 % (this.noisePhases.length - 2);
+      return 0.5 * Math.sin(1.7 * timeSeconds + this.noisePhases[phaseIndex])
+         + 0.3 * Math.sin(3.1 * timeSeconds + this.noisePhases[phaseIndex + 1])
+         + 0.2 * Math.sin(7.3 * timeSeconds + this.noisePhases[phaseIndex + 2]);
    }
 
-   private static double clamp(double var0, double var2, double var4) {
-      return Math.max(var2, Math.min(var4, var0));
+   private static double clamp(double value, double minimum, double maximum) {
+      return Math.max(minimum, Math.min(maximum, value));
    }
 
-   private void updateAimPoint(String var1) {
-      int var10000 = this.getSetting("Randomization", 40);
-      int var10001 = this.getSetting("Hitbox Margin", 15);
-      double var38 = 0.03;
-      double var161 = var10001 / 100.0;
-      double var14 = Math.max(var38, var161);
-      double var16 = Math.max(0.04, var14 * 0.4);
-      double var46 = 0.1;
-      double var167 = 0.14;
-      double var257 = var10000 / 100.0;
-      double var169 = var167 * var257;
-      double var18 = var46 + var169;
-      double var22 = 0.5;
-      double var24 = 0.5;
-      double var20;
-      if ("Center".equals(var1)) {
-         var20 = 0.5;
+   private void updateAimPoint(String aimMode) {
+      int randomizationPercent = this.getSetting("Randomization", 40);
+      int hitboxMarginPercent = this.getSetting("Hitbox Margin", 15);
+      double horizontalMargin = Math.max(0.03, hitboxMarginPercent / 100.0);
+      double verticalMargin = Math.max(0.04, horizontalMargin * 0.4);
+      double horizontalRandomOffset = 0.1 + 0.14 * (randomizationPercent / 100.0);
+      double targetX = 0.5;
+      double targetZ = 0.5;
+      double targetY;
+      if ("Center".equals(aimMode)) {
+         targetY = 0.5;
       } else {
-         var22 = 0.5 + this.random.nextGaussian() * var18;
-         var24 = 0.5 + this.random.nextGaussian() * var18;
-         if ("Head".equals(var1)) {
-            var20 = 0.8 + this.random.nextDouble() * 0.17;
-         } else if ("Chest".equals(var1)) {
-            var20 = 0.55 + this.random.nextDouble() * 0.25;
-         } else if ("Legs".equals(var1)) {
-            var20 = 0.08 + this.random.nextDouble() * 0.37;
-         } else if ("Random".equals(var1)) {
-            var20 = 0.08 + this.random.nextDouble() * 0.87;
+         targetX = 0.5 + this.random.nextGaussian() * horizontalRandomOffset;
+         targetZ = 0.5 + this.random.nextGaussian() * horizontalRandomOffset;
+         if ("Head".equals(aimMode)) {
+            targetY = 0.8 + this.random.nextDouble() * 0.17;
+         } else if ("Chest".equals(aimMode)) {
+            targetY = 0.55 + this.random.nextDouble() * 0.25;
+         } else if ("Legs".equals(aimMode)) {
+            targetY = 0.08 + this.random.nextDouble() * 0.37;
+         } else if ("Random".equals(aimMode)) {
+            targetY = 0.08 + this.random.nextDouble() * 0.87;
          } else {
-            int var140 = this.getSetting("Head Weight", 30);
-            int var26 = Math.max(0, var140);
-            int var144 = this.getSetting("Body Weight", 50);
-            int var27 = Math.max(0, var144);
-            int var148 = this.getSetting("Legs Weight", 20);
-            var10000 = Math.max(0, var148);
-            int var103 = var26 + var27;
-            int var150 = var10000;
-            int var29 = var103 + var150;
-            int var127;
-            if (var29 <= 0) {
-               var127 = 0;
-            } else {
-               var127 = this.random.nextInt(var29);
-            }
+            int headWeight = Math.max(0, this.getSetting("Head Weight", 30));
+            int bodyWeight = Math.max(0, this.getSetting("Body Weight", 50));
+            int legWeight = Math.max(0, this.getSetting("Legs Weight", 20));
+            int totalWeight = headWeight + bodyWeight + legWeight;
+            int weightedChoice = totalWeight <= 0 ? 0 : this.random.nextInt(totalWeight);
 
-            if (var29 <= 0) {
-               var20 = 0.55 + this.random.nextDouble() * 0.25;
-            } else if (var127 < var26) {
-               var20 = 0.8 + this.random.nextDouble() * 0.17;
-            } else if (var127 < var26 + var27) {
-               var20 = 0.5 + this.random.nextDouble() * 0.3;
+            if (totalWeight <= 0) {
+               targetY = 0.55 + this.random.nextDouble() * 0.25;
+            } else if (weightedChoice < headWeight) {
+               targetY = 0.8 + this.random.nextDouble() * 0.17;
+            } else if (weightedChoice < headWeight + bodyWeight) {
+               targetY = 0.5 + this.random.nextDouble() * 0.3;
             } else {
-               var20 = 0.08 + this.random.nextDouble() * 0.4;
+               targetY = 0.08 + this.random.nextDouble() * 0.4;
             }
          }
       }
 
-      double[] var260 = this.targetPoint;
-      double var173 = clamp(var22, var14, 1.0 - var14);
-      var260[0] = var173;
-      double[] var261 = this.targetPoint;
-      double var177 = clamp(var20, var16, 1.0 - var16);
-      var261[1] = var177;
-      double[] var262 = this.targetPoint;
-      double var181 = clamp(var24, var14, 1.0 - var14);
-      var262[2] = var181;
+      this.targetPoint[0] = clamp(targetX, horizontalMargin, 1.0 - horizontalMargin);
+      this.targetPoint[1] = clamp(targetY, verticalMargin, 1.0 - verticalMargin);
+      this.targetPoint[2] = clamp(targetZ, horizontalMargin, 1.0 - horizontalMargin);
    }
 
-   private Vec3 getHumanizedAimPoint(LivingEntity var1, Vec3 var2, String var3, long var4, double var6, double var8) {
-      AABB var22 = var1.getBoundingBox();
-      if (var4 >= this.nextAimPointChangeAtMs) {
-         this.updateAimPoint(var3);
-         this.nextAimPointChangeAtMs = var4 + this.randomBetweenSetting("Point Change", 500, 1400);
+   private Vec3 getHumanizedAimPoint(LivingEntity targetEntity, Vec3 eyePosition, String aimMode, long currentTimeMs, double deltaSeconds, double timeSeconds) {
+      AABB targetBounds = targetEntity.getBoundingBox();
+      if (currentTimeMs >= this.nextAimPointChangeAtMs) {
+         this.updateAimPoint(aimMode);
+         this.nextAimPointChangeAtMs = currentTimeMs + this.randomBetweenSetting("Point Change", 500, 1400);
       }
 
-      int var10000 = this.getSetting("Point Drift", 40);
-      double var54 = 1.5;
-      double var171 = var10000 / 100.0 * 9.0;
-      double var24 = var54 + var171;
-      int var151 = (int)Math.ceil(var6 / 0.008);
-      int var26 = Math.max(1, var151);
-      double var27 = var6 / var26;
+      int pointDriftPercent = this.getSetting("Point Drift", 40);
+      double pointFollowFrequency = 1.5 + pointDriftPercent / 100.0 * 9.0;
+      int integrationSteps = Math.max(1, (int)Math.ceil(deltaSeconds / 0.008));
+      double integrationStepSeconds = deltaSeconds / integrationSteps;
 
-      for (int var29 = 0; var29 < 3; var29++) {
-         for (int var30 = 0; var30 < var26; var30++) {
-            double[] var69 = this.pointVelocity;
-            double var178 = var69[var29] + (var24 * var24 * (this.targetPoint[var29] - this.currentPoint[var29]) - 2.0 * var24 * this.pointVelocity[var29]) * var27;
-            var69[var29] = var178;
-            double[] var71 = this.currentPoint;
-            double var182 = var71[var29] + this.pointVelocity[var29] * var27;
-            var71[var29] = var182;
+      for (int axis = 0; axis < 3; axis++) {
+         for (int step = 0; step < integrationSteps; step++) {
+            this.pointVelocity[axis] += (
+               pointFollowFrequency * pointFollowFrequency * (this.targetPoint[axis] - this.currentPoint[axis])
+                  - 2.0 * pointFollowFrequency * this.pointVelocity[axis]
+            ) * integrationStepSeconds;
+            this.currentPoint[axis] += this.pointVelocity[axis] * integrationStepSeconds;
          }
       }
 
-      int var431 = this.getSetting("Randomization", 40);
-      double var432 = 0.035 * (var431 / 100.0);
-      double var440 = this.currentPoint[0] + this.sampleAimNoise(var8 * 0.6, 2) * var432;
-      double var33 = this.currentPoint[1] + this.sampleAimNoise(var8 * 0.6, 3) * var432;
-      double var35 = this.currentPoint[2] + this.sampleAimNoise(var8 * 0.6, 4) * var432;
-      double var434 = clamp(var440, 0.02, 0.98);
-      double var436 = clamp(var33, 0.02, 0.98);
-      double var438 = clamp(var35, 0.02, 0.98);
-      if ("Closest".equals(var3)) {
-         Vec3 var37 = this.getAimPoint(var1, var2);
-         double var441 = (var434 - 0.5) * (var22.maxX - var22.minX) * 0.5;
-         double var40 = (var436 - 0.5) * (var22.maxY - var22.minY) * 0.25;
-         double var42 = (var438 - 0.5) * (var22.maxZ - var22.minZ) * 0.5;
-         double var241 = var37.x;
-         double var311 = var441;
-         double var245 = clamp(var241 + var311, var22.minX, var22.maxX);
-         double var321 = clamp(var37.y + var40, var22.minY, var22.maxY);
-         double var373 = clamp(var37.z + var42, var22.minZ, var22.maxZ);
-         return new Vec3(var245, var321, var373);
+      int randomizationPercent = this.getSetting("Randomization", 40);
+      double noiseAmplitude = 0.035 * (randomizationPercent / 100.0);
+      double normalizedX = clamp(this.currentPoint[0] + this.sampleAimNoise(timeSeconds * 0.6, 2) * noiseAmplitude, 0.02, 0.98);
+      double normalizedY = clamp(this.currentPoint[1] + this.sampleAimNoise(timeSeconds * 0.6, 3) * noiseAmplitude, 0.02, 0.98);
+      double normalizedZ = clamp(this.currentPoint[2] + this.sampleAimNoise(timeSeconds * 0.6, 4) * noiseAmplitude, 0.02, 0.98);
+      if ("Closest".equals(aimMode)) {
+         Vec3 closestAimPoint = this.getAimPoint(targetEntity, eyePosition);
+         double horizontalOffsetX = (normalizedX - 0.5) * (targetBounds.maxX - targetBounds.minX) * 0.5;
+         double verticalOffset = (normalizedY - 0.5) * (targetBounds.maxY - targetBounds.minY) * 0.25;
+         double horizontalOffsetZ = (normalizedZ - 0.5) * (targetBounds.maxZ - targetBounds.minZ) * 0.5;
+         double pointX = clamp(closestAimPoint.x + horizontalOffsetX, targetBounds.minX, targetBounds.maxX);
+         double pointY = clamp(closestAimPoint.y + verticalOffset, targetBounds.minY, targetBounds.maxY);
+         double pointZ = clamp(closestAimPoint.z + horizontalOffsetZ, targetBounds.minZ, targetBounds.maxZ);
+         return new Vec3(pointX, pointY, pointZ);
       } else {
-         double var250 = var22.minX + var434 * (var22.maxX - var22.minX);
-         double var330 = var22.minY + var436 * (var22.maxY - var22.minY);
-         double var387 = var22.minZ + var438 * (var22.maxZ - var22.minZ);
-         return new Vec3(var250, var330, var387);
+         double pointX = targetBounds.minX + normalizedX * (targetBounds.maxX - targetBounds.minX);
+         double pointY = targetBounds.minY + normalizedY * (targetBounds.maxY - targetBounds.minY);
+         double pointZ = targetBounds.minZ + normalizedZ * (targetBounds.maxZ - targetBounds.minZ);
+         return new Vec3(pointX, pointY, pointZ);
       }
    }
 
-   private void easeBackToPlayerRotation(Minecraft var1, long var2) {
-      float var10000 = var1.player.getYRot();
-      float var8 = var1.player.getXRot();
-      float var9 = AimAssist.getSilentServerYaw();
-      float var10 = AimAssist.getSilentServerPitch();
-      float var11 = wrapDegrees(var10000 - var9);
-      float var12 = wrapDegrees(var8 - var10);
-      if (Math.abs(var11) < 0.5F && Math.abs(var12) < 0.5F) {
+   private void easeBackToPlayerRotation(Minecraft minecraft, long frameDeltaMs) {
+      float playerYaw = minecraft.player.getYRot();
+      float playerPitch = minecraft.player.getXRot();
+      float serverYaw = AimAssist.getSilentServerYaw();
+      float serverPitch = AimAssist.getSilentServerPitch();
+      float yawDifference = wrapDegrees(playerYaw - serverYaw);
+      float pitchDifference = wrapDegrees(playerPitch - serverPitch);
+      if (Math.abs(yawDifference) < 0.5F && Math.abs(pitchDifference) < 0.5F) {
          this.isRotating = false;
          this.yawTurnVelocity = 0.0F;
          this.pitchTurnVelocity = 0.0F;
          AimAssist.clearSilentRotation();
       } else {
-         int var84 = this.getSetting("Horizontal Speed", 15);
-         int var14 = this.getSetting("Vertical Speed", 15);
-         float var67 = var84 / 20.0F;
-         var10000 = clampSigned(var11 * var67 * ((float)var2 / 50.0F), Math.abs(var11));
-         float var16 = clampSigned(var12 * (var14 / 20.0F) * ((float)var2 / 50.0F), Math.abs(var12));
-         float var83 = var10000;
-         AimAssist.setSilentRotation(var9 + var83, var10 + var16);
+         int horizontalSpeed = this.getSetting("Horizontal Speed", 15);
+         int verticalSpeed = this.getSetting("Vertical Speed", 15);
+         float yawStep = clampSigned(yawDifference * (horizontalSpeed / 20.0F) * ((float)frameDeltaMs / 50.0F), Math.abs(yawDifference));
+         float pitchStep = clampSigned(pitchDifference * (verticalSpeed / 20.0F) * ((float)frameDeltaMs / 50.0F), Math.abs(pitchDifference));
+         AimAssist.setSilentRotation(serverYaw + yawStep, serverPitch + pitchStep);
          AimAssist.clearSilentRotation();
       }
    }
@@ -661,199 +630,152 @@ public class KillAura extends ModuleBase {
       }
    }
 
-   private boolean hasLineOfSightAndWithinRange(Minecraft var1, LivingEntity var2) {
-      float var10000 = this.getSetting("Attack Range", 3.0F);
-      double var23 = 1.0;
-      double var85 = var10000 - 0.05;
-      double var13 = Math.max(var23, var85);
-      Vec3 var15 = var1.player.getEyePosition();
-      AABB var16 = var2.getBoundingBox();
-      Vec3 var104;
+   private boolean hasLineOfSightAndWithinRange(Minecraft minecraft, LivingEntity targetEntity) {
+      float configuredAttackRange = this.getSetting("Attack Range", 3.0F);
+      double effectiveAttackRange = Math.max(1.0, configuredAttackRange - 0.05);
+      Vec3 eyePosition = minecraft.player.getEyePosition();
+      AABB targetBounds = targetEntity.getBoundingBox();
+      Vec3 attackPoint;
       if (this.getSetting("Only When Aimed", true)) {
          if (!this.isRotating) {
             return false;
          }
 
-         float var106;
-         float var107;
-         if (LocalPlayerRotationState.tickServerTick == var1.player.tickCount) {
-            var106 = LocalPlayerRotationState.tickServerYaw;
-            var107 = LocalPlayerRotationState.tickServerPitch;
+         float serverYaw;
+         float serverPitch;
+         if (LocalPlayerRotationState.tickServerTick == minecraft.player.tickCount) {
+            serverYaw = LocalPlayerRotationState.tickServerYaw;
+            serverPitch = LocalPlayerRotationState.tickServerPitch;
          } else {
-            var106 = AimAssist.getSilentServerYaw();
-            var107 = AimAssist.getSilentServerPitch();
+            serverYaw = AimAssist.getSilentServerYaw();
+            serverPitch = AimAssist.getSilentServerPitch();
          }
 
-         Vec3 var75 = AimAssist.rotationVector(var107, var106).scale(var13 + 1.0);
-         Vec3 var93 = var15.add(var75);
-         Optional var19 = var16.clip(var15, var93);
-         if (var19.isEmpty()) {
+         Vec3 rayEnd = eyePosition.add(AimAssist.rotationVector(serverPitch, serverYaw).scale(effectiveAttackRange + 1.0));
+         Optional<Vec3> clippedAttackPoint = targetBounds.clip(eyePosition, rayEnd);
+         if (clippedAttackPoint.isEmpty()) {
             return false;
          }
 
-         var104 = (Vec3)var19.get();
+         attackPoint = clippedAttackPoint.get();
       } else {
-         var104 = closestPointOnAabb(var16, var15);
+         attackPoint = closestPointOnAabb(targetBounds, eyePosition);
       }
 
-      if (var15.distanceToSqr(var104) > var13 * var13) {
+      if (eyePosition.distanceToSqr(attackPoint) > effectiveAttackRange * effectiveAttackRange) {
          return false;
-      } else {
-         ClientLevel var108 = var1.level;
-         Block var9 = Block.OUTLINE;
-         Fluid var10 = Fluid.NONE;
-         LocalPlayer var103 = var1.player;
-         ClipContext var78 = new ClipContext(var15, var104, var9, var10, var103);
-         boolean var62;
-         if (var108.clip(var78).getType() == Type.MISS) {
-            var62 = true;
-         } else {
-            var62 = false;
-         }
-
-         return var62;
       }
+
+      ClipContext clipContext = new ClipContext(eyePosition, attackPoint, Block.OUTLINE, Fluid.NONE, minecraft.player);
+      return minecraft.level.clip(clipContext).getType() == Type.MISS;
    }
 
-   private void attackTarget(Minecraft var1, LivingEntity var2) {
-      LocalPlayer var13 = var1.player;
-      EventStartAttack var3 = new EventStartAttack(var13, var2);
-      PerAttackEvents.fire(var3);
-      var1.gameMode.attack(var1.player, var2);
-      var1.player.swing(InteractionHand.MAIN_HAND);
+   private void attackTarget(Minecraft minecraft, LivingEntity targetEntity) {
+      LocalPlayer player = minecraft.player;
+      EventStartAttack attackEvent = new EventStartAttack(player, targetEntity);
+      PerAttackEvents.fire(attackEvent);
+      minecraft.gameMode.attack(player, targetEntity);
+      player.swing(InteractionHand.MAIN_HAND);
    }
 
-   private boolean canRun(Minecraft var1) {
-      if (var1.player != null && var1.level != null) {
-         if (this.getSetting("Not in GUI", true) && var1.screen != null) {
+   private boolean canRun(Minecraft minecraft) {
+      if (minecraft.player != null && minecraft.level != null) {
+         if (this.getSetting("Not in GUI", true) && minecraft.screen != null) {
             return false;
          } else {
-            return this.getSetting("Not While Using", true) && var1.player.isUsingItem()
+            return this.getSetting("Not While Using", true) && minecraft.player.isUsingItem()
                ? false
-               : !this.getSetting("Only Weapon", false) || isAttackWeapon(var1.player.getMainHandItem());
+               : !this.getSetting("Only Weapon", false) || isAttackWeapon(minecraft.player.getMainHandItem());
          }
       } else {
          return false;
       }
    }
 
-   private LivingEntity findTarget(Minecraft var1) {
-      int var11 = this.getSetting("Range", 6);
-      double var10000 = (double)var11 * var11;
-      int var14 = this.getSetting("FOV", 360);
-      float var15 = var1.player.getYRot();
-      float var16 = var1.player.getXRot();
-      Vec3 var17 = var1.player.getEyePosition();
-      Stream<Entity> var44 = StreamSupport.stream(var1.level.entitiesForRendering().spliterator(), false);
-      double var5 = var10000;
-      Predicate<Entity> var56 = var8 -> {
-         boolean var33;
-         if (!(var8 instanceof Player)
-            || AimAssist.isSelfOrVehicle(var8)
-            || !var8.isAlive()
-            || var8.isSpectator()
-            || !(var8.distanceToSqr(var1.player) <= var5)
-            || AntiBot.isBot((LivingEntity)var8)
-            || var14 < 360 && !this.isWithinFov((LivingEntity)var8, var17, var15, var16, var14)) {
-            var33 = false;
-         } else {
-            var33 = true;
-         }
-
-         return var33;
-      };
-      List<LivingEntity> var18 = var44.filter(var56).map(var0 -> (LivingEntity)var0).collect(Collectors.toList());
-      LivingEntity var52;
-      if (var18.isEmpty()) {
-         var52 = null;
-      } else {
-         var52 = Targets.selectTarget(var18, var1.player);
-      }
-
-      return var52;
+   private LivingEntity findTarget(Minecraft minecraft) {
+      int range = this.getSetting("Range", 6);
+      double rangeSquared = (double)range * range;
+      int fieldOfView = this.getSetting("FOV", 360);
+      float playerYaw = minecraft.player.getYRot();
+      float playerPitch = minecraft.player.getXRot();
+      Vec3 eyePosition = minecraft.player.getEyePosition();
+      Stream<Entity> renderableEntities = StreamSupport.stream(minecraft.level.entitiesForRendering().spliterator(), false);
+      Predicate<Entity> targetFilter = entity -> entity instanceof Player
+         && !AimAssist.isSelfOrVehicle(entity)
+         && entity.isAlive()
+         && !entity.isSpectator()
+         && entity.distanceToSqr(minecraft.player) <= rangeSquared
+         && !AntiBot.isBot((LivingEntity)entity)
+         && (fieldOfView >= 360 || this.isWithinFov((LivingEntity)entity, eyePosition, playerYaw, playerPitch, fieldOfView));
+      List<LivingEntity> targets = renderableEntities
+         .filter(targetFilter)
+         .map(entity -> (LivingEntity)entity)
+         .collect(Collectors.toList());
+      return targets.isEmpty() ? null : Targets.selectTarget(targets, minecraft.player);
    }
 
-   private boolean isWithinFov(LivingEntity var1, Vec3 var2, float var3, float var4, int var5) {
-      Vec3 var12 = this.getAimPoint(var1, var2).subtract(var2);
-      double var10000 = Math.sqrt(var12.x * var12.x + var12.z * var12.z);
-      float var15 = (float)(Math.atan2(var12.x * -1.0, var12.z) * 180.0 / Math.PI);
-      double var44 = var12.y;
-      double var93 = var10000;
-      float var95 = (float)(Math.atan2(var44, var93) * -1.0 * 180.0 / Math.PI);
-      float var17 = wrapDegrees(var15 - var3);
-      float var18 = wrapDegrees(var95 - var4);
-      boolean var69;
-      if (Math.sqrt(var17 * var17 + var18 * var18) <= var5 / 2.0F) {
-         var69 = true;
-      } else {
-         var69 = false;
-      }
-
-      return var69;
+   private boolean isWithinFov(LivingEntity targetEntity, Vec3 eyePosition, float playerYaw, float playerPitch, int fieldOfView) {
+      Vec3 aimDirection = this.getAimPoint(targetEntity, eyePosition).subtract(eyePosition);
+      double horizontalDistance = Math.sqrt(aimDirection.x * aimDirection.x + aimDirection.z * aimDirection.z);
+      float targetYaw = (float)(Math.atan2(-aimDirection.x, aimDirection.z) * 180.0 / Math.PI);
+      float targetPitch = (float)(Math.atan2(aimDirection.y, horizontalDistance) * -180.0 / Math.PI);
+      float yawDifference = wrapDegrees(targetYaw - playerYaw);
+      float pitchDifference = wrapDegrees(targetPitch - playerPitch);
+      return Math.sqrt(yawDifference * yawDifference + pitchDifference * pitchDifference) <= fieldOfView / 2.0F;
    }
 
-   private Vec3 getAimPoint(LivingEntity var1, Vec3 var2) {
-      AABB var15 = var1.getBoundingBox();
+   private Vec3 getAimPoint(LivingEntity targetEntity, Vec3 eyePosition) {
+      AABB targetBounds = targetEntity.getBoundingBox();
       if ("Center".equals(this.getSetting("Aim At", "Closest"))) {
-         double var117 = (var15.minX + var15.maxX) / 2.0;
-         double var174 = (var15.minY + var15.maxY) / 2.0;
-         double var218 = (var15.minZ + var15.maxZ) / 2.0;
-         return new Vec3(var117, var174, var218);
-      } else if (var2.x > var15.minX - 0.25 && var2.x < var15.maxX + 0.25 && var2.z > var15.minZ - 0.25 && var2.z < var15.maxZ + 0.25) {
-         double var82 = (var15.minX + var15.maxX) / 2.0;
-         double var133 = var15.minY + (var15.maxY - var15.minY) * 0.6;
-         double var187 = (var15.minZ + var15.maxZ) / 2.0;
-         return new Vec3(var82, var133, var187);
+         double centerX = (targetBounds.minX + targetBounds.maxX) / 2.0;
+         double centerY = (targetBounds.minY + targetBounds.maxY) / 2.0;
+         double centerZ = (targetBounds.minZ + targetBounds.maxZ) / 2.0;
+         return new Vec3(centerX, centerY, centerZ);
+      } else if (eyePosition.x > targetBounds.minX - 0.25 && eyePosition.x < targetBounds.maxX + 0.25
+         && eyePosition.z > targetBounds.minZ - 0.25 && eyePosition.z < targetBounds.maxZ + 0.25) {
+         double centerX = (targetBounds.minX + targetBounds.maxX) / 2.0;
+         double aimHeight = targetBounds.minY + (targetBounds.maxY - targetBounds.minY) * 0.6;
+         double centerZ = (targetBounds.minZ + targetBounds.maxZ) / 2.0;
+         return new Vec3(centerX, aimHeight, centerZ);
       } else {
-         double var16 = Math.min(0.08, (var15.maxX - var15.minX) * 0.25);
-         double var18 = Math.min(0.08, (var15.maxY - var15.minY) * 0.25);
-         double var20 = Math.min(0.08, (var15.maxZ - var15.minZ) * 0.25);
-         double var110 = Math.max(var15.minX + var16, Math.min(var2.x, var15.maxX - var16));
-         double var162 = Math.max(var15.minY + var18, Math.min(var2.y, var15.maxY - var18));
-         double var206 = Math.max(var15.minZ + var20, Math.min(var2.z, var15.maxZ - var20));
-         return new Vec3(var110, var162, var206);
+         double xMargin = Math.min(0.08, (targetBounds.maxX - targetBounds.minX) * 0.25);
+         double yMargin = Math.min(0.08, (targetBounds.maxY - targetBounds.minY) * 0.25);
+         double zMargin = Math.min(0.08, (targetBounds.maxZ - targetBounds.minZ) * 0.25);
+         double pointX = Math.max(targetBounds.minX + xMargin, Math.min(eyePosition.x, targetBounds.maxX - xMargin));
+         double pointY = Math.max(targetBounds.minY + yMargin, Math.min(eyePosition.y, targetBounds.maxY - yMargin));
+         double pointZ = Math.max(targetBounds.minZ + zMargin, Math.min(eyePosition.z, targetBounds.maxZ - zMargin));
+         return new Vec3(pointX, pointY, pointZ);
       }
    }
 
-   private static Vec3 closestPointOnAabb(AABB var0, Vec3 var1) {
-      double var10 = Math.max(var0.minX, Math.min(var1.x, var0.maxX));
-      double var19 = Math.max(var0.minY, Math.min(var1.y, var0.maxY));
-      double var31 = Math.max(var0.minZ, Math.min(var1.z, var0.maxZ));
-      return new Vec3(var10, var19, var31);
+   private static Vec3 closestPointOnAabb(AABB bounds, Vec3 point) {
+      double closestX = Math.max(bounds.minX, Math.min(point.x, bounds.maxX));
+      double closestY = Math.max(bounds.minY, Math.min(point.y, bounds.maxY));
+      double closestZ = Math.max(bounds.minZ, Math.min(point.z, bounds.maxZ));
+      return new Vec3(closestX, closestY, closestZ);
    }
 
-   private boolean isReadyForCritical(Minecraft var1) {
-      if (var1.player.onGround()) {
+   private boolean isReadyForCritical(Minecraft minecraft) {
+      if (minecraft.player.onGround()) {
          return true;
-      } else if (var1.player.isInWater() || var1.player.isInLava()) {
+      } else if (minecraft.player.isInWater() || minecraft.player.isInLava()) {
          return false;
-      } else if (var1.player.isPassenger()) {
+      } else if (minecraft.player.isPassenger()) {
          return false;
       } else {
-         boolean var25;
-         if (var1.player.getDeltaMovement().y <= -0.1) {
-            var25 = true;
-         } else {
-            var25 = false;
-         }
-
-         return var25;
+         return minecraft.player.getDeltaMovement().y <= -0.1;
       }
    }
 
-   private static boolean isAttackWeapon(ItemStack var0) {
-      if (var0.isEmpty()) {
+   private static boolean isAttackWeapon(ItemStack itemStack) {
+      if (itemStack.isEmpty()) {
          return false;
-      } else {
-         boolean var14;
-         if (!(var0.getItem() instanceof TridentItem) && !var0.is(ItemTags.SWORDS) && !var0.is(ItemTags.AXES) && !var0.is(ItemTags.MACE_ENCHANTABLE)) {
-            var14 = false;
-         } else {
-            var14 = true;
-         }
-
-         return var14;
       }
+
+      return itemStack.getItem() instanceof TridentItem
+         || itemStack.is(ItemTags.SWORDS)
+         || itemStack.is(ItemTags.AXES)
+         || itemStack.is(ItemTags.MACE_ENCHANTABLE);
    }
 
    private void clearAttackCooldown() {
@@ -861,25 +783,25 @@ public class KillAura extends ModuleBase {
       this.nextAttackAtMs = -1L;
    }
 
-   private static float wrapDegrees(float var0) {
-      float var17 = var0 % 360.0F;
-      if (var17 >= 180.0F) {
-         var17 -= 360.0F;
+   private static float wrapDegrees(float degrees) {
+      float wrappedDegrees = degrees % 360.0F;
+      if (wrappedDegrees >= 180.0F) {
+         wrappedDegrees -= 360.0F;
       }
 
-      if (var17 < -180.0F) {
-         var17 += 360.0F;
+      if (wrappedDegrees < -180.0F) {
+         wrappedDegrees += 360.0F;
       }
 
-      return var17;
+      return wrappedDegrees;
    }
 
-   private static float clampSigned(float var0, float var1) {
-      if (var0 > var1) {
-         return var1;
+   private static float clampSigned(float value, float absoluteLimit) {
+      if (value > absoluteLimit) {
+         return absoluteLimit;
       } else {
-         float var4 = var1 * -1.0F;
-         return var0 < var4 ? var4 : var0;
+         float negativeLimit = absoluteLimit * -1.0F;
+         return value < negativeLimit ? negativeLimit : value;
       }
    }
 }
