@@ -30,249 +30,147 @@ public class Fly extends ModuleBase {
    }
 
    public static boolean isFlyEnabled() {
-      boolean var3;
-      if (instance != null && instance.isEnabled()) {
-         var3 = true;
-      } else {
-         var3 = false;
-      }
-
-      return var3;
+      return instance != null && instance.isEnabled();
    }
 
    public static String configuredMode() {
-      String var5;
-      if (instance == null) {
-         var5 = "Creative";
-      } else {
-         var5 = instance.getSetting("Mode", "Creative");
-      }
-
-      return var5;
+      return instance == null ? "Creative" : instance.getSetting("Mode", "Creative");
    }
 
    public static float configuredSpeed() {
-      float var6;
-      if (instance == null) {
-         var6 = 5.0F;
-      } else {
-         var6 = instance.getSetting("Speed", 5.0F);
-      }
-
-      return var6;
+      return instance == null ? 5.0F : instance.getSetting("Speed", 5.0F);
    }
 
    @Override
    public void onEnable() {
-      Minecraft var6 = Minecraft.getInstance();
-      if (var6.player != null) {
-         var6.player.setDeltaMovement(var6.player.getDeltaMovement().x, 0.0, var6.player.getDeltaMovement().z);
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player != null) {
+         minecraft.player.setDeltaMovement(
+            minecraft.player.getDeltaMovement().x, 0.0, minecraft.player.getDeltaMovement().z
+         );
          hasPendingVelocity = false;
       }
    }
 
    @Override
    public void onDisable() {
-      Minecraft var8 = Minecraft.getInstance();
-      if (var8.player != null) {
-         var8.player.setDeltaMovement(0.0, 0.0, 0.0);
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player != null) {
+         minecraft.player.setDeltaMovement(0.0, 0.0, 0.0);
          hasPendingVelocity = false;
       }
    }
 
    @Override
    public void onTick() {
-      Minecraft var9 = Minecraft.getInstance();
-      if (var9.player != null) {
-         LocalPlayer var10 = var9.player;
-         float var11 = configuredSpeed();
-         MovementEvent var12 = PerMovementEvents.lastEvent;
-         boolean var67;
-         if (var12 != null) {
-            var67 = var12.forward;
-         } else {
-            var67 = var9.options.keyUp.isDown();
-         }
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player != null) {
+         LocalPlayer player = minecraft.player;
+         float speed = configuredSpeed();
+         MovementEvent movementEvent = PerMovementEvents.lastEvent;
+         boolean forward = movementEvent != null ? movementEvent.forward : minecraft.options.keyUp.isDown();
+         boolean backward = movementEvent != null ? movementEvent.back : minecraft.options.keyDown.isDown();
+         boolean left = movementEvent != null ? movementEvent.left : minecraft.options.keyLeft.isDown();
+         boolean right = movementEvent != null ? movementEvent.right : minecraft.options.keyRight.isDown();
+         boolean jump = movementEvent != null ? movementEvent.jump : minecraft.options.keyJump.isDown();
+         boolean descend = movementEvent != null ? movementEvent.sneak : minecraft.options.keyShift.isDown();
 
-         boolean var63;
-         if (var12 != null) {
-            var63 = var12.back;
+         if ("Full".equals(configuredMode())) {
+            applyFullFlightVelocity(player, speed, forward, backward, left, right, jump, descend);
          } else {
-            var63 = var9.options.keyDown.isDown();
-         }
-
-         boolean var65;
-         if (var12 != null) {
-            var65 = var12.left;
-         } else {
-            var65 = var9.options.keyLeft.isDown();
-         }
-
-         boolean var36;
-         if (var12 != null) {
-            var36 = var12.right;
-         } else {
-            var36 = var9.options.keyRight.isDown();
-         }
-
-         boolean var66;
-         if (var12 != null) {
-            var66 = var12.jump;
-         } else {
-            var66 = var9.options.keyJump.isDown();
-         }
-
-         boolean var41;
-         if (var12 != null) {
-            var41 = var12.sneak;
-         } else {
-            var41 = var9.options.keyShift.isDown();
-         }
-
-         String var10000 = configuredMode();
-         String var43 = "Full";
-         String var2 = var10000;
-         if (var43.equals(var2)) {
-            applyFullFlightVelocity(var10, var11, var67, var63, var65, var36, var66, var41);
-         } else {
-            applyFlightVelocity(var10, var11, var67, var63, var65, var36, var66, var41);
+            applyFlightVelocity(player, speed, forward, backward, left, right, jump, descend);
          }
 
          hasPendingVelocity = true;
       }
    }
 
-   private static void applyFullFlightVelocity(LocalPlayer var0, float var1, boolean var2, boolean var3, boolean var4, boolean var5, boolean var6, boolean var7) {
-      double var14 = 0.05 * var1;
-      float var111;
-      if (var2) {
-         var111 = 1.0F;
-      } else {
-         var111 = 0.0F;
+   private static void applyFullFlightVelocity(
+      LocalPlayer player,
+      float speed,
+      boolean forward,
+      boolean backward,
+      boolean left,
+      boolean right,
+      boolean jump,
+      boolean descend
+   ) {
+      double speedPerTick = 0.05 * speed;
+      float forwardInput = (forward ? 1.0F : 0.0F) - (backward ? 1.0F : 0.0F);
+      float lateralInput = (left ? 1.0F : 0.0F) - (right ? 1.0F : 0.0F);
+      double velocityX = 0.0;
+      double velocityZ = 0.0;
+      if (forwardInput != 0.0F || lateralInput != 0.0F) {
+         double inputLength = Math.sqrt(forwardInput * forwardInput + lateralInput * lateralInput);
+         float normalizedForward = (float)(forwardInput / inputLength);
+         float normalizedLateral = (float)(lateralInput / inputLength);
+         double yawRadians = Math.toRadians(player.getYRot());
+         double yawSin = Math.sin(yawRadians);
+         double yawCos = Math.cos(yawRadians);
+         velocityX = (normalizedForward * -yawSin + normalizedLateral * yawCos) * speedPerTick;
+         velocityZ = (normalizedForward * yawCos + normalizedLateral * yawSin) * speedPerTick;
       }
 
-      float var120;
-      if (var3) {
-         var120 = 1.0F;
-      } else {
-         var120 = 0.0F;
+      double velocityY = 0.0;
+      if (jump) {
+         velocityY = speedPerTick;
       }
 
-      float var16 = var111 - var120;
-      float var112;
-      if (var4) {
-         var112 = 1.0F;
-      } else {
-         var112 = 0.0F;
+      if (descend) {
+         velocityY = -speedPerTick;
       }
 
-      float var114;
-      if (var5) {
-         var114 = 1.0F;
-      } else {
-         var114 = 0.0F;
-      }
-
-      float var17 = var112 - var114;
-      double var18 = 0.0;
-      double var20 = 0.0;
-      if (var16 != 0.0F || var17 != 0.0F) {
-         double var22 = Math.sqrt(var16 * var16 + var17 * var17);
-         float var150 = (float)(var16 / var22);
-         float var151 = (float)(var17 / var22);
-         double var24 = Math.toRadians(var0.getYRot());
-         double var26 = Math.sin(var24);
-         double var28 = Math.cos(var24);
-         var18 = (var150 * -var26 + var151 * var28) * var14;
-         var20 = (var150 * var28 + var151 * var26) * var14;
-      }
-
-      double var152 = 0.0;
-      if (var6) {
-         var152 = var14;
-      }
-
-      if (var7) {
-         var152 = -var14;
-      }
-
-      pendingVelocityX = var18;
-      pendingVelocityY = var152;
-      pendingVelocityZ = var20;
+      pendingVelocityX = velocityX;
+      pendingVelocityY = velocityY;
+      pendingVelocityZ = velocityZ;
    }
 
-   private static void applyFlightVelocity(LocalPlayer var0, float var1, boolean var2, boolean var3, boolean var4, boolean var5, boolean var6, boolean var7) {
-      double var14 = 0.05 * var1;
-      float var112;
-      if (var2) {
-         var112 = 1.0F;
-      } else {
-         var112 = 0.0F;
+   private static void applyFlightVelocity(
+      LocalPlayer player,
+      float speed,
+      boolean forward,
+      boolean backward,
+      boolean left,
+      boolean right,
+      boolean jump,
+      boolean descend
+   ) {
+      double speedPerTick = 0.05 * speed;
+      float forwardInput = (forward ? 1.0F : 0.0F) - (backward ? 1.0F : 0.0F);
+      float lateralInput = (left ? 1.0F : 0.0F) - (right ? 1.0F : 0.0F);
+      double velocityX = 0.0;
+      double velocityZ = 0.0;
+      if (forwardInput != 0.0F || lateralInput != 0.0F) {
+         double inputLength = Math.sqrt(forwardInput * forwardInput + lateralInput * lateralInput);
+         float normalizedForward = (float)(forwardInput / inputLength);
+         float normalizedLateral = (float)(lateralInput / inputLength);
+         double yawRadians = Math.toRadians(player.getYRot());
+         double yawSin = Math.sin(yawRadians);
+         double yawCos = Math.cos(yawRadians);
+         velocityX = (normalizedForward * -yawSin + normalizedLateral * yawCos) * speedPerTick;
+         velocityZ = (normalizedForward * yawCos + normalizedLateral * yawSin) * speedPerTick;
       }
 
-      float var120;
-      if (var3) {
-         var120 = 1.0F;
-      } else {
-         var120 = 0.0F;
+      double velocityY = 0.0;
+      if (jump) {
+         velocityY = speedPerTick;
       }
 
-      float var16 = var112 - var120;
-      float var35;
-      if (var4) {
-         var35 = 1.0F;
-      } else {
-         var35 = 0.0F;
+      if (descend) {
+         velocityY = -speedPerTick;
       }
 
-      float var114;
-      if (var5) {
-         var114 = 1.0F;
-      } else {
-         var114 = 0.0F;
-      }
-
-      float var17 = var35 - var114;
-      double var18 = 0.0;
-      double var20 = 0.0;
-      if (var16 != 0.0F || var17 != 0.0F) {
-         double var22 = Math.sqrt(var16 * var16 + var17 * var17);
-         float var150 = (float)(var16 / var22);
-         float var151 = (float)(var17 / var22);
-         double var24 = Math.toRadians(var0.getYRot());
-         double var26 = Math.sin(var24);
-         double var28 = Math.cos(var24);
-         var18 = (var150 * -var26 + var151 * var28) * var14;
-         var20 = (var150 * var28 + var151 * var26) * var14;
-      }
-
-      double var152 = 0.0;
-      if (var6) {
-         var152 = var14;
-      }
-
-      if (var7) {
-         var152 = -var14;
-      }
-
-      pendingVelocityX = var18;
-      pendingVelocityY = var152;
-      pendingVelocityZ = var20;
+      pendingVelocityX = velocityX;
+      pendingVelocityY = velocityY;
+      pendingVelocityZ = velocityZ;
    }
 
-   public static boolean isJumpKeyDown(Minecraft var0) {
-      boolean var12;
-      if (GLFW.glfwGetKey(var0.getWindow().handle(), 32) == 1) {
-         var12 = true;
-      } else {
-         var12 = false;
-      }
-
-      return var12;
+   public static boolean isJumpKeyDown(Minecraft minecraft) {
+      return GLFW.glfwGetKey(minecraft.getWindow().handle(), 32) == 1;
    }
 
-   public static boolean isDescendKeyDown(Minecraft var0) {
-      MovementEvent var2 = PerMovementEvents.lastEvent;
-      return var2 != null ? var2.sneak : var0.options.keyShift.isDown();
+   public static boolean isDescendKeyDown(Minecraft minecraft) {
+      MovementEvent movementEvent = PerMovementEvents.lastEvent;
+      return movementEvent != null ? movementEvent.sneak : minecraft.options.keyShift.isDown();
    }
 }
