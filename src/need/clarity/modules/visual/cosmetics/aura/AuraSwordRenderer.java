@@ -82,9 +82,9 @@ public final class AuraSwordRenderer implements need.clarity.modules.visual.cosm
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler trailColor = (unusedPosition, shadeProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(secondaryColor, primaryColor, shadeProgress), 0.34 * Math.pow(1.0 - shadeProgress, 1.5)
       );
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, trailPoints, 0.08, 0.0, need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 1.0, 0.0), trailColor);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawVariableWidthRibbon(context, trailPoints, 0.08, 0.0, need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 1.0, 0.0), trailColor);
       if (orbitDetailLevel >= 1) {
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawVariableWidthRibbon(
             context, trailPoints, 0.06, 0.0, need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(Math.sin(orbitAngle), 0.0, Math.cos(orbitAngle)), trailColor
          );
       }

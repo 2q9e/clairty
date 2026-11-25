@@ -418,7 +418,7 @@ public final class CosmeticGeometry {
       }
    }
 
-   public static void a(CosmeticRenderContext context, double[][] path, double startWidth, double endWidth, double[] referenceUp, CosmeticColorSampler colors) {
+   public static void drawVariableWidthRibbon(CosmeticRenderContext context, double[][] path, double startWidth, double endWidth, double[] referenceUp, CosmeticColorSampler colors) {
       int pointCount = path.length;
       if (pointCount >= 2) {
          double[][] leftEdges = new double[pointCount][];

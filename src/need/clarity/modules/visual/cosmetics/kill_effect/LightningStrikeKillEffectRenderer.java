@@ -90,8 +90,8 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
             double finalOpacity = ribbonOpacity * tailFade;
             return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(coreColor, finalOpacity);
          };
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, centerline, innerWidth, outerWidth, sideVector, colorSampler);
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, centerline, innerWidth, outerWidth, forwardVector, colorSampler);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawVariableWidthRibbon(context, centerline, innerWidth, outerWidth, sideVector, colorSampler);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawVariableWidthRibbon(context, centerline, innerWidth, outerWidth, forwardVector, colorSampler);
       }
    }
 

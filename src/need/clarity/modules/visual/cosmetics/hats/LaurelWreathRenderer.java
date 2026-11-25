@@ -97,7 +97,7 @@ public final class LaurelWreathRenderer implements need.clarity.modules.visual.c
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(secondaryColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.35), shade),
             0.82 + 0.3 * (1.0 - Math.abs(2.0 * positionAlongOrnament - 1.0))
          );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, laurelPoints, 0.046, 0.034, ornamentAxis, ornamentColor);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawVariableWidthRibbon(context, laurelPoints, 0.046, 0.034, ornamentAxis, ornamentColor);
       }
 
       context.popTransform();
