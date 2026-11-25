@@ -37,8 +37,7 @@ public class InventoryWalk extends ModuleBase {
 
    public InventoryWalk() {
       super("Inventory Walk", "Movement");
-      ConcurrentLinkedDeque var12 = new ConcurrentLinkedDeque();
-      this.queuedPackets = var12;
+      this.queuedPackets = new ConcurrentLinkedDeque<>();
       this.replayingPackets = false;
       this.movementLockPending = false;
       this.movementPacketsAfterAction = 0;
@@ -63,9 +62,9 @@ public class InventoryWalk extends ModuleBase {
    @Override
    public void onTick() {
       if (this.isEnabled() && this.isGrimMode()) {
-         Minecraft var3 = Minecraft.getInstance();
-         if (var3.player != null && var3.level != null) {
-            if (!this.queuedPackets.isEmpty() && !this.movementLockPending && !(var3.screen instanceof AbstractContainerScreen)) {
+         Minecraft minecraft = Minecraft.getInstance();
+         if (minecraft.player != null && minecraft.level != null) {
+            if (!this.queuedPackets.isEmpty() && !this.movementLockPending && !(minecraft.screen instanceof AbstractContainerScreen)) {
                this.movementLockPending = true;
                this.movementPacketsAfterAction = 0;
             }
@@ -73,47 +72,46 @@ public class InventoryWalk extends ModuleBase {
       }
    }
 
-   private void onMovement(MovementEvent var1) {
+   private void onMovement(MovementEvent movementEvent) {
       if (this.isEnabled()) {
-         Minecraft var7 = Minecraft.getInstance();
-         if (var7.player != null && var7.level != null) {
+         Minecraft minecraft = Minecraft.getInstance();
+         if (minecraft.player != null && minecraft.level != null) {
             if (this.isGrimMode() && this.movementLockPending) {
-               var1.forward = false;
-               var1.back = false;
-               var1.left = false;
-               var1.right = false;
-               var1.sprint = false;
+               movementEvent.forward = false;
+               movementEvent.back = false;
+               movementEvent.left = false;
+               movementEvent.right = false;
+               movementEvent.sprint = false;
             } else {
-               Screen var8 = var7.screen;
-               if (var8 != null && this.canControlScreen(var8)) {
-                  long var9 = var7.getWindow().handle();
-                  var1.forward = this.isKeyDown(var9, var7.options.keyUp);
-                  var1.back = this.isKeyDown(var9, var7.options.keyDown);
-                  var1.left = this.isKeyDown(var9, var7.options.keyLeft);
-                  var1.right = this.isKeyDown(var9, var7.options.keyRight);
-                  var1.jump = this.isKeyDown(var9, var7.options.keyJump);
-                  var1.sneak = this.isKeyDown(var9, var7.options.keyShift);
-                  var1.sprint = this.isKeyDown(var9, var7.options.keySprint);
+               Screen screen = minecraft.screen;
+               if (screen != null && this.canControlScreen(screen)) {
+                  long windowHandle = minecraft.getWindow().handle();
+                  movementEvent.forward = this.isKeyDown(windowHandle, minecraft.options.keyUp);
+                  movementEvent.back = this.isKeyDown(windowHandle, minecraft.options.keyDown);
+                  movementEvent.left = this.isKeyDown(windowHandle, minecraft.options.keyLeft);
+                  movementEvent.right = this.isKeyDown(windowHandle, minecraft.options.keyRight);
+                  movementEvent.jump = this.isKeyDown(windowHandle, minecraft.options.keyJump);
+                  movementEvent.sneak = this.isKeyDown(windowHandle, minecraft.options.keyShift);
+                  movementEvent.sprint = this.isKeyDown(windowHandle, minecraft.options.keySprint);
                }
             }
          }
       }
    }
 
-   private void onPacketSend(EventPacketSend var1) {
+   private void onPacketSend(EventPacketSend packetSendEvent) {
       if (this.isEnabled() && this.isGrimMode()) {
          if (!this.replayingPackets) {
-            Minecraft var5 = Minecraft.getInstance();
-            if (var5.player != null && var5.level != null) {
-               Packet var6 = var1.getPacket();
-               if (!(var5.screen instanceof AbstractContainerScreen)
-                  || !(var6 instanceof ServerboundContainerClickPacket)
-                     && !(var6 instanceof ServerboundContainerClosePacket)
-                     && !(var6 instanceof ServerboundChatPacket)
-                     && !(var6 instanceof ServerboundChatCommandPacket)) {
-                  if (this.movementLockPending && var6 instanceof ServerboundMovePlayerPacket) {
-                     int var49 = this.movementPacketsAfterAction + 1;
-                     this.movementPacketsAfterAction = var49;
+            Minecraft minecraft = Minecraft.getInstance();
+            if (minecraft.player != null && minecraft.level != null) {
+               Packet<?> packet = packetSendEvent.getPacket();
+               if (!(minecraft.screen instanceof AbstractContainerScreen)
+                  || !(packet instanceof ServerboundContainerClickPacket)
+                     && !(packet instanceof ServerboundContainerClosePacket)
+                     && !(packet instanceof ServerboundChatPacket)
+                     && !(packet instanceof ServerboundChatCommandPacket)) {
+                  if (this.movementLockPending && packet instanceof ServerboundMovePlayerPacket) {
+                     this.movementPacketsAfterAction++;
                      if (this.movementPacketsAfterAction >= 1) {
                         this.replayQueuedPackets();
                         this.movementLockPending = false;
@@ -121,8 +119,8 @@ public class InventoryWalk extends ModuleBase {
                      }
                   }
                } else {
-                  this.queuedPackets.add(var6);
-                  var1.cancel();
+                  this.queuedPackets.add(packet);
+                  packetSendEvent.cancel();
                   this.movementLockPending = true;
                   this.movementPacketsAfterAction = 0;
                }
@@ -132,20 +130,20 @@ public class InventoryWalk extends ModuleBase {
    }
 
    private void replayQueuedPackets() {
-      Minecraft var3 = Minecraft.getInstance();
-      if (var3.player == null) {
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player == null) {
          this.queuedPackets.clear();
       } else {
-         ClientPacketListener var4 = var3.getConnection();
-         if (var4 == null) {
+         ClientPacketListener connection = minecraft.getConnection();
+         if (connection == null) {
             this.queuedPackets.clear();
          } else {
             this.replayingPackets = true;
 
             while (!this.queuedPackets.isEmpty()) {
-               Packet var5 = this.queuedPackets.poll();
-               if (var5 != null) {
-                  var4.send(var5);
+               Packet<?> queuedPacket = this.queuedPackets.poll();
+               if (queuedPacket != null) {
+                  connection.send(queuedPacket);
                }
             }
 
@@ -154,70 +152,34 @@ public class InventoryWalk extends ModuleBase {
       }
    }
 
-   private boolean canControlScreen(Screen var1) {
-      if (var1 instanceof InventoryScreen) {
+   private boolean canControlScreen(Screen screen) {
+      if (screen instanceof InventoryScreen) {
          return true;
-      } else if (var1 instanceof CreativeModeInventoryScreen) {
-         boolean var15;
-         if (!this.isCreativeSearchTab()) {
-            var15 = true;
-         } else {
-            var15 = false;
-         }
-
-         return var15;
-      } else if (var1 instanceof AbstractContainerScreen) {
-         boolean var16;
-         if (!this.hasFocusedTextField(var1)) {
-            var16 = true;
-         } else {
-            var16 = false;
-         }
-
-         return var16;
+      } else if (screen instanceof CreativeModeInventoryScreen) {
+         return !this.isCreativeSearchTab();
+      } else if (screen instanceof AbstractContainerScreen) {
+         return !this.containsTextInput(screen);
       } else {
          return false;
       }
    }
 
    private boolean isCreativeSearchTab() {
-      boolean var3;
-      if (CreativeModeInventoryScreenAccessor.getSelectedTab() == CreativeModeTabs.searchTab()) {
-         var3 = true;
-      } else {
-         var3 = false;
-      }
-
-      return var3;
+      return CreativeModeInventoryScreenAccessor.getSelectedTab() == CreativeModeTabs.searchTab();
    }
 
-   private boolean hasFocusedTextField(Screen var1) {
-      Stream var10000 = var1.children().stream();
-      Class<EditBox> var3 = EditBox.class;
-      return var10000.anyMatch(var3::isInstance);
+   private boolean containsTextInput(Screen screen) {
+      Stream<?> screenChildren = screen.children().stream();
+      return screenChildren.anyMatch(EditBox.class::isInstance);
    }
 
-   private boolean isKeyDown(long var1, KeyMapping var3) {
-      Key var7 = ((KeyMappingAccessor)var3).getBoundKey();
-      int var8 = var7.getValue();
-      if (var7.getType() == Type.MOUSE) {
-         boolean var22;
-         if (GLFW.glfwGetMouseButton(var1, var8) == 1) {
-            var22 = true;
-         } else {
-            var22 = false;
-         }
-
-         return var22;
+   private boolean isKeyDown(long windowHandle, KeyMapping keyMapping) {
+      Key boundKey = ((KeyMappingAccessor)keyMapping).getBoundKey();
+      int keyCode = boundKey.getValue();
+      if (boundKey.getType() == Type.MOUSE) {
+         return GLFW.glfwGetMouseButton(windowHandle, keyCode) == 1;
       } else {
-         boolean var18;
-         if (GLFW.glfwGetKey(var1, var8) == 1) {
-            var18 = true;
-         } else {
-            var18 = false;
-         }
-
-         return var18;
+         return GLFW.glfwGetKey(windowHandle, keyCode) == 1;
       }
    }
 
