@@ -9,14 +9,14 @@ public final class JsLiteral {
    private final String s;
    private int i;
 
-   private JsLiteral(String var1, int var2) {
-      this.s = var1;
-      this.i = var2;
+   private JsLiteral(String source, int cursorPosition) {
+      this.s = source;
+      this.i = cursorPosition;
    }
 
-   public static Object after(String var0, String var1) {
-      int var2 = var0.indexOf(var1);
-      return var2 < 0 ? null : new JsLiteral(var0, var2 + var1.length()).value();
+   public static Object after(String source, String marker) {
+      int markerIndex = source.indexOf(marker);
+      return markerIndex < 0 ? null : new JsLiteral(source, markerIndex + marker.length()).value();
    }
 
    private Object value() {
@@ -24,14 +24,14 @@ public final class JsLiteral {
       if (this.i >= this.s.length()) {
          return null;
       } else {
-         char var1 = this.s.charAt(this.i);
-         if (var1 == '{') {
+         char nextCharacter = this.s.charAt(this.i);
+         if (nextCharacter == '{') {
             return this.object();
-         } else if (var1 == '[') {
+         } else if (nextCharacter == '[') {
             return this.array();
-         } else if (var1 == '"' || var1 == '\'' || var1 == '`') {
+         } else if (nextCharacter == '"' || nextCharacter == '\'' || nextCharacter == '`') {
             return this.string();
-         } else if (var1 == '-' || var1 == '.' || Character.isDigit(var1)) {
+         } else if (nextCharacter == '-' || nextCharacter == '.' || Character.isDigit(nextCharacter)) {
             return this.number();
          } else if (this.s.startsWith("true", this.i)) {
             this.i += 4;
@@ -53,27 +53,27 @@ public final class JsLiteral {
    }
 
    private Map<String, Object> object() {
-      LinkedHashMap var1 = new LinkedHashMap();
+      LinkedHashMap objectValues = new LinkedHashMap();
       this.i++;
 
       while (true) {
          this.ws();
          if (this.i >= this.s.length()) {
-            return var1;
+            return objectValues;
          }
 
-         char var2 = this.s.charAt(this.i);
-         if (var2 == '}') {
+         char nextCharacter = this.s.charAt(this.i);
+         if (nextCharacter == '}') {
             this.i++;
-            return var1;
+            return objectValues;
          }
 
-         if (var2 == ',') {
+         if (nextCharacter == ',') {
             this.i++;
          } else {
-            String var3;
-            if (var2 != '"' && var2 != '\'' && var2 != '`') {
-               int var4 = this.i;
+            String key;
+            if (nextCharacter != '"' && nextCharacter != '\'' && nextCharacter != '`') {
+               int keyStart = this.i;
 
                while (
                   this.i < this.s.length()
@@ -82,13 +82,13 @@ public final class JsLiteral {
                   this.i++;
                }
 
-               var3 = this.s.substring(var4, this.i);
-               if (var3.isEmpty()) {
+               key = this.s.substring(keyStart, this.i);
+               if (key.isEmpty()) {
                   this.i++;
                   continue;
                }
             } else {
-               var3 = this.string();
+               key = this.string();
             }
 
             this.ws();
@@ -96,109 +96,109 @@ public final class JsLiteral {
                this.i++;
             }
 
-            var1.put(var3, this.value());
+            objectValues.put(key, this.value());
          }
       }
    }
 
    private List<Object> array() {
-      ArrayList var1 = new ArrayList();
+      ArrayList arrayValues = new ArrayList();
       this.i++;
 
       while (true) {
          this.ws();
          if (this.i >= this.s.length()) {
-            return var1;
+            return arrayValues;
          }
 
-         char var2 = this.s.charAt(this.i);
-         if (var2 == ']') {
+         char nextCharacter = this.s.charAt(this.i);
+         if (nextCharacter == ']') {
             this.i++;
-            return var1;
+            return arrayValues;
          }
 
-         if (var2 == ',') {
+         if (nextCharacter == ',') {
             this.i++;
          } else {
-            var1.add(this.value());
+            arrayValues.add(this.value());
          }
       }
    }
 
    private String string() {
-      char var1 = this.s.charAt(this.i++);
-      StringBuilder var2 = new StringBuilder();
+      char quoteCharacter = this.s.charAt(this.i++);
+      StringBuilder decodedString = new StringBuilder();
 
       while (this.i < this.s.length()) {
-         char var3 = this.s.charAt(this.i++);
-         if (var3 == var1) {
+         char currentCharacter = this.s.charAt(this.i++);
+         if (currentCharacter == quoteCharacter) {
             break;
          }
 
-         if (var3 == '\\' && this.i < this.s.length()) {
-            char var4 = this.s.charAt(this.i++);
-            switch (var4) {
+         if (currentCharacter == '\\' && this.i < this.s.length()) {
+            char escapedCharacter = this.s.charAt(this.i++);
+            switch (escapedCharacter) {
                case 'n':
-                  var2.append('\n');
+                  decodedString.append('\n');
                   break;
                case 'o':
                case 'p':
                case 'q':
                case 's':
                default:
-                  var2.append(var4);
+                  decodedString.append(escapedCharacter);
                   break;
                case 'r':
-                  var2.append('\r');
+                  decodedString.append('\r');
                   break;
                case 't':
-                  var2.append('\t');
+                  decodedString.append('\t');
                   break;
                case 'u':
                   if (this.i + 4 <= this.s.length()) {
                      try {
-                        var2.append((char)Integer.parseInt(this.s.substring(this.i, this.i + 4), 16));
-                     } catch (NumberFormatException var5) {
+                        decodedString.append((char)Integer.parseInt(this.s.substring(this.i, this.i + 4), 16));
+                     } catch (NumberFormatException invalidUnicodeEscape) {
                      }
 
                      this.i += 4;
                   }
             }
          } else {
-            var2.append(var3);
+            decodedString.append(currentCharacter);
          }
       }
 
-      return var2.toString();
+      return decodedString.toString();
    }
 
    private Double number() {
-      int var1 = this.i;
+      int numberStart = this.i;
 
       while (this.i < this.s.length() && "+-.0123456789eExX".indexOf(this.s.charAt(this.i)) >= 0) {
          this.i++;
       }
 
       try {
-         return Double.parseDouble(this.s.substring(var1, this.i));
-      } catch (NumberFormatException var2) {
+         return Double.parseDouble(this.s.substring(numberStart, this.i));
+      } catch (NumberFormatException invalidNumber) {
          return 0.0;
       }
    }
 
    private void ws() {
       while (this.i < this.s.length()) {
-         char var1 = this.s.charAt(this.i);
-         if (Character.isWhitespace(var1)) {
+         char nextCharacter = this.s.charAt(this.i);
+         if (Character.isWhitespace(nextCharacter)) {
             this.i++;
-         } else if (var1 == '/' && this.i + 1 < this.s.length() && this.s.charAt(this.i + 1) == '/') {
+         } else if (nextCharacter == '/' && this.i + 1 < this.s.length() && this.s.charAt(this.i + 1) == '/') {
             while (this.i < this.s.length() && this.s.charAt(this.i) != '\n') {
                this.i++;
             }
          } else {
-            if (var1 == '/' && this.i + 1 < this.s.length() && this.s.charAt(this.i + 1) == '*') {
-               int var2 = this.s.indexOf("*/", this.i + 2);
-               this.i = var2 < 0 ? this.s.length() : var2 + 2;
+            if (nextCharacter == '/' && this.i + 1 < this.s.length() && this.s.charAt(this.i + 1) == '*') {
+               int commentEnd = this.s.indexOf("*/", this.i + 2);
+               this.i = commentEnd < 0 ? this.s.length() : commentEnd + 2;
                continue;
             }
             break;
@@ -207,23 +207,23 @@ public final class JsLiteral {
    }
 
    private void skipExpression() {
-      int var1 = 0;
+      int nestingDepth = 0;
 
       while (this.i < this.s.length()) {
-         char var2 = this.s.charAt(this.i);
-         if (var2 != '"' && var2 != '\'' && var2 != '`') {
-            if (var2 == '(' || var2 == '[' || var2 == '{') {
-               var1++;
-            } else if (var2 != ')' && var2 != ']' && var2 != '}') {
-               if (var2 == ',' && var1 == 0) {
+         char nextCharacter = this.s.charAt(this.i);
+         if (nextCharacter != '"' && nextCharacter != '\'' && nextCharacter != '`') {
+            if (nextCharacter == '(' || nextCharacter == '[' || nextCharacter == '{') {
+               nestingDepth++;
+            } else if (nextCharacter != ')' && nextCharacter != ']' && nextCharacter != '}') {
+               if (nextCharacter == ',' && nestingDepth == 0) {
                   return;
                }
             } else {
-               if (var1 == 0) {
+               if (nestingDepth == 0) {
                   return;
                }
 
-               var1--;
+               nestingDepth--;
             }
 
             this.i++;
