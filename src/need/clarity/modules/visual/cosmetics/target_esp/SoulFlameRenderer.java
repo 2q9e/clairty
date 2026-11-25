@@ -514,7 +514,7 @@ public final class SoulFlameRenderer implements need.clarity.modules.visual.cosm
          ),
          0.85 * Math.pow(v, 1.3) * flareVisibility * targetVisibility * opacity
       );
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, trailPoints, radiusAt, 3, trailColors, false, false);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawTubeAlongPath(context, trailPoints, radiusAt, 3, trailColors, false, false);
 
       double sparkleSize = flareRadius * 2.0;
       double tipX = flareTip[0];

@@ -217,7 +217,7 @@ public final class TiaraRenderer implements need.clarity.modules.visual.cosmetic
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler curlColorSampler = (pointAlongCurl, unusedColorArgument) -> HatMeshPrimitives.waveHighlightColor(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.1), 0.5 + 0.1 * curlColorSide, 0.6 + 0.3 * Math.cos(pointAlongCurl * (Math.PI * 2)), animationTime, 0.1
          );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, curlPoints, curlRadiusFunction, 3, curlColorSampler, false, false);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawTubeAlongPath(context, curlPoints, curlRadiusFunction, 3, curlColorSampler, false, false);
       }
    }
 

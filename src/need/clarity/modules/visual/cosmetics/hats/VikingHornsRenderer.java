@@ -69,7 +69,7 @@ public final class VikingHornsRenderer implements need.clarity.modules.visual.co
             ),
             0.95
          );
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawTubeAlongPath(
          context, centerlinePath, centerlineRadius, 5, centerlineColors, false, false
       );
 
@@ -123,7 +123,7 @@ public final class VikingHornsRenderer implements need.clarity.modules.visual.co
                (0.9 + 0.1 * Math.cos(pathProgress * (Math.PI * 2) * 6.0))
                   * (0.88 + 0.12 * Math.cos(circumferenceU * (Math.PI * 2)))
          );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawTubeAlongPath(
             context, hornPath, hornRadiusByProgress, 6, hornColors, false, true
          );
       }

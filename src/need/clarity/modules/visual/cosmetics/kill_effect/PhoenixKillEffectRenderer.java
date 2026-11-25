@@ -364,7 +364,7 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
             double highlightPosition = highlightBase + highlight;
             return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(bodyColor, primaryColor, highlightPosition), opacity * 0.92);
          };
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, bodyCenterline, bodyWidthProfile, 6, bodyColorSampler, true, true);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawTubeAlongPath(renderContext, bodyCenterline, bodyWidthProfile, 6, bodyColorSampler, true, true);
          double[][] neckCenterline = new double[4][];
          double[] neckPoint0 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, bodyScale * 0.03, bodyScale * 0.27);
          neckCenterline[0] = neckPoint0;
@@ -378,7 +378,7 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler neckColorSampler = (angleFraction, lengthProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(secondaryColor, primaryColor, 0.35 + 0.4 * lengthProgress), opacity * 0.92
          );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, neckCenterline, bodyWidthProfile, 5, neckColorSampler, false, false);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawTubeAlongPath(renderContext, neckCenterline, bodyWidthProfile, 5, neckColorSampler, false, false);
          double beakWidth = bodyScale * 0.26;
          double beakLength = bodyScale * 0.52;
          double beakRadiusX = bodyScale * 0.058;
@@ -566,7 +566,7 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler wingColorSampler = (angleFraction, featherProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(shadowColor, secondaryColor, 0.5 * featherProgress), opacity * 0.9 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(wingSpread / 0.6)
          );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, wingCenterline, wingWidthProfile, 4, wingColorSampler, false, false);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawTubeAlongPath(renderContext, wingCenterline, wingWidthProfile, 4, wingColorSampler, false, false);
          double wingProgress = 0.12 + 0.88 * riseProgress;
 
          for (int featherIndex = 0; featherIndex < 7; featherIndex++) {

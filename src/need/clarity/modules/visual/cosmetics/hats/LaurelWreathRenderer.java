@@ -126,7 +126,7 @@ public final class LaurelWreathRenderer implements need.clarity.modules.visual.c
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler leafColorSampler = (positionAlongLeaf, unusedColorParameter) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(
          baseLeafColor, 0.85 + 0.25 * Math.cos(positionAlongLeaf * (Math.PI * 2))
       );
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, centerlinePoints, leafRadius, 3, leafColorSampler, false, false);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawTubeAlongPath(context, centerlinePoints, leafRadius, 3, leafColorSampler, false, false);
       double[] leafAxisComponents = new double[3];
       double axisX = 0.0;
       leafAxisComponents[0] = axisX;

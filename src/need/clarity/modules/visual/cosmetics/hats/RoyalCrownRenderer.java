@@ -175,7 +175,7 @@ public final class RoyalCrownRenderer implements need.clarity.modules.visual.cos
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler crownColor = (aroundFraction, segmentProgress) -> HatMeshPrimitives.waveHighlightColor(
             primaryColor, (crownSectionIndex + segmentProgress) / 4.0, 0.55 + 0.4 * Math.cos(aroundFraction * (Math.PI * 2)), animationTime, 0.12
          );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, sampledCrownPath, crownRadius, 5, crownColor, false, false);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawTubeAlongPath(renderContext, sampledCrownPath, crownRadius, 5, crownColor, false, false);
       }
 
       double crownTopHeight = 0.31499999999999995;

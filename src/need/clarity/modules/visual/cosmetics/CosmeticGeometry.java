@@ -495,7 +495,7 @@ public final class CosmeticGeometry {
       return normalize(subtractVectors(points[Math.min(pointIndex + 1, points.length - 1)], points[Math.max(pointIndex - 1, 0)]));
    }
 
-   public static void a(CosmeticRenderContext context, double[][] path, DoubleUnaryOperator radiusAt, int radialSegments,
+   public static void drawTubeAlongPath(CosmeticRenderContext context, double[][] path, DoubleUnaryOperator radiusAt, int radialSegments,
       CosmeticColorSampler colors, boolean capStart, boolean capEnd) {
       int pointCount = path.length;
       if (pointCount >= 2) {
@@ -572,9 +572,9 @@ public final class CosmeticGeometry {
       }
    }
 
-   public static void a(CosmeticRenderContext context, double[][] path, double startRadius, double endRadius,
+   public static void drawTubeAlongPath(CosmeticRenderContext context, double[][] path, double startRadius, double endRadius,
       int radialSegments, CosmeticColorSampler colors, boolean capEnds) {
-      a(context, path, amount -> startRadius + (endRadius - startRadius) * amount, radialSegments, colors, capEnds, capEnds);
+      drawTubeAlongPath(context, path, amount -> startRadius + (endRadius - startRadius) * amount, radialSegments, colors, capEnds, capEnds);
    }
 
    public static void a(CosmeticRenderContext context, double[][] path, double[] referenceUp,
@@ -703,7 +703,7 @@ public final class CosmeticGeometry {
       int radialSegmentCount = Math.max(3, state.radialSegmentCount - branchDepth);
       DoubleUnaryOperator radiusAt = amount -> radius + (endRadius - radius) * amount;
       CosmeticColorSampler layerColors = (u, v) -> colors.at(branchDepth, u, v);
-      a(context, positions, radiusAt, radialSegmentCount, layerColors, false, true);
+      drawTubeAlongPath(context, positions, radiusAt, radialSegmentCount, layerColors, false, true);
 
       boolean hasBranches = branchDepth < state.maxBranchDepth;
       double[] endDirection = directions[segmentCount];
