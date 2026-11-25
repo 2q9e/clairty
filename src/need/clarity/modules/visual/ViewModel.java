@@ -11,141 +11,141 @@ public class ViewModel extends ModuleBase {
       super("ViewModel", "Visual");
       a = this;
       Hooks.bool0("ViewModel.isActive", ViewModel::b);
-      Hooks.dbl1("ViewModel.posX", var0 -> a.a((InteractionHand)var0));
-      Hooks.dbl1("ViewModel.posY", var0 -> a.b((InteractionHand)var0));
-      Hooks.dbl1("ViewModel.posZ", var0 -> a.c((InteractionHand)var0));
-      Hooks.dbl1("ViewModel.rotX", var0 -> a.d((InteractionHand)var0));
-      Hooks.dbl1("ViewModel.rotY", var0 -> a.e((InteractionHand)var0));
-      Hooks.dbl1("ViewModel.rotZ", var0 -> a.f((InteractionHand)var0));
-      Hooks.dbl1("ViewModel.scale", var0 -> a.g((InteractionHand)var0));
+      Hooks.dbl1("ViewModel.posX", handArgument -> a.a((InteractionHand)handArgument));
+      Hooks.dbl1("ViewModel.posY", handArgument -> a.b((InteractionHand)handArgument));
+      Hooks.dbl1("ViewModel.posZ", handArgument -> a.c((InteractionHand)handArgument));
+      Hooks.dbl1("ViewModel.rotX", handArgument -> a.d((InteractionHand)handArgument));
+      Hooks.dbl1("ViewModel.rotY", handArgument -> a.e((InteractionHand)handArgument));
+      Hooks.dbl1("ViewModel.rotZ", handArgument -> a.f((InteractionHand)handArgument));
+      Hooks.dbl1("ViewModel.scale", handArgument -> a.g((InteractionHand)handArgument));
    }
 
    public boolean a() {
       return this.getSetting("Mirror", false);
    }
 
-   public float a(InteractionHand var1) {
+   public float a(InteractionHand hand) {
       if (this.a()) {
-         float var5 = this.getSetting("PosX", 0.0F);
-         float var13;
-         if (var1 == InteractionHand.MAIN_HAND) {
-            var13 = var5;
+         float mirroredPositionX = this.getSetting("PosX", 0.0F);
+         float positionX;
+         if (hand == InteractionHand.MAIN_HAND) {
+            positionX = mirroredPositionX;
          } else {
-            var13 = var5 * -1.0F;
+            positionX = mirroredPositionX * -1.0F;
          }
 
-         return var13;
+         return positionX;
       } else {
-         float var21;
-         if (var1 == InteractionHand.MAIN_HAND) {
-            var21 = this.getSetting("Main PosX", 0.0F);
+         float positionX;
+         if (hand == InteractionHand.MAIN_HAND) {
+            positionX = this.getSetting("Main PosX", 0.0F);
          } else {
-            var21 = this.getSetting("Off PosX", 0.0F);
+            positionX = this.getSetting("Off PosX", 0.0F);
          }
 
-         return var21;
+         return positionX;
       }
    }
 
-   public float b(InteractionHand var1) {
+   public float b(InteractionHand hand) {
       if (this.a()) {
          return this.getSetting("PosY", 0.0F);
       } else {
-         float var13;
-         if (var1 == InteractionHand.MAIN_HAND) {
-            var13 = this.getSetting("Main PosY", 0.0F);
+         float positionY;
+         if (hand == InteractionHand.MAIN_HAND) {
+            positionY = this.getSetting("Main PosY", 0.0F);
          } else {
-            var13 = this.getSetting("Off PosY", 0.0F);
+            positionY = this.getSetting("Off PosY", 0.0F);
          }
 
-         return var13;
+         return positionY;
       }
    }
 
-   public float c(InteractionHand var1) {
+   public float c(InteractionHand hand) {
       if (this.a()) {
          return this.getSetting("PosZ", 0.0F);
       } else {
-         float var17;
-         if (var1 == InteractionHand.MAIN_HAND) {
-            var17 = this.getSetting("Main PosZ", 0.0F);
+         float positionZ;
+         if (hand == InteractionHand.MAIN_HAND) {
+            positionZ = this.getSetting("Main PosZ", 0.0F);
          } else {
-            var17 = this.getSetting("Off PosZ", 0.0F);
+            positionZ = this.getSetting("Off PosZ", 0.0F);
          }
 
-         return var17;
+         return positionZ;
       }
    }
 
-   public float d(InteractionHand var1) {
+   public float d(InteractionHand hand) {
       if (this.a()) {
          return this.getSetting("RotX", 0.0F);
       } else {
-         float var17;
-         if (var1 == InteractionHand.MAIN_HAND) {
-            var17 = this.getSetting("Main RotX", 0.0F);
+         float rotationX;
+         if (hand == InteractionHand.MAIN_HAND) {
+            rotationX = this.getSetting("Main RotX", 0.0F);
          } else {
-            var17 = this.getSetting("Off RotX", 0.0F);
+            rotationX = this.getSetting("Off RotX", 0.0F);
          }
 
-         return var17;
+         return rotationX;
       }
    }
 
-   public float e(InteractionHand var1) {
+   public float e(InteractionHand hand) {
       if (this.a()) {
          return this.getSetting("RotY", 0.0F);
       } else {
-         float var17;
-         if (var1 == InteractionHand.MAIN_HAND) {
-            var17 = this.getSetting("Main RotY", 0.0F);
+         float rotationY;
+         if (hand == InteractionHand.MAIN_HAND) {
+            rotationY = this.getSetting("Main RotY", 0.0F);
          } else {
-            var17 = this.getSetting("Off RotY", 0.0F);
+            rotationY = this.getSetting("Off RotY", 0.0F);
          }
 
-         return var17;
+         return rotationY;
       }
    }
 
-   public float f(InteractionHand var1) {
+   public float f(InteractionHand hand) {
       if (this.a()) {
          return this.getSetting("RotZ", 0.0F);
       } else {
-         float var17;
-         if (var1 == InteractionHand.MAIN_HAND) {
-            var17 = this.getSetting("Main RotZ", 0.0F);
+         float rotationZ;
+         if (hand == InteractionHand.MAIN_HAND) {
+            rotationZ = this.getSetting("Main RotZ", 0.0F);
          } else {
-            var17 = this.getSetting("Off RotZ", 0.0F);
+            rotationZ = this.getSetting("Off RotZ", 0.0F);
          }
 
-         return var17;
+         return rotationZ;
       }
    }
 
-   public float g(InteractionHand var1) {
+   public float g(InteractionHand hand) {
       if (this.a()) {
          return this.getSetting("Scale", 1.0F);
       } else {
-         float var17;
-         if (var1 == InteractionHand.MAIN_HAND) {
-            var17 = this.getSetting("Main Scale", 1.0F);
+         float scale;
+         if (hand == InteractionHand.MAIN_HAND) {
+            scale = this.getSetting("Main Scale", 1.0F);
          } else {
-            var17 = this.getSetting("Off Scale", 1.0F);
+            scale = this.getSetting("Off Scale", 1.0F);
          }
 
-         return var17;
+         return scale;
       }
    }
 
    public static boolean b() {
-      ViewModel var1 = a;
-      boolean var5;
-      if (var1 != null && var1.isEnabled()) {
-         var5 = true;
+      ViewModel viewModel = a;
+      boolean active;
+      if (viewModel != null && viewModel.isEnabled()) {
+         active = true;
       } else {
-         var5 = false;
+         active = false;
       }
 
-      return var5;
+      return active;
    }
 }
