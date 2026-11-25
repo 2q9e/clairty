@@ -9,106 +9,97 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 public class RightClicker extends ModuleBase {
-   private final Random a;
-   private long b;
-   private long c;
-   private long d;
-   private boolean e;
+   private final Random clickIntervalRandom;
+   private long lastTickNanos;
+   private long accumulatedNanos;
+   private long nanosUntilNextClick;
+   private boolean wasUsingItem;
 
    public RightClicker() {
       super("Right Clicker", "utility");
-      Random var9 = new Random();
-      this.a = var9;
-      this.b = 0L;
-      this.c = 0L;
-      this.d = 0L;
-      this.e = false;
+      this.clickIntervalRandom = new Random();
+      this.lastTickNanos = 0L;
+      this.accumulatedNanos = 0L;
+      this.nanosUntilNextClick = 0L;
+      this.wasUsingItem = false;
    }
 
    @Override
    public void onTick() {
-      Minecraft var6 = Minecraft.getInstance();
-      if (var6.player != null && var6.level != null) {
-         if (!var6.options.keyUse.isDown()) {
-            this.e = false;
-            this.c = 0L;
-            this.b = 0L;
-         } else if (!this.b(var6)) {
-            this.e = false;
-            this.c = 0L;
-            this.b = 0L;
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player != null && minecraft.level != null) {
+         if (!minecraft.options.keyUse.isDown()) {
+            this.wasUsingItem = false;
+            this.accumulatedNanos = 0L;
+            this.lastTickNanos = 0L;
+         } else if (!this.isEligibleItem(minecraft)) {
+            this.wasUsingItem = false;
+            this.accumulatedNanos = 0L;
+            this.lastTickNanos = 0L;
          } else {
-            long var8 = System.nanoTime();
-            if (!this.e) {
-               this.e = true;
-               this.b = var8;
-               this.c = 0L;
-               this.d = this.a();
+            long nowNanos = System.nanoTime();
+            if (!this.wasUsingItem) {
+               this.wasUsingItem = true;
+               this.lastTickNanos = nowNanos;
+               this.accumulatedNanos = 0L;
+               this.nanosUntilNextClick = this.nextClickIntervalNanos();
             } else {
-               long var10 = var8 - this.b;
-               this.b = var8;
-               if (var10 > 200000000L) {
-                  var10 = 50000000L;
+               long elapsedSinceLastTick = nowNanos - this.lastTickNanos;
+               this.lastTickNanos = nowNanos;
+               if (elapsedSinceLastTick > 200000000L) {
+                  elapsedSinceLastTick = 50000000L;
                }
 
-               long var67 = this.c + var10;
+               this.accumulatedNanos += elapsedSinceLastTick;
 
-               for (this.c = var67; this.c >= this.d; this.d = this.a()) {
-                  this.a(var6);
-                  long var72 = this.c - this.d;
-                  this.c = var72;
+               while (this.accumulatedNanos >= this.nanosUntilNextClick) {
+                  this.incrementUseClickCount(minecraft);
+                  this.accumulatedNanos -= this.nanosUntilNextClick;
+                  this.nanosUntilNextClick = this.nextClickIntervalNanos();
                }
             }
          }
       }
    }
 
-   private void a(Minecraft var1) {
-      KeyMappingAccessor var5 = (KeyMappingAccessor)var1.options.keyUse;
-      var5.setClickCount(var5.getClickCount() + 1);
+   private void incrementUseClickCount(Minecraft minecraft) {
+      KeyMappingAccessor useKey = (KeyMappingAccessor)minecraft.options.keyUse;
+      useKey.setClickCount(useKey.getClickCount() + 1);
    }
 
-   private boolean b(Minecraft var1) {
-      boolean var10000 = this.getSetting("All", false);
-      boolean var6 = this.getSetting("Blocks", true);
-      boolean var7 = this.getSetting("Experience Bottles", true);
-      if (var10000) {
+   private boolean isEligibleItem(Minecraft minecraft) {
+      boolean allowAllItems = this.getSetting("All", false);
+      boolean allowBlocks = this.getSetting("Blocks", true);
+      boolean allowExperienceBottles = this.getSetting("Experience Bottles", true);
+      if (allowAllItems) {
          return true;
       } else {
-         ItemStack var8 = var1.player.getMainHandItem();
-         if (var8.isEmpty()) {
+         ItemStack heldItem = minecraft.player.getMainHandItem();
+         if (heldItem.isEmpty()) {
             return false;
          } else {
-            return var6 && var8.getItem() instanceof BlockItem ? true : var7 && var8.is(Items.EXPERIENCE_BOTTLE);
+            return allowBlocks && heldItem.getItem() instanceof BlockItem
+               || allowExperienceBottles && heldItem.is(Items.EXPERIENCE_BOTTLE);
          }
       }
    }
 
-   private long a() {
-      int var5 = this.getSetting("CPS Low", 15);
-      int var6 = this.getSetting("CPS High", 18);
-      if (var5 <= 0) {
-         var5 = 1;
+   private long nextClickIntervalNanos() {
+      int minimumClicksPerSecond = this.getSetting("CPS Low", 15);
+      int maximumClicksPerSecond = this.getSetting("CPS High", 18);
+      if (minimumClicksPerSecond <= 0) {
+         minimumClicksPerSecond = 1;
       }
 
-      if (var6 <= 0) {
-         var6 = 1;
+      if (maximumClicksPerSecond <= 0) {
+         maximumClicksPerSecond = 1;
       }
 
-      if (var6 < var5) {
-         var6 = var5;
+      if (maximumClicksPerSecond < minimumClicksPerSecond) {
+         maximumClicksPerSecond = minimumClicksPerSecond;
       }
 
-      int var32;
-      if (var6 > var5) {
-         var32 = this.a.nextInt(var6 - var5 + 1);
-      } else {
-         var32 = 0;
-      }
-
-      int var10000 = var5 + var32;
-      long var23 = 1000000000L;
-      long var41 = var10000;
-      return var23 / var41;
+      int clicksPerSecond = minimumClicksPerSecond + this.clickIntervalRandom.nextInt(maximumClicksPerSecond - minimumClicksPerSecond + 1);
+      return 1_000_000_000L / clicksPerSecond;
    }
 }
