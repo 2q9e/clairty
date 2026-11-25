@@ -26,37 +26,37 @@ public class ViewModelMixin {
       at = {@At("HEAD")}
    )
    private void clarity$vmHead(
-      AbstractClientPlayer var1,
-      float var2,
-      float var3,
-      InteractionHand var4,
-      float var5,
-      ItemStack var6,
-      float var7,
-      PoseStack var8,
-      SubmitNodeCollector var9,
-      int var10,
-      CallbackInfo var11
+      AbstractClientPlayer player,
+      float partialTick,
+      float pitch,
+      InteractionHand hand,
+      float swingProgress,
+      ItemStack itemStack,
+      float equipProgress,
+      PoseStack poseStack,
+      SubmitNodeCollector submitNodeCollector,
+      int packedLight,
+      CallbackInfo callbackInfo
    ) {
       this.clarity$pushed = false;
       if (Modules.viewModelActive()) {
-         var8.pushPose();
-         var8.translate(Modules.viewModelPosX(var4), Modules.viewModelPosY(var4), Modules.viewModelPosZ(var4));
-         var8.mulPose(Axis.XP.rotationDegrees(Modules.viewModelRotX(var4)));
-         var8.mulPose(Axis.YP.rotationDegrees(Modules.viewModelRotY(var4)));
-         var8.mulPose(Axis.ZP.rotationDegrees(Modules.viewModelRotZ(var4)));
-         float var12 = Modules.viewModelScale(var4);
-         if (var1 != null && var12 != 1.0F) {
-            HumanoidArm var13 = var1.getMainArm();
-            HumanoidArm var14 = var4 == InteractionHand.MAIN_HAND ? var13 : var13.getOpposite();
-            float var15 = var14 == HumanoidArm.RIGHT ? 1.0F : -1.0F;
-            float var16 = RenderApi.animShouldAnimate(var14) ? 0.0F : var7;
-            float var17 = -0.52F + var16 * -0.6F;
-            var8.translate(var15 * 0.56F, var17, -0.72F);
-            var8.scale(var12, var12, var12);
-            var8.translate(-var15 * 0.56F, -var17, 0.72F);
+         poseStack.pushPose();
+         poseStack.translate(Modules.viewModelPosX(hand), Modules.viewModelPosY(hand), Modules.viewModelPosZ(hand));
+         poseStack.mulPose(Axis.XP.rotationDegrees(Modules.viewModelRotX(hand)));
+         poseStack.mulPose(Axis.YP.rotationDegrees(Modules.viewModelRotY(hand)));
+         poseStack.mulPose(Axis.ZP.rotationDegrees(Modules.viewModelRotZ(hand)));
+         float modelScale = Modules.viewModelScale(hand);
+         if (player != null && modelScale != 1.0F) {
+            HumanoidArm mainArm = player.getMainArm();
+            HumanoidArm renderedArm = hand == InteractionHand.MAIN_HAND ? mainArm : mainArm.getOpposite();
+            float horizontalSign = renderedArm == HumanoidArm.RIGHT ? 1.0F : -1.0F;
+            float pivotProgress = RenderApi.animShouldAnimate(renderedArm) ? 0.0F : equipProgress;
+            float verticalOffset = -0.52F + pivotProgress * -0.6F;
+            poseStack.translate(horizontalSign * 0.56F, verticalOffset, -0.72F);
+            poseStack.scale(modelScale, modelScale, modelScale);
+            poseStack.translate(-horizontalSign * 0.56F, -verticalOffset, 0.72F);
          } else {
-            var8.scale(var12, var12, var12);
+            poseStack.scale(modelScale, modelScale, modelScale);
          }
 
          this.clarity$pushed = true;
@@ -68,20 +68,20 @@ public class ViewModelMixin {
       at = {@At("RETURN")}
    )
    private void clarity$vmTail(
-      AbstractClientPlayer var1,
-      float var2,
-      float var3,
-      InteractionHand var4,
-      float var5,
-      ItemStack var6,
-      float var7,
-      PoseStack var8,
-      SubmitNodeCollector var9,
-      int var10,
-      CallbackInfo var11
+      AbstractClientPlayer player,
+      float partialTick,
+      float pitch,
+      InteractionHand hand,
+      float swingProgress,
+      ItemStack itemStack,
+      float equipProgress,
+      PoseStack poseStack,
+      SubmitNodeCollector submitNodeCollector,
+      int packedLight,
+      CallbackInfo callbackInfo
    ) {
       if (this.clarity$pushed) {
-         var8.popPose();
+         poseStack.popPose();
          this.clarity$pushed = false;
       }
    }
