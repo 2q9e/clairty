@@ -5,7 +5,7 @@ import need.clarity.modules.ModuleBase;
 import net.minecraft.client.Minecraft;
 
 public class NoBreakDelay extends ModuleBase {
-   private final Minecraft a = Minecraft.getInstance();
+   private final Minecraft minecraft = Minecraft.getInstance();
 
    public NoBreakDelay() {
       super("No Break Delay", "Utility");
@@ -13,8 +13,8 @@ public class NoBreakDelay extends ModuleBase {
 
    @Override
    public void onTick() {
-      if (this.a.gameMode != null) {
-         ((MultiPlayerGameModeAccessor)this.a.gameMode).setDestroyDelay(0);
+      if (this.minecraft.gameMode != null) {
+         ((MultiPlayerGameModeAccessor)this.minecraft.gameMode).setDestroyDelay(0);
       }
    }
 }
