@@ -108,129 +108,121 @@ public class KillAura extends ModuleBase {
    }
 
    private void onFrame() {
-      Minecraft var14 = Minecraft.getInstance();
-      long var15 = System.currentTimeMillis();
-      long var83;
+      Minecraft minecraft = Minecraft.getInstance();
+      long currentTimeMs = System.currentTimeMillis();
+      long frameDeltaMs;
       if (this.lastFrameTimeMs < 0L) {
-         var83 = 1L;
+         frameDeltaMs = 1L;
       } else {
-         var83 = Math.min(var15 - this.lastFrameTimeMs, 100L);
+         frameDeltaMs = Math.min(currentTimeMs - this.lastFrameTimeMs, 100L);
       }
 
-      this.lastFrameTimeMs = var15;
+      this.lastFrameTimeMs = currentTimeMs;
       if (Diag.enabled()) {
-         long var19 = System.currentTimeMillis();
-         if (var19 - lastFrameLogMs >= 3000L) {
-            lastFrameLogMs = var19;
-            boolean var97 = this.isEnabled();
-            boolean var611;
-            if (var14.player != null) {
-               var611 = true;
-            } else {
-               var611 = false;
-            }
-
-            boolean var623;
-            if (var14.level != null) {
-               var623 = true;
-            } else {
-               var623 = false;
-            }
-
-            Diag.log("killaura-frame en=" + var97 + " player=" + var611 + " level=" + var623);
+         long diagnosticTimeMs = System.currentTimeMillis();
+         if (diagnosticTimeMs - lastFrameLogMs >= 3000L) {
+            lastFrameLogMs = diagnosticTimeMs;
+            boolean moduleEnabled = this.isEnabled();
+            boolean playerPresent = minecraft.player != null;
+            boolean levelPresent = minecraft.level != null;
+            Diag.log("killaura-frame en=" + moduleEnabled + " player=" + playerPresent + " level=" + levelPresent);
          }
       }
 
-      if (var14.player != null && var14.level != null) {
+      if (minecraft.player != null && minecraft.level != null) {
          if (!this.isEnabled()) {
             this.target = null;
             this.previousTarget = null;
             AimAssist.clearTargetIfInactive();
             if (this.isRotating) {
-               this.easeBackToPlayerRotation(var14, var83);
+               this.easeBackToPlayerRotation(minecraft, frameDeltaMs);
             }
-         } else if (!this.canRun(var14)) {
+         } else if (!this.canRun(minecraft)) {
             this.target = null;
             this.previousTarget = null;
             AimAssist.clearTargetIfInactive();
             if (this.isRotating) {
-               this.easeBackToPlayerRotation(var14, var83);
+               this.easeBackToPlayerRotation(minecraft, frameDeltaMs);
             }
          } else {
-            LivingEntity var1029 = this.findTarget(var14);
-            this.target = var1029;
+            LivingEntity currentTarget = this.findTarget(minecraft);
+            this.target = currentTarget;
             if (Diag.enabled()) {
-               long var21 = System.currentTimeMillis();
-               if (var21 - lastStatusLogMs >= 3000L) {
-                  lastStatusLogMs = var21;
-                  boolean var131 = this.isEnabled();
-                  boolean var492 = this.canRun(var14);
-                  int var636 = var14.level.players().size();
-                  String var868;
-                  if (var1029 == null) {
-                     var868 = "none";
+               long diagnosticTimeMs = System.currentTimeMillis();
+               if (diagnosticTimeMs - lastStatusLogMs >= 3000L) {
+                  lastStatusLogMs = diagnosticTimeMs;
+                  boolean moduleEnabled = this.isEnabled();
+                  boolean canRun = this.canRun(minecraft);
+                  int nearbyPlayerCount = minecraft.level.players().size();
+                  String targetSummary;
+                  if (currentTarget == null) {
+                     targetSummary = "none";
                   } else {
-                     String var10000 = var1029.getName().getString();
-                     Object[] var963 = new Object[1];
-                     Double var1016 = Math.sqrt(var1029.distanceToSqr(var14.player));
-                     var963[0] = var1016;
-                     var868 = var10000 + " d=" + String.format("%.2f", var963);
+                     String targetName = currentTarget.getName().getString();
+                     Object[] formattedDistanceArguments = new Object[1];
+                     Double targetDistance = Math.sqrt(currentTarget.distanceToSqr(minecraft.player));
+                     formattedDistanceArguments[0] = targetDistance;
+                     targetSummary = targetName + " d=" + String.format("%.2f", formattedDistanceArguments);
                   }
 
-                  Diag.log("killaura en=" + var131 + " canRun=" + var492 + " playersNear=" + var636 + " target=" + var868);
+                  Diag.log(
+                     "killaura en=" + moduleEnabled + " canRun=" + canRun + " playersNear=" + nearbyPlayerCount + " target=" + targetSummary
+                  );
                }
             }
 
-            if (var1029 == null) {
+            if (currentTarget == null) {
                this.previousTarget = null;
                AimAssist.clearTargetIfInactive();
                if (this.isRotating) {
-                  this.easeBackToPlayerRotation(var14, var83);
+                  this.easeBackToPlayerRotation(minecraft, frameDeltaMs);
                }
             } else {
-               AimAssist.setTarget(var1029);
-               boolean var1030 = this.getSetting("Humanize", true);
-               String var23 = this.getSetting("Aim At", "Dynamic");
-               double var24 = Math.min(var83, 50L) / 1000.0;
-               double var26 = System.nanoTime() / 1.0E9;
-               if (var1029 != this.previousTarget) {
-                  boolean var474;
+               AimAssist.setTarget(currentTarget);
+               boolean humanizeAim = this.getSetting("Humanize", true);
+               String aimMode = this.getSetting("Aim At", "Dynamic");
+               double frameDeltaSeconds = Math.min(frameDeltaMs, 50L) / 1000.0;
+               double currentTimeSeconds = System.nanoTime() / 1.0E9;
+               if (currentTarget != this.previousTarget) {
+                  boolean switchedWhileRotating;
                   if (this.previousTarget != null && this.isRotating) {
-                     var474 = true;
+                     switchedWhileRotating = true;
                   } else {
-                     var474 = false;
+                     switchedWhileRotating = false;
                   }
 
-                  this.previousTarget = var1029;
-                  this.updateAimPoint(var23);
-                  this.nextAimPointChangeAtMs = var15 + this.randomBetweenSetting("Point Change", 500, 1400);
-                  if (var1030) {
-                     long var29 = this.randomBetweenSetting("Reaction Delay", 60, 180);
-                     long var817;
-                     if (var474) {
-                        var817 = var29 / 2L;
+                  this.previousTarget = currentTarget;
+                  this.updateAimPoint(aimMode);
+                  this.nextAimPointChangeAtMs = currentTimeMs + this.randomBetweenSetting("Point Change", 500, 1400);
+                  if (humanizeAim) {
+                     long reactionDelayMs = this.randomBetweenSetting("Reaction Delay", 60, 180);
+                     long effectiveReactionDelayMs;
+                     if (switchedWhileRotating) {
+                        effectiveReactionDelayMs = reactionDelayMs / 2L;
                      } else {
-                        var817 = var29;
+                        effectiveReactionDelayMs = reactionDelayMs;
                      }
 
-                     long var508 = var15 + var817;
-                     this.reactionCompleteAtMs = var508;
+                     long reactionCompleteAtMs = currentTimeMs + effectiveReactionDelayMs;
+                     this.reactionCompleteAtMs = reactionCompleteAtMs;
                   } else {
                      this.reactionCompleteAtMs = -1L;
                   }
 
-                  if (!var474) {
+                  if (!switchedWhileRotating) {
                      this.yawTurnVelocity = 0.0F;
                      this.pitchTurnVelocity = 0.0F;
                   }
                }
 
-               if (var1030 && var15 < this.reactionCompleteAtMs) {
+               if (humanizeAim && currentTimeMs < this.reactionCompleteAtMs) {
                   if (Diag.enabled()) {
-                     long var1031 = System.currentTimeMillis();
-                     if (var1031 - lastAimLogMs >= 1000L) {
-                        lastAimLogMs = var1031;
-                        Diag.log("killaim react-wait t=" + var1029.getName().getString() + " msLeft=" + (this.reactionCompleteAtMs - var15) + " rotating=" + this.isRotating);
+                     long diagnosticTimeMs = System.currentTimeMillis();
+                     if (diagnosticTimeMs - lastAimLogMs >= 1000L) {
+                        lastAimLogMs = diagnosticTimeMs;
+                        Diag.log(
+                           "killaim react-wait t=" + currentTarget.getName().getString() + " msLeft=" + (this.reactionCompleteAtMs - currentTimeMs) + " rotating=" + this.isRotating
+                        );
                      }
                   }
 
@@ -238,199 +230,187 @@ public class KillAura extends ModuleBase {
                      AimAssist.setSilentRotation(AimAssist.getSilentServerYaw(), AimAssist.getSilentServerPitch());
                   }
                } else {
-                  Vec3 var1033 = var14.player.getEyePosition();
-                  Vec3 var472;
-                  if (var1030) {
-                     var472 = this.getHumanizedAimPoint(var1029, var1033, var23, var15, var24, var26);
+                  Vec3 eyePosition = minecraft.player.getEyePosition();
+                  Vec3 aimPoint;
+                  if (humanizeAim) {
+                     aimPoint = this.getHumanizedAimPoint(currentTarget, eyePosition, aimMode, currentTimeMs, frameDeltaSeconds, currentTimeSeconds);
                   } else {
-                     var472 = this.getAimPoint(var1029, var1033);
+                     aimPoint = this.getAimPoint(currentTarget, eyePosition);
                   }
 
-                  Vec3 var31 = var472.subtract(var1033);
-                  if (!(var31.lengthSqr() < 1.0E-6)) {
-                     double var32 = Math.sqrt(var31.x * var31.x + var31.z * var31.z);
-                     float var1035;
-                     float var1036;
+                  Vec3 aimDirection = aimPoint.subtract(eyePosition);
+                  if (!(aimDirection.lengthSqr() < 1.0E-6)) {
+                     double horizontalDistance = Math.sqrt(aimDirection.x * aimDirection.x + aimDirection.z * aimDirection.z);
+                     float currentYaw;
+                     float currentPitch;
                      if (this.isRotating) {
-                        var1035 = AimAssist.getSilentServerYaw();
-                        var1036 = AimAssist.getSilentServerPitch();
+                        currentYaw = AimAssist.getSilentServerYaw();
+                        currentPitch = AimAssist.getSilentServerPitch();
                      } else {
-                        var1035 = var14.player.getYRot();
-                        var1036 = var14.player.getXRot();
+                        currentYaw = minecraft.player.getYRot();
+                        currentPitch = minecraft.player.getXRot();
                      }
 
-                     float var34 = this.getSetting("Max Pitch", 90.0F);
-                     float var477;
-                     if (var32 < 0.05) {
-                        var477 = var1035;
+                     float maximumPitch = this.getSetting("Max Pitch", 90.0F);
+                     float targetYaw;
+                     if (horizontalDistance < 0.05) {
+                        targetYaw = currentYaw;
                      } else {
-                        var477 = (float)(Math.atan2(var31.x * -1.0, var31.z) * 180.0 / Math.PI);
+                        targetYaw = (float)(Math.atan2(aimDirection.x * -1.0, aimDirection.z) * 180.0 / Math.PI);
                      }
 
-                     float var35 = var477;
-                     float var1047 = (float)(Math.atan2(var31.y, Math.max(var32, 1.0E-4)) * -1.0 * 180.0 / Math.PI);
-                     float var242 = var34 * -1.0F;
-                     float var681 = var1047;
-                     float var523 = Math.min(var34, var681);
-                     float var1037 = Math.max(var242, var523);
-                     if (Float.isFinite(var1037)) {
-                        int var38 = this.getSetting("Horizontal Speed", 15);
-                        int var39 = this.getSetting("Vertical Speed", 15);
-                        boolean var40 = this.getSetting("Aim Horizontally", true);
-                        boolean var41 = this.getSetting("Aim Vertically", true);
-                        float var1038;
-                        float var1040;
-                        if (var1030) {
-                           float var1044 = this.getSetting("Jitter", 30).intValue() / 100.0F * 0.8F;
-                           var35 = var477 + (float)(this.sampleAimNoise(var26, 0) * var1044);
-                           var1037 += (float)(this.sampleAimNoise(var26, 1) * var1044 * 0.6F);
-                           int var1045 = this.getSetting("Speed Variation", 30);
-                           if (var15 >= this.nextSpeedScaleChangeAtMs) {
-                              this.nextSpeedScaleChangeAtMs = var15 + 250L + (long)(this.random.nextFloat() * 700.0F);
-                              this.targetSpeedScale = 1.0 + (this.random.nextDouble() * 2.0 - 1.0) * (var1045 / 100.0) * 0.5;
+                     float targetPitch = (float)(Math.atan2(aimDirection.y, Math.max(horizontalDistance, 1.0E-4)) * -1.0 * 180.0 / Math.PI);
+                     float minimumPitch = maximumPitch * -1.0F;
+                     float limitedTargetPitch = Math.max(minimumPitch, Math.min(maximumPitch, targetPitch));
+                     if (Float.isFinite(limitedTargetPitch)) {
+                        int horizontalSpeed = this.getSetting("Horizontal Speed", 15);
+                        int verticalSpeed = this.getSetting("Vertical Speed", 15);
+                        boolean aimHorizontally = this.getSetting("Aim Horizontally", true);
+                        boolean aimVertically = this.getSetting("Aim Vertically", true);
+                        float adjustedYaw;
+                        float adjustedPitch;
+                        if (humanizeAim) {
+                           float jitterAmplitude = this.getSetting("Jitter", 30).intValue() / 100.0F * 0.8F;
+                           targetYaw = targetYaw + (float)(this.sampleAimNoise(currentTimeSeconds, 0) * jitterAmplitude);
+                           limitedTargetPitch += (float)(this.sampleAimNoise(currentTimeSeconds, 1) * jitterAmplitude * 0.6F);
+                           int speedVariationPercent = this.getSetting("Speed Variation", 30);
+                           if (currentTimeMs >= this.nextSpeedScaleChangeAtMs) {
+                              this.nextSpeedScaleChangeAtMs = currentTimeMs + 250L + (long)(this.random.nextFloat() * 700.0F);
+                              this.targetSpeedScale = 1.0 + (this.random.nextDouble() * 2.0 - 1.0) * (speedVariationPercent / 100.0) * 0.5;
                            }
 
-                           double var586 = this.currentSpeedScale + (this.targetSpeedScale - this.currentSpeedScale) * Math.min(1.0, var24 * 3.0);
-                           this.currentSpeedScale = var586;
-                           float var1046 = wrapDegrees(var35 - var1035);
-                           float var46 = var1037 - var1036;
-                           double var47 = Math.sqrt((double)var1046 * var1046 + (double)var46 * var46);
-                           int var1048 = this.getSetting("Overshoot", 25);
-                           double var344 = 1.0;
-                           double var729 = var1048 / 100.0 * 0.45;
-                           double var50 = var344 - var729;
-                           if (var47 < 1.5) {
-                              var50 = 1.0;
-                           } else if (var47 > 35.0) {
-                              var50 = Math.max(0.5, var50 - 0.08);
+                           this.currentSpeedScale += (this.targetSpeedScale - this.currentSpeedScale) * Math.min(1.0, frameDeltaSeconds * 3.0);
+                           float yawError = wrapDegrees(targetYaw - currentYaw);
+                           float pitchError = limitedTargetPitch - currentPitch;
+                           double angularErrorMagnitude = Math.sqrt((double)yawError * yawError + (double)pitchError * pitchError);
+                           int overshootPercent = this.getSetting("Overshoot", 25);
+                           double overshootDamping = 1.0 - overshootPercent / 100.0 * 0.45;
+                           if (angularErrorMagnitude < 1.5) {
+                              overshootDamping = 1.0;
+                           } else if (angularErrorMagnitude > 35.0) {
+                              overshootDamping = Math.max(0.5, overshootDamping - 0.08);
                            }
 
-                           double var53 = this.getSetting("Max Turn Speed", 800).intValue() * (0.85 + 0.3 * Math.abs(this.sampleAimNoise(var26 * 0.35, 2)));
-                           double var55 = var38 * 1.1 * this.currentSpeedScale;
-                           double var57 = var39 * 1.1 * this.currentSpeedScale;
-                           int var598 = (int)Math.ceil(var24 / 0.008);
-                           int var59 = Math.max(1, var598);
-                           double var60 = var24 / var59;
-                           double var62 = var1046;
-                           double var64 = var46;
-                           double var66 = this.yawTurnVelocity;
-                           double var68 = this.pitchTurnVelocity;
-                           double var70 = var53 * -1.0;
+                           double maximumTurnSpeed = this.getSetting("Max Turn Speed", 800).intValue()
+                              * (0.85 + 0.3 * Math.abs(this.sampleAimNoise(currentTimeSeconds * 0.35, 2)));
+                           double yawResponse = horizontalSpeed * 1.1 * this.currentSpeedScale;
+                           double pitchResponse = verticalSpeed * 1.1 * this.currentSpeedScale;
+                           int integrationSteps = Math.max(1, (int)Math.ceil(frameDeltaSeconds / 0.008));
+                           double integrationStepSeconds = frameDeltaSeconds / integrationSteps;
+                           double remainingYawError = yawError;
+                           double remainingPitchError = pitchError;
+                           double yawVelocity = this.yawTurnVelocity;
+                           double pitchVelocity = this.pitchTurnVelocity;
+                           double minimumVelocity = maximumTurnSpeed * -1.0;
 
-                           for (int var72 = 0; var72 < var59; var72++) {
-                              if (var40) {
-                                 double var927 = var66 + (var55 * var55 * var62 - 2.0 * var50 * var55 * var66) * var60;
-                                 double var794 = Math.min(var53, var927);
-                                 var66 = Math.max(var70, var794);
-                                 var62 -= var66 * var60;
+                           for (int step = 0; step < integrationSteps; step++) {
+                              if (aimHorizontally) {
+                                 double nextYawVelocity = yawVelocity
+                                    + (yawResponse * yawResponse * remainingYawError - 2.0 * overshootDamping * yawResponse * yawVelocity)
+                                       * integrationStepSeconds;
+                                 double upperBoundedYawVelocity = Math.min(maximumTurnSpeed, nextYawVelocity);
+                                 yawVelocity = Math.max(minimumVelocity, upperBoundedYawVelocity);
+                                 remainingYawError -= yawVelocity * integrationStepSeconds;
                               } else {
-                                 var66 = 0.0;
+                                 yawVelocity = 0.0;
                               }
 
-                              if (var41) {
-                                 double var909 = var68 + (var57 * var57 * var64 - 2.0 * var50 * var57 * var68) * var60;
-                                 double var776 = Math.min(var53, var909);
-                                 var68 = Math.max(var70, var776);
-                                 var64 -= var68 * var60;
+                              if (aimVertically) {
+                                 double nextPitchVelocity = pitchVelocity
+                                    + (pitchResponse * pitchResponse * remainingPitchError - 2.0 * overshootDamping * pitchResponse * pitchVelocity)
+                                       * integrationStepSeconds;
+                                 double upperBoundedPitchVelocity = Math.min(maximumTurnSpeed, nextPitchVelocity);
+                                 pitchVelocity = Math.max(minimumVelocity, upperBoundedPitchVelocity);
+                                 remainingPitchError -= pitchVelocity * integrationStepSeconds;
                               } else {
-                                 var68 = 0.0;
+                                 pitchVelocity = 0.0;
                               }
                            }
 
-                           this.yawTurnVelocity = (float)var66;
-                           this.pitchTurnVelocity = (float)var68;
-                           float var415;
-                           if (var40) {
-                              var415 = (float)(var35 - var62);
+                           this.yawTurnVelocity = (float)yawVelocity;
+                           this.pitchTurnVelocity = (float)pitchVelocity;
+                           if (aimHorizontally) {
+                              adjustedYaw = (float)(targetYaw - remainingYawError);
                            } else {
-                              var415 = var1035;
+                              adjustedYaw = currentYaw;
                            }
 
-                           var1038 = var415;
-                           float var478;
-                           if (var41) {
-                              var478 = (float)(var1037 - var64);
+                           if (aimVertically) {
+                              adjustedPitch = (float)(limitedTargetPitch - remainingPitchError);
                            } else {
-                              var478 = var1036;
+                              adjustedPitch = currentPitch;
                            }
-
-                           var1040 = var478;
                         } else {
-                           float var42 = wrapDegrees(var477 - var1035);
-                           float var43 = wrapDegrees(var1037 - var1036);
-                           float var44 = clampSigned(var42 * (var38 / 20.0F) * ((float)var83 / 50.0F), Math.abs(var42));
-                           float var45 = clampSigned(var43 * (var39 / 20.0F) * ((float)var83 / 50.0F), Math.abs(var43));
-                           float var303;
-                           if (var40) {
-                              var303 = var1035 + var44;
+                           float yawError = wrapDegrees(targetYaw - currentYaw);
+                           float pitchError = wrapDegrees(limitedTargetPitch - currentPitch);
+                           float yawStep = clampSigned(yawError * (horizontalSpeed / 20.0F) * ((float)frameDeltaMs / 50.0F), Math.abs(yawError));
+                           float pitchStep = clampSigned(pitchError * (verticalSpeed / 20.0F) * ((float)frameDeltaMs / 50.0F), Math.abs(pitchError));
+                           if (aimHorizontally) {
+                              adjustedYaw = currentYaw + yawStep;
                            } else {
-                              var303 = var1035;
+                              adjustedYaw = currentYaw;
                            }
 
-                           var1038 = var303;
-                           float var479;
-                           if (var41) {
-                              var479 = var1036 + var45;
+                           if (aimVertically) {
+                              adjustedPitch = currentPitch + pitchStep;
                            } else {
-                              var479 = var1036;
+                              adjustedPitch = currentPitch;
                            }
-
-                           var1040 = var479;
                         }
 
-                        float var1039 = Math.max(-90.0F, Math.min(90.0F, var1040));
-                        if (Float.isFinite(var1038) && Float.isFinite(var1039)) {
-                           AimAssist.setSilentRotation(var1038, var1039);
+                        float clampedPitch = Math.max(-90.0F, Math.min(90.0F, adjustedPitch));
+                        if (Float.isFinite(adjustedYaw) && Float.isFinite(clampedPitch)) {
+                           AimAssist.setSilentRotation(adjustedYaw, clampedPitch);
                            this.isRotating = true;
                            if (Diag.enabled()) {
-                              long var1041 = System.currentTimeMillis();
-                              if (var1041 - lastAimLogMs >= 1000L) {
-                                 lastAimLogMs = var1041;
-                                 String var1049 = var1029.getName().getString();
-                                 Object[] var700 = new Object[1];
-                                 Float var938 = var1035;
-                                 var700[0] = var938;
-                                 String var10001 = String.format("%.1f", var700);
-                                 Object[] var824 = new Object[1];
-                                 Float var965 = var1036;
-                                 var824[0] = var965;
-                                 String var10002 = String.format("%.1f", var824);
-                                 Object[] var876 = new Object[1];
-                                 Float var990 = var35;
-                                 var876[0] = var990;
-                                 String var10003 = String.format("%.1f", var876);
-                                 Object[] var941 = new Object[1];
-                                 Float var1006 = var1037;
-                                 var941[0] = var1006;
-                                 String var10004 = String.format("%.1f", var941);
-                                 Object[] var968 = new Object[1];
-                                 Float var1017 = var1038;
-                                 var968[0] = var1017;
-                                 String var10005 = String.format("%.1f", var968);
-                                 Object[] var993 = new Object[1];
-                                 Float var1027 = var1039;
-                                 var993[0] = var1027;
+                              long diagnosticTimeMs = System.currentTimeMillis();
+                              if (diagnosticTimeMs - lastAimLogMs >= 1000L) {
+                                 lastAimLogMs = diagnosticTimeMs;
+                                 String targetName = currentTarget.getName().getString();
+                                 Object[] currentYawArguments = new Object[1];
+                                 Float currentYawValue = currentYaw;
+                                 currentYawArguments[0] = currentYawValue;
+                                 String formattedCurrentYaw = String.format("%.1f", currentYawArguments);
+                                 Object[] currentPitchArguments = new Object[1];
+                                 Float currentPitchValue = currentPitch;
+                                 currentPitchArguments[0] = currentPitchValue;
+                                 String formattedCurrentPitch = String.format("%.1f", currentPitchArguments);
+                                 Object[] targetYawArguments = new Object[1];
+                                 Float targetYawValue = targetYaw;
+                                 targetYawArguments[0] = targetYawValue;
+                                 String formattedTargetYaw = String.format("%.1f", targetYawArguments);
+                                 Object[] targetPitchArguments = new Object[1];
+                                 Float targetPitchValue = limitedTargetPitch;
+                                 targetPitchArguments[0] = targetPitchValue;
+                                 String formattedTargetPitch = String.format("%.1f", targetPitchArguments);
+                                 Object[] adjustedYawArguments = new Object[1];
+                                 Float adjustedYawValue = adjustedYaw;
+                                 adjustedYawArguments[0] = adjustedYawValue;
+                                 String formattedAdjustedYaw = String.format("%.1f", adjustedYawArguments);
+                                 Float adjustedPitchValue = clampedPitch;
+                                 Object[] formattedAdjustedPitchArguments = new Object[1];
+                                 formattedAdjustedPitchArguments[0] = adjustedPitchValue;
                                  Diag.log(
                                     "killaim set t="
-                                       + var1049
+                                       + targetName
                                        + " cur="
-                                       + var10001
+                                       + formattedCurrentYaw
                                        + ","
-                                       + var10002
+                                       + formattedCurrentPitch
                                        + " tgt="
-                                       + var10003
+                                       + formattedTargetYaw
                                        + ","
-                                       + var10004
+                                       + formattedTargetPitch
                                        + " new="
-                                       + var10005
+                                       + formattedAdjustedYaw
                                        + ","
-                                       + String.format("%.1f", var993)
+                                       + String.format("%.1f", formattedAdjustedPitchArguments)
                                        + " human="
-                                       + var1030
+                                       + humanizeAim
                                        + " aimH="
-                                       + var40
+                                       + aimHorizontally
                                        + " aimV="
-                                       + var41
+                                       + aimVertically
                                        + " silent="
                                        + AimAssist.hasSilentRotation()
                                  );
