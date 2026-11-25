@@ -24,16 +24,16 @@ public class AvatarRendererMixin {
       method = {"extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V"},
       at = {@At("HEAD")}
    )
-   private void cl$avatarRenderStateHead(Avatar var1, AvatarRenderState var2, float var3, CallbackInfo var4) {
+   private void cl$avatarRenderStateHead(Avatar avatar, AvatarRenderState renderState, float partialTick, CallbackInfo callbackInfo) {
    }
 
    @Inject(
       method = {"extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V"},
       at = {@At("TAIL")}
    )
-   private void cl$hideElytraVisual(Avatar var1, AvatarRenderState var2, float var3, CallbackInfo var4) {
+   private void cl$hideElytraVisual(Avatar avatar, AvatarRenderState renderState, float partialTick, CallbackInfo callbackInfo) {
       try {
-         if (var1 != Minecraft.getInstance().player) {
+         if (avatar != Minecraft.getInstance().player) {
             return;
          }
 
@@ -45,16 +45,16 @@ public class AvatarRendererMixin {
             return;
          }
 
-         if (!var2.isFallFlying && var2.pose != Pose.FALL_FLYING) {
+         if (!renderState.isFallFlying && renderState.pose != Pose.FALL_FLYING) {
             return;
          }
 
-         var2.isFallFlying = false;
-         var2.pose = Pose.STANDING;
-         var2.fallFlyingTimeInTicks = 0.0F;
-         var2.shouldApplyFlyingYRot = false;
-         var2.flyingYRot = 0.0F;
-      } catch (Throwable var5) {
+         renderState.isFallFlying = false;
+         renderState.pose = Pose.STANDING;
+         renderState.fallFlyingTimeInTicks = 0.0F;
+         renderState.shouldApplyFlyingYRot = false;
+         renderState.flyingYRot = 0.0F;
+      } catch (Throwable elytraStateUpdateFailure) {
       }
    }
 
@@ -62,9 +62,9 @@ public class AvatarRendererMixin {
       method = {"extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V"},
       at = {@At("TAIL")}
    )
-   private void cl$clarityCape(Avatar var1, AvatarRenderState var2, float var3, CallbackInfo var4) {
+   private void cl$clarityCape(Avatar avatar, AvatarRenderState renderState, float partialTick, CallbackInfo callbackInfo) {
       try {
-         if (var1 != Minecraft.getInstance().player) {
+         if (avatar != Minecraft.getInstance().player) {
             return;
          }
 
@@ -72,14 +72,14 @@ public class AvatarRendererMixin {
             return;
          }
 
-         if (!(Modules.capesTexture() instanceof Identifier var6 && var2.skin != null)) {
+         if (!(Modules.capesTexture() instanceof Identifier capeTextureId && renderState.skin != null)) {
             return;
          }
 
-         ResourceTexture var7 = new ResourceTexture(var6, var6);
-         var2.skin = new PlayerSkin(var2.skin.body(), var7, var7, var2.skin.model(), var2.skin.secure());
-         var2.showCape = true;
-      } catch (Throwable var8) {
+         ResourceTexture capeTexture = new ResourceTexture(capeTextureId, capeTextureId);
+         renderState.skin = new PlayerSkin(renderState.skin.body(), capeTexture, capeTexture, renderState.skin.model(), renderState.skin.secure());
+         renderState.showCape = true;
+      } catch (Throwable capeUpdateFailure) {
       }
    }
 
@@ -87,26 +87,26 @@ public class AvatarRendererMixin {
       method = {"extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V"},
       at = {@At("TAIL")}
    )
-   private void cl$playerModelHideBody(Avatar var1, AvatarRenderState var2, float var3, CallbackInfo var4) {
+   private void cl$playerModelHideBody(Avatar avatar, AvatarRenderState renderState, float partialTick, CallbackInfo callbackInfo) {
       try {
-         if (var1 != Minecraft.getInstance().player || !PlayerModelApi.isActive()) {
-            PlayerModelApi.forget(var2);
+         if (avatar != Minecraft.getInstance().player || !PlayerModelApi.isActive()) {
+            PlayerModelApi.forget(renderState);
             return;
          }
 
-         var2.isInvisible = true;
-         var2.isInvisibleToPlayer = true;
-         var2.headEquipment = ItemStack.EMPTY;
-         var2.legsEquipment = ItemStack.EMPTY;
-         var2.feetEquipment = ItemStack.EMPTY;
-         if (!var2.chestEquipment.has(DataComponents.GLIDER)) {
-            var2.chestEquipment = ItemStack.EMPTY;
+         renderState.isInvisible = true;
+         renderState.isInvisibleToPlayer = true;
+         renderState.headEquipment = ItemStack.EMPTY;
+         renderState.legsEquipment = ItemStack.EMPTY;
+         renderState.feetEquipment = ItemStack.EMPTY;
+         if (!renderState.chestEquipment.has(DataComponents.GLIDER)) {
+            renderState.chestEquipment = ItemStack.EMPTY;
          }
 
-         var2.parrotOnLeftShoulder = null;
-         var2.parrotOnRightShoulder = null;
-         PlayerModelApi.markModelState(var2);
-      } catch (Throwable var5) {
+         renderState.parrotOnLeftShoulder = null;
+         renderState.parrotOnRightShoulder = null;
+         PlayerModelApi.markModelState(renderState);
+      } catch (Throwable playerModelUpdateFailure) {
       }
    }
 }
