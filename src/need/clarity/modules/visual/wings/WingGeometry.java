@@ -8,79 +8,79 @@ final class WingGeometry {
    private WingGeometry() {
    }
 
-   static int a(int var0) {
-      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(var0);
+   static int a(int color) {
+      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(color);
    }
 
-   static int b(int var0) {
-      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(var0);
+   static int b(int color) {
+      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(color);
    }
 
-   static int c(int var0) {
-      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(var0);
+   static int c(int color) {
+      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(color);
    }
 
-   static int d(int var0) {
-      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(var0);
+   static int d(int color) {
+      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(color);
    }
 
-   static int a(int var0, int var1, int var2, int var3) {
-      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(var0, var1, var2, var3);
+   static int a(int alpha, int red, int green, int blue) {
+      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(alpha, red, green, blue);
    }
 
-   static int e(int var0) {
-      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(var0);
+   static int e(int channel) {
+      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(channel);
    }
 
-   static double a(double var0) {
-      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(var0);
+   static double a(double value) {
+      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(value);
    }
 
-   static int a(int var0, int var1, double var2) {
-      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(var0, var1, var2);
+   static int a(int startColor, int endColor, double blendAmount) {
+      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(startColor, endColor, blendAmount);
    }
 
-   static int a(int var0, double var1) {
-      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(var0, var1);
+   static int a(int color, double alphaScale) {
+      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(color, alphaScale);
    }
 
-   static int b(int var0, double var1) {
-      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(var0, var1);
+   static int b(int color, double alpha) {
+      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(color, alpha);
    }
 
-   static int c(int var0, double var1) {
-      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(var0, var1);
+   static int c(int color, double brightnessScale) {
+      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(color, brightnessScale);
    }
 
-   static int d(int var0, double var1) {
-      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(var0, var1);
+   static int d(int color, double blendAmount) {
+      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(color, blendAmount);
    }
 
-   static int e(int var0, double var1) {
-      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(var0, var1);
+   static int e(int color, double blendAmount) {
+      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(color, blendAmount);
    }
 
-   static double[] a(double var0, double var2, double var4) {
-      return CosmeticGeometry.a(var0, var2, var4);
+   static double[] a(double x, double y, double z) {
+      return CosmeticGeometry.a(x, y, z);
    }
 
-   static double[] a(double[] var0, double[] var1, double var2) {
-      return CosmeticGeometry.a(var0, var1, var2);
+   static double[] a(double[] start, double[] end, double amount) {
+      return CosmeticGeometry.a(start, end, amount);
    }
 
-   static double[] a(double[] var0, double var1, double var3, double var5) {
-      return CosmeticGeometry.a(var0, var1, var3, var5);
+   static double[] a(double[] vector, double x, double y, double z) {
+      return CosmeticGeometry.a(vector, x, y, z);
    }
 
-   static double[] a(double[] var0, double[] var1, double[] var2, double var3) {
-      return CosmeticGeometry.a(var0, var1, var2, var3);
+   static double[] a(double[] start, double[] control, double[] end, double amount) {
+      return CosmeticGeometry.a(start, control, end, amount);
    }
 
-   static double b(double var0) {
-      return CosmeticGeometry.a(var0);
+   static double b(double amount) {
+      return CosmeticGeometry.a(amount);
    }
 
-   static double f(int var0) {
-      return CosmeticGeometry.b(var0);
+   static double f(int seed) {
+      return CosmeticGeometry.b(seed);
    }
 }
