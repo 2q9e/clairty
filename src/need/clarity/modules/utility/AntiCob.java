@@ -38,21 +38,21 @@ public class AntiCob extends ModuleBase {
    }
 
    private int configuredPickupDelay() {
-      int var8 = this.getSetting("Pick Up Delay", 10);
-      return Math.max(1, var8);
+      int configuredDelayTicks = this.getSetting("Pick Up Delay", 10);
+      return Math.max(1, configuredDelayTicks);
    }
 
    @Override
    public void onEnable() {
-      Minecraft var3 = Minecraft.getInstance();
-      int var12;
-      if (var3.player == null) {
-         var12 = -1;
+      Minecraft minecraft = Minecraft.getInstance();
+      int selectedHotbarSlot;
+      if (minecraft.player == null) {
+         selectedHotbarSlot = -1;
       } else {
-         var12 = InventoryHelper.getSelected(var3.player.getInventory());
+         selectedHotbarSlot = InventoryHelper.getSelected(minecraft.player.getInventory());
       }
 
-      this.originalSelectedSlot = var12;
+      this.originalSelectedSlot = selectedHotbarSlot;
       this.waterPlaced = false;
       this.pickupDelayTicks = 0;
       this.webBlock = null;
@@ -60,9 +60,9 @@ public class AntiCob extends ModuleBase {
 
    @Override
    public void onDisable() {
-      Minecraft var3 = Minecraft.getInstance();
-      if (var3.player != null && this.originalSelectedSlot != -1) {
-         InventoryHelper.setSelected(var3.player.getInventory(), this.originalSelectedSlot);
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player != null && this.originalSelectedSlot != -1) {
+         InventoryHelper.setSelected(minecraft.player.getInventory(), this.originalSelectedSlot);
       }
 
       this.originalSelectedSlot = -1;
@@ -73,65 +73,65 @@ public class AntiCob extends ModuleBase {
 
    @Override
    public void onTick() {
-      Minecraft var7 = Minecraft.getInstance();
-      if (var7.player != null && var7.level != null) {
-         BlockPos var8 = var7.player.blockPosition();
-         boolean var94;
-         if (!var7.level.getBlockState(var8).is(Blocks.COBWEB) && !var7.level.getBlockState(var8.above()).is(Blocks.COBWEB)) {
-            var94 = false;
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player != null && minecraft.level != null) {
+         BlockPos playerBlockPosition = minecraft.player.blockPosition();
+         boolean playerIsInCobweb;
+         if (!minecraft.level.getBlockState(playerBlockPosition).is(Blocks.COBWEB)
+            && !minecraft.level.getBlockState(playerBlockPosition.above()).is(Blocks.COBWEB)) {
+            playerIsInCobweb = false;
          } else {
-            var94 = true;
+            playerIsInCobweb = true;
          }
 
-         if (!var94) {
+         if (!playerIsInCobweb) {
             this.waterPlaced = false;
             this.pickupDelayTicks = 0;
          } else if ("Teleport".equalsIgnoreCase(this.configuredMode())) {
             try {
-               var7.player.setPos(var7.player.getX(), var7.player.getY() + 1.2, var7.player.getZ());
-            } catch (Throwable var159) {
+               minecraft.player.setPos(minecraft.player.getX(), minecraft.player.getY() + 1.2, minecraft.player.getZ());
+            } catch (Throwable ignored) {
             }
          } else {
             if (!this.waterPlaced) {
-               int var156 = findItemSlot(var7, Items.WATER_BUCKET);
-               if (var156 < 0) {
+               int waterBucketSlot = findItemSlot(minecraft, Items.WATER_BUCKET);
+               if (waterBucketSlot < 0) {
                   return;
                }
 
                if (this.originalSelectedSlot == -1) {
-                  this.originalSelectedSlot = InventoryHelper.getSelected(var7.player.getInventory());
+                  this.originalSelectedSlot = InventoryHelper.getSelected(minecraft.player.getInventory());
                }
 
-               InventoryHelper.setSelected(var7.player.getInventory(), var156);
-               BlockHitResult var11 = raycastAdjacentBlock(var7, var8);
-               if (var11 == null) {
+               InventoryHelper.setSelected(minecraft.player.getInventory(), waterBucketSlot);
+               BlockHitResult waterPlacementHit = raycastAdjacentBlock(minecraft, playerBlockPosition);
+               if (waterPlacementHit == null) {
                   return;
                }
 
                if (this.isSilentRotationsEnabled()) {
-                  float[] var12 = rotationTo(var7.player.getEyePosition(), var11.getLocation());
-                  AimAssist.setSilentRotation(var12[0], var12[1]);
+                  float[] placementRotation = rotationTo(minecraft.player.getEyePosition(), waterPlacementHit.getLocation());
+                  AimAssist.setSilentRotation(placementRotation[0], placementRotation[1]);
                }
 
-               setRightClickDelay(var7, 0);
-               if (var7.gameMode.useItemOn(var7.player, InteractionHand.MAIN_HAND, var11).consumesAction()) {
-                  var7.player.swing(InteractionHand.MAIN_HAND);
+               setRightClickDelay(minecraft, 0);
+               if (minecraft.gameMode.useItemOn(minecraft.player, InteractionHand.MAIN_HAND, waterPlacementHit).consumesAction()) {
+                  minecraft.player.swing(InteractionHand.MAIN_HAND);
                   this.waterPlaced = true;
                   this.pickupDelayTicks = 0;
-                  this.webBlock = var8;
+                  this.webBlock = playerBlockPosition;
                }
             } else {
-               int var126 = this.pickupDelayTicks + 1;
-               this.pickupDelayTicks = var126;
+               this.pickupDelayTicks = this.pickupDelayTicks + 1;
                if (this.pickupDelayTicks >= this.configuredPickupDelay()) {
-                  int var157 = findItemSlot(var7, Items.BUCKET);
-                  if (var157 >= 0 && this.webBlock != null) {
-                     InventoryHelper.setSelected(var7.player.getInventory(), var157);
-                     BlockHitResult var158 = raycastAdjacentBlock(var7, this.webBlock);
-                     if (var158 != null) {
-                        setRightClickDelay(var7, 0);
-                        if (var7.gameMode.useItemOn(var7.player, InteractionHand.MAIN_HAND, var158).consumesAction()) {
-                           var7.player.swing(InteractionHand.MAIN_HAND);
+                  int emptyBucketSlot = findItemSlot(minecraft, Items.BUCKET);
+                  if (emptyBucketSlot >= 0 && this.webBlock != null) {
+                     InventoryHelper.setSelected(minecraft.player.getInventory(), emptyBucketSlot);
+                     BlockHitResult waterPickupHit = raycastAdjacentBlock(minecraft, this.webBlock);
+                     if (waterPickupHit != null) {
+                        setRightClickDelay(minecraft, 0);
+                        if (minecraft.gameMode.useItemOn(minecraft.player, InteractionHand.MAIN_HAND, waterPickupHit).consumesAction()) {
+                           minecraft.player.swing(InteractionHand.MAIN_HAND);
                         }
                      }
                   }
@@ -145,36 +145,32 @@ public class AntiCob extends ModuleBase {
       }
    }
 
-   private static int findItemSlot(Minecraft var0, Item var1) {
-      Inventory var4 = var0.player.getInventory();
+   private static int findItemSlot(Minecraft minecraft, Item item) {
+      Inventory inventory = minecraft.player.getInventory();
 
-      for (int var5 = 0; var5 < 9; var5++) {
-         ItemStack var6 = var4.getItem(var5);
-         if (!var6.isEmpty() && var6.is(var1)) {
-            return var5;
+      for (int hotbarSlot = 0; hotbarSlot < 9; hotbarSlot++) {
+         ItemStack itemStack = inventory.getItem(hotbarSlot);
+         if (!itemStack.isEmpty() && itemStack.is(item)) {
+            return hotbarSlot;
          }
       }
 
       return -1;
    }
 
-   private static BlockHitResult raycastAdjacentBlock(Minecraft var0, BlockPos var1) {
-      double var9 = var0.player.blockInteractionRange() * var0.player.blockInteractionRange();
-      Vec3 var11 = var0.player.getEyePosition();
+   private static BlockHitResult raycastAdjacentBlock(Minecraft minecraft, BlockPos cobwebPosition) {
+      double reachSquared = minecraft.player.blockInteractionRange() * minecraft.player.blockInteractionRange();
+      Vec3 eyePosition = minecraft.player.getEyePosition();
 
-      for (Direction var15 : Direction.values()) {
-         BlockPos var16 = var1.relative(var15);
-         if (var0.level.getBlockState(var16).isSolid()) {
-            Direction var17 = var15.getOpposite();
-            double var64 = var17.getStepX();
-            double var72 = var17.getStepY();
-            double var76 = var17.getStepZ();
-            Vec3 var44 = new Vec3(var64, var72, var76);
-            Vec3 var46 = Vec3.atCenterOf(var16);
-            Vec3 var57 = var44.scale(0.5);
-            Vec3 var19 = var46.add(var57);
-            if (!(var11.distanceToSqr(var19) > var9)) {
-               return new BlockHitResult(var19, var17, var16, false);
+      for (Direction adjacentDirection : Direction.values()) {
+         BlockPos adjacentBlockPosition = cobwebPosition.relative(adjacentDirection);
+         if (minecraft.level.getBlockState(adjacentBlockPosition).isSolid()) {
+            Direction hitFace = adjacentDirection.getOpposite();
+            Vec3 faceNormal = new Vec3(hitFace.getStepX(), hitFace.getStepY(), hitFace.getStepZ());
+            Vec3 faceCenter = Vec3.atCenterOf(adjacentBlockPosition);
+            Vec3 hitLocation = faceCenter.add(faceNormal.scale(0.5));
+            if (!(eyePosition.distanceToSqr(hitLocation) > reachSquared)) {
+               return new BlockHitResult(hitLocation, hitFace, adjacentBlockPosition, false);
             }
          }
       }
@@ -182,35 +178,32 @@ public class AntiCob extends ModuleBase {
       return null;
    }
 
-   private static float[] rotationTo(Vec3 var0, Vec3 var1) {
-      Vec3 var9 = var1.subtract(var0);
-      double var10 = Math.sqrt(var9.x * var9.x + var9.z * var9.z);
-      float[] var23 = new float[2];
-      float var43 = (float)(Math.atan2(var9.x * -1.0, var9.z) * 180.0 / Math.PI);
-      var23[0] = var43;
-      float var55 = (float)(Math.atan2(var9.y, var10) * -1.0 * 180.0 / Math.PI);
-      var23[1] = var55;
-      return var23;
+   private static float[] rotationTo(Vec3 eyePosition, Vec3 targetPosition) {
+      Vec3 direction = targetPosition.subtract(eyePosition);
+      double horizontalDistance = Math.sqrt(direction.x * direction.x + direction.z * direction.z);
+      float yaw = (float)(Math.atan2(-direction.x, direction.z) * 180.0 / Math.PI);
+      float pitch = (float)(Math.atan2(direction.y, horizontalDistance) * -180.0 / Math.PI);
+      return new float[]{yaw, pitch};
    }
 
-   private static void setRightClickDelay(Minecraft var0, int var1) {
+   private static void setRightClickDelay(Minecraft minecraft, int delayTicks) {
       if (RIGHT_CLICK_DELAY_FIELD != null) {
          try {
-            RIGHT_CLICK_DELAY_FIELD.setInt(var0, var1);
-         } catch (IllegalAccessException var2) {
+            RIGHT_CLICK_DELAY_FIELD.setInt(minecraft, delayTicks);
+         } catch (IllegalAccessException ignored) {
          }
       }
    }
 
    static {
-      Field var2 = null;
+      Field rightClickDelayField = null;
 
       try {
-         var2 = Minecraft.class.getDeclaredField("rightClickDelay");
-         var2.setAccessible(true);
-      } catch (NoSuchFieldException var3) {
+         rightClickDelayField = Minecraft.class.getDeclaredField("rightClickDelay");
+         rightClickDelayField.setAccessible(true);
+      } catch (NoSuchFieldException ignored) {
       }
 
-      RIGHT_CLICK_DELAY_FIELD = var2;
+      RIGHT_CLICK_DELAY_FIELD = rightClickDelayField;
    }
 }
