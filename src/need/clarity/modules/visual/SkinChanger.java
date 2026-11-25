@@ -156,7 +156,7 @@ public class SkinChanger extends ModuleBase {
                         var11 = a(var11);
                      }
 
-                     Identifier var12 = Clarity.a("skins/" + var1.toLowerCase(Locale.ROOT));
+                     Identifier var12 = Clarity.createIdentifier("skins/" + var1.toLowerCase(Locale.ROOT));
                      Supplier var70 = () -> var1 + "_custom_skin";
                      DynamicTexture var41 = new DynamicTexture(var70, var11);
                      TextureManager var43 = Minecraft.getInstance().getTextureManager();

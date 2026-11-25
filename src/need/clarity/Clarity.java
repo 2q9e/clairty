@@ -15,7 +15,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class Clarity implements ModInitializer {
-   public static final Logger a = LoggerFactory.getLogger("clarity");
+   public static final Logger LOGGER = LoggerFactory.getLogger("clarity");
    private static boolean shutdownHooksRegistered = false;
 
    public void onInitialize() {
@@ -72,7 +72,7 @@ public class Clarity implements ModInitializer {
       }
    }
 
-   public static Identifier a(String var0) {
-      return Identifier.fromNamespaceAndPath("clarity", var0);
+   public static Identifier createIdentifier(String path) {
+      return Identifier.fromNamespaceAndPath("clarity", path);
    }
 }

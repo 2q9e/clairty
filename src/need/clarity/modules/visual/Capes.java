@@ -134,10 +134,10 @@ public class Capes extends ModuleBase {
 
    private void a(Minecraft var1, String var2) {
       String var7 = "capes/" + var2 + ".png";
-      Identifier var8 = Clarity.a("capes/" + var2);
+      Identifier var8 = Clarity.createIdentifier("capes/" + var2);
 
       try {
-         InputStream var9 = var1.getResourceManager().open(Clarity.a(var7));
+         InputStream var9 = var1.getResourceManager().open(Clarity.createIdentifier(var7));
          NativeImage var10000 = NativeImage.read(var9);
          var9.close();
          Supplier var33 = () -> var2 + "_cape";
@@ -167,7 +167,7 @@ public class Capes extends ModuleBase {
             byte[] var44 = var21.decode(var39);
             ByteArrayInputStream var23 = new ByteArrayInputStream(var44);
             NativeImage var10000 = NativeImage.read(var23);
-            Identifier var11 = Clarity.a("capes/" + var2);
+            Identifier var11 = Clarity.createIdentifier("capes/" + var2);
             Supplier var46 = () -> var2 + "_custom_cape";
             NativeImage var6 = var10000;
             DynamicTexture var28 = new DynamicTexture(var46, var6);
