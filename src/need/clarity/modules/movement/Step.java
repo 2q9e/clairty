@@ -34,32 +34,28 @@ public class Step extends ModuleBase {
    }
 
    private void applyStepHeight() {
-      Minecraft var8 = Minecraft.getInstance();
-      if (var8.player != null) {
-         AttributeInstance var9 = var8.player.getAttribute(Attributes.STEP_HEIGHT);
-         if (var9 != null) {
-            float var10000 = this.getSetting("Step Height", 1.0F);
-            float var21 = VANILLA_STEP_HEIGHT;
-            float var27 = 3.0F;
-            float var32 = var10000;
-            float var28 = Math.min(var27, var32);
-            var10000 = Math.max(var21, var28);
-            var9.removeModifier(STEP_HEIGHT_MODIFIER_ID);
-            Identifier var4 = STEP_HEIGHT_MODIFIER_ID;
-            double var34 = var10000 - VANILLA_STEP_HEIGHT;
-            Operation var7 = Operation.ADD_VALUE;
-            AttributeModifier var30 = new AttributeModifier(var4, var34, var7);
-            var9.addPermanentModifier(var30);
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player != null) {
+         AttributeInstance stepHeightAttribute = minecraft.player.getAttribute(Attributes.STEP_HEIGHT);
+         if (stepHeightAttribute != null) {
+            float configuredStepHeight = this.getSetting("Step Height", 1.0F);
+            float clampedStepHeight = Math.max(VANILLA_STEP_HEIGHT, Math.min(3.0F, configuredStepHeight));
+            stepHeightAttribute.removeModifier(STEP_HEIGHT_MODIFIER_ID);
+            double stepHeightIncrease = clampedStepHeight - VANILLA_STEP_HEIGHT;
+            AttributeModifier stepHeightModifier = new AttributeModifier(
+               STEP_HEIGHT_MODIFIER_ID, stepHeightIncrease, Operation.ADD_VALUE
+            );
+            stepHeightAttribute.addPermanentModifier(stepHeightModifier);
          }
       }
    }
 
    private void removeStepHeight() {
-      Minecraft var3 = Minecraft.getInstance();
-      if (var3.player != null) {
-         AttributeInstance var4 = var3.player.getAttribute(Attributes.STEP_HEIGHT);
-         if (var4 != null) {
-            var4.removeModifier(STEP_HEIGHT_MODIFIER_ID);
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player != null) {
+         AttributeInstance stepHeightAttribute = minecraft.player.getAttribute(Attributes.STEP_HEIGHT);
+         if (stepHeightAttribute != null) {
+            stepHeightAttribute.removeModifier(STEP_HEIGHT_MODIFIER_ID);
          }
       }
    }
