@@ -43,9 +43,9 @@ public class AimAssist extends ModuleBase {
    private static volatile AimAssist instance;
 
    public static LivingEntity getTarget() {
-      LivingEntity var1 = currentTarget;
-      if (var1 == null || var1.isAlive() && !var1.isRemoved()) {
-         return var1;
+      LivingEntity target = currentTarget;
+      if (target == null || target.isAlive() && !target.isRemoved()) {
+         return target;
       } else {
          currentTarget = null;
          return null;
@@ -53,31 +53,24 @@ public class AimAssist extends ModuleBase {
    }
 
    public static void clearTargetIfInactive() {
-      AimAssist var1 = instance;
-      if (var1 == null || !var1.isEnabled()) {
+      AimAssist aimAssist = instance;
+      if (aimAssist == null || !aimAssist.isEnabled()) {
          currentTarget = null;
       }
    }
 
-   public static void setTarget(LivingEntity var0) {
-      LivingEntity var4;
-      if (var0 != null && var0.isAlive()) {
-         var4 = var0;
-      } else {
-         var4 = null;
-      }
-
-      currentTarget = var4;
+   public static void setTarget(LivingEntity target) {
+      currentTarget = target != null && target.isAlive() ? target : null;
    }
 
    public static void clearTarget() {
       currentTarget = null;
    }
 
-   public static void setUseItemRotation(float var0, float var1) {
+   public static void setUseItemRotation(float yaw, float pitch) {
       useItemRotationPending = true;
-      useItemYaw = var0;
-      useItemPitch = var1;
+      useItemYaw = yaw;
+      useItemPitch = pitch;
    }
 
    public static boolean hasUseItemRotation() {
@@ -96,14 +89,14 @@ public class AimAssist extends ModuleBase {
       useItemRotationPending = false;
    }
 
-   public static boolean isSelfOrVehicle(Entity var0) {
-      LocalPlayer var4 = Minecraft.getInstance().player;
-      if (var4 == null || var0 == null) {
+   public static boolean isSelfOrVehicle(Entity entity) {
+      LocalPlayer player = Minecraft.getInstance().player;
+      if (player == null || entity == null) {
          return false;
-      } else if (var0 == var4) {
+      } else if (entity == player) {
          return true;
       } else {
-         return var0.getUUID().equals(var4.getUUID()) ? true : var4.getVehicle() == var0 || var0.getVehicle() == var4;
+         return entity.getUUID().equals(player.getUUID()) ? true : player.getVehicle() == entity || entity.getVehicle() == player;
       }
    }
 
@@ -123,36 +116,29 @@ public class AimAssist extends ModuleBase {
       return serverPitch;
    }
 
-   public static Vec3 rotationVector(float var0, float var1) {
-      float var10 = var0 * (float) (Math.PI / 180.0);
-      float var11 = var1 * (float) (-Math.PI / 180.0);
-      float var12 = Mth.cos(var10);
-      float var10000 = Mth.sin(var10);
-      float var14 = Mth.cos(var11);
-      double var38 = Mth.sin(var11) * var12;
-      double var41 = var10000 * -1.0F;
-      double var44 = var14 * var12;
-      return new Vec3(var38, var41, var44);
+   public static Vec3 rotationVector(float pitch, float yaw) {
+      float pitchRadians = pitch * (float)(Math.PI / 180.0);
+      float negativeYawRadians = yaw * (float)(-Math.PI / 180.0);
+      float pitchCosine = Mth.cos(pitchRadians);
+      float pitchSine = Mth.sin(pitchRadians);
+      float yawCosine = Mth.cos(negativeYawRadians);
+      double directionX = Mth.sin(negativeYawRadians) * pitchCosine;
+      double directionY = pitchSine * -1.0F;
+      double directionZ = yawCosine * pitchCosine;
+      return new Vec3(directionX, directionY, directionZ);
    }
 
    public AimAssist() {
       super("Aim Assist", "Combat");
       instance = this;
-      AimAssistRotationAdapter var11 = new AimAssistRotationAdapter();
-      Bus.register(IRotation.class, var11);
+      AimAssistRotationAdapter rotationAdapter = new AimAssistRotationAdapter();
+      Bus.register(IRotation.class, rotationAdapter);
       PerFrameEvents.register(this::onFrame);
    }
 
    public static boolean isRotationControlActive() {
-      AimAssist var1 = instance;
-      boolean var6;
-      if ((var1 == null || !var1.isEnabled()) && !KillAura.isRunning()) {
-         var6 = false;
-      } else {
-         var6 = true;
-      }
-
-      return var6;
+      AimAssist aimAssist = instance;
+      return (aimAssist != null && aimAssist.isEnabled()) || KillAura.isRunning();
    }
 
    @Override
@@ -182,196 +168,192 @@ public class AimAssist extends ModuleBase {
          hadSilentRotationLastFrame = silentRotationSet;
          silentRotationSet = false;
          activelyTracking = false;
-         Minecraft var11 = Minecraft.getInstance();
-         if (var11.player != null && var11.level != null) {
-            long var12 = System.currentTimeMillis();
-            long var327;
+         Minecraft minecraft = Minecraft.getInstance();
+         if (minecraft.player != null && minecraft.level != null) {
+            long currentTimeMs = System.currentTimeMillis();
+            long frameDeltaMs;
             if (this.lastFrameTimeMs < 0L) {
-               var327 = 1L;
+               frameDeltaMs = 1L;
             } else {
-               var327 = Math.min(var12 - this.lastFrameTimeMs, 100L);
+               frameDeltaMs = Math.min(currentTimeMs - this.lastFrameTimeMs, 100L);
             }
 
-            this.lastFrameTimeMs = var12;
-            boolean var16 = this.getSetting("Silent Rotations", false);
-            boolean var319;
+            this.lastFrameTimeMs = currentTimeMs;
+            boolean silentRotationsEnabled = this.getSetting("Silent Rotations", false);
+            boolean shouldTrackAim;
             if (!this.isEnabled()
-               || this.getSetting("Not in GUI", true) && var11.screen != null
-               || this.getSetting("Not While Using", false) && var11.player.isUsingItem()
-               || this.getSetting("Only Weapon", false) && !isHoldingAttackWeapon(var11.player)) {
-               var319 = false;
+               || this.getSetting("Not in GUI", true) && minecraft.screen != null
+               || this.getSetting("Not While Using", false) && minecraft.player.isUsingItem()
+               || this.getSetting("Only Weapon", false) && !isHoldingAttackWeapon(minecraft.player)) {
+               shouldTrackAim = false;
             } else {
-               var319 = true;
+               shouldTrackAim = true;
             }
 
             if (Diag.enabled()) {
-               long var18 = System.currentTimeMillis();
-               if (var18 - lastDiagnosticLogMs >= 3000L) {
-                  lastDiagnosticLogMs = var18;
-                  boolean var105 = this.isEnabled();
-                  boolean var6 = KillAura.isRunning();
-                  String var520;
+               long diagnosticTimeMs = System.currentTimeMillis();
+               if (diagnosticTimeMs - lastDiagnosticLogMs >= 3000L) {
+                  lastDiagnosticLogMs = diagnosticTimeMs;
+                  boolean aimAssistEnabled = this.isEnabled();
+                  boolean killAuraActive = KillAura.isRunning();
+                  String targetName;
                   if (currentTarget != null) {
-                     var520 = currentTarget.getName().getString();
+                     targetName = currentTarget.getName().getString();
                   } else {
-                     var520 = "null";
+                     targetName = "null";
                   }
 
-                  Diag.log("aimassist en=" + var105 + " silent=" + var16 + " should=" + var319 + " killActive=" + var6 + " target=" + var520);
+                  Diag.log(
+                     "aimassist en=" + aimAssistEnabled + " silent=" + silentRotationsEnabled + " should=" + shouldTrackAim
+                        + " killActive=" + killAuraActive + " target=" + targetName
+                  );
                }
             }
 
-            if (!var319) {
+            if (!shouldTrackAim) {
                currentTarget = null;
-               if (var16 && hadSilentRotationLastFrame && hasPreviousSilentAim) {
-                  this.returnToPlayerRotation(var11, var327);
+               if (silentRotationsEnabled && hadSilentRotationLastFrame && hasPreviousSilentAim) {
+                  this.returnToPlayerRotation(minecraft, frameDeltaMs);
                } else {
                   returningToPlayerRotation = false;
                }
             } else {
-               int var627 = this.getSetting("Range", 5);
-               double var10000 = (double)var627 * var627;
-               Stream<Entity> var127 = StreamSupport.stream(var11.level.entitiesForRendering().spliterator(), false);
-               double var413 = var10000;
-               Predicate<Entity> var338 = var3 -> {
-                  boolean var18x;
-                  if (var3 instanceof Player && !isSelfOrVehicle(var3) && var3.distanceToSqr(var11.player) <= var413 && !AntiBot.isBot((LivingEntity)var3)) {
-                     var18x = true;
-                  } else {
-                     var18x = false;
-                  }
-
-                  return var18x;
-               };
-               List<LivingEntity> var22 = var127.filter(var338).map(var0 -> (LivingEntity)var0).collect(Collectors.toList());
-               LivingEntity var134;
-               if (var22.isEmpty()) {
-                  var134 = null;
+               int targetRange = this.getSetting("Range", 5);
+               double targetRangeSquared = (double)targetRange * targetRange;
+               Stream<Entity> renderableEntities = StreamSupport.stream(minecraft.level.entitiesForRendering().spliterator(), false);
+               Predicate<Entity> targetFilter = entity -> entity instanceof Player
+                  && !isSelfOrVehicle(entity)
+                  && entity.distanceToSqr(minecraft.player) <= targetRangeSquared
+                  && !AntiBot.isBot((LivingEntity)entity);
+               List<LivingEntity> targetCandidates = renderableEntities
+                  .filter(targetFilter)
+                  .map(entity -> (LivingEntity)entity)
+                  .collect(Collectors.toList());
+               LivingEntity selectedTarget;
+               if (targetCandidates.isEmpty()) {
+                  selectedTarget = null;
                } else {
-                  var134 = Targets.selectTarget(var22, var11.player);
+                  selectedTarget = Targets.selectTarget(targetCandidates, minecraft.player);
                }
 
-               if (var134 == null) {
+               if (selectedTarget == null) {
                   currentTarget = null;
-                  if (var16 && hadSilentRotationLastFrame && hasPreviousSilentAim) {
-                     this.returnToPlayerRotation(var11, var327);
+                  if (silentRotationsEnabled && hadSilentRotationLastFrame && hasPreviousSilentAim) {
+                     this.returnToPlayerRotation(minecraft, frameDeltaMs);
                   } else {
                      returningToPlayerRotation = false;
                   }
                } else {
-                  currentTarget = var134;
+                  currentTarget = selectedTarget;
                   returningToPlayerRotation = false;
-                  Vec3 var24 = var11.player.getEyePosition();
-                  String var633 = this.getSetting("Aim At", "Closest");
-                  String var150 = "Center";
-                  String var343 = var633;
-                  Vec3 var628;
-                  if (var150.equals(var343)) {
-                     AABB var26 = var134.getBoundingBox();
-                     double var423 = (var26.minX + var26.maxX) / 2.0;
-                     double var531 = (var26.minY + var26.maxY) / 2.0;
-                     double var574 = (var26.minZ + var26.maxZ) / 2.0;
-                     Vec3 var154 = new Vec3(var423, var531, var574);
-                     var628 = var154;
+                  Vec3 eyePosition = minecraft.player.getEyePosition();
+                  String aimMode = this.getSetting("Aim At", "Closest");
+                  Vec3 aimPoint;
+                  if ("Center".equals(aimMode)) {
+                     AABB targetBounds = selectedTarget.getBoundingBox();
+                     double centerX = (targetBounds.minX + targetBounds.maxX) / 2.0;
+                     double centerY = (targetBounds.minY + targetBounds.maxY) / 2.0;
+                     double centerZ = (targetBounds.minZ + targetBounds.maxZ) / 2.0;
+                     aimPoint = new Vec3(centerX, centerY, centerZ);
                   } else {
-                     AABB var630 = var134.getBoundingBox();
-                     if (var24.x > var630.minX - 0.25 && var24.x < var630.maxX + 0.25 && var24.z > var630.minZ - 0.25 && var24.z < var630.maxZ + 0.25) {
-                        double var504 = (var630.minX + var630.maxX) / 2.0;
-                        double var553 = var630.minY + (var630.maxY - var630.minY) * 0.6;
-                        double var588 = (var630.minZ + var630.maxZ) / 2.0;
-                        Vec3 var316 = new Vec3(var504, var553, var588);
-                        var628 = var316;
+                     AABB targetBounds = selectedTarget.getBoundingBox();
+                     if (eyePosition.x > targetBounds.minX - 0.25 && eyePosition.x < targetBounds.maxX + 0.25
+                        && eyePosition.z > targetBounds.minZ - 0.25 && eyePosition.z < targetBounds.maxZ + 0.25) {
+                        double centerX = (targetBounds.minX + targetBounds.maxX) / 2.0;
+                        double torsoHeight = targetBounds.minY + (targetBounds.maxY - targetBounds.minY) * 0.6;
+                        double centerZ = (targetBounds.minZ + targetBounds.maxZ) / 2.0;
+                        aimPoint = new Vec3(centerX, torsoHeight, centerZ);
                      } else {
-                        double var509 = Math.max(var630.minX, Math.min(var24.x, var630.maxX));
-                        double var563 = Math.max(var630.minY, Math.min(var24.y, var630.maxY));
-                        double var601 = Math.max(var630.minZ, Math.min(var24.z, var630.maxZ));
-                        Vec3 var317 = new Vec3(var509, var563, var601);
-                        var628 = var317;
+                        double closestX = Math.max(targetBounds.minX, Math.min(eyePosition.x, targetBounds.maxX));
+                        double closestY = Math.max(targetBounds.minY, Math.min(eyePosition.y, targetBounds.maxY));
+                        double closestZ = Math.max(targetBounds.minZ, Math.min(eyePosition.z, targetBounds.maxZ));
+                        aimPoint = new Vec3(closestX, closestY, closestZ);
                      }
                   }
 
-                  Vec3 var629 = var628.subtract(var24);
-                  if (!(var629.lengthSqr() < 1.0E-6)) {
-                     double var27 = Math.sqrt(var629.x * var629.x + var629.z * var629.z);
-                     if (var27 < 0.05) {
-                        if (var16 && hadSilentRotationLastFrame && hasPreviousSilentAim) {
-                           this.returnToPlayerRotation(var11, var327);
+                  Vec3 directionToAimPoint = aimPoint.subtract(eyePosition);
+                  if (!(directionToAimPoint.lengthSqr() < 1.0E-6)) {
+                     double horizontalDistance = Math.sqrt(
+                        directionToAimPoint.x * directionToAimPoint.x + directionToAimPoint.z * directionToAimPoint.z
+                     );
+                     if (horizontalDistance < 0.05) {
+                        if (silentRotationsEnabled && hadSilentRotationLastFrame && hasPreviousSilentAim) {
+                           this.returnToPlayerRotation(minecraft, frameDeltaMs);
                         }
                      } else {
-                        float var29 = (float)(Math.atan2(var629.x * -1.0, var629.z) * 180.0 / Math.PI);
-                        float var30 = (float)(Math.atan2(var629.y, var27) * -1.0 * 180.0 / Math.PI);
-                        if (var16 && !hadSilentRotationLastFrame) {
-                           serverYaw = var11.player.getYRot();
-                           serverPitch = var11.player.getXRot();
+                        float targetYaw = (float)(Math.atan2(directionToAimPoint.x * -1.0, directionToAimPoint.z) * 180.0 / Math.PI);
+                        float targetPitch = (float)(Math.atan2(directionToAimPoint.y, horizontalDistance) * -1.0 * 180.0 / Math.PI);
+                        if (silentRotationsEnabled && !hadSilentRotationLastFrame) {
+                           serverYaw = minecraft.player.getYRot();
+                           serverPitch = minecraft.player.getXRot();
                         }
 
-                        float var324;
-                        if (var16 && hadSilentRotationLastFrame) {
-                           var324 = serverYaw;
+                        float referenceYaw;
+                        if (silentRotationsEnabled && hadSilentRotationLastFrame) {
+                           referenceYaw = serverYaw;
                         } else {
-                           var324 = var11.player.getYRot();
+                           referenceYaw = minecraft.player.getYRot();
                         }
 
-                        float var295;
-                        if (var16 && hadSilentRotationLastFrame) {
-                           var295 = serverPitch;
+                        float referencePitch;
+                        if (silentRotationsEnabled && hadSilentRotationLastFrame) {
+                           referencePitch = serverPitch;
                         } else {
-                           var295 = var11.player.getXRot();
+                           referencePitch = minecraft.player.getXRot();
                         }
 
-                        float var33 = wrapDegrees(var29 - var324);
-                        float var34 = wrapDegrees(var30 - var295);
-                        int var634 = this.getSetting("FOV", 90);
-                        float var37 = var11.player.getXRot();
-                        float var349 = var11.player.getYRot();
-                        float var38 = wrapDegrees(var29 - var349);
-                        float var39 = wrapDegrees(var30 - var37);
-                        float var243 = (float)Math.sqrt(var38 * var38 + var39 * var39);
-                        float var356 = var634 / 2.0F;
-                        if (var243 > var356) {
-                           if (var16 && hadSilentRotationLastFrame && hasPreviousSilentAim) {
-                              this.returnToPlayerRotation(var11, var327);
+                        float yawDifference = wrapDegrees(targetYaw - referenceYaw);
+                        float pitchDifference = wrapDegrees(targetPitch - referencePitch);
+                        int fieldOfView = this.getSetting("FOV", 90);
+                        float playerPitch = minecraft.player.getXRot();
+                        float playerYaw = minecraft.player.getYRot();
+                        float yawDifferenceFromPlayer = wrapDegrees(targetYaw - playerYaw);
+                        float pitchDifferenceFromPlayer = wrapDegrees(targetPitch - playerPitch);
+                        float angularDistanceFromPlayer = (float)Math.sqrt(
+                           yawDifferenceFromPlayer * yawDifferenceFromPlayer + pitchDifferenceFromPlayer * pitchDifferenceFromPlayer
+                        );
+                        float halfFieldOfView = fieldOfView / 2.0F;
+                        if (angularDistanceFromPlayer > halfFieldOfView) {
+                           if (silentRotationsEnabled && hadSilentRotationLastFrame && hasPreviousSilentAim) {
+                              this.returnToPlayerRotation(minecraft, frameDeltaMs);
                            }
                         } else {
-                           int var635 = this.getSetting("Horizontal Speed", 10);
-                           int var42 = this.getSetting("Vertical Speed", 10);
-                           boolean var43 = this.getSetting("Aim Horizontally", true);
-                           boolean var44 = this.getSetting("Aim Vertically", true);
-                           float var363 = var635 / 20.0F;
-                           float var636 = var33 * var363 * ((float)var327 / 50.0F);
-                           float var46 = var34 * (var42 / 20.0F) * ((float)var327 / 50.0F);
-                           float var631 = clampSigned(var636, Math.abs(var33));
-                           float var632 = clampSigned(var46, Math.abs(var34));
-                           if (var16) {
-                              float var326;
-                              if (var43) {
-                                 var326 = var324 + var631;
+                           int horizontalSpeed = this.getSetting("Horizontal Speed", 10);
+                           int verticalSpeed = this.getSetting("Vertical Speed", 10);
+                           boolean aimHorizontally = this.getSetting("Aim Horizontally", true);
+                           boolean aimVertically = this.getSetting("Aim Vertically", true);
+                           float horizontalSpeedScale = horizontalSpeed / 20.0F;
+                           float yawStep = clampSigned(yawDifference * horizontalSpeedScale * ((float)frameDeltaMs / 50.0F), Math.abs(yawDifference));
+                           float pitchStep = clampSigned(
+                              pitchDifference * (verticalSpeed / 20.0F) * ((float)frameDeltaMs / 50.0F), Math.abs(pitchDifference)
+                           );
+                           if (silentRotationsEnabled) {
+                              float nextYaw;
+                              if (aimHorizontally) {
+                                 nextYaw = referenceYaw + yawStep;
                               } else {
-                                 var326 = var324;
+                                 nextYaw = referenceYaw;
                               }
 
-                              float var325;
-                              if (var44) {
-                                 var325 = var295 + var632;
+                              float nextPitch;
+                              if (aimVertically) {
+                                 nextPitch = referencePitch + pitchStep;
                               } else {
-                                 var325 = var295;
+                                 nextPitch = referencePitch;
                               }
 
-                              serverYaw = serverYaw + wrapDegrees(var326 - serverYaw);
-                              float var282 = -90.0F;
-                              float var386 = 90.0F;
-                              float var387 = Math.min(var386, var325);
-                              serverPitch = Math.max(var282, var387);
+                              serverYaw = serverYaw + wrapDegrees(nextYaw - serverYaw);
+                              serverPitch = Math.max(-90.0F, Math.min(90.0F, nextPitch));
                               silentRotationSet = true;
                               activelyTracking = true;
                               hasPreviousSilentAim = true;
                            } else {
-                              if (var43) {
-                                 var11.player.setYRot(var324 + var631);
+                              if (aimHorizontally) {
+                                 minecraft.player.setYRot(referenceYaw + yawStep);
                               }
 
-                              if (var44) {
-                                 var11.player.setXRot(Math.max(-90.0F, Math.min(90.0F, var295 + var632)));
+                              if (aimVertically) {
+                                 minecraft.player.setXRot(Math.max(-90.0F, Math.min(90.0F, referencePitch + pitchStep)));
                               }
                            }
                         }
@@ -386,85 +368,81 @@ public class AimAssist extends ModuleBase {
       }
    }
 
-   private void returnToPlayerRotation(Minecraft var1, long var2) {
+   private void returnToPlayerRotation(Minecraft minecraft, long frameDeltaMs) {
       returningToPlayerRotation = true;
-      float var8 = var1.player.getYRot();
-      float var9 = var1.player.getXRot();
-      float var10 = wrapDegrees(var8 - serverYaw);
-      float var11 = wrapDegrees(var9 - serverPitch);
-      if (Math.abs(var10) < 0.5F && Math.abs(var11) < 0.5F) {
+      float playerYaw = minecraft.player.getYRot();
+      float playerPitch = minecraft.player.getXRot();
+      float yawDifference = wrapDegrees(playerYaw - serverYaw);
+      float pitchDifference = wrapDegrees(playerPitch - serverPitch);
+      if (Math.abs(yawDifference) < 0.5F && Math.abs(pitchDifference) < 0.5F) {
          silentRotationSet = false;
          hadSilentRotationLastFrame = false;
          returningToPlayerRotation = false;
          activelyTracking = false;
          hasPreviousSilentAim = false;
-         serverYaw = var8;
-         serverPitch = var9;
-         lastReturnedYaw = var8;
-         lastReturnedPitch = var9;
+         serverYaw = playerYaw;
+         serverPitch = playerPitch;
+         lastReturnedYaw = playerYaw;
+         lastReturnedPitch = playerPitch;
       } else {
-         int var10000 = this.getSetting("Horizontal Speed", 10);
-         int var13 = this.getSetting("Vertical Speed", 10);
-         float var71 = var10000 / 20.0F;
-         float var88 = clampSigned(var10 * var71 * ((float)var2 / 50.0F), Math.abs(var10));
-         float var15 = clampSigned(var11 * (var13 / 20.0F) * ((float)var2 / 50.0F), Math.abs(var11));
-         float var59 = serverYaw;
-         float var87 = var88;
-         serverYaw = var59 + var87;
-         serverPitch = Math.max(-90.0F, Math.min(90.0F, serverPitch + var15));
+         int horizontalSpeed = this.getSetting("Horizontal Speed", 10);
+         int verticalSpeed = this.getSetting("Vertical Speed", 10);
+         float horizontalSpeedScale = horizontalSpeed / 20.0F;
+         float yawStep = clampSigned(yawDifference * horizontalSpeedScale * ((float)frameDeltaMs / 50.0F), Math.abs(yawDifference));
+         float pitchStep = clampSigned(
+            pitchDifference * (verticalSpeed / 20.0F) * ((float)frameDeltaMs / 50.0F), Math.abs(pitchDifference)
+         );
+         serverYaw = serverYaw + yawStep;
+         serverPitch = Math.max(-90.0F, Math.min(90.0F, serverPitch + pitchStep));
          silentRotationSet = true;
       }
    }
 
-   public static void setSilentRotation(float var0, float var1) {
-      serverYaw = var0;
-      serverPitch = Math.max(-90.0F, Math.min(90.0F, var1));
+   public static void setSilentRotation(float yaw, float pitch) {
+      serverYaw = yaw;
+      serverPitch = Math.max(-90.0F, Math.min(90.0F, pitch));
       silentRotationSet = true;
       activelyTracking = true;
       hasPreviousSilentAim = false;
    }
 
-   public static void commitSnappedRotation(float var0, float var1) {
-      serverYaw = var0;
-      serverPitch = Math.max(-90.0F, Math.min(90.0F, var1));
+   public static void commitSnappedRotation(float yaw, float pitch) {
+      serverYaw = yaw;
+      serverPitch = Math.max(-90.0F, Math.min(90.0F, pitch));
    }
 
    public static void clearSilentRotation() {
       activelyTracking = false;
    }
 
-   private static boolean isHoldingAttackWeapon(LocalPlayer var0) {
-      ItemStack var3 = var0.getMainHandItem();
-      Item var4 = var3.getItem();
-      boolean var16;
-      if (!var3.is(ItemTags.SWORDS) && !var3.is(ItemTags.AXES) && !var3.is(ItemTags.MACE_ENCHANTABLE) && !(var4 instanceof TridentItem)) {
-         var16 = false;
-      } else {
-         var16 = true;
-      }
-
-      return var16;
+   private static boolean isHoldingAttackWeapon(LocalPlayer player) {
+      ItemStack heldItem = player.getMainHandItem();
+      Item heldItemType = heldItem.getItem();
+      return heldItem.is(ItemTags.SWORDS)
+         || heldItem.is(ItemTags.AXES)
+         || heldItem.is(ItemTags.MACE_ENCHANTABLE)
+         || heldItemType instanceof TridentItem;
    }
 
-   private static float wrapDegrees(float var0) {
-      float var17 = var0 % 360.0F;
-      if (var17 >= 180.0F) {
-         var17 -= 360.0F;
+   private static float wrapDegrees(float degrees) {
+      float wrappedDegrees = degrees % 360.0F;
+      if (wrappedDegrees >= 180.0F) {
+         wrappedDegrees -= 360.0F;
       }
 
-      if (var17 < -180.0F) {
-         var17 += 360.0F;
+      if (wrappedDegrees < -180.0F) {
+         wrappedDegrees += 360.0F;
       }
 
-      return var17;
+      return wrappedDegrees;
    }
 
-   private static float clampSigned(float var0, float var1) {
-      float var4 = var1 * -1.0F;
-      if (var0 > var1) {
-         return var1;
+   private static float clampSigned(float value, float absoluteLimit) {
+      float negativeLimit = absoluteLimit * -1.0F;
+      if (value > absoluteLimit) {
+         return absoluteLimit;
       } else {
-         return var0 < var4 ? var4 : var0;
+         return value < negativeLimit ? negativeLimit : value;
       }
    }
 }
