@@ -14,35 +14,35 @@ public final class ThemeTextures {
    private ThemeTextures() {
    }
 
-   public static void set(boolean var0, float var1, boolean var2, int var3) {
-      enabled = var0;
-      strength = Math.max(0.0F, Math.min(1.0F, var1));
-      int var10;
-      if (var2) {
-         var10 = ThemeColors.getAccentRgb();
+   public static void set(boolean shouldEnable, float requestedStrength, boolean useThemeAccent, int customAccentRgb) {
+      enabled = shouldEnable;
+      strength = Math.max(0.0F, Math.min(1.0F, requestedStrength));
+      int accentRgb;
+      if (useThemeAccent) {
+         accentRgb = ThemeColors.getAccentRgb();
       } else {
-         var10 = var3;
+         accentRgb = customAccentRgb;
       }
 
-      setAccent(var10);
+      setAccent(accentRgb);
    }
 
    public static void refreshAccent() {
       setAccent(ThemeColors.getAccentRgb());
    }
 
-   private static void setAccent(int var0) {
-      int var4 = var0 >> 16 & 0xFF;
-      int var5 = var0 >> 8 & 0xFF;
-      int var6 = var0 & 0xFF;
-      float var7 = Math.max(var4, Math.max(var5, var6));
-      if (var7 < 1.0F) {
-         var7 = 1.0F;
+   private static void setAccent(int accentRgb) {
+      int red = accentRgb >> 16 & 0xFF;
+      int green = accentRgb >> 8 & 0xFF;
+      int blue = accentRgb & 0xFF;
+      float brightestChannel = Math.max(red, Math.max(green, blue));
+      if (brightestChannel < 1.0F) {
+         brightestChannel = 1.0F;
       }
 
-      tintR = var4 / var7;
-      tintG = var5 / var7;
-      tintB = var6 / var7;
+      tintR = red / brightestChannel;
+      tintG = green / brightestChannel;
+      tintB = blue / brightestChannel;
    }
 
    public static boolean enabled() {
@@ -51,67 +51,67 @@ public final class ThemeTextures {
 
    public static void reload() {
       try {
-         Minecraft var1 = Minecraft.getInstance();
-         if (var1 != null) {
-            var1.reloadResourcePacks();
+         Minecraft minecraft = Minecraft.getInstance();
+         if (minecraft != null) {
+            minecraft.reloadResourcePacks();
          }
-      } catch (Throwable var2) {
+      } catch (Throwable reloadFailure) {
       }
    }
 
-   public static boolean shouldRecolor(String var0) {
-      if (var0 == null) {
+   public static boolean shouldRecolor(String resourcePath) {
+      if (resourcePath == null) {
          return false;
-      } else if (!var0.startsWith("block/") && !var0.startsWith("item/")) {
-         boolean var13;
-         if (!var0.startsWith("textures/gui/") && !var0.contains("/gui/")) {
-            var13 = false;
+      } else if (!resourcePath.startsWith("block/") && !resourcePath.startsWith("item/")) {
+         boolean isGuiTexture;
+         if (!resourcePath.startsWith("textures/gui/") && !resourcePath.contains("/gui/")) {
+            isGuiTexture = false;
          } else {
-            var13 = true;
+            isGuiTexture = true;
          }
 
-         return var13;
+         return isGuiTexture;
       } else {
          return true;
       }
    }
 
-   public static void recolor(NativeImage var0) {
-      if (enabled && var0 != null) {
-         float var7 = strength;
-         if (!(var7 <= 0.001F)) {
-            float var8 = tintR;
-            float var9 = tintG;
-            float var10 = tintB;
+   public static void recolor(NativeImage image) {
+      if (enabled && image != null) {
+         float recolorStrength = strength;
+         if (!(recolorStrength <= 0.001F)) {
+            float redTint = tintR;
+            float greenTint = tintG;
+            float blueTint = tintB;
 
             try {
-               int var11 = var0.getWidth();
-               int var12 = var0.getHeight();
+               int imageWidth = image.getWidth();
+               int imageHeight = image.getHeight();
 
-               for (int var13 = 0; var13 < var12; var13++) {
-                  for (int var14 = 0; var14 < var11; var14++) {
-                     int var15 = var0.getPixel(var14, var13);
-                     int var16 = var15 >>> 24 & 0xFF;
-                     if (var16 != 0) {
-                        int var17 = var15 >>> 16 & 0xFF;
-                        int var18 = var15 >>> 8 & 0xFF;
-                        int var19 = var15 & 0xFF;
-                        float var20 = 0.299F * var17 + 0.587F * var18 + 0.114F * var19;
-                        int var21 = (int)(var17 + (var20 * var8 - var17) * var7);
-                        int var22 = (int)(var18 + (var20 * var9 - var18) * var7);
-                        int var23 = (int)(var19 + (var20 * var10 - var19) * var7);
-                        var0.setPixel(var14, var13, var16 << 24 | var21 << 16 | var22 << 8 | var23);
+               for (int y = 0; y < imageHeight; y++) {
+                  for (int x = 0; x < imageWidth; x++) {
+                     int pixelColor = image.getPixel(x, y);
+                     int alpha = pixelColor >>> 24 & 0xFF;
+                     if (alpha != 0) {
+                        int red = pixelColor >>> 16 & 0xFF;
+                        int green = pixelColor >>> 8 & 0xFF;
+                        int blue = pixelColor & 0xFF;
+                        float luminance = 0.299F * red + 0.587F * green + 0.114F * blue;
+                        int recoloredRed = (int)(red + (luminance * redTint - red) * recolorStrength);
+                        int recoloredGreen = (int)(green + (luminance * greenTint - green) * recolorStrength);
+                        int recoloredBlue = (int)(blue + (luminance * blueTint - blue) * recolorStrength);
+                        image.setPixel(x, y, alpha << 24 | recoloredRed << 16 | recoloredGreen << 8 | recoloredBlue);
                      }
                   }
                }
-            } catch (Throwable var24) {
+            } catch (Throwable recolorFailure) {
             }
          }
       }
    }
 
    static {
-      Hooks.bool1("ThemeTextures.shouldRecolor", var0 -> shouldRecolor((String)var0));
-      Hooks.act1("ThemeTextures.recolor", var0 -> recolor((NativeImage)var0));
+      Hooks.bool1("ThemeTextures.shouldRecolor", resourcePath -> shouldRecolor((String)resourcePath));
+      Hooks.act1("ThemeTextures.recolor", nativeImage -> recolor((NativeImage)nativeImage));
    }
 }
