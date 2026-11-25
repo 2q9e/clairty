@@ -80,7 +80,7 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
    }
 
    private static double[] normalizeOr(double[] vector, double[] fallback) {
-      double length = Math.sqrt(need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(vector, vector));
+      double length = Math.sqrt(need.clarity.modules.visual.cosmetics.CosmeticGeometry.dotProduct(vector, vector));
       double[] normalized;
       if (length < 1.0E-9) {
          normalized = fallback;
@@ -197,7 +197,7 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
             double[] upwardAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(bodyAxis, lateralAxis);
             double[] facingAxis = normalizeOr(weightedVectorSum(groundFacingDirection, 0.8, upwardAxis, 0.2), upwardAxis);
             double[] verticalAxis = normalizeOr(
-               offsetVector(bodyAxis, facingAxis, -need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(bodyAxis, facingAxis)),
+               offsetVector(bodyAxis, facingAxis, -need.clarity.modules.visual.cosmetics.CosmeticGeometry.dotProduct(bodyAxis, facingAxis)),
                normalizeOr(
                   need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(facingAxis, need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(1.0, 0.0, 0.0)),
                   need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 0.0, 1.0)
@@ -307,7 +307,7 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
                double segmentProgress = (double)pointIndex / segmentCount;
                double[] tangent = normalizeOr(need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(centerlinePoints[Math.min(pointIndex + 1, segmentCount)], centerlinePoints[Math.max(pointIndex - 1, 0)]), forwardDirection);
                double[] sideNormal = normalizeOr(
-                  offsetVector(initialNormal, tangent, -need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(initialNormal, tangent)),
+                  offsetVector(initialNormal, tangent, -need.clarity.modules.visual.cosmetics.CosmeticGeometry.dotProduct(initialNormal, tangent)),
                   normalizeOr(
                      need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(tangent, need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 1.0, 0.0)),
                      need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(1.0, 0.0, 0.0)

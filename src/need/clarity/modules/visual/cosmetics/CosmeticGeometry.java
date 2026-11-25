@@ -63,7 +63,7 @@ public final class CosmeticGeometry {
       return new double[]{first[0] - second[0], first[1] - second[1], first[2] - second[2]};
    }
 
-   public static double b(double[] first, double[] second) {
+   public static double dotProduct(double[] first, double[] second) {
       return first[0] * second[0] + first[1] * second[1] + first[2] * second[2];
    }
 
@@ -76,7 +76,7 @@ public final class CosmeticGeometry {
    }
 
    public static double[] normalize(double[] vector) {
-      double length = Math.sqrt(b(vector, vector));
+      double length = Math.sqrt(dotProduct(vector, vector));
       if (length < 1.0E-12) {
          return new double[]{0.0, 1.0, 0.0};
       }
@@ -426,7 +426,7 @@ public final class CosmeticGeometry {
 
          for (int pointIndex = 0; pointIndex < pointCount; pointIndex++) {
             double[] tangent = normalize(a(path[Math.min(pointIndex + 1, pointCount - 1)], path[Math.max(pointIndex - 1, 0)]));
-            double projection = b(referenceUp, tangent);
+            double projection = dotProduct(referenceUp, tangent);
             double[] sideVector = {
                referenceUp[0] - tangent[0] * projection,
                referenceUp[1] - tangent[1] * projection,
@@ -434,7 +434,7 @@ public final class CosmeticGeometry {
             };
             double[] projectedUp = crossProduct(referenceUp, sideVector);
             double[] widthDirection;
-            if (b(projectedUp, projectedUp) < 1.0E-10) {
+            if (dotProduct(projectedUp, projectedUp) < 1.0E-10) {
                widthDirection = perpendicularBasis(tangent)[0];
             } else {
                widthDirection = normalize(projectedUp);
@@ -505,7 +505,7 @@ public final class CosmeticGeometry {
 
          for (int pointIndex = 0; pointIndex < pointCount; pointIndex++) {
             double[] tangent = a(path, pointIndex);
-            double projection = b(previousNormal, tangent);
+            double projection = dotProduct(previousNormal, tangent);
             double[] projectedNormal = {
                previousNormal[0] - tangent[0] * projection,
                previousNormal[1] - tangent[1] * projection,
@@ -587,14 +587,14 @@ public final class CosmeticGeometry {
 
          for (int pointIndex = 0; pointIndex < pointCount; pointIndex++) {
             double[] tangent = a(path, pointIndex);
-            double projection = b(referenceUp, tangent);
+            double projection = dotProduct(referenceUp, tangent);
             double[] projectedUp = {
                referenceUp[0] - tangent[0] * projection,
                referenceUp[1] - tangent[1] * projection,
                referenceUp[2] - tangent[2] * projection
             };
             double[] normal;
-            if (b(projectedUp, projectedUp) < 1.0E-10) {
+            if (dotProduct(projectedUp, projectedUp) < 1.0E-10) {
                normal = perpendicularBasis(tangent)[0];
             } else {
                normal = normalize(projectedUp);
@@ -752,14 +752,14 @@ public final class CosmeticGeometry {
    }
 
    private static double[][] buildOrientationBasis(double[] direction, double[] referenceUp) {
-      double upProjection = b(referenceUp, direction);
+      double upProjection = dotProduct(referenceUp, direction);
       double[] projectedUp = {
          referenceUp[0] - direction[0] * upProjection,
          referenceUp[1] - direction[1] * upProjection,
          referenceUp[2] - direction[2] * upProjection
       };
       double[] firstAxis;
-      if (b(projectedUp, projectedUp) < 1.0E-10) {
+      if (dotProduct(projectedUp, projectedUp) < 1.0E-10) {
          firstAxis = perpendicularBasis(direction)[0];
       } else {
          firstAxis = normalize(projectedUp);

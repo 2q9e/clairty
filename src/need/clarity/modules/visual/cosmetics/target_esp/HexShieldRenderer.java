@@ -119,7 +119,7 @@ public final class HexShieldRenderer implements need.clarity.modules.visual.cosm
       double[] edgeMidpoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3((outerPoint[0] + innerPoint[0]) * 0.5, 0.0, (outerPoint[2] + innerPoint[2]) * 0.5);
       double[] edgeVector = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(innerPoint, outerPoint);
       double[] edgeNormal = need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(need.clarity.modules.visual.cosmetics.CosmeticGeometry.normalize(edgeMidpoint), edgeVector);
-      double normalLength = Math.sqrt(need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(edgeNormal, edgeNormal));
+      double normalLength = Math.sqrt(need.clarity.modules.visual.cosmetics.CosmeticGeometry.dotProduct(edgeNormal, edgeNormal));
       if (!(normalLength < 1.0E-9)) {
          double normalOffsetScale = 0.011 / normalLength;
          double[] normalOffset = new double[3];

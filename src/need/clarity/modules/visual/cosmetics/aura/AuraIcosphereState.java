@@ -41,7 +41,7 @@ final class AuraIcosphereState {
       this.d = animatedRadius;
       this.i = renderContext.getCameraPositionInLocalSpace();
       double edgeVisibility;
-      if (this.i != null && Math.sqrt(need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(this.i, this.i)) < settings.radius() * 0.98) {
+      if (this.i != null && Math.sqrt(need.clarity.modules.visual.cosmetics.CosmeticGeometry.dotProduct(this.i, this.i)) < settings.radius() * 0.98) {
          edgeVisibility = 0.55;
       } else {
          edgeVisibility = 1.0;
@@ -74,7 +74,7 @@ final class AuraIcosphereState {
       double totalRippleIntensity = 0.0;
 
       for (int rippleIndex = 0; rippleIndex < this.j.length; rippleIndex++) {
-         double angularDistance = Math.acos(Math.max(-1.0, Math.min(1.0, need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(direction, this.j[rippleIndex]))));
+         double angularDistance = Math.acos(Math.max(-1.0, Math.min(1.0, need.clarity.modules.visual.cosmetics.CosmeticGeometry.dotProduct(direction, this.j[rippleIndex]))));
          double rippleProgress = this.k[rippleIndex];
          double ageProgress = rippleProgress / 1.3;
          double wavefrontAngle = 3.2 * rippleProgress;

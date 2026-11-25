@@ -274,7 +274,7 @@ public final class AuraFlameRenderer implements need.clarity.modules.visual.cosm
    ) {
       for (int pointIndex = 0; pointIndex < centerlinePoints.length; pointIndex++) {
          double[] surfaceNormal = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(centerlinePoints, pointIndex);
-         double axisProjection = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(sideAxis, surfaceNormal);
+         double axisProjection = need.clarity.modules.visual.cosmetics.CosmeticGeometry.dotProduct(sideAxis, surfaceNormal);
          double[] projectedSideAxis = new double[] {
             sideAxis[0] - surfaceNormal[0] * axisProjection,
             sideAxis[1] - surfaceNormal[1] * axisProjection,

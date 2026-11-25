@@ -171,7 +171,7 @@ public final class AuraParticleOrbitRenderer implements CosmeticRenderer {
          }
 
          double[] pathDisplacement = CosmeticGeometry.a(endPoint, startPoint);
-         pathLength = Math.sqrt(CosmeticGeometry.b(pathDisplacement, pathDisplacement));
+         pathLength = Math.sqrt(CosmeticGeometry.dotProduct(pathDisplacement, pathDisplacement));
       }
 
       double[][] disturbedPath = disturbPath(pathPoints, 0.13 * pathLength, seed * 31 + 1);
@@ -306,7 +306,7 @@ public final class AuraParticleOrbitRenderer implements CosmeticRenderer {
             : CosmeticGeometry.normalize(CosmeticGeometry.a(cameraPosition, path[pointIndex]));
          double[] sideVector = CosmeticGeometry.crossProduct(tangent, viewDirection);
 
-         if (Math.sqrt(CosmeticGeometry.b(sideVector, sideVector)) < 1.0E-4) {
+         if (Math.sqrt(CosmeticGeometry.dotProduct(sideVector, sideVector)) < 1.0E-4) {
             sideVector = previousSideVector != null
                ? previousSideVector
                : CosmeticGeometry.crossProduct(tangent, CosmeticGeometry.vector3(1.0, 0.0, 0.0));
@@ -398,7 +398,7 @@ public final class AuraParticleOrbitRenderer implements CosmeticRenderer {
          ? CosmeticGeometry.vector3(0.0, 0.0, 1.0)
          : CosmeticGeometry.normalize(CosmeticGeometry.a(cameraPosition, point));
       double[] horizontalAxis = CosmeticGeometry.crossProduct(CosmeticGeometry.vector3(0.0, 1.0, 0.0), viewDirection);
-      if (Math.sqrt(CosmeticGeometry.b(horizontalAxis, horizontalAxis)) < 1.0E-4) {
+      if (Math.sqrt(CosmeticGeometry.dotProduct(horizontalAxis, horizontalAxis)) < 1.0E-4) {
          horizontalAxis = CosmeticGeometry.vector3(1.0, 0.0, 0.0);
       } else {
          horizontalAxis = CosmeticGeometry.normalize(horizontalAxis);

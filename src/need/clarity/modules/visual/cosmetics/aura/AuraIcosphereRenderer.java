@@ -84,7 +84,7 @@ public final class AuraIcosphereRenderer implements need.clarity.modules.visual.
          double[] edgeTangent = need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.normalize(directionSum), need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(secondFaceCenter.a, firstFaceCenter.a)
          );
-         double edgeTangentLength = Math.sqrt(need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(edgeTangent, edgeTangent));
+         double edgeTangentLength = Math.sqrt(need.clarity.modules.visual.cosmetics.CosmeticGeometry.dotProduct(edgeTangent, edgeTangent));
          if (!(edgeTangentLength < 1.0E-9)) {
             double edgeOffsetScale = 0.013 / edgeTangentLength;
             double[] edgeOffset = new double[3];

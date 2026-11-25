@@ -164,7 +164,7 @@ public final class LaurelWreathRenderer implements need.clarity.modules.visual.c
          double animationOffset = leafWobble;
          double[] firstLeafSide = a(leafTangent, Math.toRadians(36.0) + leafWobble);
          double[] secondLeafSide = a(leafTangent, Math.toRadians(-36.0) + leafWobble);
-         if (need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(firstLeafSide, outwardDirection) < need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(secondLeafSide, outwardDirection)) {
+         if (need.clarity.modules.visual.cosmetics.CosmeticGeometry.dotProduct(firstLeafSide, outwardDirection) < need.clarity.modules.visual.cosmetics.CosmeticGeometry.dotProduct(secondLeafSide, outwardDirection)) {
             double[] swappedLeafSide = firstLeafSide;
             firstLeafSide = secondLeafSide;
             secondLeafSide = swappedLeafSide;

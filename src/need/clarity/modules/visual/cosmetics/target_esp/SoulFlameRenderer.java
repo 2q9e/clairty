@@ -425,7 +425,7 @@ public final class SoulFlameRenderer implements need.clarity.modules.visual.cosm
    ) {
       for (int pointIndex = 0; pointIndex < centerline.length; pointIndex++) {
          double[] tangent = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(centerline, pointIndex);
-         double normalProjection = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(sideNormal, tangent);
+         double normalProjection = need.clarity.modules.visual.cosmetics.CosmeticGeometry.dotProduct(sideNormal, tangent);
          double[] perpendicular = new double[] {
             sideNormal[0] - tangent[0] * normalProjection,
             sideNormal[1] - tangent[1] * normalProjection,
