@@ -20,7 +20,7 @@ public final class AuraVoidRenderer implements need.clarity.modules.visual.cosme
    private final AuraElementSettings settings;
 
    public AuraVoidRenderer() {
-      this(AuraElementSettings.a());
+      this(AuraElementSettings.defaults());
    }
 
    public AuraVoidRenderer(AuraElementSettings settings) {
@@ -30,8 +30,8 @@ public final class AuraVoidRenderer implements need.clarity.modules.visual.cosme
    @Override
    public void render(CosmeticRenderContext context) {
       double animationPhase = context.animate ? context.animationTime : 0.0;
-      double radius = 0.35 + 0.75 * this.settings.d();
-      double bodyHeight = this.settings.e();
+      double radius = 0.35 + 0.75 * this.settings.radius();
+      double bodyHeight = this.settings.bodyHeight();
       double[] ringPoints = context.getCameraPositionInLocalSpace();
       this.drawCore(context, ringPoints, radius, animationPhase);
 

@@ -14,7 +14,7 @@ public final class AuraStormRenderer implements need.clarity.modules.visual.cosm
    private final AuraElementSettings k;
 
    public AuraStormRenderer() {
-      this(need.clarity.modules.visual.cosmetics.aura.AuraElementSettings.a());
+      this(need.clarity.modules.visual.cosmetics.aura.AuraElementSettings.defaults());
    }
 
    public AuraStormRenderer(AuraElementSettings settings) {
@@ -31,9 +31,9 @@ public final class AuraStormRenderer implements need.clarity.modules.visual.cosm
       }
 
       double particleTime = elapsedTime;
-      double particleRadius = 0.35 + 0.45 * this.k.d();
-      double effectHeight = this.k.e();
-      double bodyRadius = 0.55 + 0.3 * this.k.d();
+      double particleRadius = 0.35 + 0.45 * this.k.radius();
+      double effectHeight = this.k.bodyHeight();
+      double bodyRadius = 0.55 + 0.3 * this.k.radius();
       double particleHeight = effectHeight + 0.55;
       double outerRadius = bodyRadius * 1.15;
       double[] groundSamples = context.getCameraPositionInLocalSpace();

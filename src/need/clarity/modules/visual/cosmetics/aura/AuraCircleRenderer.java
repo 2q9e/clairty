@@ -61,7 +61,7 @@ public final class AuraCircleRenderer implements CosmeticRenderer {
    private final AuraCircleSettings settings;
 
    public AuraCircleRenderer() {
-      this(need.clarity.modules.visual.cosmetics.aura.AuraCircleSettings.a());
+      this(need.clarity.modules.visual.cosmetics.aura.AuraCircleSettings.defaults());
    }
 
    public AuraCircleRenderer(AuraCircleSettings settings) {
@@ -70,10 +70,10 @@ public final class AuraCircleRenderer implements CosmeticRenderer {
 
    @Override
    public void render(CosmeticRenderContext context) {
-      double radius = this.settings.d();
+      double radius = this.settings.radius();
       double animationTime = context.animate ? context.animationTime : 0.0;
-      double orbitPhase = this.settings.e() * 0.35 * (Math.PI * 2);
-      double oppositeOrbitPhase = -this.settings.e() * 0.6 * (Math.PI * 2) + Math.PI / 6.0;
+      double orbitPhase = this.settings.phase() * 0.35 * (Math.PI * 2);
+      double oppositeOrbitPhase = -this.settings.phase() * 0.6 * (Math.PI * 2) + Math.PI / 6.0;
       double pulsePhase = context.animate ? animationTime * 0.3 : 0.15;
       double ringPulse = AuraGeometryUtils.a(context, 1.6, 0.0);
       int accentColor = CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.25);

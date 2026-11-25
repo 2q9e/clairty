@@ -10,7 +10,7 @@ public final class AuraFrostRenderer implements need.clarity.modules.visual.cosm
    private final AuraElementSettings g;
 
    public AuraFrostRenderer() {
-      this(need.clarity.modules.visual.cosmetics.aura.AuraElementSettings.a());
+      this(need.clarity.modules.visual.cosmetics.aura.AuraElementSettings.defaults());
    }
 
    public AuraFrostRenderer(AuraElementSettings settings) {
@@ -27,8 +27,8 @@ public final class AuraFrostRenderer implements need.clarity.modules.visual.cosm
       }
 
       double effectTime = animationTime;
-      double radius = 0.35 + 0.6 * this.g.d();
-      double bodyHeight = this.g.e();
+      double radius = 0.35 + 0.6 * this.g.radius();
+      double bodyHeight = this.g.bodyHeight();
       double[] cameraPosition = context.getCameraPositionInLocalSpace();
       this.a(context, radius);
 

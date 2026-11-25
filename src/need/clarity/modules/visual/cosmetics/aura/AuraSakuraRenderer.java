@@ -14,7 +14,7 @@ public final class AuraSakuraRenderer implements need.clarity.modules.visual.cos
    private final AuraElementSettings k;
 
    public AuraSakuraRenderer() {
-      this(need.clarity.modules.visual.cosmetics.aura.AuraElementSettings.a());
+      this(need.clarity.modules.visual.cosmetics.aura.AuraElementSettings.defaults());
    }
 
    public AuraSakuraRenderer(AuraElementSettings settings) {
@@ -31,8 +31,8 @@ public final class AuraSakuraRenderer implements need.clarity.modules.visual.cos
       }
 
       double effectTime = animationTime;
-      double effectRadius = 0.45 + 0.5 * this.k.d();
-      double effectHeight = this.k.e();
+      double effectRadius = 0.45 + 0.5 * this.k.radius();
+      double effectHeight = this.k.bodyHeight();
       double[] cameraPosition = context.getCameraPositionInLocalSpace();
       this.a(context, effectRadius);
 

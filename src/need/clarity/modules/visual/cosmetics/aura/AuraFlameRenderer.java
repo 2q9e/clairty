@@ -11,7 +11,7 @@ public final class AuraFlameRenderer implements need.clarity.modules.visual.cosm
    private final AuraElementSettings h;
 
    public AuraFlameRenderer() {
-      this(need.clarity.modules.visual.cosmetics.aura.AuraElementSettings.a());
+      this(need.clarity.modules.visual.cosmetics.aura.AuraElementSettings.defaults());
    }
 
    public AuraFlameRenderer(AuraElementSettings settings) {
@@ -28,8 +28,8 @@ public final class AuraFlameRenderer implements need.clarity.modules.visual.cosm
       }
 
       double elapsedTime = animationTime;
-      double orbitRadius = 0.35 + 0.27 * this.h.d();
-      double flameHeight = this.h.e();
+      double orbitRadius = 0.35 + 0.27 * this.h.radius();
+      double flameHeight = this.h.bodyHeight();
       double[] groundSamples = context.getCameraPositionInLocalSpace();
       this.a(context, orbitRadius, need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(context, 3.1, 0.0));
 
@@ -41,7 +41,7 @@ public final class AuraFlameRenderer implements need.clarity.modules.visual.cosm
          double height = flameHeight * (0.58 + 0.47 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(flameIndex * 13 + 3));
          double width = 0.28
             * (0.85 + 0.3 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(flameIndex * 13 + 4))
-            * Math.sqrt(this.h.d());
+            * Math.sqrt(this.h.radius());
          double offsetX = radius * Math.cos(angle);
          double offsetZ = radius * Math.sin(angle);
          this.a(context, groundSamples, offsetX, offsetZ, height, width, flameIndex, elapsedTime, true);
@@ -53,7 +53,7 @@ public final class AuraFlameRenderer implements need.clarity.modules.visual.cosm
          double height = flameHeight * (0.2 + 0.2 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(wispIndex * 17 + 5));
          double offsetX = radius * Math.cos(angle);
          double offsetZ = radius * Math.sin(angle);
-         double width = 0.17 * Math.sqrt(this.h.d());
+         double width = 0.17 * Math.sqrt(this.h.radius());
          int seed = wispIndex + 40;
          this.a(context, groundSamples, offsetX, offsetZ, height, width, seed, elapsedTime, false);
       }

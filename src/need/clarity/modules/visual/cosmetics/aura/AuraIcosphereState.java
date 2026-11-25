@@ -29,7 +29,7 @@ final class AuraIcosphereState {
 
       this.e = animationTime;
       this.f = renderContext.getRenderScale();
-      double configuredRadius = settings.d();
+      double configuredRadius = settings.radius();
       double breathingScale;
       if (this.h) {
          breathingScale = 1.0 + 0.012 * Math.sin(this.e * 1.6);
@@ -41,7 +41,7 @@ final class AuraIcosphereState {
       this.d = animatedRadius;
       this.i = renderContext.getCameraPositionInLocalSpace();
       double edgeVisibility;
-      if (this.i != null && Math.sqrt(need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(this.i, this.i)) < settings.d() * 0.98) {
+      if (this.i != null && Math.sqrt(need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(this.i, this.i)) < settings.radius() * 0.98) {
          edgeVisibility = 0.55;
       } else {
          edgeVisibility = 1.0;
@@ -51,7 +51,7 @@ final class AuraIcosphereState {
       ArrayList<double[]> rippleDirections = new ArrayList<>();
       ArrayList<Double> rippleProgressValues = new ArrayList<>();
 
-      for (AuraRippleSample rippleSample : settings.f()) {
+      for (AuraRippleSample rippleSample : settings.ripples()) {
          double rippleDistance = Math.sqrt(rippleSample.c() * rippleSample.c() + rippleSample.d() * rippleSample.d() + rippleSample.e() * rippleSample.e());
          if (!(rippleDistance < 1.0E-9) && !(rippleSample.f() < 0.0) && !(rippleSample.f() > 1.3)) {
             double[] normalizedDirection = new double[3];
