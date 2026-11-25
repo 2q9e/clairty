@@ -33,14 +33,7 @@ public class CrystalOptimizer extends ModuleBase {
       .append(Component.literal("] ").withStyle(ChatFormatting.GRAY));
 
    public static boolean isActive() {
-      boolean var6;
-      if (instance != null && instance.isEnabled() && !instance.serverState.isCurrentServerOptedOut()) {
-         var6 = true;
-      } else {
-         var6 = false;
-      }
-
-      return var6;
+      return instance != null && instance.isEnabled() && !instance.serverState.isCurrentServerOptedOut();
    }
 
    public CrystalOptimizer() {
@@ -55,17 +48,17 @@ public class CrystalOptimizer extends ModuleBase {
       }
 
       this.registerGlobalReceivers();
-      ClientPlayConnectionEvents.JOIN.register((Join)(var1, var2, var3) -> {
-         if (!var3.isLocalServer()) {
+      ClientPlayConnectionEvents.JOIN.register((Join)(handler, packetSender, client) -> {
+         if (!client.isLocalServer()) {
             CrystalVersionPayload version = new CrystalVersionPayload(1, 0, 0, false);
-            var2.sendPacket(version);
-            String serverAddress = currentServerAddress(var3);
+            packetSender.sendPacket(version);
+            String serverAddress = currentServerAddress(client);
             if (this.serverState.wasServerOptedOut(serverAddress)) {
                this.serverState.setCurrentServerOptedOut(true);
             }
          }
       });
-      ClientPlayConnectionEvents.DISCONNECT.register((Disconnect)(var1, var2) -> this.serverState.clearCurrentServerOptOut());
+      ClientPlayConnectionEvents.DISCONNECT.register((Disconnect)(handler, client) -> this.serverState.clearCurrentServerOptOut());
    }
 
    @Override
@@ -87,9 +80,9 @@ public class CrystalOptimizer extends ModuleBase {
    }
 
    private void registerGlobalReceivers() {
-      ClientPlayNetworking.registerGlobalReceiver(CrystalOptOutPayload.TYPE, (var1, var2) -> {
-         Minecraft var7 = var2.client();
-         String serverAddress = currentServerAddress(var7);
+      ClientPlayNetworking.registerGlobalReceiver(CrystalOptOutPayload.TYPE, (payload, networkContext) -> {
+         Minecraft minecraft = networkContext.client();
+         String serverAddress = currentServerAddress(minecraft);
          if (serverAddress != null) {
             this.serverState.recordOptedOutServer(serverAddress);
          } else {
@@ -97,11 +90,11 @@ public class CrystalOptimizer extends ModuleBase {
          }
 
          if (!this.serverState.wasNoticeShown(serverAddress)) {
-            CompletableFuture.delayedExecutor(2L, TimeUnit.SECONDS, Util.backgroundExecutor()).execute(() -> var7.execute(() -> {
-               if (var7.player != null) {
+            CompletableFuture.delayedExecutor(2L, TimeUnit.SECONDS, Util.backgroundExecutor()).execute(() -> minecraft.execute(() -> {
+               if (minecraft.player != null) {
                   if (!this.serverState.wasNoticeShown(serverAddress)) {
                      this.serverState.markNoticeShown(serverAddress);
-                     var7.player.displayClientMessage(disabledOnServerMessage(), false);
+                     minecraft.player.displayClientMessage(disabledOnServerMessage(), false);
                   }
                }
             }));
@@ -109,37 +102,27 @@ public class CrystalOptimizer extends ModuleBase {
 
          ClientPlayNetworking.send(CrystalOptOutAckPayload.INSTANCE);
       });
-      ClientPlayNetworking.registerGlobalReceiver(CrystalChallengePayload.TYPE, (var0, var1) -> {
-         int challenge = var0.challenge();
+      ClientPlayNetworking.registerGlobalReceiver(CrystalChallengePayload.TYPE, (payload, networkContext) -> {
+         int challenge = payload.challenge();
          CrystalChallengeResponsePayload response = new CrystalChallengeResponsePayload(challenge);
          ClientPlayNetworking.send(response);
       });
    }
 
-   private static String currentServerAddress(Minecraft var0) {
-      String var5;
-      if (var0.getCurrentServer() != null) {
-         var5 = var0.getCurrentServer().ip;
-      } else {
-         var5 = null;
-      }
-
-      return var5;
+   private static String currentServerAddress(Minecraft minecraft) {
+      return minecraft.getCurrentServer() == null ? null : minecraft.getCurrentServer().ip;
    }
 
    private static Component disabledOnServerMessage() {
-      MutableComponent var10000 = Component.empty()
+      MutableComponent explanation = Component.empty()
          .append(Component.literal("Why is this disabled?\n").withStyle(ChatFormatting.AQUA))
          .append(Component.literal("• This server has requested Crystal Optimizer to be disabled.\n").withStyle(ChatFormatting.GRAY))
          .append(Component.literal("• This may be to enforce server rules or avoid compatibility issues.\n").withStyle(ChatFormatting.GRAY))
          .append(Component.literal("\nThis only applies while you are connected to this server.").withStyle(ChatFormatting.DARK_GRAY));
-      Style var11 = Style.EMPTY;
-      MutableComponent var3 = var10000;
-      ShowText var31 = new ShowText(var3);
-      Style var5 = var11.withHoverEvent(var31);
-      var10000 = Component.literal("Crystal Optimizer disabled on this server.").withStyle(var5.withColor(ChatFormatting.RED));
-      MutableComponent var18 = CHAT_PREFIX.copy().withStyle(var5);
-      MutableComponent var35 = var10000;
-      return var18.append(var35);
+      Style hoverStyle = Style.EMPTY.withHoverEvent(new ShowText(explanation));
+      MutableComponent headline = Component.literal("Crystal Optimizer disabled on this server.")
+         .withStyle(hoverStyle.withColor(ChatFormatting.RED));
+      MutableComponent prefixedMessage = CHAT_PREFIX.copy().withStyle(hoverStyle);
+      return prefixedMessage.append(headline);
    }
 }
