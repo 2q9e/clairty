@@ -52,10 +52,10 @@ public final class ShatterKillEffectRenderer implements need.clarity.modules.vis
       if (!(progress >= 1.0)) {
          double effectAlpha = need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(age / 0.03) * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((progress - 0.58) / 0.42));
          if (!(effectAlpha < 0.004)) {
-            double explosionSpeed = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(2.2 / lifetime, 0.5, 2.5);
+            double explosionSpeed = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.clamp(2.2 / lifetime, 0.5, 2.5);
             double scaledAge = age * explosionSpeed;
             double delayedAge = Math.max(0.0, scaledAge - 0.1);
-            double widthScale = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(Math.pow(height / 1.8, 0.45), 0.6, 2.2);
+            double widthScale = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.clamp(Math.pow(height / 1.8, 0.45), 0.6, 2.2);
             double gravity = 13.0 * widthScale;
             KillEffectGroundFunction groundFunction = this.n.ground();
             double renderScale;

@@ -112,7 +112,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
          }
 
          double[] surfaceOrigin = context.getCameraPositionInLocalSpace();
-         double scale = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(Math.pow(maximumHeight / 1.8, 0.5), 0.6, 2.2);
+         double scale = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.clamp(Math.pow(maximumHeight / 1.8, 0.5), 0.6, 2.2);
          double pulseDuration = Math.min(0.42, 0.45 * effectScale);
          double pulse = a(strikeProgress, pulseDuration);
          double lifetimeFade = 1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((effectAge - 0.72) / 0.28);
@@ -150,7 +150,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
             * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((strikeProgress - 0.06) / 0.12)
             * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((strikeProgress - pulseDuration) / 0.5))
             * lifetimeFade;
-         double lineScale = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(0.85 + 0.2 * spread, 0.9, 1.5);
+         double lineScale = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.clamp(0.85 + 0.2 * spread, 0.9, 1.5);
          double innerGlowWidth = 0.05 * lineScale;
          double outerGlowWidth = 0.16 * lineScale;
          double glowOpacity = trunkOpacity;
@@ -252,7 +252,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
    }
 
    private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, KillEffectGroundFunction groundFunction, double scale, double age, double effectProgress, int color) {
-      double normalizedAge = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(age / 0.55, 0.0, 1.0);
+      double normalizedAge = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.clamp(age / 0.55, 0.0, 1.0);
       double opacity = 0.75 * Math.pow(1.0 - normalizedAge, 1.2) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(age / 0.01) * effectProgress;
       if (!(opacity < 0.01)) {
          double flareHeight = 0.3 + (2.6 * scale - 0.3) * (1.0 - Math.pow(1.0 - normalizedAge, 2.2));

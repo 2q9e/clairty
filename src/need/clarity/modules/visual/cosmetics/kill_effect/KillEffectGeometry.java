@@ -24,7 +24,7 @@ final class KillEffectGeometry {
       return progress - Math.floor(progress);
    }
 
-   static double a(double value, double minimum, double maximum) {
+   static double clamp(double value, double minimum, double maximum) {
       double clampedValue;
       if (value < minimum) {
          clampedValue = minimum;
@@ -96,7 +96,7 @@ final class KillEffectGeometry {
       if (valueCount == 1) {
          return values[0];
       } else {
-         double scaledProgress = a(progress, 0.0, 1.0) * (valueCount - 1);
+         double scaledProgress = clamp(progress, 0.0, 1.0) * (valueCount - 1);
          int lowerIndex = Math.min(valueCount - 2, (int)scaledProgress);
          double segmentProgress = scaledProgress - lowerIndex;
          double lowerValue = values[lowerIndex];

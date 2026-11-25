@@ -28,7 +28,7 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
    }
 
    public static double a(int stageIndex, double ageProgress) {
-      return need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(
+      return need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.clamp(
          (ageProgress - a(stageIndex)) / (1.0 - a(stageIndex)), 0.0, 1.0
       );
    }
@@ -369,7 +369,7 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
       int secondaryColor
    ) {
       double entityHeight = this.m.height();
-      double particleScale = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(
+      double particleScale = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.clamp(
          Math.sqrt(effectRadius / 0.67), 0.6, 3.5
       );
 

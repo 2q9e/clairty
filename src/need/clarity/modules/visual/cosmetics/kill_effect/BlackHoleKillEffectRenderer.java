@@ -95,7 +95,7 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
       double phase = this.settings.age();
       if (!(animationProgress >= 1.0)) {
          double effectScale = this.settings.height();
-         double blackHoleRadius = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(Math.pow(effectScale / 1.8, 0.6), 0.55, 2.6);
+         double blackHoleRadius = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.clamp(Math.pow(effectScale / 1.8, 0.6), 0.55, 2.6);
          double groundOffset;
          if (renderContext.getRenderScale() > 1.0E-6) {
             groundOffset = renderContext.getRenderScale();
