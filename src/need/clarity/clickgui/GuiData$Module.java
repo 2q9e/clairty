@@ -9,9 +9,9 @@ public final class GuiData$Module {
    public final String category;
    public final List<GuiData$Setting> settings = new ArrayList<>();
 
-   GuiData$Module(String var1, String var2, String var3) {
-      this.name = var1;
-      this.description = var2;
-      this.category = var3;
+   GuiData$Module(String name, String description, String category) {
+      this.name = name;
+      this.description = description;
+      this.category = category;
    }
 }

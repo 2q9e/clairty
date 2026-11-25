@@ -14,8 +14,8 @@ public record AuraElementSettings(double radius, double bodyHeight) {
       return this.hashCode();
    }
 
-   public final boolean a(Object var1) {
-      return this.equals(var1);
+   public final boolean a(Object other) {
+      return this.equals(other);
    }
 
    // These are the accessor names used by existing cosmetics callers.

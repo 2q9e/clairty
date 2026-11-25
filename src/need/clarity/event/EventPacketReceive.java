@@ -6,8 +6,8 @@ public final class EventPacketReceive {
    private final Packet<?> packet;
    private boolean cancelled;
 
-   public EventPacketReceive(Packet<?> var1) {
-      this.packet = var1;
+   public EventPacketReceive(Packet<?> packet) {
+      this.packet = packet;
    }
 
    public Packet<?> getPacket() {

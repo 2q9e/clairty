@@ -5,9 +5,9 @@ public record PayloadClient$Blob() {
    private final byte[] wrapped;
    private final byte[] data;
 
-   public PayloadClient$Blob(byte[] var1, byte[] var2, byte[] var3) {
-      this.key = var1;
-      this.wrapped = var2;
-      this.data = var3;
+   public PayloadClient$Blob(byte[] key, byte[] wrapped, byte[] data) {
+      this.key = key;
+      this.wrapped = wrapped;
+      this.data = data;
    }
 }

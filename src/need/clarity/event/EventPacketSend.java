@@ -6,8 +6,8 @@ public class EventPacketSend {
    private final Packet<?> packet;
    private boolean cancelled;
 
-   public EventPacketSend(Packet<?> var1) {
-      this.packet = var1;
+   public EventPacketSend(Packet<?> packet) {
+      this.packet = packet;
       this.cancelled = false;
    }
 

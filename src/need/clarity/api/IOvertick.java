@@ -7,9 +7,9 @@ public interface IOvertick extends Capability {
 
    boolean isElytraStopHeld();
 
-   void addGhostRenderStates(LevelRenderState var1, float var2);
+   void addGhostRenderStates(LevelRenderState levelRenderState, float partialTick);
 
-   boolean isGhostState(Object var1);
+   boolean isGhostState(Object renderState);
 
    int ghostOpacityAlpha();
 }

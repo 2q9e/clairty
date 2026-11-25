@@ -7,9 +7,9 @@ public class EventStartAttack {
    private final Player player;
    private final Entity target;
 
-   public EventStartAttack(Player var1, Entity var2) {
-      this.player = var1;
-      this.target = var2;
+   public EventStartAttack(Player player, Entity target) {
+      this.player = player;
+      this.target = target;
    }
 
    public Player getPlayer() {

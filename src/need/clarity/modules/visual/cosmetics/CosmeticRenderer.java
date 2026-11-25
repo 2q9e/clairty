@@ -2,5 +2,5 @@ package need.clarity.modules.visual.cosmetics;
 
 @FunctionalInterface
 public interface CosmeticRenderer {
-   void a(CosmeticRenderContext var1);
+   void a(CosmeticRenderContext context);
 }

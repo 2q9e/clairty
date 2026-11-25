@@ -17,7 +17,7 @@ public interface IChams extends Capability {
 
    boolean isArmourThroughWalls();
 
-   void updateState(Avatar var1, AvatarRenderState var2);
+   void updateState(Avatar avatar, AvatarRenderState renderState);
 
-   Integer getStateTint(LivingEntityRenderState var1);
+   Integer getStateTint(LivingEntityRenderState renderState);
 }

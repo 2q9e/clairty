@@ -1,5 +1,5 @@
 package need.clarity.clickgui;
 
 interface ClickGui$IntAction {
-   void run(int var1);
+   void run(int value);
 }

@@ -1,5 +1,5 @@
 package need.clarity.api;
 
 public interface Hooks$Dbl1 {
-   double get(Object var1);
+   double get(Object value);
 }

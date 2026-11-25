@@ -5,11 +5,11 @@ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 public interface IPlayerModel extends Capability {
    boolean isActive();
 
-   boolean isModelState(LivingEntityRenderState var1);
+   boolean isModelState(LivingEntityRenderState renderState);
 
-   void markModelState(LivingEntityRenderState var1);
+   void markModelState(LivingEntityRenderState renderState);
 
-   void forget(LivingEntityRenderState var1);
+   void forget(LivingEntityRenderState renderState);
 
-   double[] handPose(boolean var1);
+   double[] handPose(boolean rightHand);
 }

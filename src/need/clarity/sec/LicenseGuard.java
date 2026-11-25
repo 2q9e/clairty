@@ -6,7 +6,7 @@ public final class LicenseGuard {
    private LicenseGuard() {
    }
 
-   public static boolean valid(String var0) {
+   public static boolean valid(String licenseToken) {
       return true;
    }
 

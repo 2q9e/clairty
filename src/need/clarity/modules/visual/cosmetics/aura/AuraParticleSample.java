@@ -9,8 +9,8 @@ record AuraParticleSample(int id, double flash, double gx, double gz) {
       return this.hashCode();
    }
 
-   public final boolean a(Object var1) {
-      return this.equals(var1);
+   public final boolean a(Object other) {
+      return this.equals(other);
    }
 
    public int c() {
