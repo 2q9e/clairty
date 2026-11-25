@@ -138,7 +138,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
          double[] endPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, groundLevel + 0.03, 0.0);
          double jitterAmplitude = 0.62 * (0.8 + 0.2 * spread);
          double[][] strikePoints = a(startPoint, endPoint, 17, jitterAmplitude, primarySeed, seed);
-         double[] strikeOpacitySamples = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(surfaceOrigin, strikePoints, timeScale);
+         double[] strikeOpacitySamples = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.visibilitySamplesAlongPath(surfaceOrigin, strikePoints, timeScale);
          double[] sideVector = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(1.0, 0.0, 0.0);
          double[] forwardVector = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.0, 1.0);
          this.a(context, groundFunction, scale, strikeProgress, effectAge);
@@ -209,7 +209,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
                need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(direction, need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 1.0, 0.0))
             );
             double[] forwardVector = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(direction, sideVector));
-            double[] branchOpacitySamples = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(surfaceOrigin, branchPoints, timeScale);
+            double[] branchOpacitySamples = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.visibilitySamplesAlongPath(surfaceOrigin, branchPoints, timeScale);
             double[] fadedOpacitySamples = new double[branchPoints.length];
 
             for (int pointIndex = 0; pointIndex < branchPoints.length; pointIndex++) {

@@ -107,11 +107,13 @@ final class KillEffectGeometry {
       }
    }
 
-   static double[] a(double[] profileValues, double[][] samplePositions, double scale) {
+   static double[] visibilitySamplesAlongPath(double[] cameraPosition, double[][] samplePositions, double distanceScale) {
       double[] resolvedValues = new double[samplePositions.length];
 
       for (int positionIndex = 0; positionIndex < samplePositions.length; positionIndex++) {
-         resolvedValues[positionIndex] = a(profileValues, samplePositions[positionIndex][0], samplePositions[positionIndex][1], samplePositions[positionIndex][2], scale);
+         resolvedValues[positionIndex] = a(
+            cameraPosition, samplePositions[positionIndex][0], samplePositions[positionIndex][1], samplePositions[positionIndex][2], distanceScale
+         );
       }
 
       return resolvedValues;
