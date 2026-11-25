@@ -31,18 +31,18 @@ public class CrystalOptimizerMixin {
       method = {"send(Lnet/minecraft/network/protocol/Packet;)V"},
       at = {@At("HEAD")}
    )
-   private void clarity$onPacketSend(Packet<?> var1, CallbackInfo var2) {
-      if (var1 instanceof ServerboundInteractPacket var4 && this.clarity$isAttackPacket(var4)) {
-         int var5 = this.clarity$entityId(var4);
+   private void clarity$onPacketSend(Packet<?> packet, CallbackInfo callbackInfo) {
+      if (packet instanceof ServerboundInteractPacket interactPacket && this.clarity$isAttackPacket(interactPacket)) {
+         int targetEntityId = this.clarity$entityId(interactPacket);
          if (Modules.crystalOptimizerActive()) {
-            Minecraft var10 = Minecraft.getInstance();
-            if (var10.level != null) {
-               if (var10.level.getEntity(var5) instanceof EndCrystal var6) {
-                  LocalPlayer var7 = var10.player;
-                  if (var7 != null) {
-                     if (this.clarity$canDestroyCrystal(var7)) {
-                        this.clarity$destroyCrystal(var6);
-                        this.clarity$retargetCrosshair(var10, var6);
+            Minecraft minecraft = Minecraft.getInstance();
+            if (minecraft.level != null) {
+               if (minecraft.level.getEntity(targetEntityId) instanceof EndCrystal crystal) {
+                  LocalPlayer player = minecraft.player;
+                  if (player != null) {
+                     if (this.clarity$canDestroyCrystal(player)) {
+                        this.clarity$destroyCrystal(crystal);
+                        this.clarity$retargetCrosshair(minecraft, crystal);
                      }
                   }
                }
@@ -88,50 +88,50 @@ public class CrystalOptimizerMixin {
    }
 
    @Unique
-   private boolean clarity$canDestroyCrystal(LocalPlayer var1) {
-      double var2 = var1.getAttributeBaseValue(Attributes.ATTACK_DAMAGE);
-      var2 += this.clarity$getWeaponDamage(var1.getMainHandItem());
-      MobEffectInstance var4 = var1.getEffect(MobEffects.STRENGTH);
-      if (var4 != null) {
-         var2 += 3.0 * (var4.getAmplifier() + 1);
+   private boolean clarity$canDestroyCrystal(LocalPlayer player) {
+      double attackDamage = player.getAttributeBaseValue(Attributes.ATTACK_DAMAGE);
+      attackDamage += this.clarity$getWeaponDamage(player.getMainHandItem());
+      MobEffectInstance strengthEffect = player.getEffect(MobEffects.STRENGTH);
+      if (strengthEffect != null) {
+         attackDamage += 3.0 * (strengthEffect.getAmplifier() + 1);
       }
 
-      MobEffectInstance var5 = var1.getEffect(MobEffects.WEAKNESS);
-      if (var5 != null) {
-         var2 -= 4.0 * (var5.getAmplifier() + 1);
+      MobEffectInstance weaknessEffect = player.getEffect(MobEffects.WEAKNESS);
+      if (weaknessEffect != null) {
+         attackDamage -= 4.0 * (weaknessEffect.getAmplifier() + 1);
       }
 
-      return var2 > 0.0;
+      return attackDamage > 0.0;
    }
 
    @Unique
-   private double clarity$getWeaponDamage(ItemStack var1) {
-      if (var1.isEmpty()) {
+   private double clarity$getWeaponDamage(ItemStack itemStack) {
+      if (itemStack.isEmpty()) {
          return 0.0;
       } else {
-         double[] var2 = new double[]{0.0};
-         var1.forEachModifier(EquipmentSlot.MAINHAND, (var1x, var2x) -> {
-            if (Attributes.ATTACK_DAMAGE.equals(var1x)) {
-               var2[0] += var2x.amount();
+         double[] bonusDamage = new double[]{0.0};
+         itemStack.forEachModifier(EquipmentSlot.MAINHAND, (attribute, modifier) -> {
+            if (Attributes.ATTACK_DAMAGE.equals(attribute)) {
+               bonusDamage[0] += modifier.amount();
             }
          });
-         return var2[0];
+         return bonusDamage[0];
       }
    }
 
    @Unique
-   private void clarity$destroyCrystal(EndCrystal var1) {
-      var1.remove(RemovalReason.KILLED);
-      var1.gameEvent(GameEvent.ENTITY_DIE);
+   private void clarity$destroyCrystal(EndCrystal crystal) {
+      crystal.remove(RemovalReason.KILLED);
+      crystal.gameEvent(GameEvent.ENTITY_DIE);
    }
 
    @Unique
-   private void clarity$retargetCrosshair(Minecraft var1, EndCrystal var2) {
-      LocalPlayer var3 = var1.player;
-      if (var3 != null && var1.hitResult != null && var1.crosshairPickEntity == var2) {
-         HitResult var4 = var3.pick(var3.blockInteractionRange(), 1.0F, false);
-         var1.crosshairPickEntity = null;
-         var1.hitResult = var4;
+   private void clarity$retargetCrosshair(Minecraft minecraft, EndCrystal crystal) {
+      LocalPlayer player = minecraft.player;
+      if (player != null && minecraft.hitResult != null && minecraft.crosshairPickEntity == crystal) {
+         HitResult hitResult = player.pick(player.blockInteractionRange(), 1.0F, false);
+         minecraft.crosshairPickEntity = null;
+         minecraft.hitResult = hitResult;
       }
    }
 }
