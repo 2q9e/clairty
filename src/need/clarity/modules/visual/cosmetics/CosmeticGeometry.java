@@ -673,14 +673,14 @@ public final class CosmeticGeometry {
       return a(radius * Math.cos(angleFraction * (Math.PI * 2)), centerY + verticalHeight * heightFraction, radius * Math.sin(angleFraction * (Math.PI * 2)));
    }
 
-   public static void a(CosmeticRenderContext context, CosmeticMeshState state, double[] start,
+   public static void drawBranchingMesh(CosmeticRenderContext context, CosmeticMeshState state, double[] start,
       double[] direction, double length, double radius, CosmeticColorSampler3D colors) {
-      drawBranchingMesh(context, state, start, a(direction), length, radius, 0, 1, colors);
+      drawBranchingMeshRecursive(context, state, start, a(direction), length, radius, 0, 1, colors);
    }
 
-   private static void drawBranchingMesh(CosmeticRenderContext context, CosmeticMeshState state, double[] start,
+   private static void drawBranchingMeshRecursive(CosmeticRenderContext context, CosmeticMeshState state, double[] start,
       double[] direction, double length, double radius, int branchDepth, int variationIndex, CosmeticColorSampler3D colors) {
-      int segmentCount = branchDepth == 0 ? state.c : state.d;
+      int segmentCount = branchDepth == 0 ? state.mainSegmentCount : state.branchSegmentCount;
       double segmentLength = length / segmentCount;
       double[][] positions = new double[segmentCount + 1][];
       double[][] directions = new double[segmentCount + 1][];
@@ -690,64 +690,64 @@ public final class CosmeticGeometry {
 
       for (int segment = 1; segment <= segmentCount; segment++) {
          double[] nextDirection = a(
-            currentDirection[0] + state.p[0] * state.m * segmentLength,
-            currentDirection[1] + state.p[1] * state.m * segmentLength,
-            currentDirection[2] + state.p[2] * state.m * segmentLength
+            currentDirection[0] + state.bendDirection[0] * state.bendStrength * segmentLength,
+            currentDirection[1] + state.bendDirection[1] * state.bendStrength * segmentLength,
+            currentDirection[2] + state.bendDirection[2] * state.bendStrength * segmentLength
          );
          currentDirection = a(nextDirection);
          directions[segment] = currentDirection;
          positions[segment] = addScaledVectors(positions[segment - 1], currentDirection, segmentLength, currentDirection, 0.0);
       }
 
-      double endRadius = radius * state.l;
-      int radialSegmentCount = Math.max(3, state.e - branchDepth);
+      double endRadius = radius * state.tipRadiusScale;
+      int radialSegmentCount = Math.max(3, state.radialSegmentCount - branchDepth);
       DoubleUnaryOperator radiusAt = amount -> radius + (endRadius - radius) * amount;
       CosmeticColorSampler layerColors = (u, v) -> colors.at(branchDepth, u, v);
       a(context, positions, radiusAt, radialSegmentCount, layerColors, false, true);
 
-      boolean hasBranches = branchDepth < state.a;
+      boolean hasBranches = branchDepth < state.maxBranchDepth;
       double[] endDirection = directions[segmentCount];
       if (hasBranches) {
-         for (int branchIndex = 0; branchIndex < state.b; branchIndex++) {
-            double branchFraction = state.b == 1
-               ? (state.g + state.h) * 0.5
-               : state.g + (state.h - state.g) * branchIndex / (state.b - 1.0);
+         for (int branchIndex = 0; branchIndex < state.branchesPerParent; branchIndex++) {
+            double branchFraction = state.branchesPerParent == 1
+               ? (state.branchStartFraction + state.branchEndFraction) * 0.5
+               : state.branchStartFraction + (state.branchEndFraction - state.branchStartFraction) * branchIndex / (state.branchesPerParent - 1.0);
             double branchPositionAlongPath = branchFraction * segmentCount;
             int pathSegment = Math.min((int)branchPositionAlongPath, segmentCount - 1);
             double pathSegmentFraction = branchPositionAlongPath - pathSegment;
             double[] branchStart = a(positions[pathSegment], positions[pathSegment + 1], pathSegmentFraction);
             double[] branchTangent = a(a(directions[pathSegment], directions[pathSegment + 1], pathSegmentFraction));
-            double[][] orientationBasis = buildOrientationBasis(branchTangent, state.q);
-            double branchJitter = state.o * (b(state.f * 977 + variationIndex * 31 + branchIndex * 7) - 0.5);
-            double branchAzimuth = state.r[(branchIndex + variationIndex) % state.r.length] + branchJitter * 2.0;
-            double sineTilt = Math.sin(state.i);
+            double[][] orientationBasis = buildOrientationBasis(branchTangent, state.orientationReferenceUp);
+            double branchJitter = state.branchAzimuthJitter * (b(state.randomSeed * 977 + variationIndex * 31 + branchIndex * 7) - 0.5);
+            double branchAzimuth = state.branchAzimuthOffsets[(branchIndex + variationIndex) % state.branchAzimuthOffsets.length] + branchJitter * 2.0;
+            double sineTilt = Math.sin(state.branchSpreadAngleRadians);
             double[] branchDirection = a(addScaledVectors(
-               addScaledVectors(new double[3], branchTangent, Math.cos(state.i), orientationBasis[0], sineTilt * Math.cos(branchAzimuth)),
+               addScaledVectors(new double[3], branchTangent, Math.cos(state.branchSpreadAngleRadians), orientationBasis[0], sineTilt * Math.cos(branchAzimuth)),
                orientationBasis[1], sineTilt * Math.sin(branchAzimuth), orientationBasis[1], 0.0
             ));
-            double branchLength = length * state.j * (1.0 + branchJitter * 1.2);
-            double branchRadius = (radius + (endRadius - radius) * branchFraction) * state.k;
-            drawBranchingMesh(context, state, branchStart, branchDirection, branchLength, branchRadius,
+            double branchLength = length * state.branchLengthScale * (1.0 + branchJitter * 1.2);
+            double branchRadius = (radius + (endRadius - radius) * branchFraction) * state.branchRadiusScale;
+            drawBranchingMeshRecursive(context, state, branchStart, branchDirection, branchLength, branchRadius,
                branchDepth + 1, variationIndex * 8 + branchIndex + 1, colors);
          }
 
-         if (state.s) {
-            double[][] endBasis = buildOrientationBasis(endDirection, state.q);
+         if (state.forkAtBranchTips) {
+            double[][] endBasis = buildOrientationBasis(endDirection, state.orientationReferenceUp);
             for (int side = -1; side <= 1; side += 2) {
                double[] forkDirection = a(addScaledVectors(
-                  new double[3], endDirection, Math.cos(state.n), endBasis[1], side * Math.sin(state.n)
+                  new double[3], endDirection, Math.cos(state.terminalForkHalfAngleRadians), endBasis[1], side * Math.sin(state.terminalForkHalfAngleRadians)
                ));
-               double forkLength = length * state.j * 0.9;
+               double forkLength = length * state.branchLengthScale * 0.9;
                double forkRadius = endRadius * 0.95;
                int forkVariation = variationIndex * 8 + 6 + (side + 1) / 2;
-               drawBranchingMesh(context, state, positions[segmentCount], forkDirection, forkLength, forkRadius,
+               drawBranchingMeshRecursive(context, state, positions[segmentCount], forkDirection, forkLength, forkRadius,
                   branchDepth + 1, forkVariation, colors);
             }
          }
       }
 
-      if ((!hasBranches || !state.s) && state.t != null) {
-         state.t.accept(positions[segmentCount], branchDepth);
+      if ((!hasBranches || !state.forkAtBranchTips) && state.branchEndpointCallback != null) {
+         state.branchEndpointCallback.accept(positions[segmentCount], branchDepth);
       }
    }
 

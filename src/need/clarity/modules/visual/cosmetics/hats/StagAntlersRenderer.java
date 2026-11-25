@@ -12,20 +12,20 @@ public final class StagAntlersRenderer implements need.clarity.modules.visual.co
       this.b = renderSettings;
    }
 
-   static need.clarity.modules.visual.cosmetics.CosmeticMeshState a() {
+   static need.clarity.modules.visual.cosmetics.CosmeticMeshState createMeshState() {
       need.clarity.modules.visual.cosmetics.CosmeticMeshState meshState = new need.clarity.modules.visual.cosmetics.CosmeticMeshState();
-      meshState.a = 1;
-      meshState.b = 3;
-      meshState.c = 8;
-      meshState.d = 4;
-      meshState.e = 6;
-      meshState.l = 0.28;
-      meshState.g = 0.26;
-      meshState.h = 0.76;
-      meshState.i = 0.85;
-      meshState.j = 0.46;
-      meshState.k = 0.74;
-      meshState.m = 1.15;
+      meshState.maxBranchDepth = 1;
+      meshState.branchesPerParent = 3;
+      meshState.mainSegmentCount = 8;
+      meshState.branchSegmentCount = 4;
+      meshState.radialSegmentCount = 6;
+      meshState.tipRadiusScale = 0.28;
+      meshState.branchStartFraction = 0.26;
+      meshState.branchEndFraction = 0.76;
+      meshState.branchSpreadAngleRadians = 0.85;
+      meshState.branchLengthScale = 0.46;
+      meshState.branchRadiusScale = 0.74;
+      meshState.bendStrength = 1.15;
       double[] forwardVector = new double[3];
       double forwardX = -0.42;
       forwardVector[0] = forwardX;
@@ -33,7 +33,7 @@ public final class StagAntlersRenderer implements need.clarity.modules.visual.co
       forwardVector[1] = forwardY;
       double forwardZ = 0.9;
       forwardVector[2] = forwardZ;
-      meshState.p = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(forwardVector);
+      meshState.bendDirection = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(forwardVector);
       double[] sideAxis = new double[3];
       double sideAxisX = 0.0;
       sideAxis[0] = sideAxisX;
@@ -41,7 +41,7 @@ public final class StagAntlersRenderer implements need.clarity.modules.visual.co
       sideAxis[1] = sideAxisY;
       double sideAxisZ = 1.0;
       sideAxis[2] = sideAxisZ;
-      meshState.q = sideAxis;
+      meshState.orientationReferenceUp = sideAxis;
       double[] antlerOffset = new double[3];
       double offsetX = 0.0;
       antlerOffset[0] = offsetX;
@@ -49,11 +49,11 @@ public final class StagAntlersRenderer implements need.clarity.modules.visual.co
       antlerOffset[1] = offsetY;
       double offsetZ = -0.35;
       antlerOffset[2] = offsetZ;
-      meshState.r = antlerOffset;
-      meshState.s = true;
-      meshState.n = 0.45;
-      meshState.o = 0.3;
-      meshState.f = 7;
+      meshState.branchAzimuthOffsets = antlerOffset;
+      meshState.forkAtBranchTips = true;
+      meshState.terminalForkHalfAngleRadians = 0.45;
+      meshState.branchAzimuthJitter = 0.3;
+      meshState.randomSeed = 7;
       return meshState;
    }
 
@@ -96,7 +96,7 @@ public final class StagAntlersRenderer implements need.clarity.modules.visual.co
          }
 
          renderContext.setMirrorX(mirroredAntler);
-         need.clarity.modules.visual.cosmetics.CosmeticMeshState antlerMeshState = a();
+         need.clarity.modules.visual.cosmetics.CosmeticMeshState antlerMeshState = createMeshState();
          double[] antlerBasePosition = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.12, -0.02, -0.03);
          double[] antlerTipDirection = new double[3];
          double tipDirectionX = 0.3;
@@ -107,7 +107,7 @@ public final class StagAntlersRenderer implements need.clarity.modules.visual.co
          antlerTipDirection[2] = tipDirectionZ;
          double antlerLength = 0.5;
          double antlerWidth = 0.036;
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, antlerMeshState, antlerBasePosition, antlerTipDirection, antlerLength, antlerWidth, antlerColorSampler);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawBranchingMesh(renderContext, antlerMeshState, antlerBasePosition, antlerTipDirection, antlerLength, antlerWidth, antlerColorSampler);
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler antlerHighlightSampler = (highlightProgress, highlightShade) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(primaryColor, 0.45), 0.8 + 0.3 * highlightShade
          );
