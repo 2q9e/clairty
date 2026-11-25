@@ -57,15 +57,15 @@ public final class SoulFlameRenderer implements need.clarity.modules.visual.cosm
 
       for (int tongueIndex = 0; tongueIndex < OUTER_TONGUE_COUNT; tongueIndex++) {
          double angle = (Math.PI * 2)
-            * (tongueIndex + 0.3 * (need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(tongueIndex * 13 + 1) - 0.5))
+            * (tongueIndex + 0.3 * (need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(tongueIndex * 13 + 1) - 0.5))
             / OUTER_TONGUE_COUNT
             + phaseAngle * 0.1;
-         double tongueRadius = baseRadius * (0.94 + 0.12 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(tongueIndex * 13 + 2));
+         double tongueRadius = baseRadius * (0.94 + 0.12 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(tongueIndex * 13 + 2));
          double tongueHeight = flameHeight
-            * (0.74 + 0.34 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(tongueIndex * 13 + 3))
+            * (0.74 + 0.34 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(tongueIndex * 13 + 3))
             * radiusEnvelope;
          double tongueWidth = 0.26
-            * (0.85 + 0.3 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(tongueIndex * 13 + 4))
+            * (0.85 + 0.3 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(tongueIndex * 13 + 4))
             * Math.sqrt(heightScale);
          double tongueX = tongueRadius * Math.cos(angle);
          double tongueZ = tongueRadius * Math.sin(angle);
@@ -92,7 +92,7 @@ public final class SoulFlameRenderer implements need.clarity.modules.visual.cosm
          double angle = (Math.PI * 2) * (tongueIndex + 0.5) / INNER_TONGUE_COUNT + phaseAngle * 0.1;
          double tongueRadius = baseRadius * 1.08;
          double tongueHeight = flameHeight
-            * (0.18 + 0.18 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(tongueIndex * 17 + 5))
+            * (0.18 + 0.18 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(tongueIndex * 17 + 5))
             * radiusEnvelope;
          double tongueWidth = 0.16 * Math.sqrt(heightScale);
          this.drawFlameTongue(
@@ -462,17 +462,17 @@ public final class SoulFlameRenderer implements need.clarity.modules.visual.cosm
       int primaryFlameColor,
       int secondaryFlameColor
    ) {
-      double progressSpeed = 0.17 + 0.07 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(flareIndex * 19 + 2);
+      double progressSpeed = 0.17 + 0.07 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(flareIndex * 19 + 2);
       double flareProgress = context.animate
-         ? TargetEffectMath.wrapUnitInterval(animationTime * progressSpeed + need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(flareIndex * 19 + 1))
-         : 0.35 + 0.5 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(flareIndex * 19 + 1);
+         ? TargetEffectMath.wrapUnitInterval(animationTime * progressSpeed + need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(flareIndex * 19 + 1))
+         : 0.35 + 0.5 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(flareIndex * 19 + 1);
       if (flareProgress < 0.07) {
          return;
       }
 
       double flareHeight = 1.12 * flameHeight;
       double flareAngle = (Math.PI * 2) * (flareIndex / 4.0)
-         + need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(flareIndex * 19 + 3);
+         + need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(flareIndex * 19 + 3);
       double flareVisibility = need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((1.0 - flareProgress) / 0.3)
          * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(flareProgress / 0.1);
       if (flareVisibility < 0.03) {
@@ -503,7 +503,7 @@ public final class SoulFlameRenderer implements need.clarity.modules.visual.cosm
 
       double flareRadius = 0.03
          * heightScale
-         * (0.85 + 0.3 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(flareIndex * 19 + 4));
+         * (0.85 + 0.3 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(flareIndex * 19 + 4));
       int brightFlareColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryFlameColor, 0.6);
       DoubleUnaryOperator radiusAt = progress -> flareRadius * (0.1 + 0.9 * Math.pow(progress, 0.8));
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler trailColors = (u, v) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
@@ -555,15 +555,15 @@ public final class SoulFlameRenderer implements need.clarity.modules.visual.cosm
       int secondaryFlameColor
    ) {
       for (int emberIndex = 0; emberIndex < EMBER_COUNT; emberIndex++) {
-         double emberRiseSpeed = 2.2 + 2.0 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(emberIndex * 11 + 1);
+         double emberRiseSpeed = 2.2 + 2.0 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(emberIndex * 11 + 1);
          double emberProgress = context.animate
-            ? TargetEffectMath.wrapUnitInterval(animationTime / emberRiseSpeed + need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(emberIndex * 11 + 2))
-            : need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(emberIndex * 11 + 2);
-         double emberAngle = (Math.PI * 2) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(emberIndex * 11 + 3)
+            ? TargetEffectMath.wrapUnitInterval(animationTime / emberRiseSpeed + need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(emberIndex * 11 + 2))
+            : need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(emberIndex * 11 + 2);
+         double emberAngle = (Math.PI * 2) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(emberIndex * 11 + 3)
             + emberProgress * 1.4
             + phaseAngle * 0.2;
          double emberRadius = baseRadius
-            * (0.5 + 0.65 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(emberIndex * 11 + 4))
+            * (0.5 + 0.65 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(emberIndex * 11 + 4))
             * (1.0 - 0.3 * emberProgress);
          double emberX = emberRadius * Math.cos(emberAngle);
          double emberZ = emberRadius * Math.sin(emberAngle);
@@ -580,7 +580,7 @@ public final class SoulFlameRenderer implements need.clarity.modules.visual.cosm
          double emberSize = 0.026
             * heightScale
             * (1.0 - 0.6 * emberProgress)
-            * (0.8 + 0.5 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(emberIndex * 11 + 6));
+            * (0.8 + 0.5 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(emberIndex * 11 + 6));
          int emberColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
                need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryFlameColor, 0.5),

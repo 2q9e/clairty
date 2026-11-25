@@ -66,7 +66,7 @@ public final class ShatterKillEffectRenderer implements need.clarity.modules.vis
             }
 
             double[] transform = renderContext.getCameraPositionInLocalSpace();
-            double baseAngle = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(this.n.seed() * 41 + 7) * (Math.PI * 2);
+            double baseAngle = need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(this.n.seed() * 41 + 7) * (Math.PI * 2);
             double flashAlpha;
             if (scaledAge < 0.1) {
                flashAlpha = need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(scaledAge / 0.1);
@@ -107,8 +107,8 @@ public final class ShatterKillEffectRenderer implements need.clarity.modules.vis
 
             for (int streakIndex = 0; streakIndex < 7; streakIndex++) {
                int randomSeed = this.n.seed() * 89 + streakIndex * 23;
-               double angle = baseAngle + (Math.PI * 2) * (streakIndex + 0.35 * (need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(randomSeed + 1) - 0.5)) / 7.0;
-               double streakLength = (0.9 + 1.4 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(randomSeed + 2)) * widthScale * expansion;
+               double angle = baseAngle + (Math.PI * 2) * (streakIndex + 0.35 * (need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(randomSeed + 1) - 0.5)) / 7.0;
+               double streakLength = (0.9 + 1.4 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(randomSeed + 2)) * widthScale * expansion;
                double cosine = Math.cos(angle);
                double sine = Math.sin(angle);
                double[] offsetsX = new double[5];
@@ -121,7 +121,7 @@ public final class ShatterKillEffectRenderer implements need.clarity.modules.vis
                   if (pointIndex == 0) {
                      jitter = 0.0;
                   } else {
-                     jitter = (2.0 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(randomSeed + 10 + pointIndex) - 1.0) * 0.16 * streakLength;
+                     jitter = (2.0 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(randomSeed + 10 + pointIndex) - 1.0) * 0.16 * streakLength;
                   }
 
                   offsetsX[pointIndex] = distance * cosine - jitter * sine;
@@ -224,15 +224,15 @@ public final class ShatterKillEffectRenderer implements need.clarity.modules.vis
                double heightOffset = initialY - 0.5 * height;
                double directionAngle;
                if (radialDistance > 1.0E-4) {
-                  directionAngle = Math.atan2(initialZ, initialX) + (need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(randomSeed + 1) - 0.5) * 0.9;
+                  directionAngle = Math.atan2(initialZ, initialX) + (need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(randomSeed + 1) - 0.5) * 0.9;
                } else {
-                  directionAngle = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(randomSeed + 1) * (Math.PI * 2);
+                  directionAngle = need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(randomSeed + 1) * (Math.PI * 2);
                }
 
-               double horizontalSpeed = (1.3 + 2.4 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(randomSeed + 2))
+               double horizontalSpeed = (1.3 + 2.4 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(randomSeed + 2))
                   * widthScale
                   * (0.55 + 0.45 * Math.min(1.0, radialDistance / (0.5 * width + 1.0E-6)));
-               double verticalSpeed = (2.6 + 3.4 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(randomSeed + 3) + 2.0 * heightOffset / height) * widthScale;
+               double verticalSpeed = (2.6 + 3.4 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(randomSeed + 3) + 2.0 * heightOffset / height) * widthScale;
                double velocityX = horizontalSpeed * Math.cos(directionAngle);
                double velocityZ = horizontalSpeed * Math.sin(directionAngle);
                double travelTime = (1.0 - Math.exp(-1.8 * timeSinceExplosion)) / 1.8;
@@ -257,18 +257,18 @@ public final class ShatterKillEffectRenderer implements need.clarity.modules.vis
                double bounceCurve = Math.pow(1.0 - bounceProgress, 3.0);
                double rotationProgress = 1.0 - bounceCurve;
                double rotationDirection;
-               if (need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(randomSeed + 7) < 0.5) {
+               if (need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(randomSeed + 7) < 0.5) {
                   rotationDirection = -1.0;
                } else {
                   rotationDirection = 1.0;
                }
 
-               int xRotationTurns = (int)(need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(randomSeed + 4) * 4.0);
+               int xRotationTurns = (int)(need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(randomSeed + 4) * 4.0);
                double rotationX = rotationDirection * (2 + xRotationTurns) * (Math.PI / 2) * rotationProgress;
                double inverseRotationDirection = -rotationDirection;
-               int yRotationTurns = (int)(need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(randomSeed + 5) * 4.0);
+               int yRotationTurns = (int)(need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(randomSeed + 5) * 4.0);
                double rotationY = inverseRotationDirection * (1 + yRotationTurns) * (Math.PI / 2) * rotationProgress;
-               double rotationZ = (2.0 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(randomSeed + 6) - 1.0) * Math.PI * 1.5 * rotationProgress;
+               double rotationZ = (2.0 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(randomSeed + 6) - 1.0) * Math.PI * 1.5 * rotationProgress;
                double rotatedExtentFactor = Math.abs(Math.cos(rotationX) * Math.sin(rotationY)) + Math.abs(Math.cos(rotationX) * Math.cos(rotationY)) + Math.abs(Math.sin(rotationX));
                double cubeExtent = cubeSize * rotatedExtentFactor;
                double cubeCenterY = currentY + cubeExtent;
@@ -284,8 +284,8 @@ public final class ShatterKillEffectRenderer implements need.clarity.modules.vis
                      Math.max(
                         0.0,
                         Math.sin(
-                           age * (5.0 + 5.0 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(randomSeed + 9))
-                              + (Math.PI * 2) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(randomSeed + 10)
+                           age * (5.0 + 5.0 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(randomSeed + 9))
+                              + (Math.PI * 2) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(randomSeed + 10)
                         )
                      ),
                      12.0
@@ -322,12 +322,12 @@ public final class ShatterKillEffectRenderer implements need.clarity.modules.vis
 
             for (int sparkIndex = 0; sparkIndex < 30; sparkIndex++) {
                int randomSeed = this.n.seed() * 337 + sparkIndex * 29;
-               double initialX = (need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(randomSeed + 1) - 0.5) * width * 0.8;
-               double initialHeight = height * (0.2 + 0.7 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(randomSeed + 2));
-               double horizontalOffsetZ = (need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(randomSeed + 3) - 0.5) * width * 0.8;
-               double azimuth = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(randomSeed + 4) * (Math.PI * 2);
-               double elevation = 0.15 + 0.75 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(randomSeed + 5);
-               double speed = (2.5 + 3.0 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(randomSeed + 6)) * widthScale;
+               double initialX = (need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(randomSeed + 1) - 0.5) * width * 0.8;
+               double initialHeight = height * (0.2 + 0.7 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(randomSeed + 2));
+               double horizontalOffsetZ = (need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(randomSeed + 3) - 0.5) * width * 0.8;
+               double azimuth = need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(randomSeed + 4) * (Math.PI * 2);
+               double elevation = 0.15 + 0.75 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(randomSeed + 5);
+               double speed = (2.5 + 3.0 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(randomSeed + 6)) * widthScale;
                double velocityX = speed * Math.cos(elevation) * Math.cos(azimuth);
                double velocityZ = speed * Math.cos(elevation) * Math.sin(azimuth);
                double verticalSpeed = speed * Math.sin(elevation) + 1.0 * widthScale;
@@ -335,12 +335,12 @@ public final class ShatterKillEffectRenderer implements need.clarity.modules.vis
                double currentX = initialX + velocityX * travelTime;
                double currentZ = horizontalOffsetZ + velocityZ * travelTime;
                double currentY = Math.max(initialHeight + verticalSpeed * age - 0.5 * gravity * age * age, groundFunction.at(currentX, currentZ) + 0.03);
-               double sparkSize = (0.16 + 0.22 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(randomSeed + 7)) * widthScale;
+               double sparkSize = (0.16 + 0.22 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(randomSeed + 7)) * widthScale;
                double tipSize = 0.4 * sparkSize;
-               double rotationX = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(randomSeed + 8) * (Math.PI * 2)
-                  + (4.0 + 6.0 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(randomSeed + 9)) * age;
-               double rotationY = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(randomSeed + 11) * (Math.PI * 2)
-                  + (3.0 + 5.0 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(randomSeed + 12)) * age;
+               double rotationX = need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(randomSeed + 8) * (Math.PI * 2)
+                  + (4.0 + 6.0 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(randomSeed + 9)) * age;
+               double rotationY = need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(randomSeed + 11) * (Math.PI * 2)
+                  + (3.0 + 5.0 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(randomSeed + 12)) * age;
                renderContext.pushTransform();
                renderContext.translate(currentX, currentY, currentZ).rotateY(rotationX).rotateX(rotationY);
                renderContext.drawTriangle(

@@ -60,7 +60,7 @@ public final class IceCrownRenderer implements need.clarity.modules.visual.cosme
          double beadCenterAngle = beadAngle;
          double beadHeight = 0.064;
          double[] beadPosition = HatMeshPrimitives.pointOnRing(beadRadius, beadCenterAngle, beadHeight);
-         HatMeshPrimitives.drawFacetedOrb(context, beadPosition[0], beadPosition[1], beadPosition[2], 0.013 + 0.004 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(beadIndex + 5), baseColor);
+         HatMeshPrimitives.drawFacetedOrb(context, beadPosition[0], beadPosition[1], beadPosition[2], 0.013 + 0.004 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(beadIndex + 5), baseColor);
       }
 
       for (byte spikeIndex = 0; spikeIndex < 6; spikeIndex += 1) {
@@ -113,7 +113,7 @@ public final class IceCrownRenderer implements need.clarity.modules.visual.cosme
 
       for (byte particleIndex = 0; particleIndex < 8; particleIndex += 1) {
          double particleProgress = a(
-            time * (0.1 + 0.06 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(particleIndex + 71)) + need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(particleIndex * 3 + 1)
+            time * (0.1 + 0.06 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(particleIndex + 71)) + need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(particleIndex * 3 + 1)
          );
          double particleBaseAngle = particleIndex * (Math.PI * 2) / 8.0;
          double particleTimeOffset = time * 0.4;
@@ -127,7 +127,7 @@ public final class IceCrownRenderer implements need.clarity.modules.visual.cosme
          double directionSign = alternatingDirection;
          double signedTimeOffset = particleTimeOffset * directionSign;
          double particleAngle = particleBaseAngle + signedTimeOffset + 2.0 * particleProgress;
-         double particleRadius = 0.3 + 0.09 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(particleIndex * 5 + 9) + 0.02 * Math.sin(particleProgress * (Math.PI * 2) * 2.0);
+         double particleRadius = 0.3 + 0.09 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(particleIndex * 5 + 9) + 0.02 * Math.sin(particleProgress * (Math.PI * 2) * 2.0);
          double particleHeight = 0.36 - particleProgress * 0.4;
          double particleFade = need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(particleProgress * 6.0) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((1.0 - particleProgress) * 6.0);
          double particleCenterHeight = particleHeight;
@@ -171,7 +171,7 @@ public final class IceCrownRenderer implements need.clarity.modules.visual.cosme
 
       double[] radialAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(spikeAxis, referenceAxis));
       double[] tangentAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(spikeAxis, radialAxis);
-      double facetRotation = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(spikeIndex * 13 + 2) * (Math.PI * 2) / 6.0;
+      double facetRotation = need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(spikeIndex * 13 + 2) * (Math.PI * 2) / 6.0;
       double[] innerTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(spikeBase, spikeAxis[0] * spikeLength * 0.62, spikeAxis[1] * spikeLength * 0.62, spikeAxis[2] * spikeLength * 0.62);
       double[] spikeTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(spikeBase, spikeAxis[0] * spikeLength, spikeAxis[1] * spikeLength, spikeAxis[2] * spikeLength);
       double innerRadius = spikeRadius * 0.96;

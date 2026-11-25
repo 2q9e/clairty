@@ -38,8 +38,8 @@ public final class AuraShardRenderer implements need.clarity.modules.visual.cosm
 
       for (int shardIndex = 0; shardIndex < shardCount; shardIndex++) {
          double orbitAngle = this.b.angleForIndex(shardIndex, shardCount);
-         double shardScale = 0.85 + 0.35 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(shardIndex * 5 + 3);
-         double verticalOffset = 0.11 * Math.sin(elapsedTime * 1.3 + shardIndex * 1.9) + (need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(shardIndex * 7 + 11) - 0.5) * 0.26;
+         double shardScale = 0.85 + 0.35 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(shardIndex * 5 + 3);
+         double verticalOffset = 0.11 * Math.sin(elapsedTime * 1.3 + shardIndex * 1.9) + (need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(shardIndex * 7 + 11) - 0.5) * 0.26;
          double shardRotation = elapsedTime * (1.2 + 0.4 * (shardIndex % 3)) + shardIndex;
          double pulseScale = 1.0 + 0.22 * Math.sin(elapsedTime * 3.1 + shardIndex * 1.7);
          renderContext.pushTransform();

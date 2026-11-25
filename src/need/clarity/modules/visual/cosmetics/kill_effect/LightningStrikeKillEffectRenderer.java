@@ -43,14 +43,14 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
          double progressAlongStrike = pointIndex / (pointCount - 1.0);
          double centerTaper = Math.pow(Math.sin(Math.PI * progressAlongStrike), 0.7);
          double xJitter = (
-               0.6 * (2.0 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(primarySeed + pointIndex * 2) - 1.0)
-                  + 0.4 * (2.0 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(secondarySeed + pointIndex * 2) - 1.0)
+               0.6 * (2.0 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(primarySeed + pointIndex * 2) - 1.0)
+                  + 0.4 * (2.0 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(secondarySeed + pointIndex * 2) - 1.0)
             )
             * jitterAmplitude
             * centerTaper;
          double zJitter = (
-               0.6 * (2.0 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(primarySeed + pointIndex * 2 + 1) - 1.0)
-                  + 0.4 * (2.0 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(secondarySeed + pointIndex * 2 + 1) - 1.0)
+               0.6 * (2.0 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(primarySeed + pointIndex * 2 + 1) - 1.0)
+                  + 0.4 * (2.0 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(secondarySeed + pointIndex * 2 + 1) - 1.0)
             )
             * jitterAmplitude
             * centerTaper;
@@ -116,7 +116,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
          double pulseDuration = Math.min(0.42, 0.45 * effectScale);
          double pulse = a(strikeProgress, pulseDuration);
          double lifetimeFade = 1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((effectAge - 0.72) / 0.28);
-         double rotation = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(this.settings.seed() * 61 + 3) * (Math.PI * 2);
+         double rotation = need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(this.settings.seed() * 61 + 3) * (Math.PI * 2);
          int segmentIndex = (int)Math.floor(Math.min(Math.max(strikeProgress, 0.0), pulseDuration) * 24.0);
          int primarySeed = this.settings.seed() * 7 + 1000;
          int secondarySeedBase = this.settings.seed() * 13;
@@ -127,8 +127,8 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
          int secondaryColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.secondaryColor, 0.7);
          int outerColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.secondaryColor, 0.85);
          double configuredStrikeHeight = 13.0 + 4.0 * spread;
-         double strikeAngle = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(this.settings.seed() * 61 + 1) * (Math.PI * 2);
-         double strikeRadius = 1.6 + 1.6 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(this.settings.seed() * 61 + 2);
+         double strikeAngle = need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(this.settings.seed() * 61 + 1) * (Math.PI * 2);
+         double strikeRadius = 1.6 + 1.6 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(this.settings.seed() * 61 + 2);
          double groundLevel = groundFunction.at(0.0, 0.0);
          double startX = strikeRadius * Math.cos(strikeAngle);
          double strikeHeight = configuredStrikeHeight;
@@ -180,12 +180,12 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
    ) {
       for (int branchIndex = 0; branchIndex < 5; branchIndex++) {
          int branchSeed = this.settings.seed() * 43 + branchIndex * 19;
-         if (!(need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(seed + branchIndex * 31 + 5) > 0.8)) {
+         if (!(need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(seed + branchIndex * 31 + 5) > 0.8)) {
             int pathIndexOffset = 2 * branchIndex;
             int pathIndex = 3 + pathIndexOffset;
             double[] branchStart = strikePath[pathIndex];
-            double branchAngle = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(branchSeed + 1) * (Math.PI * 2);
-            double branchTilt = 0.45 + 0.55 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(branchSeed + 2);
+            double branchAngle = need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(branchSeed + 1) * (Math.PI * 2);
+            double branchTilt = 0.45 + 0.55 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(branchSeed + 2);
             double[] direction = new double[3];
             double directionX = Math.cos(branchAngle) * Math.sin(branchTilt);
             direction[0] = directionX;
@@ -193,7 +193,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
             direction[1] = directionY;
             double directionZ = Math.sin(branchAngle) * Math.sin(branchTilt);
             direction[2] = directionZ;
-            double branchLength = (2.5 + 3.5 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(branchSeed + 3)) * scale;
+            double branchLength = (2.5 + 3.5 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(branchSeed + 3)) * scale;
             double groundClearance = groundFunction.at(branchStart[0], branchStart[2]) + 0.05;
             double endHeight = branchStart[1] + direction[1] * branchLength;
             if (endHeight < groundClearance) {
@@ -283,8 +283,8 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
 
          for (int arcIndex = 0; arcIndex < 9; arcIndex++) {
             int arcSeed = this.settings.seed() * 29 + arcIndex * 13;
-            double arcAngle = rotation + (Math.PI * 2) * (arcIndex + 0.4 * (need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(arcSeed + 1) - 0.5)) / 9.0;
-            double arcRadius = (1.3 + 1.7 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(arcSeed + 2)) * scale * arcExpansion;
+            double arcAngle = rotation + (Math.PI * 2) * (arcIndex + 0.4 * (need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(arcSeed + 1) - 0.5)) / 9.0;
+            double arcRadius = (1.3 + 1.7 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(arcSeed + 2)) * scale * arcExpansion;
             double cosAngle = Math.cos(arcAngle);
             double sinAngle = Math.sin(arcAngle);
             double[] xOffsets = new double[4];
@@ -297,7 +297,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
                if (pointIndex == 0) {
                   jitterOffset = 0.0;
                } else {
-                  jitterOffset = (2.0 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(seed + 200 + arcIndex * 7 + pointIndex) - 1.0) * 0.28 * arcRadius / 1.5;
+                  jitterOffset = (2.0 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(seed + 200 + arcIndex * 7 + pointIndex) - 1.0) * 0.28 * arcRadius / 1.5;
                }
 
                xOffsets[pointIndex] = distanceAlongArc * cosAngle - jitterOffset * sinAngle;
@@ -346,16 +346,16 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
    ) {
       for (int sparkIndex = 0; sparkIndex < 10; sparkIndex++) {
          int sparkSeed = this.settings.seed() * 53 + sparkIndex * 13;
-         double rawSparkDelay = 0.06 + 0.3 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(sparkSeed + 1);
-         double sparkDuration = 0.5 + 0.7 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(sparkSeed + 2);
+         double rawSparkDelay = 0.06 + 0.3 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(sparkSeed + 1);
+         double sparkDuration = 0.5 + 0.7 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(sparkSeed + 2);
          double sparkStartProgress = rawSparkDelay;
          double sparkProgress = (age - sparkStartProgress) / sparkDuration;
          if (!(sparkProgress <= 0.0) && !(sparkProgress >= 1.0)) {
-            double sparkAngle = rotation + (Math.PI * 2) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(sparkSeed + 3);
-            double sparkRadius = (0.2 + 0.9 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(sparkSeed + 4)) * scale * (1.0 + 0.5 * sparkProgress);
+            double sparkAngle = rotation + (Math.PI * 2) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(sparkSeed + 3);
+            double sparkRadius = (0.2 + 0.9 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(sparkSeed + 4)) * scale * (1.0 + 0.5 * sparkProgress);
             double sparkX = sparkRadius * Math.cos(sparkAngle);
             double sparkZ = sparkRadius * Math.sin(sparkAngle);
-            double sparkHeight = groundFunction.at(sparkX, sparkZ) + 0.2 + sparkProgress * (1.0 + 2.0 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(sparkSeed + 5));
+            double sparkHeight = groundFunction.at(sparkX, sparkZ) + 0.2 + sparkProgress * (1.0 + 2.0 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(sparkSeed + 5));
             double sparkOpacity = 0.9
                * Math.pow(Math.sin(Math.PI * sparkProgress), 0.8)
                * effectProgress

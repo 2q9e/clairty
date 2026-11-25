@@ -86,7 +86,7 @@ public final class AuraParticleOrbitRenderer implements CosmeticRenderer {
    }
 
    private static double seededRandom(int seed, int channel) {
-      return CosmeticGeometry.b(seed * 16 + channel);
+      return CosmeticGeometry.seededRandom(seed * 16 + channel);
    }
 
    private void renderParticle(

@@ -104,9 +104,9 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
          }
 
          KillEffectGroundFunction groundFunction = this.settings.ground();
-         double rotationOffset = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(this.settings.seed() * 71 + 5) * (Math.PI * 2);
+         double rotationOffset = need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(this.settings.seed() * 71 + 5) * (Math.PI * 2);
          double rotationDirection;
-         if (need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(this.settings.seed() * 71 + 6) < 0.5) {
+         if (need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(this.settings.seed() * 71 + 6) < 0.5) {
             rotationDirection = -1.0;
          } else {
             rotationDirection = 1.0;
@@ -550,14 +550,14 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
    ) {
       for (int particleIndex = 0; particleIndex < 20; particleIndex++) {
          int randomSeed = this.settings.seed() * 97 + particleIndex * 19;
-         double angularSpeed = 0.35 + 0.45 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(randomSeed + 1);
-         double phaseOffset = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(randomSeed + 2);
-         double startingAngle = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(randomSeed + 3) * (Math.PI * 2);
+         double angularSpeed = 0.35 + 0.45 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(randomSeed + 1);
+         double phaseOffset = need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(randomSeed + 2);
+         double startingAngle = need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(randomSeed + 3) * (Math.PI * 2);
          double speedVariation = angularSpeed;
          double progress = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.wrapUnitInterval(phase * speedVariation + phaseOffset);
          double radius = outerRingRadius * 1.8 + (innerRingRadius * 1.05 - outerRingRadius * 1.8) * Math.pow(progress, 1.15);
          double angle = startingAngle + rotationDirection * (phase * 0.9 + progress * 1.7 * Math.PI);
-         double verticalJitter = (need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(randomSeed + 4) - 0.5) * 0.25 * radius * (1.0 - progress);
+         double verticalJitter = (need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(randomSeed + 4) - 0.5) * 0.25 * radius * (1.0 - progress);
          double positionX = radius * Math.cos(angle);
          double positionY = verticalJitter;
          double positionZ = radius * Math.sin(angle);
@@ -605,8 +605,8 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
 
             for (int burstParticle = 0; burstParticle < 8; burstParticle++) {
                int randomSeed = this.settings.seed() * 83 + burstParticle * 31;
-               double azimuth = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(randomSeed + 1) * (Math.PI * 2);
-               double elevation = Math.asin(2.0 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(randomSeed + 2) - 1.0);
+               double azimuth = need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(randomSeed + 1) * (Math.PI * 2);
+               double elevation = Math.asin(2.0 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(randomSeed + 2) - 1.0);
                double[] direction = new double[3];
                double directionX = Math.cos(elevation) * Math.cos(azimuth);
                direction[0] = directionX;
@@ -615,7 +615,7 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
                double directionZ = Math.cos(elevation) * Math.sin(azimuth);
                direction[2] = directionZ;
                double particleStartDistance = 0.3 * burstRadius;
-               double particleEndDistance = burstRadius * (1.05 + 0.35 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(randomSeed + 3));
+               double particleEndDistance = burstRadius * (1.05 + 0.35 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(randomSeed + 3));
                double[] particleStart = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(direction[0] * particleStartDistance, direction[1] * particleStartDistance, direction[2] * particleStartDistance);
                double[] particleEnd = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(direction[0] * particleEndDistance, direction[1] * particleEndDistance, direction[2] * particleEndDistance);
                double particleRadius = 0.05 * effectScale;

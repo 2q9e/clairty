@@ -69,9 +69,9 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
 
    private double d(int stageIndex, double ageProgress) {
       int seed = this.m.seed() * 47 + stageIndex * 13;
-      double rotationDirection = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(seed + 2) < 0.5 ? -1.0 : 1.0;
-      double initialRotation = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(seed + 1) * (Math.PI * 2);
-      double rotationRate = rotationDirection * (0.8 + 0.6 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(seed + 3));
+      double rotationDirection = need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(seed + 2) < 0.5 ? -1.0 : 1.0;
+      double initialRotation = need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(seed + 1) * (Math.PI * 2);
+      double rotationRate = rotationDirection * (0.8 + 0.6 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(seed + 3));
       return initialRotation + rotationRate * (Math.PI * 2) * ageProgress;
    }
 
@@ -111,17 +111,17 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
             if (!(stageActivation < 0.01) && !(stageGeometry[1] < 0.001)) {
                int seed = this.m.seed() * 47 + stageIndex * 13;
                double tiltDirection;
-               if (need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(seed + 4) < 0.5) {
+               if (need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(seed + 4) < 0.5) {
                   tiltDirection = -1.0;
                } else {
                   tiltDirection = 1.0;
                }
 
                double tilt = tiltDirection
-                  * (0.12 + 0.22 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(seed + 5))
+                  * (0.12 + 0.22 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(seed + 5))
                   * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(stageProgress / 0.5);
-               double ringRotation = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(seed + 6) * (Math.PI * 2)
-                  + (1.5 + need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(seed + 7)) * (Math.PI * 2) * ageProgress;
+               double ringRotation = need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(seed + 6) * (Math.PI * 2)
+                  + (1.5 + need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(seed + 7)) * (Math.PI * 2) * ageProgress;
                context.pushTransform();
                need.clarity.modules.visual.cosmetics.CosmeticRenderContext transformedContext = context.translate(
                   stageGeometry[2], stageGeometry[0], stageGeometry[3]
@@ -377,30 +377,30 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
          int seed = this.m.seed() * 53 + particleIndex * 17;
          int stageIndex = particleIndex % 4;
          double particleAge = a(stageIndex, ageProgress)
-            - (0.03 + 0.3 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(seed + 1));
+            - (0.03 + 0.3 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(seed + 1));
          if (!(particleAge <= 0.0)) {
             double[] stageGeometry = this.a(stageIndex, ageProgress, particleAge, effectRadius, groundY);
-            double initialOrbitRotation = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(seed + 2) * (Math.PI * 2);
+            double initialOrbitRotation = need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(seed + 2) * (Math.PI * 2);
             double orbitDirection;
-            if (need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(seed + 3) < 0.5) {
+            if (need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(seed + 3) < 0.5) {
                orbitDirection = -1.0;
             } else {
                orbitDirection = 1.0;
             }
 
-            double orbitRate = 0.4 + 0.4 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(seed + 4);
+            double orbitRate = 0.4 + 0.4 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(seed + 4);
             double orbitRotation = initialOrbitRotation + orbitDirection * orbitRate * (Math.PI * 2) * ageProgress;
-            double orbitRadius = (0.25 + 0.8 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(seed + 5)) * stageGeometry[1];
+            double orbitRadius = (0.25 + 0.8 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(seed + 5)) * stageGeometry[1];
             double particleX = stageGeometry[2] + orbitRadius * Math.cos(orbitRotation);
             double particleZ = stageGeometry[3] + orbitRadius * Math.sin(orbitRotation);
             double particleY = stageGeometry[0]
-               + (need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(seed + 6) - 0.65) * 0.1 * entityHeight;
+               + (need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(seed + 6) - 0.65) * 0.1 * entityHeight;
             double flicker = Math.pow(
                0.5
                   + 0.5
                      * Math.sin(
-                        particleProgress * (5.0 + 6.0 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(seed + 7))
-                           + (Math.PI * 2) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(seed + 8)
+                        particleProgress * (5.0 + 6.0 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(seed + 7))
+                           + (Math.PI * 2) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(seed + 8)
                      ),
                2.0
             );
@@ -416,12 +416,12 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
             if (!(particleOpacity < 0.04)) {
                double particleWidth = 0.045
                   * particleScale
-                  * (0.6 + 0.8 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(seed + 9))
+                  * (0.6 + 0.8 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(seed + 9))
                   * (1.0 - 0.4 * particleAge);
                double particleHeight = particleWidth * 1.7;
                int particleColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
                   need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
-                     secondaryColor, context.primaryColor, 0.25 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(seed + 10)
+                     secondaryColor, context.primaryColor, 0.25 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(seed + 10)
                   ),
                   particleOpacity
                );

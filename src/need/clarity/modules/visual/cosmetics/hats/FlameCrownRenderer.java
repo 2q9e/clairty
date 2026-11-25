@@ -83,8 +83,8 @@ public final class FlameCrownRenderer implements need.clarity.modules.visual.cos
       }
 
       for (byte sparkIndex = 0; sparkIndex < 12; sparkIndex += 1) {
-         double randomPhase = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(sparkIndex * 7 + 3);
-         double sparkFlicker = a(animationTime * (0.2 + 0.1 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(sparkIndex + 41)) + randomPhase);
+         double randomPhase = need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(sparkIndex * 7 + 3);
+         double sparkFlicker = a(animationTime * (0.2 + 0.1 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(sparkIndex + 41)) + randomPhase);
          double sparkAzimuth = (Math.PI / 2) + sparkIndex * (Math.PI * 2) / 12.0;
          double rotationTime = animationTime * 0.7;
          byte rotationSign;
@@ -97,8 +97,8 @@ public final class FlameCrownRenderer implements need.clarity.modules.visual.cos
          double rotationDirection = rotationSign;
          double rotationOffset = rotationTime * rotationDirection;
          double sparkAngle = sparkAzimuth + rotationOffset + sparkFlicker * 1.4;
-         double sparkLength = 0.07 + 0.19 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(sparkIndex * 5 + 11) + 0.03 * sparkFlicker;
-         double sparkRadius = 0.14500000000000002 + sparkFlicker * (0.3 + 0.24 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(sparkIndex * 3 + 17));
+         double sparkLength = 0.07 + 0.19 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(sparkIndex * 5 + 11) + 0.03 * sparkFlicker;
+         double sparkRadius = 0.14500000000000002 + sparkFlicker * (0.3 + 0.24 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(sparkIndex * 3 + 17));
          double sparkBrightness = need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(sparkFlicker * 7.0) * (1.0 - sparkFlicker * sparkFlicker);
          int sparkBaseColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.55), secondaryColor, sparkFlicker);
          double sparkVisibility = sparkBrightness;

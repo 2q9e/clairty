@@ -196,18 +196,18 @@ public final class LightPillarRenderer implements need.clarity.modules.visual.co
          double sparkProgress;
          if (context.animate) {
             sparkProgress = TargetEffectMath.wrapUnitInterval(
-               animationTime * (0.2 + 0.28 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(sparkIndex + 40)) + need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(sparkIndex + 80)
+               animationTime * (0.2 + 0.28 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(sparkIndex + 40)) + need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(sparkIndex + 80)
             );
          } else {
-            sparkProgress = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(sparkIndex + 80);
+            sparkProgress = need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(sparkIndex + 80);
          }
 
-         double sparkAngle = (Math.PI * 2) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(sparkIndex) + phaseOffset * 0.3 + sparkProgress * 1.5;
-         double sparkOrbitRadius = pillarRadius * (0.2 + 0.7 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(sparkIndex + 20));
+         double sparkAngle = (Math.PI * 2) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(sparkIndex) + phaseOffset * 0.3 + sparkProgress * 1.5;
+         double sparkOrbitRadius = pillarRadius * (0.2 + 0.7 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(sparkIndex + 20));
          double sparkX = sparkOrbitRadius * Math.cos(sparkAngle);
          double sparkZ = sparkOrbitRadius * Math.sin(sparkAngle);
          double sparkY = bottomY + 0.05 + sparkProgress * pillarRise * 0.92;
-         double sparkSize = 0.028 * heightScale * (1.0 - 0.45 * sparkProgress) * (0.7 + 0.6 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(sparkIndex + 60));
+         double sparkSize = 0.028 * heightScale * (1.0 - 0.45 * sparkProgress) * (0.7 + 0.6 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(sparkIndex + 60));
          double sparkIntensity = Math.sin(sparkProgress * Math.PI) * 0.85 * effectIntensity * TargetEffectMath.cameraVisibility(cameraPosition, sparkX, sparkY, sparkZ, contextScale);
          if (!(sparkIntensity < 0.02)) {
             int sparkColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(

@@ -53,7 +53,7 @@ public final class CosmeticGeometry {
       return clampedAmount * clampedAmount * (3.0 - 2.0 * clampedAmount);
    }
 
-   public static double b(int seed) {
+   public static double seededRandom(int seed) {
       long mixedSeed = seed * -7046029254386353131L;
       long hashedValue = (mixedSeed ^ mixedSeed >>> 29) * -4658895280553007687L;
       return ((hashedValue ^ hashedValue >>> 32) & 16777215L) / 1.6777216E7;
@@ -718,7 +718,7 @@ public final class CosmeticGeometry {
             double[] branchStart = a(positions[pathSegment], positions[pathSegment + 1], pathSegmentFraction);
             double[] branchTangent = a(a(directions[pathSegment], directions[pathSegment + 1], pathSegmentFraction));
             double[][] orientationBasis = buildOrientationBasis(branchTangent, state.orientationReferenceUp);
-            double branchJitter = state.branchAzimuthJitter * (b(state.randomSeed * 977 + variationIndex * 31 + branchIndex * 7) - 0.5);
+            double branchJitter = state.branchAzimuthJitter * (seededRandom(state.randomSeed * 977 + variationIndex * 31 + branchIndex * 7) - 0.5);
             double branchAzimuth = state.branchAzimuthOffsets[(branchIndex + variationIndex) % state.branchAzimuthOffsets.length] + branchJitter * 2.0;
             double sineTilt = Math.sin(state.branchSpreadAngleRadians);
             double[] branchDirection = a(addScaledVectors(

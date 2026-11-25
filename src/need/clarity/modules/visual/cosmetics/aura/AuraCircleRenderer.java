@@ -392,16 +392,16 @@ public final class AuraCircleRenderer implements CosmeticRenderer {
       double[] cameraPosition = context.getCameraPositionInLocalSpace();
 
       for (int particleIndex = 0; particleIndex < SPARK_COUNT; particleIndex++) {
-         double angle = (Math.PI * 2) * CosmeticGeometry.b(particleIndex * 3 + 1);
-         double particleRadius = radius * (0.2 + 0.65 * CosmeticGeometry.b(particleIndex * 3 + 2));
-         double phasePeriod = 2.4 + 2.0 * CosmeticGeometry.b(particleIndex * 3 + 3);
+         double angle = (Math.PI * 2) * CosmeticGeometry.seededRandom(particleIndex * 3 + 1);
+         double particleRadius = radius * (0.2 + 0.65 * CosmeticGeometry.seededRandom(particleIndex * 3 + 2));
+         double phasePeriod = 2.4 + 2.0 * CosmeticGeometry.seededRandom(particleIndex * 3 + 3);
          double progress;
          if (context.animate) {
             progress = AuraGeometryUtils.a(
-               animationTime / phasePeriod + CosmeticGeometry.b(particleIndex * 7 + 5)
+               animationTime / phasePeriod + CosmeticGeometry.seededRandom(particleIndex * 7 + 5)
             );
          } else {
-            progress = CosmeticGeometry.b(particleIndex * 7 + 5);
+            progress = CosmeticGeometry.seededRandom(particleIndex * 7 + 5);
          }
 
          double x = particleRadius * Math.cos(angle);
@@ -419,7 +419,7 @@ public final class AuraCircleRenderer implements CosmeticRenderer {
             continue;
          }
 
-         double particleWidth = 0.16 + 0.12 * CosmeticGeometry.b(particleIndex * 5 + 9);
+         double particleWidth = 0.16 + 0.12 * CosmeticGeometry.seededRandom(particleIndex * 5 + 9);
          int particleColor = CosmeticColorUtils.withAlpha(CosmeticColorUtils.blendTowardWhite(color, 0.4), alpha);
          int transparentColor = CosmeticColorUtils.withAlpha(context.secondaryColor, 0.0);
          AuraGeometryUtils.a(

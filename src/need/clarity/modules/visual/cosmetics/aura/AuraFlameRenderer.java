@@ -35,12 +35,12 @@ public final class AuraFlameRenderer implements need.clarity.modules.visual.cosm
 
       for (int flameIndex = 0; flameIndex < 10; flameIndex++) {
          double angle = (Math.PI * 2)
-            * (flameIndex + 0.35 * (need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(flameIndex * 13 + 1) - 0.5))
+            * (flameIndex + 0.35 * (need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(flameIndex * 13 + 1) - 0.5))
             / 10.0;
-         double radius = orbitRadius * (0.94 + 0.12 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(flameIndex * 13 + 2));
-         double height = flameHeight * (0.58 + 0.47 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(flameIndex * 13 + 3));
+         double radius = orbitRadius * (0.94 + 0.12 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(flameIndex * 13 + 2));
+         double height = flameHeight * (0.58 + 0.47 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(flameIndex * 13 + 3));
          double width = 0.28
-            * (0.85 + 0.3 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(flameIndex * 13 + 4))
+            * (0.85 + 0.3 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(flameIndex * 13 + 4))
             * Math.sqrt(this.h.radius());
          double offsetX = radius * Math.cos(angle);
          double offsetZ = radius * Math.sin(angle);
@@ -50,7 +50,7 @@ public final class AuraFlameRenderer implements need.clarity.modules.visual.cosm
       for (int wispIndex = 0; wispIndex < 10; wispIndex++) {
          double angle = (Math.PI * 2) * (wispIndex + 0.5) / 10.0;
          double radius = orbitRadius * 1.06;
-         double height = flameHeight * (0.2 + 0.2 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(wispIndex * 17 + 5));
+         double height = flameHeight * (0.2 + 0.2 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(wispIndex * 17 + 5));
          double offsetX = radius * Math.cos(angle);
          double offsetZ = radius * Math.sin(angle);
          double width = 0.17 * Math.sqrt(this.h.radius());
@@ -303,20 +303,20 @@ public final class AuraFlameRenderer implements need.clarity.modules.visual.cosm
       double animationTime
    ) {
       for (int particleIndex = 0; particleIndex < 16; particleIndex++) {
-         double cycleDuration = 2.2 + 2.0 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(particleIndex * 11 + 1);
+         double cycleDuration = 2.2 + 2.0 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(particleIndex * 11 + 1);
          double particleProgress;
          if (context.animate) {
             particleProgress = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
-               animationTime / cycleDuration + need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(particleIndex * 11 + 2)
+               animationTime / cycleDuration + need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(particleIndex * 11 + 2)
             );
          } else {
-            particleProgress = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(particleIndex * 11 + 2);
+            particleProgress = need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(particleIndex * 11 + 2);
          }
 
-         double angle = (Math.PI * 2) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(particleIndex * 11 + 3)
+         double angle = (Math.PI * 2) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(particleIndex * 11 + 3)
             + particleProgress * 1.4;
          double radius = orbitRadius
-            * (0.55 + 0.55 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(particleIndex * 11 + 4))
+            * (0.55 + 0.55 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(particleIndex * 11 + 4))
             * (1.0 - 0.25 * particleProgress);
          double x = radius * Math.cos(angle);
          double z = radius * Math.sin(angle);
@@ -327,7 +327,7 @@ public final class AuraFlameRenderer implements need.clarity.modules.visual.cosm
          if (!(visibility < 0.04)) {
             double particleSize = 0.028
                * (1.0 - 0.6 * particleProgress)
-               * (0.8 + 0.5 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(particleIndex * 11 + 6));
+               * (0.8 + 0.5 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(particleIndex * 11 + 6));
             int particleColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
                need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
                   need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.5),

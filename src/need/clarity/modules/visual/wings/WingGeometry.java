@@ -81,6 +81,6 @@ final class WingGeometry {
    }
 
    static double seededRandom(int seed) {
-      return CosmeticGeometry.b(seed);
+      return CosmeticGeometry.seededRandom(seed);
    }
 }

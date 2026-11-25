@@ -56,11 +56,11 @@ public final class AuraFrostRenderer implements need.clarity.modules.visual.cosm
    }
 
    private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double[] cameraPosition, double radius, double bodyHeight, int crystalIndex, double animationTime) {
-      double angle = (Math.PI * 2) * (crystalIndex + 0.4 * (need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(crystalIndex * 19 + 1) - 0.5)) / 9.0;
-      double radialDistance = radius * (0.9 + 0.2 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(crystalIndex * 19 + 2));
-      double crystalHeight = bodyHeight * (0.24 + 0.36 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(crystalIndex * 19 + 3));
-      double crystalScale = 0.1 + 0.32 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(crystalIndex * 19 + 4);
-      double crystalRadius = 0.075 + 0.045 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(crystalIndex * 19 + 5);
+      double angle = (Math.PI * 2) * (crystalIndex + 0.4 * (need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(crystalIndex * 19 + 1) - 0.5)) / 9.0;
+      double radialDistance = radius * (0.9 + 0.2 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(crystalIndex * 19 + 2));
+      double crystalHeight = bodyHeight * (0.24 + 0.36 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(crystalIndex * 19 + 3));
+      double crystalScale = 0.1 + 0.32 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(crystalIndex * 19 + 4);
+      double crystalRadius = 0.075 + 0.045 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(crystalIndex * 19 + 5);
       double visibility = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(cameraPosition, radialDistance * Math.sin(angle), crystalHeight * 0.5, radialDistance * Math.cos(angle), context.getRenderScale());
       if (!(visibility <= 0.03)) {
          int secondaryGlowColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(context.secondaryColor, 0.85), 0.78);
@@ -150,10 +150,10 @@ public final class AuraFrostRenderer implements need.clarity.modules.visual.cosm
    }
 
    private void b(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double[] cameraPosition, double radius, double bodyHeight, int shardIndex, double animationTime) {
-      double phaseSpeed = 0.1 * (0.7 + 0.6 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(shardIndex * 23 + 1));
+      double phaseSpeed = 0.1 * (0.7 + 0.6 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(shardIndex * 23 + 1));
       double verticalProgress;
       if (context.animate) {
-         verticalProgress = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(animationTime * phaseSpeed + need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(shardIndex * 23 + 2));
+         verticalProgress = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(animationTime * phaseSpeed + need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(shardIndex * 23 + 2));
       } else {
          verticalProgress = (shardIndex + 0.5) / 7.0;
       }
@@ -166,16 +166,16 @@ public final class AuraFrostRenderer implements need.clarity.modules.visual.cosm
          spinDirection = -1.0;
       }
 
-      double baseAngle = (Math.PI * 2) * (shardIndex / 7.0 + need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(shardIndex * 23 + 3) * 0.3);
+      double baseAngle = (Math.PI * 2) * (shardIndex / 7.0 + need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(shardIndex * 23 + 3) * 0.3);
       double rotationOffset;
       if (context.animate) {
-         rotationOffset = animationTime * 0.12 * spinDirection * (0.6 + 0.8 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(shardIndex * 23 + 4));
+         rotationOffset = animationTime * 0.12 * spinDirection * (0.6 + 0.8 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(shardIndex * 23 + 4));
       } else {
          rotationOffset = 0.0;
       }
 
       double angle = baseAngle + rotationOffset;
-      double orbitRadius = radius * (0.75 + 0.5 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(shardIndex * 23 + 5));
+      double orbitRadius = radius * (0.75 + 0.5 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(shardIndex * 23 + 5));
       double positionX = orbitRadius * Math.sin(angle);
       double positionZ = orbitRadius * Math.cos(angle);
       double verticalFade = need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(verticalProgress / 0.12) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((1.0 - verticalProgress) / 0.15);
@@ -183,7 +183,7 @@ public final class AuraFrostRenderer implements need.clarity.modules.visual.cosm
       double verticalFadeFactor = verticalFade;
       double opacity = cameraFade * verticalFadeFactor;
       if (!(opacity <= 0.03)) {
-         double shardRadius = 0.17 + 0.09 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(shardIndex * 23 + 6);
+         double shardRadius = 0.17 + 0.09 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(shardIndex * 23 + 6);
          int shardColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.65), 0.92), opacity
          );
@@ -237,15 +237,15 @@ public final class AuraFrostRenderer implements need.clarity.modules.visual.cosm
 
    private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double[] cameraPosition, double radius, double bodyHeight, double animationTime) {
       for (int particleIndex = 0; particleIndex < 20; particleIndex++) {
-         double particleSize = 0.06 + 0.06 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(particleIndex * 29 + 1);
+         double particleSize = 0.06 + 0.06 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(particleIndex * 29 + 1);
          double heightProgress;
          if (context.animate) {
-            heightProgress = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(animationTime * particleSize + need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(particleIndex * 29 + 2));
+            heightProgress = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(animationTime * particleSize + need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(particleIndex * 29 + 2));
          } else {
-            heightProgress = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(particleIndex * 29 + 2);
+            heightProgress = need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(particleIndex * 29 + 2);
          }
 
-         double baseAngle = (Math.PI * 2) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(particleIndex * 29 + 3);
+         double baseAngle = (Math.PI * 2) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(particleIndex * 29 + 3);
          double rotationOffset;
          if (context.animate) {
             rotationOffset = animationTime * 0.08;
@@ -254,7 +254,7 @@ public final class AuraFrostRenderer implements need.clarity.modules.visual.cosm
          }
 
          double angle = baseAngle + rotationOffset;
-         double orbitRadius = radius * (0.35 + 0.95 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(particleIndex * 29 + 4));
+         double orbitRadius = radius * (0.35 + 0.95 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(particleIndex * 29 + 4));
          double unadjustedX = orbitRadius * Math.cos(angle);
          double horizontalWobble;
          if (context.animate) {
@@ -272,14 +272,14 @@ public final class AuraFrostRenderer implements need.clarity.modules.visual.cosm
          double opacity = baseOpacity * heightFadeFactor * need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(cameraPosition, positionX, positionY, positionZ, context.getRenderScale());
          double rotationAngle;
          if (context.animate) {
-            rotationAngle = animationTime * (1.5 + need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(particleIndex * 29 + 5) * 2.0) + particleIndex;
+            rotationAngle = animationTime * (1.5 + need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(particleIndex * 29 + 5) * 2.0) + particleIndex;
          } else {
             rotationAngle = particleIndex;
          }
 
          double particleAlpha = opacity * (0.25 + 0.75 * Math.abs(Math.sin(rotationAngle)));
          if (!(particleAlpha < 0.04)) {
-            double particleRadius = 0.018 + 0.014 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(particleIndex * 29 + 6);
+            double particleRadius = 0.018 + 0.014 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(particleIndex * 29 + 6);
             context.pushTransform();
             context.translate(positionX, positionY, positionZ);
             context.rotateY(rotationAngle);

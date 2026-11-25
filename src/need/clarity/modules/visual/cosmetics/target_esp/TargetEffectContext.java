@@ -99,8 +99,8 @@ final class TargetEffectContext {
                0.5
                   + 0.5
                      * Math.sin(
-                        this.animationTime * (0.9 + 1.6 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(noiseSeed * 7 + 2))
-                           + 6.283 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(noiseSeed * 7 + 3)
+                        this.animationTime * (0.9 + 1.6 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(noiseSeed * 7 + 2))
+                           + 6.283 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(noiseSeed * 7 + 3)
                      ),
                9.0
             );
@@ -117,7 +117,7 @@ final class TargetEffectContext {
 
    int colorForGridFace(TargetEffectVertex vertex, TargetEffectVertex modulationVertex) {
       int baseColor = this.blendBaseColor(vertex, 0.1 + 0.3 * vertex.viewFacingFactor);
-      double sparkleFactor = 0.85 + 0.3 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(modulationVertex.noiseSeed * 7 + 1);
+      double sparkleFactor = 0.85 + 0.3 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(modulationVertex.noiseSeed * 7 + 1);
       double highlightIntensity = 0.05 + 0.2 * vertex.viewFacingFactor * vertex.viewFacingFactor + 0.22 * vertex.waveHighlight + 0.24 * vertex.orbitalHighlight + 0.4 * modulationVertex.pulseHighlight;
       double sparkleFactorCopy = sparkleFactor;
       double shimmerIntensity = highlightIntensity * sparkleFactorCopy;

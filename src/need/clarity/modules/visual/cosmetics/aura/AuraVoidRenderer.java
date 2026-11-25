@@ -137,11 +137,11 @@ public final class AuraVoidRenderer implements need.clarity.modules.visual.cosme
       double animationPhase
    ) {
       double strandAngle = (Math.PI * 2)
-         * (strandIndex + 0.3 * (CosmeticGeometry.b(strandIndex * 31 + 1) - 0.5)) / 6.0;
+         * (strandIndex + 0.3 * (CosmeticGeometry.seededRandom(strandIndex * 31 + 1) - 0.5)) / 6.0;
       double animatedRotation = context.animate ? animationPhase * 0.18 : 0.0;
       strandAngle += animatedRotation;
-      double strandRadius = radius * (0.8 + 0.12 * CosmeticGeometry.b(strandIndex * 31 + 2));
-      double strandHeight = bodyHeight * (0.5 + 0.42 * CosmeticGeometry.b(strandIndex * 31 + 3));
+      double strandRadius = radius * (0.8 + 0.12 * CosmeticGeometry.seededRandom(strandIndex * 31 + 2));
+      double strandHeight = bodyHeight * (0.5 + 0.42 * CosmeticGeometry.seededRandom(strandIndex * 31 + 3));
       double cosAngle = Math.cos(strandAngle);
       double sinAngle = Math.sin(strandAngle);
       double tangentX = -sinAngle;
@@ -253,18 +253,18 @@ public final class AuraVoidRenderer implements need.clarity.modules.visual.cosme
       double animationPhase
    ) {
       double side = shardIndex % 2 == 0 ? 1.0 : -1.0;
-      double sideOffset = 0.16 * side * (0.7 + 0.6 * CosmeticGeometry.b(shardIndex * 37 + 1));
+      double sideOffset = 0.16 * side * (0.7 + 0.6 * CosmeticGeometry.seededRandom(shardIndex * 37 + 1));
       double shardAngle = (Math.PI * 2)
-         * (shardIndex + 0.3 * (CosmeticGeometry.b(shardIndex * 37 + 2) - 0.5)) / 8.0;
+         * (shardIndex + 0.3 * (CosmeticGeometry.seededRandom(shardIndex * 37 + 2) - 0.5)) / 8.0;
       if (context.animate) {
          shardAngle += animationPhase * sideOffset;
       }
 
-      double shardRadius = radius * (0.72 + 0.34 * CosmeticGeometry.b(shardIndex * 37 + 3));
-      double shardHeight = bodyHeight * (0.16 + 0.7 * CosmeticGeometry.b(shardIndex * 37 + 4));
+      double shardRadius = radius * (0.72 + 0.34 * CosmeticGeometry.seededRandom(shardIndex * 37 + 3));
+      double shardHeight = bodyHeight * (0.16 + 0.7 * CosmeticGeometry.seededRandom(shardIndex * 37 + 4));
       double verticalWobble = context.animate ? 0.07 * Math.sin(animationPhase * 1.1 + shardIndex * 1.9) : 0.0;
       double shardY = shardHeight + verticalWobble;
-      double shardWidth = 0.22 + 0.16 * CosmeticGeometry.b(shardIndex * 37 + 5);
+      double shardWidth = 0.22 + 0.16 * CosmeticGeometry.seededRandom(shardIndex * 37 + 5);
       double shardThickness = shardWidth * 0.34;
       double shardX = shardRadius * Math.cos(shardAngle);
       double shardZ = shardRadius * Math.sin(shardAngle);
@@ -342,8 +342,8 @@ public final class AuraVoidRenderer implements need.clarity.modules.visual.cosme
       CosmeticRenderContext context, double[] ringPoints, double radius, double bodyHeight, double animationPhase
    ) {
       for (int particleIndex = 0; particleIndex < 22; particleIndex++) {
-         double particleSpeed = 2.5 + 2.0 * CosmeticGeometry.b(particleIndex * 41 + 1);
-         double progressSeed = CosmeticGeometry.b(particleIndex * 41 + 2);
+         double particleSpeed = 2.5 + 2.0 * CosmeticGeometry.seededRandom(particleIndex * 41 + 1);
+         double progressSeed = CosmeticGeometry.seededRandom(particleIndex * 41 + 2);
          double particleProgress;
          if (context.animate) {
             particleProgress = AuraGeometryUtils.a(animationPhase / particleSpeed + progressSeed);
@@ -351,7 +351,7 @@ public final class AuraVoidRenderer implements need.clarity.modules.visual.cosme
             particleProgress = progressSeed;
          }
 
-         double angle = (Math.PI * 2) * CosmeticGeometry.b(particleIndex * 41 + 3) + particleProgress * 3.4;
+         double angle = (Math.PI * 2) * CosmeticGeometry.seededRandom(particleIndex * 41 + 3) + particleProgress * 3.4;
          double particleRadius = radius * 1.5 * Math.pow(1.0 - particleProgress, 1.3) + 0.05;
          double x = particleRadius * Math.cos(angle);
          double z = particleRadius * Math.sin(angle);
@@ -362,7 +362,7 @@ public final class AuraVoidRenderer implements need.clarity.modules.visual.cosme
             continue;
          }
 
-         double particleSize = 0.026 * (0.8 + 0.5 * CosmeticGeometry.b(particleIndex * 41 + 4));
+         double particleSize = 0.026 * (0.8 + 0.5 * CosmeticGeometry.seededRandom(particleIndex * 41 + 4));
          int highlight = CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.2);
          double colorBlend = particleProgress * particleProgress;
          int particleColor = CosmeticColorUtils.withAlpha(CosmeticColorUtils.blendArgb(highlight, -1, colorBlend), visibility);

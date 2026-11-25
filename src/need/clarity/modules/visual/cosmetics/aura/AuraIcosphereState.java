@@ -147,13 +147,13 @@ final class AuraIcosphereState {
    }
 
    double a(int noiseIndex, boolean boostCenter) {
-      double brightness = 0.85 + 0.3 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(noiseIndex * 7 + 1);
+      double brightness = 0.85 + 0.3 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(noiseIndex * 7 + 1);
       if (this.h) {
          double pulse = 0.5
             + 0.5
                * Math.sin(
-                  this.e * (0.9 + 1.6 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(noiseIndex * 7 + 2))
-                     + 6.283 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(noiseIndex * 7 + 3)
+                  this.e * (0.9 + 1.6 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(noiseIndex * 7 + 2))
+                     + 6.283 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(noiseIndex * 7 + 3)
                );
          double pulseStrength = 0.55;
          double pulseCurve = Math.pow(pulse, 9.0);

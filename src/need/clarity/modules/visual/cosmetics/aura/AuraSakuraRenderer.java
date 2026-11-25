@@ -153,7 +153,7 @@ public final class AuraSakuraRenderer implements need.clarity.modules.visual.cos
       double visibility = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(cameraPosition, petalPosition[0], petalPosition[1], petalPosition[2], context.getRenderScale()) * lifetimeFade;
       if (!(visibility <= 0.03)) {
          int petalSeed = flowerIndex * 50 + petalIndex;
-         double petalSize = 0.13 + 0.05 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(petalSeed * 17 + 1);
+         double petalSize = 0.13 + 0.05 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(petalSeed * 17 + 1);
          double bearingAngle = Math.atan2(petalPosition[2], petalPosition[0]);
          context.pushTransform();
          context.translate(petalPosition[0], petalPosition[1], petalPosition[2]);
@@ -223,16 +223,16 @@ public final class AuraSakuraRenderer implements need.clarity.modules.visual.cos
    }
 
    private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double[] cameraPosition, double effectRadius, double effectHeight, int fallingPetalIndex, double animationTime) {
-      double fallSpeed = 0.1 + 0.06 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(fallingPetalIndex * 43 + 1);
+      double fallSpeed = 0.1 + 0.06 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(fallingPetalIndex * 43 + 1);
       double fallProgress;
       if (context.animate) {
-         fallProgress = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(animationTime * fallSpeed + need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(fallingPetalIndex * 43 + 2));
+         fallProgress = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(animationTime * fallSpeed + need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(fallingPetalIndex * 43 + 2));
       } else {
-         fallProgress = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(fallingPetalIndex * 43 + 2);
+         fallProgress = need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(fallingPetalIndex * 43 + 2);
       }
 
-      double initialAngle = (Math.PI * 2) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(fallingPetalIndex * 43 + 3);
-      double travelRadius = Math.max(0.36, effectRadius * 1.25 * Math.sqrt(need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(fallingPetalIndex * 43 + 4)));
+      double initialAngle = (Math.PI * 2) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(fallingPetalIndex * 43 + 3);
+      double travelRadius = Math.max(0.36, effectRadius * 1.25 * Math.sqrt(need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(fallingPetalIndex * 43 + 4)));
       double radialSway;
       if (context.animate) {
          radialSway = 0.1 * Math.sin(animationTime * 1.1 + fallingPetalIndex * 1.7);
@@ -255,7 +255,7 @@ public final class AuraSakuraRenderer implements need.clarity.modules.visual.cos
       double lifetimeFade = need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(fallProgress / 0.1) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((1.0 - fallProgress) / 0.12);
       double visibility = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(cameraPosition, x, y, z, context.getRenderScale()) * lifetimeFade;
       if (!(visibility <= 0.03)) {
-         double petalSize = 0.09 + 0.05 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(fallingPetalIndex * 43 + 5);
+         double petalSize = 0.09 + 0.05 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(fallingPetalIndex * 43 + 5);
          context.pushTransform();
          context.translate(x, y, z);
          double animationRotation;
@@ -292,13 +292,13 @@ public final class AuraSakuraRenderer implements need.clarity.modules.visual.cos
    }
 
    private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double effectRadius, int sparkleIndex, double animationTime) {
-      double sparkleRadius = effectRadius * 1.3 * Math.sqrt(need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(sparkleIndex * 41 + 1));
+      double sparkleRadius = effectRadius * 1.3 * Math.sqrt(need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(sparkleIndex * 41 + 1));
       if (sparkleRadius < 0.32) {
          sparkleRadius += 0.32;
       }
 
-      double sparkleAngle = (Math.PI * 2) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(sparkleIndex * 41 + 2);
-      double sparkleSize = 0.08 + 0.05 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(sparkleIndex * 41 + 3);
+      double sparkleAngle = (Math.PI * 2) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(sparkleIndex * 41 + 2);
+      double sparkleSize = 0.08 + 0.05 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(sparkleIndex * 41 + 3);
       double verticalBob;
       if (context.animate) {
          verticalBob = 0.05 * Math.sin(animationTime * 0.7 + sparkleIndex * 1.3);
@@ -308,7 +308,7 @@ public final class AuraSakuraRenderer implements need.clarity.modules.visual.cos
 
       context.pushTransform();
       context.translate(sparkleRadius * Math.cos(sparkleAngle), 0.016 + 0.004 * (sparkleIndex % 3), sparkleRadius * Math.sin(sparkleAngle));
-      context.rotateY((Math.PI * 2) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(sparkleIndex * 41 + 4) + verticalBob);
+      context.rotateY((Math.PI * 2) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(sparkleIndex * 41 + 4) + verticalBob);
       context.translate(0.0, 0.0, -0.5 * sparkleSize);
       this.a(context, sparkleSize, 0.9, 1.0);
       context.popTransform();
@@ -338,7 +338,7 @@ public final class AuraSakuraRenderer implements need.clarity.modules.visual.cos
       double z = blossomRadius * Math.sin(angle);
       double visibility = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(cameraPosition, x, y, z, context.getRenderScale());
       if (!(visibility <= 0.03)) {
-         double petalSize = 0.17 + 0.03 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(blossomIndex * 47 + 1);
+         double petalSize = 0.17 + 0.03 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(blossomIndex * 47 + 1);
          context.pushTransform();
          context.translate(x, y, z);
          double baseRotation = -angle;
