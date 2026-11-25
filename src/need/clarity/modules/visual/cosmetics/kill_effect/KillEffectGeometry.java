@@ -37,8 +37,8 @@ final class KillEffectGeometry {
       return clampedValue;
    }
 
-   static double[] a(KillEffectGroundFunction ground, double heightOffset, double x, double z) {
-      return need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(x, ground.at(x, z) + heightOffset, z);
+   static double[] pointOnGround(KillEffectGroundFunction groundFunction, double heightOffset, double x, double z) {
+      return need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(x, groundFunction.at(x, z) + heightOffset, z);
    }
 
    static void a(
@@ -52,8 +52,8 @@ final class KillEffectGeometry {
             double angleRadians = (double)(pointIndex % segmentCount) / segmentCount * (Math.PI * 2);
             double angleCosine = Math.cos(angleRadians);
             double angleSine = Math.sin(angleRadians);
-            innerRingPoints[pointIndex] = a(ground, heightOffset, innerRadius * angleCosine, innerRadius * angleSine);
-            outerRingPoints[pointIndex] = a(ground, heightOffset, outerRadius * angleCosine, outerRadius * angleSine);
+            innerRingPoints[pointIndex] = pointOnGround(ground, heightOffset, innerRadius * angleCosine, innerRadius * angleSine);
+            outerRingPoints[pointIndex] = pointOnGround(ground, heightOffset, outerRadius * angleCosine, outerRadius * angleSine);
          }
 
          for (byte segmentIndex = 0; segmentIndex < segmentCount; segmentIndex += 1) {
@@ -75,12 +75,12 @@ final class KillEffectGeometry {
 
    static void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, KillEffectGroundFunction ground, double heightOffset, double radius, int segmentCount, need.clarity.modules.visual.cosmetics.CosmeticColorSampler colorSampler) {
       if (!(radius <= 1.0E-6)) {
-         double[] diskCenter = a(ground, heightOffset, 0.0, 0.0);
+         double[] diskCenter = pointOnGround(ground, heightOffset, 0.0, 0.0);
          double[][] circlePoints = new double[segmentCount + 1][];
 
          for (int pointIndex = 0; pointIndex <= segmentCount; pointIndex++) {
             double angleRadians = (double)(pointIndex % segmentCount) / segmentCount * (Math.PI * 2);
-            circlePoints[pointIndex] = a(ground, heightOffset, radius * Math.cos(angleRadians), radius * Math.sin(angleRadians));
+            circlePoints[pointIndex] = pointOnGround(ground, heightOffset, radius * Math.cos(angleRadians), radius * Math.sin(angleRadians));
          }
 
          for (int segmentIndex = 0; segmentIndex < segmentCount; segmentIndex++) {
@@ -154,8 +154,8 @@ final class KillEffectGeometry {
             }
 
             double halfWidth = 0.5 * halfWidths[pointIndex];
-            leftEdgePoints[pointIndex] = a(ground, heightOffset, xCoordinates[pointIndex] + normalX * halfWidth, zCoordinates[pointIndex] + normalZ * halfWidth);
-            rightEdgePoints[pointIndex] = a(ground, heightOffset, xCoordinates[pointIndex] - normalX * halfWidth, zCoordinates[pointIndex] - normalZ * halfWidth);
+            leftEdgePoints[pointIndex] = pointOnGround(ground, heightOffset, xCoordinates[pointIndex] + normalX * halfWidth, zCoordinates[pointIndex] + normalZ * halfWidth);
+            rightEdgePoints[pointIndex] = pointOnGround(ground, heightOffset, xCoordinates[pointIndex] - normalX * halfWidth, zCoordinates[pointIndex] - normalZ * halfWidth);
          }
 
          for (byte segmentIndex = 0; segmentIndex < pointCount - 1; segmentIndex += 1) {

@@ -275,19 +275,19 @@ public final class ShockwaveKillEffectRenderer implements need.clarity.modules.v
          double directionX = Math.cos(angle);
          double directionZ = Math.sin(angle);
          double tangentX = -directionZ;
-         double[] firstPoint = KillEffectGeometry.a(
+         double[] firstPoint = KillEffectGeometry.pointOnGround(
             groundFunction,
             0.045,
             innerRadius * directionX + tangentX * debrisWidth,
             innerRadius * directionZ + directionX * debrisWidth
          );
-         double[] secondPoint = KillEffectGeometry.a(
+         double[] secondPoint = KillEffectGeometry.pointOnGround(
             groundFunction,
             0.045,
             innerRadius * directionX - tangentX * debrisWidth,
             innerRadius * directionZ - directionX * debrisWidth
          );
-         double[] tipPoint = KillEffectGeometry.a(groundFunction, 0.045, outerRadius * directionX, outerRadius * directionZ);
+         double[] tipPoint = KillEffectGeometry.pointOnGround(groundFunction, 0.045, outerRadius * directionX, outerRadius * directionZ);
          int transparentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(primaryColor, 0.0);
          int debrisColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(darkColor, 0.85 * fadeProgress);
          context.drawTriangle(firstPoint, secondPoint, tipPoint, transparentColor, transparentColor, debrisColor);
