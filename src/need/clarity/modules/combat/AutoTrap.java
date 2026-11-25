@@ -51,8 +51,7 @@ public class AutoTrap extends ModuleBase {
 
    public AutoTrap() {
       super("Auto Trap", "Combat");
-      CopyOnWriteArrayList var21 = new CopyOnWriteArrayList();
-      this.placedBlocks = var21;
+      this.placedBlocks = new CopyOnWriteArrayList<>();
       this.autoSelectedSlot = -1;
       instance = this;
       WorldRenderEvent.register(this::renderPlacedBlocks);
@@ -64,8 +63,8 @@ public class AutoTrap extends ModuleBase {
 
    @Override
    public void onDisable() {
-      Minecraft var2 = Minecraft.getInstance();
-      this.restoreHotbarSlot(var2);
+      Minecraft minecraft = Minecraft.getInstance();
+      this.restoreHotbarSlot(minecraft);
       AimAssist.clearSilentRotation();
       this.resetState();
    }
@@ -82,40 +81,42 @@ public class AutoTrap extends ModuleBase {
 
    @Override
    public void onTick() {
-      Minecraft var7 = Minecraft.getInstance();
-      if (var7.player != null && var7.level != null && var7.screen == null) {
-         int var8 = (int)var7.level.getGameTime();
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player != null && minecraft.level != null && minecraft.screen == null) {
+         int currentGameTick = (int)minecraft.level.getGameTime();
          if (this.waitingForSwapBack) {
-            if (this.hasUserChangedHotbarSlot(var7)) {
+            if (this.hasUserChangedHotbarSlot(minecraft)) {
                this.previousHotbarSlot = -1;
                this.waitingForSwapBack = false;
                AimAssist.clearSilentRotation();
             } else {
-               if (var8 >= this.nextActionGameTick) {
-                  this.restoreHotbarSlot(var7);
+               if (currentGameTick >= this.nextActionGameTick) {
+                  this.restoreHotbarSlot(minecraft);
                   AimAssist.clearSilentRotation();
                   this.waitingForSwapBack = false;
                }
             }
-         } else if (var8 >= this.nextActionGameTick) {
-            Player var9 = findNearestTarget(var7);
-            if (var9 == null) {
-               this.cancelTargeting(var7);
+         } else if (currentGameTick >= this.nextActionGameTick) {
+            Player target = findNearestTarget(minecraft);
+            if (target == null) {
+               this.cancelTargeting(minecraft);
             } else {
-               boolean var10 = this.getSetting("Block Whitelist", false);
-               Set<String> whitelist;
-               if (var10) {
-                  whitelist = this.getBlockWhitelist();
+               boolean useBlockWhitelist = this.getSetting("Block Whitelist", false);
+               Set<String> blockWhitelist;
+               if (useBlockWhitelist) {
+                  blockWhitelist = this.getBlockWhitelist();
                } else {
-                  whitelist = Collections.emptySet();
+                  blockWhitelist = Collections.emptySet();
                }
 
-               boolean var12 = this.getSetting("Piercing", false);
-               List<AutoTrapPlacementCandidate> candidates = this.findPlacementCandidates(var7, var9, var10, whitelist, var12);
+               boolean pierceBlocks = this.getSetting("Piercing", false);
+               List<AutoTrapPlacementCandidate> candidates = this.findPlacementCandidates(
+                  minecraft, target, useBlockWhitelist, blockWhitelist, pierceBlocks
+               );
                if (candidates.isEmpty()) {
-                  if (isTrapComplete(var7, var9)) {
+                  if (isTrapComplete(minecraft, target)) {
                      if (this.previousHotbarSlot != -1 && !this.waitingForSwapBack) {
-                        this.scheduleHotbarRestore(var7, var8);
+                        this.scheduleHotbarRestore(minecraft, currentGameTick);
                      }
 
                      this.currentTargetBlockPos = null;
@@ -124,9 +125,9 @@ public class AutoTrap extends ModuleBase {
                } else {
                   String mode = this.getSetting("Mode", "Instant");
                   if (mode.equals("Legit")) {
-                     this.placeNextCandidateLegit(var7, candidates, var8);
+                     this.placeNextCandidateLegit(minecraft, candidates, currentGameTick);
                   } else {
-                     this.placeAllCandidatesInstantly(var7, candidates, var8);
+                     this.placeAllCandidatesInstantly(minecraft, candidates, currentGameTick);
                   }
                }
             }
