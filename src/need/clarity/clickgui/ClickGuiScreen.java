@@ -15,8 +15,8 @@ public final class ClickGuiScreen extends Screen {
 
    public ClickGuiScreen() {
       super(Component.literal("Clarity"));
-      GuiData var1 = GuiData.get();
-      this.gui = new ClickGui(var1, new ConfigStore(var1));
+      GuiData guiData = GuiData.get();
+      this.gui = new ClickGui(guiData, new ConfigStore(guiData));
       ClickGuiRenderer.resetScene();
    }
 
@@ -24,90 +24,90 @@ public final class ClickGuiScreen extends Screen {
       return this.gui;
    }
 
-   private float dx(double var1) {
-      Minecraft var3 = Minecraft.getInstance();
-      return (float)(var1 * var3.getWindow().getGuiScale() / ClickGuiRenderer.designScale(this.gui));
+   private float dx(double coordinate) {
+      Minecraft minecraft = Minecraft.getInstance();
+      return (float)(coordinate * minecraft.getWindow().getGuiScale() / ClickGuiRenderer.designScale(this.gui));
    }
 
-   public void render(GuiGraphics var1, int var2, int var3, float var4) {
-      ClickGuiRenderer.render(var1, this.gui);
+   public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+      ClickGuiRenderer.render(graphics, this.gui);
       if (ClickGuiRenderer.hasFailed()) {
-         Minecraft var6 = Minecraft.getInstance();
-         var6.execute(
+         Minecraft minecraft = Minecraft.getInstance();
+         minecraft.execute(
             () -> {
-               if (var6.screen == this) {
-                  var6.setScreen(null);
+               if (minecraft.screen == this) {
+                  minecraft.setScreen(null);
                }
 
                try {
                   new ConfigStore(GuiData.get()).switchToWebGui();
-               } catch (Throwable var2x) {
+               } catch (Throwable webGuiSwitchFailure) {
                }
 
-               if (var6.player != null) {
-                  var6.player
+               if (minecraft.player != null) {
+                  minecraft.player
                      .displayClientMessage(Component.literal("§c[Clarity] The ClickGUI failed to draw, so GUI was switched to Web and opened in your browser."), false);
                }
             }
          );
       } else {
          if (this.gui.isClosed()) {
-            Minecraft var5 = Minecraft.getInstance();
-            var5.execute(() -> {
-               if (var5.screen == this) {
-                  var5.setScreen(null);
+            Minecraft minecraft = Minecraft.getInstance();
+            minecraft.execute(() -> {
+               if (minecraft.screen == this) {
+                  minecraft.setScreen(null);
                }
             });
          }
       }
    }
 
-   public void renderBackground(GuiGraphics var1, int var2, int var3, float var4) {
+   public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
    }
 
-   public void mouseMoved(double var1, double var3) {
-      this.gui.mouseMove(this.dx(var1), this.dx(var3));
+   public void mouseMoved(double mouseX, double mouseY) {
+      this.gui.mouseMove(this.dx(mouseX), this.dx(mouseY));
    }
 
-   public boolean mouseClicked(MouseButtonEvent var1, boolean var2) {
-      this.gui.mouseDown(this.dx(var1.x()), this.dx(var1.y()), var1.button());
+   public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean doubleClick) {
+      this.gui.mouseDown(this.dx(mouseButtonEvent.x()), this.dx(mouseButtonEvent.y()), mouseButtonEvent.button());
       return true;
    }
 
-   public boolean mouseReleased(MouseButtonEvent var1) {
-      this.gui.mouseUp(this.dx(var1.x()), this.dx(var1.y()), var1.button());
+   public boolean mouseReleased(MouseButtonEvent mouseButtonEvent) {
+      this.gui.mouseUp(this.dx(mouseButtonEvent.x()), this.dx(mouseButtonEvent.y()), mouseButtonEvent.button());
       return true;
    }
 
-   public boolean mouseDragged(MouseButtonEvent var1, double var2, double var4) {
-      this.gui.mouseMove(this.dx(var1.x()), this.dx(var1.y()));
+   public boolean mouseDragged(MouseButtonEvent mouseButtonEvent, double dragDeltaX, double dragDeltaY) {
+      this.gui.mouseMove(this.dx(mouseButtonEvent.x()), this.dx(mouseButtonEvent.y()));
       return true;
    }
 
-   public boolean mouseScrolled(double var1, double var3, double var5, double var7) {
-      this.gui.scroll(this.dx(var1), this.dx(var3), (float)var7);
+   public boolean mouseScrolled(double mouseX, double mouseY, double horizontalScrollAmount, double verticalScrollAmount) {
+      this.gui.scroll(this.dx(mouseX), this.dx(mouseY), (float)verticalScrollAmount);
       return true;
    }
 
-   public boolean keyPressed(KeyEvent var1) {
-      if (var1.key() != 344 || this.shiftArmed && System.nanoTime() - this.openedAt >= 250000000L) {
-         this.gui.key(var1.key(), var1.modifiers());
+   public boolean keyPressed(KeyEvent keyEvent) {
+      if (keyEvent.key() != 344 || this.shiftArmed && System.nanoTime() - this.openedAt >= 250000000L) {
+         this.gui.key(keyEvent.key(), keyEvent.modifiers());
          return true;
       } else {
          return true;
       }
    }
 
-   public boolean keyReleased(KeyEvent var1) {
-      if (var1.key() == 344) {
+   public boolean keyReleased(KeyEvent keyEvent) {
+      if (keyEvent.key() == 344) {
          this.shiftArmed = true;
       }
 
       return true;
    }
 
-   public boolean charTyped(CharacterEvent var1) {
-      this.gui.chars(var1.codepointAsString());
+   public boolean charTyped(CharacterEvent characterEvent) {
+      this.gui.chars(characterEvent.codepointAsString());
       return true;
    }
 
