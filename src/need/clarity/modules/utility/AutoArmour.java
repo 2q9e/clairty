@@ -188,33 +188,33 @@ public class AutoArmour extends ModuleBase {
 
    // $VF: Handled exception range with multiple entry points by splitting it
    // $VF: Duplicated exception handlers to handle obfuscated exceptions
-   private int overallArmorRating(ItemStack var1) {
-      int var98 = 1484815210;
-      var98 = 200548829;
-      if (var1.isEmpty()) {
-         var98 = 986361221;
+   private int overallArmorRating(ItemStack itemStack) {
+      int controlFlowState = 1484815210;
+      controlFlowState = 200548829;
+      if (itemStack.isEmpty()) {
+         controlFlowState = 986361221;
          return 0;
       } else {
-         var98 = 1352502125;
-         double var8 = 0.0;
-         double var10 = 0.0;
-         double var12 = 0.0;
-         var98 = 1186711092;
+         controlFlowState = 1352502125;
+         double armorBonus = 0.0;
+         double armorToughnessBonus = 0.0;
+         double knockbackResistanceBonus = 0.0;
+         controlFlowState = 1186711092;
 
-         ItemAttributeModifiers var14;
+         ItemAttributeModifiers attributeModifiers;
          try {
-            var14 = (ItemAttributeModifiers)var1.get(DataComponents.ATTRIBUTE_MODIFIERS);
-            if (var14 == null) {
-               var98 = 764100433;
-               var98 = 53932900;
+            attributeModifiers = (ItemAttributeModifiers)itemStack.get(DataComponents.ATTRIBUTE_MODIFIERS);
+            if (attributeModifiers == null) {
+               controlFlowState = 764100433;
+               controlFlowState = 53932900;
                return 0;
             }
-         } catch (Throwable var103) {
-            var98 = 776590346;
-            return (byte)(776590346 ^ var98);
+         } catch (Throwable attributeLookupFailure) {
+            controlFlowState = 776590346;
+            return (byte)(776590346 ^ controlFlowState);
          }
 
-         var98 = 1225958424;
+         controlFlowState = 1225958424;
 
          label191: {
             label192: {
@@ -226,12 +226,12 @@ public class AutoArmour extends ModuleBase {
                               label198: {
                                  label199: {
                                     label133: {
-                                       Iterator var15;
+                                       Iterator modifierIterator;
                                        try {
-                                          var15 = var14.modifiers().iterator();
-                                          var98 = 1462649306;
-                                       } catch (Throwable var102) {
-                                          switch (OpaqueControlFlow.transformStateKey(var98)) {
+                                          modifierIterator = attributeModifiers.modifiers().iterator();
+                                          controlFlowState = 1462649306;
+                                       } catch (Throwable iteratorCreationFailure) {
+                                          switch (OpaqueControlFlow.transformStateKey(controlFlowState)) {
                                              case -2099461822:
                                                 break label193;
                                              case -1768674263:
@@ -259,24 +259,24 @@ public class AutoArmour extends ModuleBase {
                                        while (true) {
                                           label128: {
                                              label158: {
-                                                Holder var17;
-                                                double var18;
+                                                Holder attribute;
+                                                double modifierAmount;
                                                 try {
-                                                   if (!var15.hasNext()) {
+                                                   if (!modifierIterator.hasNext()) {
                                                       break label191;
                                                    }
 
-                                                   var98 = 1629828151;
-                                                   Entry var16 = (Entry)var15.next();
-                                                   var17 = var16.attribute();
-                                                   var18 = var16.modifier().amount();
-                                                   if (var17.is(Attributes.ARMOR)) {
-                                                      var98 = 1348180008;
-                                                      var8 += var18;
+                                                   controlFlowState = 1629828151;
+                                                   Entry modifierEntry = (Entry)modifierIterator.next();
+                                                   attribute = modifierEntry.attribute();
+                                                   modifierAmount = modifierEntry.modifier().amount();
+                                                   if (attribute.is(Attributes.ARMOR)) {
+                                                      controlFlowState = 1348180008;
+                                                      armorBonus += modifierAmount;
                                                       break label158;
                                                    }
-                                                } catch (Throwable var101) {
-                                                   switch (OpaqueControlFlow.transformStateKey(var98)) {
+                                                } catch (Throwable modifierReadFailure) {
+                                                   switch (OpaqueControlFlow.transformStateKey(controlFlowState)) {
                                                       case -2099461822:
                                                          break label193;
                                                       case -1768674263:
@@ -300,17 +300,17 @@ public class AutoArmour extends ModuleBase {
                                                    }
                                                 }
 
-                                                var98 = 1190125672;
+                                                controlFlowState = 1190125672;
 
                                                 label160: {
                                                    try {
-                                                      if (var17.is(Attributes.ARMOR_TOUGHNESS)) {
-                                                         var98 = 1677384143;
-                                                         var10 += var18;
+                                                      if (attribute.is(Attributes.ARMOR_TOUGHNESS)) {
+                                                         controlFlowState = 1677384143;
+                                                         armorToughnessBonus += modifierAmount;
                                                          break label160;
                                                       }
-                                                   } catch (Throwable var100) {
-                                                      switch (OpaqueControlFlow.transformStateKey(var98)) {
+                                                   } catch (Throwable armorToughnessCheckFailure) {
+                                                      switch (OpaqueControlFlow.transformStateKey(controlFlowState)) {
                                                          case -2099461822:
                                                             break label193;
                                                          case -1768674263:
@@ -334,17 +334,17 @@ public class AutoArmour extends ModuleBase {
                                                       }
                                                    }
 
-                                                   var98 = 852657541;
+                                                   controlFlowState = 852657541;
 
                                                    try {
-                                                      if (var17.is(Attributes.KNOCKBACK_RESISTANCE)) {
-                                                         var98 = 1437384519;
-                                                         var12 += var18;
-                                                         var98 = 1972048893;
+                                                      if (attribute.is(Attributes.KNOCKBACK_RESISTANCE)) {
+                                                         controlFlowState = 1437384519;
+                                                         knockbackResistanceBonus += modifierAmount;
+                                                         controlFlowState = 1972048893;
                                                          break label128;
                                                       }
-                                                   } catch (Throwable var99) {
-                                                      switch (OpaqueControlFlow.transformStateKey(var98)) {
+                                                   } catch (Throwable knockbackResistanceCheckFailure) {
+                                                      switch (OpaqueControlFlow.transformStateKey(controlFlowState)) {
                                                          case -2099461822:
                                                             break label193;
                                                          case -1768674263:
@@ -368,100 +368,100 @@ public class AutoArmour extends ModuleBase {
                                                       }
                                                    }
 
-                                                   var98 = 1972048893;
+                                                   controlFlowState = 1972048893;
                                                    break label128;
                                                 }
 
-                                                var98 = 73848621;
-                                                var98 = 1816831875;
-                                                var98 = 1972048893;
+                                                controlFlowState = 73848621;
+                                                controlFlowState = 1816831875;
+                                                controlFlowState = 1972048893;
                                                 break label128;
                                              }
 
-                                             var98 = 1001252051;
-                                             var98 = 1918601236;
-                                             var98 = 1972048893;
+                                             controlFlowState = 1001252051;
+                                             controlFlowState = 1918601236;
+                                             controlFlowState = 1972048893;
                                           }
 
-                                          var98 = 792585399;
-                                          var98 = 247265301;
-                                          var98 = 1462649306;
+                                          controlFlowState = 792585399;
+                                          controlFlowState = 247265301;
+                                          controlFlowState = 1462649306;
                                        }
                                     }
 
-                                    var98 = fsmetzrvjgxfgiqb(var98, 1303580101);
-                                    return (byte)(776590346 ^ var98);
+                                    controlFlowState = xorControlFlowState(controlFlowState, 1303580101);
+                                    return (byte)(776590346 ^ controlFlowState);
                                  }
 
-                                 var98 = 479941007 ^ var98;
-                                 return (byte)(776590346 ^ var98);
+                                 controlFlowState = 479941007 ^ controlFlowState;
+                                 return (byte)(776590346 ^ controlFlowState);
                               }
 
-                              var98 = fsmetzrvjgxfgiqb(var98, 1755722850);
-                              return (byte)(776590346 ^ var98);
+                              controlFlowState = xorControlFlowState(controlFlowState, 1755722850);
+                              return (byte)(776590346 ^ controlFlowState);
                            }
 
-                           var98 = fsmetzrvjgxfgiqb(var98, 2078632781);
-                           return (byte)(776590346 ^ var98);
+                           controlFlowState = xorControlFlowState(controlFlowState, 2078632781);
+                           return (byte)(776590346 ^ controlFlowState);
                         }
 
-                        var98 = 1332535357 ^ var98;
-                        return (byte)(776590346 ^ var98);
+                        controlFlowState = 1332535357 ^ controlFlowState;
+                        return (byte)(776590346 ^ controlFlowState);
                      }
 
-                     var98 = fsmetzrvjgxfgiqb(var98, 2036831696);
-                     return (byte)(776590346 ^ var98);
+                     controlFlowState = xorControlFlowState(controlFlowState, 2036831696);
+                     return (byte)(776590346 ^ controlFlowState);
                   }
 
-                  var98 = 1539491831 ^ var98;
-                  return (byte)(776590346 ^ var98);
+                  controlFlowState = 1539491831 ^ controlFlowState;
+                  return (byte)(776590346 ^ controlFlowState);
                }
 
-               var98 = 2115128354 ^ var98;
-               return (byte)(776590346 ^ var98);
+               controlFlowState = 2115128354 ^ controlFlowState;
+               return (byte)(776590346 ^ controlFlowState);
             }
 
-            var98 = 1734045714 ^ var98;
-            return (byte)(776590346 ^ var98);
+            controlFlowState = 1734045714 ^ controlFlowState;
+            return (byte)(776590346 ^ controlFlowState);
          }
 
-         var98 = 692380370;
-         var98 = 1743862869;
-         var98 = 704930369;
-         var98 = 1280323494;
-         return (int)(var8 * 1000.0 + var10 * 100.0 + var12 * 10.0);
+         controlFlowState = 692380370;
+         controlFlowState = 1743862869;
+         controlFlowState = 704930369;
+         controlFlowState = 1280323494;
+         return (int)(armorBonus * 1000.0 + armorToughnessBonus * 100.0 + knockbackResistanceBonus * 10.0);
       }
    }
 
    // $VF: Handled exception range with multiple entry points by splitting it
    // $VF: Duplicated exception handlers to handle obfuscated exceptions
-   private int armorRatingForSlot(ItemStack var1, EquipmentSlot var2) {
-      int var103 = 787717426;
-      var103 = 1302393421;
-      if (var1.isEmpty()) {
-         var103 = 1146315473;
+   private int armorRatingForSlot(ItemStack itemStack, EquipmentSlot equipmentSlot) {
+      int controlFlowState = 787717426;
+      controlFlowState = 1302393421;
+      if (itemStack.isEmpty()) {
+         controlFlowState = 1146315473;
          return 0;
       } else {
-         var103 = 1954464366;
-         double var9 = 0.0;
-         double var11 = 0.0;
-         double var13 = 0.0;
-         var103 = 255744846;
+         controlFlowState = 1954464366;
+         double armorBonus = 0.0;
+         double armorToughnessBonus = 0.0;
+         double knockbackResistanceBonus = 0.0;
+         controlFlowState = 255744846;
 
-         ItemAttributeModifiers var15;
+         ItemAttributeModifiers attributeModifiers;
          try {
-            var15 = (ItemAttributeModifiers)var1.get(DataComponents.ATTRIBUTE_MODIFIERS);
-            if (var15 == null) {
-               var103 = 1500692994;
-               var103 = 816015538;
+            attributeModifiers = (ItemAttributeModifiers)itemStack.get(DataComponents.ATTRIBUTE_MODIFIERS);
+            if (attributeModifiers == null) {
+               controlFlowState = 1500692994;
+               controlFlowState = 816015538;
                return 0;
             }
-         } catch (Throwable var109) {
-            var103 = 430567760;
-            return (byte)(430567760 ^ var103);
+         } catch (Throwable attributeLookupFailure) {
+            controlFlowState = 430567760;
+            return (byte)(430567760 ^ controlFlowState);
          }
 
-         var103 = 2021883734;
+         controlFlowState = 2021883734;
 
          label239: {
             label240: {
@@ -475,12 +475,12 @@ public class AutoArmour extends ModuleBase {
                                     label248: {
                                        label249: {
                                           label172: {
-                                             Iterator var16;
+                                             Iterator modifierIterator;
                                              try {
-                                                var16 = var15.modifiers().iterator();
-                                                var103 = 517101945;
-                                             } catch (Throwable var108) {
-                                                switch (OpaqueControlFlow.transformStateKey(var103)) {
+                                                modifierIterator = attributeModifiers.modifiers().iterator();
+                                                controlFlowState = 517101945;
+                                             } catch (Throwable iteratorCreationFailure) {
+                                                switch (OpaqueControlFlow.transformStateKey(controlFlowState)) {
                                                    case -2085831038:
                                                       break label244;
                                                    case -1931095103:
@@ -511,20 +511,20 @@ public class AutoArmour extends ModuleBase {
                                              label169:
                                              while (true) {
                                                 while (true) {
-                                                   Entry var17;
+                                                   Entry modifierEntry;
                                                    try {
-                                                      if (!var16.hasNext()) {
+                                                      if (!modifierIterator.hasNext()) {
                                                          break label239;
                                                       }
 
-                                                      var103 = 475717801;
-                                                      var17 = (Entry)var16.next();
-                                                      if (!var17.slot().test(var2)) {
-                                                         var103 = 789229035;
+                                                      controlFlowState = 475717801;
+                                                      modifierEntry = (Entry)modifierIterator.next();
+                                                      if (!modifierEntry.slot().test(equipmentSlot)) {
+                                                         controlFlowState = 789229035;
                                                          break;
                                                       }
-                                                   } catch (Throwable var107) {
-                                                      switch (OpaqueControlFlow.transformStateKey(var103)) {
+                                                   } catch (Throwable modifierSlotCheckFailure) {
+                                                      switch (OpaqueControlFlow.transformStateKey(controlFlowState)) {
                                                          case -2085831038:
                                                             break label244;
                                                          case -1931095103:
@@ -552,22 +552,22 @@ public class AutoArmour extends ModuleBase {
                                                       }
                                                    }
 
-                                                   var103 = 556307521;
+                                                   controlFlowState = 556307521;
 
                                                    label157: {
                                                       label201: {
-                                                         Holder var18;
-                                                         double var19;
+                                                         Holder attribute;
+                                                         double modifierAmount;
                                                          try {
-                                                            var18 = var17.attribute();
-                                                            var19 = var17.modifier().amount();
-                                                            if (var18.is(Attributes.ARMOR)) {
-                                                               var103 = 1208556800;
-                                                               var9 += var19;
+                                                            attribute = modifierEntry.attribute();
+                                                            modifierAmount = modifierEntry.modifier().amount();
+                                                            if (attribute.is(Attributes.ARMOR)) {
+                                                               controlFlowState = 1208556800;
+                                                               armorBonus += modifierAmount;
                                                                break label201;
                                                             }
-                                                         } catch (Throwable var106) {
-                                                            switch (OpaqueControlFlow.transformStateKey(var103)) {
+                                                         } catch (Throwable modifierReadFailure) {
+                                                            switch (OpaqueControlFlow.transformStateKey(controlFlowState)) {
                                                                case -2085831038:
                                                                   break label244;
                                                                case -1931095103:
@@ -595,17 +595,17 @@ public class AutoArmour extends ModuleBase {
                                                             }
                                                          }
 
-                                                         var103 = 1321473534;
+                                                         controlFlowState = 1321473534;
 
                                                          label202: {
                                                             try {
-                                                               if (var18.is(Attributes.ARMOR_TOUGHNESS)) {
-                                                                  var103 = 832354936;
-                                                                  var11 += var19;
+                                                               if (attribute.is(Attributes.ARMOR_TOUGHNESS)) {
+                                                                  controlFlowState = 832354936;
+                                                                  armorToughnessBonus += modifierAmount;
                                                                   break label202;
                                                                }
-                                                            } catch (Throwable var105) {
-                                                               switch (OpaqueControlFlow.transformStateKey(var103)) {
+                                                            } catch (Throwable armorToughnessCheckFailure) {
+                                                               switch (OpaqueControlFlow.transformStateKey(controlFlowState)) {
                                                                   case -2085831038:
                                                                      break label244;
                                                                   case -1931095103:
@@ -633,17 +633,17 @@ public class AutoArmour extends ModuleBase {
                                                                }
                                                             }
 
-                                                            var103 = 1003273914;
+                                                            controlFlowState = 1003273914;
 
                                                             try {
-                                                               if (var18.is(Attributes.KNOCKBACK_RESISTANCE)) {
-                                                                  var103 = 612227046;
-                                                                  var13 += var19;
-                                                                  var103 = 1349883856;
+                                                               if (attribute.is(Attributes.KNOCKBACK_RESISTANCE)) {
+                                                                  controlFlowState = 612227046;
+                                                                  knockbackResistanceBonus += modifierAmount;
+                                                                  controlFlowState = 1349883856;
                                                                   break label157;
                                                                }
-                                                            } catch (Throwable var104) {
-                                                               switch (OpaqueControlFlow.transformStateKey(var103)) {
+                                                            } catch (Throwable knockbackResistanceCheckFailure) {
+                                                               switch (OpaqueControlFlow.transformStateKey(controlFlowState)) {
                                                                   case -2085831038:
                                                                      break label244;
                                                                   case -1931095103:
@@ -671,81 +671,81 @@ public class AutoArmour extends ModuleBase {
                                                                }
                                                             }
 
-                                                            var103 = 1349883856;
+                                                            controlFlowState = 1349883856;
                                                             break label157;
                                                          }
 
-                                                         var103 = 1421842449;
-                                                         var103 = 2087419120;
-                                                         var103 = 1349883856;
+                                                         controlFlowState = 1421842449;
+                                                         controlFlowState = 2087419120;
+                                                         controlFlowState = 1349883856;
                                                          break label157;
                                                       }
 
-                                                      var103 = 478650307;
-                                                      var103 = 738769087;
-                                                      var103 = 1349883856;
+                                                      controlFlowState = 478650307;
+                                                      controlFlowState = 738769087;
+                                                      controlFlowState = 1349883856;
                                                    }
 
-                                                   var103 = 925246995;
-                                                   var103 = 1716110324;
-                                                   var103 = 517101945;
+                                                   controlFlowState = 925246995;
+                                                   controlFlowState = 1716110324;
+                                                   controlFlowState = 517101945;
                                                 }
 
-                                                var103 = 115260918;
-                                                var103 = 929128701;
-                                                var103 = 517101945;
+                                                controlFlowState = 115260918;
+                                                controlFlowState = 929128701;
+                                                controlFlowState = 517101945;
                                              }
                                           }
 
-                                          var103 = 99815929 ^ var103;
-                                          return (byte)(430567760 ^ var103);
+                                          controlFlowState = 99815929 ^ controlFlowState;
+                                          return (byte)(430567760 ^ controlFlowState);
                                        }
 
-                                       var103 = fsmetzrvjgxfgiqb(var103, 948004113);
-                                       return (byte)(430567760 ^ var103);
+                                       controlFlowState = xorControlFlowState(controlFlowState, 948004113);
+                                       return (byte)(430567760 ^ controlFlowState);
                                     }
 
-                                    var103 = 1369500752 ^ var103;
-                                    return (byte)(430567760 ^ var103);
+                                    controlFlowState = 1369500752 ^ controlFlowState;
+                                    return (byte)(430567760 ^ controlFlowState);
                                  }
 
-                                 var103 = fsmetzrvjgxfgiqb(var103, 1037313718);
-                                 return (byte)(430567760 ^ var103);
+                                 controlFlowState = xorControlFlowState(controlFlowState, 1037313718);
+                                 return (byte)(430567760 ^ controlFlowState);
                               }
 
-                              var103 = fsmetzrvjgxfgiqb(var103, 125544489);
-                              return (byte)(430567760 ^ var103);
+                              controlFlowState = xorControlFlowState(controlFlowState, 125544489);
+                              return (byte)(430567760 ^ controlFlowState);
                            }
 
-                           var103 = fsmetzrvjgxfgiqb(var103, 1466819758);
-                           return (byte)(430567760 ^ var103);
+                           controlFlowState = xorControlFlowState(controlFlowState, 1466819758);
+                           return (byte)(430567760 ^ controlFlowState);
                         }
 
-                        var103 = fsmetzrvjgxfgiqb(var103, 1239180928);
-                        return (byte)(430567760 ^ var103);
+                        controlFlowState = xorControlFlowState(controlFlowState, 1239180928);
+                        return (byte)(430567760 ^ controlFlowState);
                      }
 
-                     var103 = 1630178822 ^ var103;
-                     return (byte)(430567760 ^ var103);
+                     controlFlowState = 1630178822 ^ controlFlowState;
+                     return (byte)(430567760 ^ controlFlowState);
                   }
 
-                  var103 = fsmetzrvjgxfgiqb(var103, 916675771);
-                  return (byte)(430567760 ^ var103);
+                  controlFlowState = xorControlFlowState(controlFlowState, 916675771);
+                  return (byte)(430567760 ^ controlFlowState);
                }
 
-               var103 = 577064938 ^ var103;
-               return (byte)(430567760 ^ var103);
+               controlFlowState = 577064938 ^ controlFlowState;
+               return (byte)(430567760 ^ controlFlowState);
             }
 
-            var103 = 674581288 ^ var103;
-            return (byte)(430567760 ^ var103);
+            controlFlowState = 674581288 ^ controlFlowState;
+            return (byte)(430567760 ^ controlFlowState);
          }
 
-         var103 = 277979464;
-         var103 = 1071631248;
-         var103 = 1078958577;
-         var103 = 98067517;
-         return (int)(var9 * 1000.0 + var11 * 100.0 + var13 * 10.0);
+         controlFlowState = 277979464;
+         controlFlowState = 1071631248;
+         controlFlowState = 1078958577;
+         controlFlowState = 98067517;
+         return (int)(armorBonus * 1000.0 + armorToughnessBonus * 100.0 + knockbackResistanceBonus * 10.0);
       }
    }
 
@@ -841,7 +841,7 @@ public class AutoArmour extends ModuleBase {
       randomDelayGenerator = new Random();
    }
 
-   private static int fsmetzrvjgxfgiqb(int var0, int var1) {
-      return var0 ^ var1;
+   private static int xorControlFlowState(int state, int mask) {
+      return state ^ mask;
    }
 }
