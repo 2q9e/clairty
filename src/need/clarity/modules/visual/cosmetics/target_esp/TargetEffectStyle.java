@@ -28,39 +28,37 @@ public enum TargetEffectStyle {
    public final int l;
    private final Function<TargetEffectSettings, need.clarity.modules.visual.cosmetics.CosmeticRenderer> m;
 
-   private TargetEffectStyle(String var3, Function<TargetEffectSettings, need.clarity.modules.visual.cosmetics.CosmeticRenderer> var4) {
-      this(var3, var4, 0, 0);
+   private TargetEffectStyle(String displayName, Function<TargetEffectSettings, need.clarity.modules.visual.cosmetics.CosmeticRenderer> rendererFactory) {
+      this(displayName, rendererFactory, 0, 0);
    }
 
-   private TargetEffectStyle(String var3, Function<TargetEffectSettings, need.clarity.modules.visual.cosmetics.CosmeticRenderer> var4, int var5, int var6) {
-      this.j = var3;
-      this.m = var4;
-      this.k = var5;
-      this.l = var6;
+   private TargetEffectStyle(
+      String displayName,
+      Function<TargetEffectSettings, need.clarity.modules.visual.cosmetics.CosmeticRenderer> rendererFactory,
+      int primaryColor,
+      int secondaryColor
+   ) {
+      this.j = displayName;
+      this.m = rendererFactory;
+      this.k = primaryColor;
+      this.l = secondaryColor;
    }
 
    public boolean a() {
-      boolean var5;
-      if (this.k == 0 && this.l == 0) {
-         var5 = false;
-      } else {
-         var5 = true;
-      }
-
-      return var5;
+      return this.k != 0 || this.l != 0;
    }
 
-   public need.clarity.modules.visual.cosmetics.CosmeticRenderer a(TargetEffectSettings var1) {
-      return this.m.apply(var1);
+   public need.clarity.modules.visual.cosmetics.CosmeticRenderer a(TargetEffectSettings settings) {
+      return this.m.apply(settings);
    }
 
-   public static TargetEffectStyle a(String var0) {
-      if (var0 == null) {
+   public static TargetEffectStyle a(String displayName) {
+      if (displayName == null) {
          return null;
       } else {
-         for (TargetEffectStyle var6 : values()) {
-            if (var6.j.equalsIgnoreCase(var0)) {
-               return var6;
+         for (TargetEffectStyle style : values()) {
+            if (style.j.equalsIgnoreCase(displayName)) {
+               return style;
             }
          }
 
