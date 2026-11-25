@@ -88,7 +88,7 @@ public final class HudElements {
       HUD var1 = HUD.instance;
       TargetHud var2 = TargetHud.instance;
       Nametags var3 = Nametags.instance;
-      ItemTags var4 = ItemTags.a;
+      ItemTags var4 = ItemTags.instance;
       TNTTimer var5 = TNTTimer.a;
       if (HudLayout.isEditing()) {
          return true;
@@ -738,14 +738,14 @@ public final class HudElements {
    }
 
    private static void drawItemTags(long var0, Minecraft var2, float var3, float var4) {
-      ItemTags var17 = ItemTags.a;
+      ItemTags var17 = ItemTags.instance;
       if (var17 != null && var17.isEnabled() && var2.level != null) {
-         float var18 = var17.c();
+         float var18 = var17.getScaleFactor();
          NanoVG.nvgSave(var0);
          NanoVG.nvgScale(var0, var18, var18);
 
          for (Entity var20 : var2.level.entitiesForRendering()) {
-            if (var20 instanceof ItemEntity var21 && !(var2.player.distanceTo(var21) > var17.d())) {
+            if (var20 instanceof ItemEntity var21 && !(var2.player.distanceTo(var21) > var17.getMaxDistance())) {
                Vec3 var22;
                try {
                   GameRenderer var10000 = var2.gameRenderer;
@@ -767,12 +767,12 @@ public final class HudElements {
                      var26 = var26.substring(0, 16);
                   }
 
-                  if (var17.a() && var25.getCount() > 1) {
+                  if (var17.isCountVisible() && var25.getCount() > 1) {
                      var26 = var26 + " x" + var25.getCount();
                   }
 
                   float var27 = ClarityDraw.textWidth(var0, "inter-med", 6.5F, 0.0F, var26);
-                  if (var17.b()) {
+                  if (var17.isBackgroundEnabled()) {
                      setARGB(COL, ThemeColors.getSurfaceRgb(), 0.65F);
                      ClarityDraw.fillRRect(var0, var23 - var27 / 2.0F - 3.0F, var24 - 5.0F, var27 + 6.0F, 10.0F, 2.0F, COL);
                      float var10001 = var23 - var27 / 2.0F - 3.0F;
