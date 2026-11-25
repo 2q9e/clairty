@@ -31,140 +31,113 @@ import org.lwjgl.glfw.GLFW;
 
 public class AutoLunge extends ModuleBase {
    private static final ResourceKey<Enchantment> LUNGE_ENCHANTMENT_KEY = ResourceKey.create(Registries.ENCHANTMENT, Identifier.withDefaultNamespace("lunge"));
-   private AutoLungePhase phase = AutoLungePhase.IDLE;
-   private long phaseStartedAtMs = 0L;
-   private long phaseDelayMs = 0L;
-   private int originalSelectedSlot = -1;
+   private AutoLungePhase lungePhase = AutoLungePhase.IDLE;
+   private long phaseStartedAtMillis = 0L;
+   private long phaseDelayMillis = 0L;
+   private int originalHotbarSlot = -1;
    private boolean bindWasDown = false;
    private boolean canRepeatLunge = false;
-   private int grimOriginalSelectedSlot = -1;
-   private int grimLungeSlot = -1;
+   private int originalGrimHotbarSlot = -1;
+   private int grimLungeHotbarSlot = -1;
    private boolean pendingGrimLunge = false;
    private boolean grimBindDown = false;
-   private long lastGrimLungeAtMs = 0L;
-   private long nextHoldLoopDelayMs = 50L;
-   private final Random random;
+   private long lastGrimLungeAtMillis = 0L;
+   private long nextHoldLoopDelayMillis = 50L;
+   private final Random delayRandomizer;
    private static Method ensureCarriedItemSentMethod;
    private static boolean reflectionLookupComplete;
 
    public AutoLunge() {
       super("Auto Lunge", "combat");
-      this.random = new Random();
+      this.delayRandomizer = new Random();
       PerFrameEvents.register(this::onFrame);
    }
 
    @Override
    public void onEnable() {
-      this.phase = AutoLungePhase.IDLE;
-      this.phaseStartedAtMs = 0L;
-      this.originalSelectedSlot = -1;
+      this.lungePhase = AutoLungePhase.IDLE;
+      this.phaseStartedAtMillis = 0L;
+      this.originalHotbarSlot = -1;
       this.bindWasDown = false;
       this.canRepeatLunge = false;
    }
 
    @Override
    public void onDisable() {
-      Minecraft var3 = Minecraft.getInstance();
-      this.restoreGrimSelectedSlot(var3);
-      if (var3.player != null && this.originalSelectedSlot != -1) {
-         InventoryHelper.setSelected(var3.player.getInventory(), this.originalSelectedSlot);
+      Minecraft minecraft = Minecraft.getInstance();
+      this.restoreGrimSelectedSlot(minecraft);
+      if (minecraft.player != null && this.originalHotbarSlot != -1) {
+         InventoryHelper.setSelected(minecraft.player.getInventory(), this.originalHotbarSlot);
       }
 
-      this.phase = AutoLungePhase.IDLE;
-      this.originalSelectedSlot = -1;
+      this.lungePhase = AutoLungePhase.IDLE;
+      this.originalHotbarSlot = -1;
       this.bindWasDown = false;
       this.canRepeatLunge = false;
    }
 
    private void onFrame() {
-      Minecraft var7 = Minecraft.getInstance();
-      if (this.isEnabled()) {
-         if (var7.player != null && var7.level != null) {
-            if (var7.screen == null) {
-               LocalPlayer var8 = var7.player;
-               long var9 = System.currentTimeMillis();
-               if (this.phase == AutoLungePhase.IDLE && "Grim".equals(this.getSetting("Mode", "Normal"))) {
-                  this.updateGrimBindState(var7);
-               } else if (this.phase == AutoLungePhase.SWAP_BACK_WAITING) {
-                  boolean var38;
-                  if (((KeyMappingAccessor)var7.options.keyAttack).getClickCount() == 0) {
-                     var38 = true;
-                  } else {
-                     var38 = false;
-                  }
+      Minecraft minecraft = Minecraft.getInstance();
+      if (!this.isEnabled() || minecraft.player == null || minecraft.level == null || minecraft.screen != null) {
+         return;
+      }
 
-                  boolean var111;
-                  if (var9 - this.phaseStartedAtMs >= this.phaseDelayMs) {
-                     var111 = true;
-                  } else {
-                     var111 = false;
-                  }
+      LocalPlayer player = minecraft.player;
+      long currentTimeMillis = System.currentTimeMillis();
+      if (this.lungePhase == AutoLungePhase.IDLE && "Grim".equals(this.getSetting("Mode", "Normal"))) {
+         this.updateGrimBindState(minecraft);
+      } else if (this.lungePhase == AutoLungePhase.SWAP_BACK_WAITING) {
+         boolean attackClickReleased = ((KeyMappingAccessor)minecraft.options.keyAttack).getClickCount() == 0;
+         boolean swapBackDelayElapsed = currentTimeMillis - this.phaseStartedAtMillis >= this.phaseDelayMillis;
+         boolean swapBackTimedOut = currentTimeMillis - this.phaseStartedAtMillis >= this.phaseDelayMillis + 500L;
 
-                  boolean var49;
-                  if (var9 - this.phaseStartedAtMs >= this.phaseDelayMs + 500L) {
-                     var49 = true;
-                  } else {
-                     var49 = false;
-                  }
-
-                  if (var38 && var111 || var49) {
-                     if (this.originalSelectedSlot != -1) {
-                        InventoryHelper.setSelected(var8.getInventory(), this.originalSelectedSlot);
-                        this.originalSelectedSlot = -1;
-                     }
-
-                     this.phase = AutoLungePhase.IDLE;
-                     this.canRepeatLunge = true;
-                     this.phaseStartedAtMs = var9;
-                  }
-               } else if (this.phase == AutoLungePhase.HOLD_LOOP_WAITING) {
-                  String var186 = this.getSetting("Lunge Bind", "NONE");
-                  if (!isBindDown(var7, var186)) {
-                     this.phase = AutoLungePhase.IDLE;
-                     this.canRepeatLunge = false;
-                  } else {
-                     if (var9 - this.phaseStartedAtMs >= this.phaseDelayMs) {
-                        if (var8.getAttackStrengthScale(0.0F) >= this.getCooldownThreshold()) {
-                           this.swapToLungeAndAttack(var7, var8);
-                        } else {
-                           this.phase = AutoLungePhase.IDLE;
-                           this.canRepeatLunge = false;
-                        }
-                     }
-                  }
-               } else if (this.phase == AutoLungePhase.SWAP_WAITING) {
-                  if (var9 - this.phaseStartedAtMs >= this.phaseDelayMs) {
-                     this.swapToLungeAndAttack(var7, var8);
-                  }
-               } else {
-                  String var185 = this.getSetting("Lunge Bind", "NONE");
-                  boolean var187 = isBindDown(var7, var185);
-                  if (this.getSetting("Bind Hold Loop", false)) {
-                     if (!var187) {
-                        this.bindWasDown = false;
-                        this.canRepeatLunge = false;
-                        return;
-                     }
-
-                     this.canRepeatLunge = true;
-                     this.scheduleLunge(var7, var8, var9);
-                  } else {
-                     boolean var112;
-                     if (var187 && !this.bindWasDown) {
-                        var112 = true;
-                     } else {
-                        var112 = false;
-                     }
-
-                     this.bindWasDown = var187;
-                     if (!var112) {
-                        return;
-                     }
-
-                     this.scheduleLunge(var7, var8, var9);
-                  }
-               }
+         if (attackClickReleased && swapBackDelayElapsed || swapBackTimedOut) {
+            if (this.originalHotbarSlot != -1) {
+               InventoryHelper.setSelected(player.getInventory(), this.originalHotbarSlot);
+               this.originalHotbarSlot = -1;
             }
+
+            this.lungePhase = AutoLungePhase.IDLE;
+            this.canRepeatLunge = true;
+            this.phaseStartedAtMillis = currentTimeMillis;
+         }
+      } else if (this.lungePhase == AutoLungePhase.HOLD_LOOP_WAITING) {
+         String bindName = this.getSetting("Lunge Bind", "NONE");
+         if (!isBindDown(minecraft, bindName)) {
+            this.lungePhase = AutoLungePhase.IDLE;
+            this.canRepeatLunge = false;
+         } else if (currentTimeMillis - this.phaseStartedAtMillis >= this.phaseDelayMillis) {
+            if (player.getAttackStrengthScale(0.0F) >= this.getCooldownThreshold()) {
+               this.swapToLungeAndAttack(minecraft, player);
+            } else {
+               this.lungePhase = AutoLungePhase.IDLE;
+               this.canRepeatLunge = false;
+            }
+         }
+      } else if (this.lungePhase == AutoLungePhase.SWAP_WAITING) {
+         if (currentTimeMillis - this.phaseStartedAtMillis >= this.phaseDelayMillis) {
+            this.swapToLungeAndAttack(minecraft, player);
+         }
+      } else {
+         String bindName = this.getSetting("Lunge Bind", "NONE");
+         boolean bindDown = isBindDown(minecraft, bindName);
+         if (this.getSetting("Bind Hold Loop", false)) {
+            if (!bindDown) {
+               this.bindWasDown = false;
+               this.canRepeatLunge = false;
+               return;
+            }
+
+            this.canRepeatLunge = true;
+            this.scheduleLunge(minecraft, player, currentTimeMillis);
+         } else {
+            boolean bindJustPressed = bindDown && !this.bindWasDown;
+            this.bindWasDown = bindDown;
+            if (!bindJustPressed) {
+               return;
+            }
+
+            this.scheduleLunge(minecraft, player, currentTimeMillis);
          }
       }
    }
@@ -187,44 +160,38 @@ public class AutoLunge extends ModuleBase {
 
    @Override
    public void onTick() {
-      Minecraft var8 = Minecraft.getInstance();
-      boolean var57;
-      if (this.isEnabled() && "Grim".equals(this.getSetting("Mode", "Normal"))) {
-         var57 = true;
-      } else {
-         var57 = false;
-      }
-
-      boolean var10 = false;
-      if (var57 && var8.player != null && var8.level != null && var8.screen == null) {
-         long var11 = System.currentTimeMillis();
+      Minecraft minecraft = Minecraft.getInstance();
+      boolean grimModeEnabled = this.isEnabled() && "Grim".equals(this.getSetting("Mode", "Normal"));
+      boolean shouldExecuteGrimLunge = false;
+      if (grimModeEnabled && minecraft.player != null && minecraft.level != null && minecraft.screen == null) {
+         long currentTimeMillis = System.currentTimeMillis();
          if (this.getSetting("Bind Hold Loop", false)) {
-            if (this.grimBindDown && var11 - this.lastGrimLungeAtMs >= this.nextHoldLoopDelayMs) {
-               var10 = true;
+            if (this.grimBindDown && currentTimeMillis - this.lastGrimLungeAtMillis >= this.nextHoldLoopDelayMillis) {
+               shouldExecuteGrimLunge = true;
             }
          } else if (this.pendingGrimLunge) {
             this.pendingGrimLunge = false;
-            var10 = true;
+            shouldExecuteGrimLunge = true;
          }
 
-         if (var10) {
-            this.lastGrimLungeAtMs = var11;
-            int var76 = this.randomBetween(this.getSetting("Hold Loop Delay_lo", 0), this.getSetting("Hold Loop Delay_hi", 100));
-            this.nextHoldLoopDelayMs = Math.max(50, var76);
+         if (shouldExecuteGrimLunge) {
+            this.lastGrimLungeAtMillis = currentTimeMillis;
+            int holdLoopDelayMillis = this.randomBetween(this.getSetting("Hold Loop Delay_lo", 0), this.getSetting("Hold Loop Delay_hi", 100));
+            this.nextHoldLoopDelayMillis = Math.max(50, holdLoopDelayMillis);
          }
       } else {
          this.pendingGrimLunge = false;
-         if (!var57) {
+         if (!grimModeEnabled) {
             this.grimBindDown = false;
          }
       }
 
-      if (this.grimOriginalSelectedSlot != -1 && !var10) {
-         this.restoreGrimSelectedSlot(var8);
+      if (this.originalGrimHotbarSlot != -1 && !shouldExecuteGrimLunge) {
+         this.restoreGrimSelectedSlot(minecraft);
       }
 
-      if (var10) {
-         this.executeGrimLunge(var8.player);
+      if (shouldExecuteGrimLunge) {
+         this.executeGrimLunge(minecraft.player);
       }
    }
 
@@ -234,8 +201,8 @@ public class AutoLunge extends ModuleBase {
          Inventory inventory = player.getInventory();
          int selectedSlot = InventoryHelper.getSelected(inventory);
          int homeSlot;
-         if (this.grimOriginalSelectedSlot != -1) {
-            homeSlot = this.grimOriginalSelectedSlot;
+         if (this.originalGrimHotbarSlot != -1) {
+            homeSlot = this.originalGrimHotbarSlot;
          } else {
             homeSlot = selectedSlot;
          }
@@ -251,10 +218,10 @@ public class AutoLunge extends ModuleBase {
          connection.send(stabPacket);
          player.swing(InteractionHand.MAIN_HAND);
          if (lungeSlot != homeSlot && swapBack) {
-            this.grimOriginalSelectedSlot = homeSlot;
-            this.grimLungeSlot = lungeSlot;
+            this.originalGrimHotbarSlot = homeSlot;
+            this.grimLungeHotbarSlot = lungeSlot;
          } else {
-            this.grimOriginalSelectedSlot = -1;
+            this.originalGrimHotbarSlot = -1;
          }
       }
    }
@@ -267,7 +234,7 @@ public class AutoLunge extends ModuleBase {
             Method method = MultiPlayerGameMode.class.getDeclaredMethod("ensureHasSentCarriedItem");
             method.setAccessible(true);
             ensureCarriedItemSentMethod = method;
-         } catch (Throwable var27) {
+         } catch (Throwable ignored) {
          }
       }
 
@@ -275,7 +242,7 @@ public class AutoLunge extends ModuleBase {
          try {
             ensureCarriedItemSentMethod.invoke(minecraft.gameMode);
             return;
-         } catch (Throwable var28) {
+         } catch (Throwable ignored) {
          }
       }
 
@@ -283,12 +250,12 @@ public class AutoLunge extends ModuleBase {
    }
 
    private void restoreGrimSelectedSlot(Minecraft minecraft) {
-      int originalSlot = this.grimOriginalSelectedSlot;
-      this.grimOriginalSelectedSlot = -1;
+      int originalSlot = this.originalGrimHotbarSlot;
+      this.originalGrimHotbarSlot = -1;
       if (originalSlot >= 0 && minecraft.player != null) {
          Inventory inventory = minecraft.player.getInventory();
          int selectedSlot = InventoryHelper.getSelected(inventory);
-         if (selectedSlot == this.grimLungeSlot && selectedSlot != originalSlot) {
+         if (selectedSlot == this.grimLungeHotbarSlot && selectedSlot != originalSlot) {
             InventoryHelper.setSelected(inventory, originalSlot);
             this.syncSelectedHotbarSlot(minecraft, originalSlot);
          }
@@ -302,21 +269,21 @@ public class AutoLunge extends ModuleBase {
    private void scheduleLunge(Minecraft minecraft, LocalPlayer player, long now) {
       if (this.findLungeSlot(player) >= 0) {
          if (this.getSetting("Bind Hold Loop", false) && this.canRepeatLunge) {
-            if (player.getAttackStrengthScale(0.0F) >= this.getCooldownThreshold() && this.phase == AutoLungePhase.IDLE) {
-               this.originalSelectedSlot = InventoryHelper.getSelected(player.getInventory());
-               this.phase = AutoLungePhase.HOLD_LOOP_WAITING;
-               this.phaseStartedAtMs = now;
-               this.phaseDelayMs = this.randomBetween(this.getSetting("Hold Loop Delay_lo", 0), this.getSetting("Hold Loop Delay_hi", 100));
+            if (player.getAttackStrengthScale(0.0F) >= this.getCooldownThreshold() && this.lungePhase == AutoLungePhase.IDLE) {
+               this.originalHotbarSlot = InventoryHelper.getSelected(player.getInventory());
+               this.lungePhase = AutoLungePhase.HOLD_LOOP_WAITING;
+               this.phaseStartedAtMillis = now;
+               this.phaseDelayMillis = this.randomBetween(this.getSetting("Hold Loop Delay_lo", 0), this.getSetting("Hold Loop Delay_hi", 100));
             }
          } else if (!(player.getAttackStrengthScale(0.0F) < this.getCooldownThreshold())) {
-            this.originalSelectedSlot = InventoryHelper.getSelected(player.getInventory());
+            this.originalHotbarSlot = InventoryHelper.getSelected(player.getInventory());
             long swapDelay = this.randomBetween(this.getSetting("Swap Delay_lo", 0), this.getSetting("Swap Delay_hi", 0));
             if (swapDelay == 0L) {
                this.swapToLungeAndAttack(minecraft, player);
             } else {
-               this.phase = AutoLungePhase.SWAP_WAITING;
-               this.phaseStartedAtMs = now;
-               this.phaseDelayMs = swapDelay;
+               this.lungePhase = AutoLungePhase.SWAP_WAITING;
+               this.phaseStartedAtMillis = now;
+               this.phaseDelayMillis = swapDelay;
             }
          }
       }
@@ -327,25 +294,25 @@ public class AutoLunge extends ModuleBase {
       boolean swapBack = this.getSetting("Swap Back", true);
       int lungeSlot = this.findLungeSlot(player);
       if (lungeSlot < 0) {
-         if (this.originalSelectedSlot != -1) {
-            InventoryHelper.setSelected(inventory, this.originalSelectedSlot);
-            this.originalSelectedSlot = -1;
+         if (this.originalHotbarSlot != -1) {
+            InventoryHelper.setSelected(inventory, this.originalHotbarSlot);
+            this.originalHotbarSlot = -1;
          }
 
-         this.phase = AutoLungePhase.IDLE;
+         this.lungePhase = AutoLungePhase.IDLE;
          this.canRepeatLunge = false;
       } else {
          InventoryHelper.setSelected(inventory, lungeSlot);
          ((KeyMappingAccessor)minecraft.options.keyAttack).setClickCount(((KeyMappingAccessor)minecraft.options.keyAttack).getClickCount() + 1);
-         if (swapBack && this.originalSelectedSlot != -1 && this.originalSelectedSlot != lungeSlot) {
-            this.phase = AutoLungePhase.SWAP_BACK_WAITING;
-            this.phaseStartedAtMs = System.currentTimeMillis();
-            this.phaseDelayMs = this.randomBetween(this.getSetting("Swap Back Delay_lo", 100), this.getSetting("Swap Back Delay_hi", 100));
+         if (swapBack && this.originalHotbarSlot != -1 && this.originalHotbarSlot != lungeSlot) {
+            this.lungePhase = AutoLungePhase.SWAP_BACK_WAITING;
+            this.phaseStartedAtMillis = System.currentTimeMillis();
+            this.phaseDelayMillis = this.randomBetween(this.getSetting("Swap Back Delay_lo", 100), this.getSetting("Swap Back Delay_hi", 100));
          } else {
-            this.originalSelectedSlot = -1;
-            this.phase = AutoLungePhase.IDLE;
+            this.originalHotbarSlot = -1;
+            this.lungePhase = AutoLungePhase.IDLE;
             this.canRepeatLunge = true;
-            this.phaseStartedAtMs = System.currentTimeMillis();
+            this.phaseStartedAtMillis = System.currentTimeMillis();
          }
       }
    }
@@ -405,6 +372,6 @@ public class AutoLunge extends ModuleBase {
    }
 
    private int randomBetween(int minimum, int maximum) {
-      return maximum <= minimum ? minimum : minimum + this.random.nextInt(maximum - minimum + 1);
+      return maximum <= minimum ? minimum : minimum + this.delayRandomizer.nextInt(maximum - minimum + 1);
    }
 }
