@@ -316,7 +316,7 @@ public final class AuraCircleRenderer implements CosmeticRenderer {
       );
       CosmeticGeometry.a(context, ringHeight, radius * 0.338, radius * 0.354, 32, outerCoreRing);
 
-      CosmeticColorSampler innerCoreRing = CosmeticGeometry.a(CosmeticColorUtils.withAlpha(tintedColor, 0.95));
+      CosmeticColorSampler innerCoreRing = CosmeticGeometry.constantColorSampler(CosmeticColorUtils.withAlpha(tintedColor, 0.95));
       CosmeticGeometry.a(context, ringHeight, radius * 0.09, radius * 0.108, 20, innerCoreRing);
 
       double centerPulseRadius = radius * (0.045 + 0.012 * rayPulse);
@@ -345,7 +345,7 @@ public final class AuraCircleRenderer implements CosmeticRenderer {
 
       double innerRadius = pulseRadius - radius * 0.012;
       double outerRadius = pulseRadius + radius * 0.012;
-      CosmeticColorSampler haloColor = CosmeticGeometry.a(
+      CosmeticColorSampler haloColor = CosmeticGeometry.constantColorSampler(
          CosmeticColorUtils.withAlpha(CosmeticColorUtils.blendTowardWhite(color, 0.4), alpha)
       );
       CosmeticGeometry.a(context, 0.039, innerRadius, outerRadius, 40, haloColor);

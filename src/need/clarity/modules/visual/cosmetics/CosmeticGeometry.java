@@ -8,7 +8,7 @@ public final class CosmeticGeometry {
    private CosmeticGeometry() {
    }
 
-   public static CosmeticColorSampler a(int color) {
+   public static CosmeticColorSampler constantColorSampler(int color) {
       return (u, v) -> color;
    }
 
