@@ -1171,26 +1171,26 @@ public class Overtick extends ModuleBase {
    // $VF: Could not create synchronized statement, marking monitor enters and exits
    // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
    private void handleUpDownReleaseRequest() {
-      int var115 = 121970914;
-      var115 = 214431748;
-      int var6 = 0;
-      var115 = 635512699;
+      int controlState = 121970914;
+      controlState = 214431748;
+      int drainedPacketCount = 0;
+      controlState = 635512699;
 
       while (true) {
-         ArrayList<QueuedPacket> var13 = new ArrayList<>();
-         ArrayList<QueuedPacket> var7 = var13;
-         List<QueuedPacket> var15 = this.queuedPackets;
-         List<QueuedPacket> var8 = var15;
-         synchronized (var15){} // $VF: monitorenter 
-         var115 = 278764736;
+         ArrayList<QueuedPacket> packetsToDispatch = new ArrayList<>();
+         ArrayList<QueuedPacket> dispatchBatch = packetsToDispatch;
+         List<QueuedPacket> packetMonitor = this.queuedPackets;
+         List<QueuedPacket> queuedPacketAlias = packetMonitor;
+         synchronized (packetMonitor){} // $VF: monitorenter
+         controlState = 278764736;
 
          label626: {
             label540: {
                label553: {
-                  Throwable var10000;
+                  Throwable pendingThrowable;
                   label538: {
                      label554: {
-                        int var9;
+                        int explosionPacketIndex;
                         label536: {
                            label535: {
                               label534: {
@@ -1198,14 +1198,14 @@ public class Overtick extends ModuleBase {
                                     label532: {
                                        label531: {
                                           label555: {
-                                             int var10;
+                                             int packetScanIndex;
                                              try {
-                                                var9 = -1;
-                                                var10 = 0;
-                                                var115 = 1750801111;
-                                             } catch (Throwable var130) {
-                                                var10000 = var130;
-                                                switch (OpaqueControlFlow.transformStateKey(var115)) {
+                                                explosionPacketIndex = -1;
+                                                packetScanIndex = 0;
+                                                controlState = 1750801111;
+                                             } catch (Throwable initialScanFailure) {
+                                                pendingThrowable = initialScanFailure;
+                                                switch (OpaqueControlFlow.transformStateKey(controlState)) {
                                                    case -2064849408:
                                                       break label532;
                                                    case -2009068134:
@@ -1229,20 +1229,20 @@ public class Overtick extends ModuleBase {
                                                 label526: {
                                                    label525: {
                                                       try {
-                                                         if (var10 >= this.queuedPackets.size()) {
+                                                         if (packetScanIndex >= this.queuedPackets.size()) {
                                                             break label525;
                                                          }
 
-                                                         var115 = 137527895;
-                                                         if (!(this.queuedPackets.get(var10).packet instanceof ClientboundExplodePacket)) {
+                                                         controlState = 137527895;
+                                                         if (!(this.queuedPackets.get(packetScanIndex).packet instanceof ClientboundExplodePacket)) {
                                                             break label526;
                                                          }
 
-                                                         var115 = 1359479219;
-                                                         var9 = var10;
-                                                      } catch (Throwable var131) {
-                                                         var10000 = var131;
-                                                         switch (OpaqueControlFlow.transformStateKey(var115)) {
+                                                         controlState = 1359479219;
+                                                         explosionPacketIndex = packetScanIndex;
+                                                      } catch (Throwable packetInspectionFailure) {
+                                                         pendingThrowable = packetInspectionFailure;
+                                                         switch (OpaqueControlFlow.transformStateKey(controlState)) {
                                                             case -2064849408:
                                                                break label532;
                                                             case -2009068134:
@@ -1262,23 +1262,23 @@ public class Overtick extends ModuleBase {
                                                          }
                                                       }
 
-                                                      var115 = 144056760;
-                                                      var115 = 722985702;
-                                                      var115 = 1611171900;
+                                                      controlState = 144056760;
+                                                      controlState = 722985702;
+                                                      controlState = 1611171900;
                                                       break;
                                                    }
 
-                                                   var115 = 1611171900;
+                                                   controlState = 1611171900;
                                                    break;
                                                 }
 
-                                                var115 = 1219573359;
+                                                controlState = 1219573359;
 
                                                 try {
-                                                   var10++;
-                                                } catch (Throwable var129) {
-                                                   var10000 = var129;
-                                                   switch (OpaqueControlFlow.transformStateKey(var115)) {
+                                                   packetScanIndex++;
+                                                } catch (Throwable scanIncrementFailure) {
+                                                   pendingThrowable = scanIncrementFailure;
+                                                   switch (OpaqueControlFlow.transformStateKey(controlState)) {
                                                       case -2064849408:
                                                          break label532;
                                                       case -2009068134:
@@ -1298,22 +1298,22 @@ public class Overtick extends ModuleBase {
                                                    }
                                                 }
 
-                                                var115 = 67443303;
-                                                var115 = 1356220406;
-                                                var115 = 1750801111;
+                                                controlState = 67443303;
+                                                controlState = 1356220406;
+                                                controlState = 1750801111;
                                              }
 
                                              try {
-                                                if (var9 < 0) {
-                                                   var115 = 378154789;
+                                                if (explosionPacketIndex < 0) {
+                                                   controlState = 378154789;
                                                    // $VF: monitorexit
-                                                   var115 = 1363218733;
+                                                   controlState = 1363218733;
                                                    break label553;
                                                 }
                                                 break label536;
-                                             } catch (Throwable var128) {
-                                                var10000 = var128;
-                                                switch (OpaqueControlFlow.transformStateKey(var115)) {
+                                             } catch (Throwable explosionIndexFailure) {
+                                                pendingThrowable = explosionIndexFailure;
+                                                switch (OpaqueControlFlow.transformStateKey(controlState)) {
                                                    case -2064849408:
                                                       break label532;
                                                    case -2009068134:
@@ -1334,31 +1334,31 @@ public class Overtick extends ModuleBase {
                                              }
                                           }
 
-                                          var115 = xorControlState(var115, 1240479252);
+                                          controlState = xorControlState(controlState, 1240479252);
                                           break label538;
                                        }
 
-                                       var115 = xorControlState(var115, 1464376166);
+                                       controlState = xorControlState(controlState, 1464376166);
                                        break label538;
                                     }
 
-                                    var115 = 1340573169 ^ var115;
+                                    controlState = 1340573169 ^ controlState;
                                     break label538;
                                  }
 
-                                 var115 = 924910566 ^ var115;
+                                 controlState = 924910566 ^ controlState;
                                  break label538;
                               }
 
-                              var115 = 399191902 ^ var115;
+                              controlState = 399191902 ^ controlState;
                               break label538;
                            }
 
-                           var115 = 242358402 ^ var115;
+                           controlState = 242358402 ^ controlState;
                            break label538;
                         }
 
-                        var115 = 762099153;
+                        controlState = 762099153;
 
                         label460: {
                            label459: {
@@ -1366,57 +1366,57 @@ public class Overtick extends ModuleBase {
                                  label457: {
                                     label456: {
                                        try {
-                                          Optional var110 = ((ClientboundExplodePacket)this.queuedPackets.get(var9).packet).playerKnockback();
-                                          if (!var110.isEmpty()) {
-                                             var115 = 438346343;
-                                             if (!(((Vec3)var110.get()).y <= 0.0)) {
+                                          Optional playerKnockback = ((ClientboundExplodePacket)this.queuedPackets.get(explosionPacketIndex).packet).playerKnockback();
+                                          if (!playerKnockback.isEmpty()) {
+                                             controlState = 438346343;
+                                             if (!(((Vec3)playerKnockback.get()).y <= 0.0)) {
                                                 break label457;
                                              }
 
-                                             var115 = 2039708352;
+                                             controlState = 2039708352;
                                              break label456;
                                           }
-                                       } catch (Exception var126) {
-                                          var115 = switch (OpaqueControlFlow.transformStateKey(var115)) {
-                                             case -788196552 -> 1053772553 ^ var115;
-                                             case 1801825929 -> xorControlState(var115, 159603903);
+                                       } catch (Exception knockbackAccessFailure) {
+                                          controlState = switch (OpaqueControlFlow.transformStateKey(controlState)) {
+                                             case -788196552 -> 1053772553 ^ controlState;
+                                             case 1801825929 -> xorControlState(controlState, 159603903);
                                              default -> throw sneakyThrow(new IOException("Error in hash"));
                                           };
 
                                           label587: {
                                              try {
                                                 // $VF: monitorexit
-                                                if (OpaqueControlFlow.transformStateKey(var115) != 662653809) {
+                                                if (OpaqueControlFlow.transformStateKey(controlState) != 662653809) {
                                                    break label587;
                                                 }
 
-                                                var115 ^= 999740648;
-                                             } catch (Throwable var119) {
-                                                var10000 = var119;
-                                                switch (OpaqueControlFlow.transformStateKey(var115)) {
+                                                controlState ^= 999740648;
+                                             } catch (Throwable monitorExitFailure) {
+                                                pendingThrowable = monitorExitFailure;
+                                                switch (OpaqueControlFlow.transformStateKey(controlState)) {
                                                    case -1095262285:
-                                                      var115 = 682420935 ^ var115;
+                                                      controlState = 682420935 ^ controlState;
                                                       break label538;
                                                    case 662653809:
-                                                      var115 = xorControlState(var115, 2073423967);
+                                                      controlState = xorControlState(controlState, 2073423967);
                                                       break label538;
                                                    default:
                                                       throw new RuntimeException("Error in hash");
                                                 }
                                              }
 
-                                             if (OpaqueControlFlow.transformStateKey(var115) == -70652880) {
-                                                var115 = xorControlState(var115, 110104763);
+                                             if (OpaqueControlFlow.transformStateKey(controlState) == -70652880) {
+                                                controlState = xorControlState(controlState, 110104763);
 
                                                 label317: {
                                                    label316: {
                                                       label315: {
                                                          try {
-                                                            if (OpaqueControlFlow.transformSwitchKey(var115) != 36953679) {
+                                                            if (OpaqueControlFlow.transformSwitchKey(controlState) != 36953679) {
                                                                throw null;
                                                             }
-                                                         } catch (RuntimeException var118) {
-                                                            switch (OpaqueControlFlow.transformStateKey(var115)) {
+                                                         } catch (RuntimeException switchStateFailure) {
+                                                            switch (OpaqueControlFlow.transformStateKey(controlState)) {
                                                                case -1606859608:
                                                                   break label316;
                                                                case -817272344:
@@ -1428,8 +1428,8 @@ public class Overtick extends ModuleBase {
 
                                                          try {
                                                             throw new RuntimeException();
-                                                         } catch (RuntimeException var117) {
-                                                            switch (OpaqueControlFlow.transformStateKey(var115)) {
+                                                         } catch (RuntimeException syntheticRuntimeFailure) {
+                                                            switch (OpaqueControlFlow.transformStateKey(controlState)) {
                                                                case -1606859608:
                                                                   break label316;
                                                                case -817272344:
@@ -1440,77 +1440,77 @@ public class Overtick extends ModuleBase {
                                                          }
                                                       }
 
-                                                      var115 = 62969653 ^ var115;
+                                                      controlState = 62969653 ^ controlState;
                                                       break label317;
                                                    }
 
-                                                   var115 = 237949597 ^ var115;
+                                                   controlState = 237949597 ^ controlState;
                                                 }
 
-                                                if (OpaqueControlFlow.transformStateKey(var115) != -783298496) {
+                                                if (OpaqueControlFlow.transformStateKey(controlState) != -783298496) {
                                                    do {
-                                                      while (OpaqueControlFlow.transformStateKey(var115) != -783298496) {
+                                                      while (OpaqueControlFlow.transformStateKey(controlState) != -783298496) {
                                                       }
-                                                   } while (OpaqueControlFlow.transformStateKey(var115) != (1368334852 ^ var115));
+                                                   } while (OpaqueControlFlow.transformStateKey(controlState) != (1368334852 ^ controlState));
 
                                                    throw new RuntimeException("double");
                                                 }
 
-                                                var115 = xorControlState(var115, 798820431);
+                                                controlState = xorControlState(controlState, 798820431);
                                                 break;
                                              }
 
                                              do {
-                                                while (OpaqueControlFlow.transformStateKey(var115) != (1549740546 ^ var115)) {
+                                                while (OpaqueControlFlow.transformStateKey(controlState) != (1549740546 ^ controlState)) {
                                                 }
                                              } while (
-                                                OpaqueControlFlow.transformStateKey(var115) != (70197730 ^ var115)
-                                                   || OpaqueControlFlow.transformStateKey(var115) != 602577024
-                                                   || OpaqueControlFlow.transformStateKey(var115) != (786856027 ^ var115)
-                                                   || OpaqueControlFlow.transformStateKey(var115) != (1530131260 ^ var115)
-                                                   || OpaqueControlFlow.transformStateKey(var115) != 377756833
-                                                   || OpaqueControlFlow.transformStateKey(var115) != (975833797 ^ var115)
-                                                   || OpaqueControlFlow.transformStateKey(var115) != (1348992958 ^ var115)
-                                                   || OpaqueControlFlow.transformStateKey(var115) != (1192981940 ^ var115)
-                                                   || OpaqueControlFlow.transformStateKey(var115) != (672917414 ^ var115)
-                                                   || OpaqueControlFlow.transformStateKey(var115) != -788196552
-                                                   || OpaqueControlFlow.transformStateKey(var115) != (1206091583 ^ var115)
-                                                   || OpaqueControlFlow.transformStateKey(var115) != (168858268 ^ var115)
-                                                   || OpaqueControlFlow.transformStateKey(var115) != (469852721 ^ var115)
-                                                   || OpaqueControlFlow.transformStateKey(var115) != 1801825929
-                                                   || OpaqueControlFlow.transformStateKey(var115) != (816952289 ^ var115)
-                                                   || OpaqueControlFlow.transformStateKey(var115) != (1354172833 ^ var115)
-                                                   || OpaqueControlFlow.transformStateKey(var115) != -54565070
-                                                   || OpaqueControlFlow.transformStateKey(var115) != (921091723 ^ var115)
+                                                OpaqueControlFlow.transformStateKey(controlState) != (70197730 ^ controlState)
+                                                   || OpaqueControlFlow.transformStateKey(controlState) != 602577024
+                                                   || OpaqueControlFlow.transformStateKey(controlState) != (786856027 ^ controlState)
+                                                   || OpaqueControlFlow.transformStateKey(controlState) != (1530131260 ^ controlState)
+                                                   || OpaqueControlFlow.transformStateKey(controlState) != 377756833
+                                                   || OpaqueControlFlow.transformStateKey(controlState) != (975833797 ^ controlState)
+                                                   || OpaqueControlFlow.transformStateKey(controlState) != (1348992958 ^ controlState)
+                                                   || OpaqueControlFlow.transformStateKey(controlState) != (1192981940 ^ controlState)
+                                                   || OpaqueControlFlow.transformStateKey(controlState) != (672917414 ^ controlState)
+                                                   || OpaqueControlFlow.transformStateKey(controlState) != -788196552
+                                                   || OpaqueControlFlow.transformStateKey(controlState) != (1206091583 ^ controlState)
+                                                   || OpaqueControlFlow.transformStateKey(controlState) != (168858268 ^ controlState)
+                                                   || OpaqueControlFlow.transformStateKey(controlState) != (469852721 ^ controlState)
+                                                   || OpaqueControlFlow.transformStateKey(controlState) != 1801825929
+                                                   || OpaqueControlFlow.transformStateKey(controlState) != (816952289 ^ controlState)
+                                                   || OpaqueControlFlow.transformStateKey(controlState) != (1354172833 ^ controlState)
+                                                   || OpaqueControlFlow.transformStateKey(controlState) != -54565070
+                                                   || OpaqueControlFlow.transformStateKey(controlState) != (921091723 ^ controlState)
                                              );
 
                                              throw new RuntimeException();
                                           }
 
                                           do {
-                                             while (OpaqueControlFlow.transformStateKey(var115) != (930247249 ^ var115)) {
+                                             while (OpaqueControlFlow.transformStateKey(controlState) != (930247249 ^ controlState)) {
                                              }
                                           } while (
-                                             OpaqueControlFlow.transformStateKey(var115) != 662653809
-                                                || OpaqueControlFlow.transformStateKey(var115) != (897749071 ^ var115)
-                                                || OpaqueControlFlow.transformStateKey(var115) != -1269728984
-                                                || OpaqueControlFlow.transformStateKey(var115) != (1552778143 ^ var115)
-                                                || OpaqueControlFlow.transformStateKey(var115) != 141536867
-                                                || OpaqueControlFlow.transformStateKey(var115) != (6944053 ^ var115)
-                                                || OpaqueControlFlow.transformStateKey(var115) != 1011239160
-                                                || OpaqueControlFlow.transformStateKey(var115) != (1462596011 ^ var115)
-                                                || OpaqueControlFlow.transformStateKey(var115) != (1058880685 ^ var115)
-                                                || OpaqueControlFlow.transformStateKey(var115) != 1488918321
-                                                || OpaqueControlFlow.transformStateKey(var115) != (1338681497 ^ var115)
-                                                || OpaqueControlFlow.transformStateKey(var115) != (514349971 ^ var115)
-                                                || OpaqueControlFlow.transformStateKey(var115) != 1121507003
-                                                || OpaqueControlFlow.transformStateKey(var115) != (328787638 ^ var115)
+                                             OpaqueControlFlow.transformStateKey(controlState) != 662653809
+                                                || OpaqueControlFlow.transformStateKey(controlState) != (897749071 ^ controlState)
+                                                || OpaqueControlFlow.transformStateKey(controlState) != -1269728984
+                                                || OpaqueControlFlow.transformStateKey(controlState) != (1552778143 ^ controlState)
+                                                || OpaqueControlFlow.transformStateKey(controlState) != 141536867
+                                                || OpaqueControlFlow.transformStateKey(controlState) != (6944053 ^ controlState)
+                                                || OpaqueControlFlow.transformStateKey(controlState) != 1011239160
+                                                || OpaqueControlFlow.transformStateKey(controlState) != (1462596011 ^ controlState)
+                                                || OpaqueControlFlow.transformStateKey(controlState) != (1058880685 ^ controlState)
+                                                || OpaqueControlFlow.transformStateKey(controlState) != 1488918321
+                                                || OpaqueControlFlow.transformStateKey(controlState) != (1338681497 ^ controlState)
+                                                || OpaqueControlFlow.transformStateKey(controlState) != (514349971 ^ controlState)
+                                                || OpaqueControlFlow.transformStateKey(controlState) != 1121507003
+                                                || OpaqueControlFlow.transformStateKey(controlState) != (328787638 ^ controlState)
                                           );
 
                                           throw sneakyThrow(new IOException("double"));
-                                       } catch (Throwable var127) {
-                                          var10000 = var127;
-                                          switch (OpaqueControlFlow.transformStateKey(var115)) {
+                                       } catch (Throwable knockbackHandlingFailure) {
+                                          pendingThrowable = knockbackHandlingFailure;
+                                          switch (OpaqueControlFlow.transformStateKey(controlState)) {
                                              case -862202365:
                                                 break label460;
                                              case -788196552:
@@ -1522,16 +1522,16 @@ public class Overtick extends ModuleBase {
                                           }
                                        }
 
-                                       var115 = 2039708352;
+                                       controlState = 2039708352;
                                     }
 
                                     try {
                                        // $VF: monitorexit
-                                       var115 = 880285017;
+                                       controlState = 880285017;
                                        break label626;
-                                    } catch (Throwable var125) {
-                                       var10000 = var125;
-                                       switch (OpaqueControlFlow.transformStateKey(var115)) {
+                                    } catch (Throwable monitorReleaseFailure) {
+                                       pendingThrowable = monitorReleaseFailure;
+                                       switch (OpaqueControlFlow.transformStateKey(controlState)) {
                                           case -862202365:
                                              break label460;
                                           case -788196552:
@@ -1544,13 +1544,13 @@ public class Overtick extends ModuleBase {
                                     }
                                  }
 
-                                 var115 = 2010575862;
-                                 var115 = 1129159590;
-                                 var115 = 584090516;
-                                 var115 = 559789186;
+                                 controlState = 2010575862;
+                                 controlState = 1129159590;
+                                 controlState = 584090516;
+                                 controlState = 559789186;
 
                                  label588: {
-                                    int var111;
+                                    int keepAlivePacketIndex;
                                     label428: {
                                        label427: {
                                           label426: {
@@ -1558,14 +1558,14 @@ public class Overtick extends ModuleBase {
                                                 label424: {
                                                    label423: {
                                                       label565: {
-                                                         int var11;
+                                                         int keepAliveScanIndex;
                                                          try {
-                                                            var111 = -1;
-                                                            var11 = var9 + 1;
-                                                            var115 = 75322128;
-                                                         } catch (Throwable var123) {
-                                                            var10000 = var123;
-                                                            switch (OpaqueControlFlow.transformStateKey(var115)) {
+                                                            keepAlivePacketIndex = -1;
+                                                            keepAliveScanIndex = explosionPacketIndex + 1;
+                                                            controlState = 75322128;
+                                                         } catch (Throwable keepAliveScanFailure) {
+                                                            pendingThrowable = keepAliveScanFailure;
+                                                            switch (OpaqueControlFlow.transformStateKey(controlState)) {
                                                                case -1255666645:
                                                                   break label426;
                                                                case -285681927:
@@ -1589,20 +1589,20 @@ public class Overtick extends ModuleBase {
                                                             label418: {
                                                                label417: {
                                                                   try {
-                                                                     if (var11 >= this.queuedPackets.size()) {
+                                                                     if (keepAliveScanIndex >= this.queuedPackets.size()) {
                                                                         break label417;
                                                                      }
 
-                                                                     var115 = 1065262488;
-                                                                     if (!this.isKeepAlivePacket(this.queuedPackets.get(var11).packet)) {
+                                                                     controlState = 1065262488;
+                                                                     if (!this.isKeepAlivePacket(this.queuedPackets.get(keepAliveScanIndex).packet)) {
                                                                         break label418;
                                                                      }
 
-                                                                     var115 = 628280859;
-                                                                     var111 = var11;
-                                                                  } catch (Throwable var124) {
-                                                                     var10000 = var124;
-                                                                     switch (OpaqueControlFlow.transformStateKey(var115)) {
+                                                                     controlState = 628280859;
+                                                                     keepAlivePacketIndex = keepAliveScanIndex;
+                                                                  } catch (Throwable keepAliveInspectionFailure) {
+                                                                     pendingThrowable = keepAliveInspectionFailure;
+                                                                     switch (OpaqueControlFlow.transformStateKey(controlState)) {
                                                                         case -1255666645:
                                                                            break label426;
                                                                         case -285681927:
@@ -1622,23 +1622,23 @@ public class Overtick extends ModuleBase {
                                                                      }
                                                                   }
 
-                                                                  var115 = 1575591425;
-                                                                  var115 = 1198130266;
-                                                                  var115 = 1990525317;
+                                                                  controlState = 1575591425;
+                                                                  controlState = 1198130266;
+                                                                  controlState = 1990525317;
                                                                   break;
                                                                }
 
-                                                               var115 = 1990525317;
+                                                               controlState = 1990525317;
                                                                break;
                                                             }
 
-                                                            var115 = 96539991;
+                                                            controlState = 96539991;
 
                                                             try {
-                                                               var11++;
-                                                            } catch (Throwable var122) {
-                                                               var10000 = var122;
-                                                               switch (OpaqueControlFlow.transformStateKey(var115)) {
+                                                               keepAliveScanIndex++;
+                                                            } catch (Throwable keepAliveIncrementFailure) {
+                                                               pendingThrowable = keepAliveIncrementFailure;
+                                                               switch (OpaqueControlFlow.transformStateKey(controlState)) {
                                                                   case -1255666645:
                                                                      break label426;
                                                                   case -285681927:
@@ -1658,22 +1658,22 @@ public class Overtick extends ModuleBase {
                                                                }
                                                             }
 
-                                                            var115 = 1673494201;
-                                                            var115 = 1479207584;
-                                                            var115 = 75322128;
+                                                            controlState = 1673494201;
+                                                            controlState = 1479207584;
+                                                            controlState = 75322128;
                                                          }
 
                                                          try {
-                                                            if (var111 < 0) {
-                                                               var115 = 1038031583;
+                                                            if (keepAlivePacketIndex < 0) {
+                                                               controlState = 1038031583;
                                                                // $VF: monitorexit
-                                                               var115 = 988451634;
+                                                               controlState = 988451634;
                                                                break label540;
                                                             }
                                                             break label428;
-                                                         } catch (Throwable var121) {
-                                                            var10000 = var121;
-                                                            switch (OpaqueControlFlow.transformStateKey(var115)) {
+                                                         } catch (Throwable keepAliveIndexFailure) {
+                                                            pendingThrowable = keepAliveIndexFailure;
+                                                            switch (OpaqueControlFlow.transformStateKey(controlState)) {
                                                                case -1255666645:
                                                                   break label426;
                                                                case -285681927:
@@ -1694,102 +1694,102 @@ public class Overtick extends ModuleBase {
                                                          }
                                                       }
 
-                                                      var115 = 1610908841 ^ var115;
+                                                      controlState = 1610908841 ^ controlState;
                                                       break label538;
                                                    }
 
-                                                   var115 = xorControlState(var115, 1654981614);
+                                                   controlState = xorControlState(controlState, 1654981614);
                                                    break label538;
                                                 }
 
-                                                var115 = xorControlState(var115, 1522207846);
+                                                controlState = xorControlState(controlState, 1522207846);
                                                 break label538;
                                              }
 
-                                             var115 = 1527204385 ^ var115;
+                                             controlState = 1527204385 ^ controlState;
                                              break label538;
                                           }
 
-                                          var115 = 702486708 ^ var115;
+                                          controlState = 702486708 ^ controlState;
                                           break label538;
                                        }
 
-                                       var115 = xorControlState(var115, 2116529587);
+                                       controlState = xorControlState(controlState, 2116529587);
                                        break label538;
                                     }
 
-                                    var115 = 2064203932;
+                                    controlState = 2064203932;
 
                                     try {
-                                       int var106 = var111 + 1;
-                                       var7.addAll(this.queuedPackets.subList(0, var106));
-                                       int var105 = var111 + 1;
-                                       this.queuedPackets.subList(0, var105).clear();
+                                       int dispatchEndExclusive = keepAlivePacketIndex + 1;
+                                       dispatchBatch.addAll(this.queuedPackets.subList(0, dispatchEndExclusive));
+                                       int removalEndExclusive = keepAlivePacketIndex + 1;
+                                       this.queuedPackets.subList(0, removalEndExclusive).clear();
                                        // $VF: monitorexit
-                                       var115 = 1057305887;
-                                    } catch (Throwable var120) {
-                                       var10000 = var120;
-                                       var115 = 1601837361;
+                                       controlState = 1057305887;
+                                    } catch (Throwable batchRemovalFailure) {
+                                       pendingThrowable = batchRemovalFailure;
+                                       controlState = 1601837361;
                                        break label538;
                                     }
 
-                                    var115 = 1128403973;
-                                    var115 = 848150863;
-                                    var115 = 1628304844;
+                                    controlState = 1128403973;
+                                    controlState = 848150863;
+                                    controlState = 1628304844;
                                     this.processingQueuedPackets = true;
-                                    Iterator<QueuedPacket> var108 = var13.iterator();
-                                    var115 = 990174986;
+                                    Iterator<QueuedPacket> dispatchIterator = packetsToDispatch.iterator();
+                                    controlState = 990174986;
 
-                                    while (var108.hasNext()) {
-                                       var115 = 1618431950;
-                                       QueuedPacket var109 = var108.next();
-                                       this.dispatchPacketImmediately(var109.packet);
-                                       var115 = 458552908;
-                                       var115 = 126404895;
-                                       var115 = 990174986;
+                                    while (dispatchIterator.hasNext()) {
+                                       controlState = 1618431950;
+                                       QueuedPacket queuedPacket = dispatchIterator.next();
+                                       this.dispatchPacketImmediately(queuedPacket.packet);
+                                       controlState = 458552908;
+                                       controlState = 126404895;
+                                       controlState = 990174986;
                                     }
 
-                                    var115 = 313495029;
+                                    controlState = 313495029;
                                     this.processingQueuedPackets = false;
-                                    var6 += var13.size();
-                                    var115 = 464617791;
-                                    var115 = 1015828932;
-                                    var115 = 635512699;
+                                    drainedPacketCount += packetsToDispatch.size();
+                                    controlState = 464617791;
+                                    controlState = 1015828932;
+                                    controlState = 635512699;
                                     continue;
                                  }
 
-                                 var115 = 2047399722 ^ var115;
+                                 controlState = 2047399722 ^ controlState;
                                  break label538;
                               }
 
-                              var115 = 1914088672 ^ var115;
+                              controlState = 1914088672 ^ controlState;
                               break label538;
                            }
 
-                           var115 = 1163574102 ^ var115;
+                           controlState = 1163574102 ^ controlState;
                            break label538;
                         }
 
-                        var115 = 652829681 ^ var115;
+                        controlState = 652829681 ^ controlState;
                         break label538;
                      }
 
-                     var115 = 1064472845 ^ var115;
+                     controlState = 1064472845 ^ controlState;
                   }
 
                   while (true) {
                      try {
-                        Throwable var12 = var10000;
+                        Throwable throwableToRethrow = pendingThrowable;
                         // $VF: monitorexit
-                        if (OpaqueControlFlow.transformStateKey(var115) == -70202998) {
-                           var115 ^= 2055586987;
-                           throw var12;
+                        if (OpaqueControlFlow.transformStateKey(controlState) == -70202998) {
+                           controlState ^= 2055586987;
+                           throw throwableToRethrow;
                         }
-                     } catch (Throwable var116) {
-                        var10000 = var116;
-                        switch (OpaqueControlFlow.transformStateKey(var115)) {
+                     } catch (Throwable outerMonitorExitFailure) {
+                        pendingThrowable = outerMonitorExitFailure;
+                        switch (OpaqueControlFlow.transformStateKey(controlState)) {
                            case -70202998:
-                              var115 ^= 0;
+                              controlState ^= 0;
                               continue;
                            default:
                               throw sneakyThrow(new IOException("Error in hash"));
@@ -1797,80 +1797,80 @@ public class Overtick extends ModuleBase {
                      }
 
                      do {
-                        while (OpaqueControlFlow.transformStateKey(var115) != -70202998) {
+                        while (OpaqueControlFlow.transformStateKey(controlState) != -70202998) {
                         }
                      } while (
-                        OpaqueControlFlow.transformStateKey(var115) != (473350627 ^ var115)
-                           || OpaqueControlFlow.transformStateKey(var115) != (1049847409 ^ var115)
-                           || OpaqueControlFlow.transformStateKey(var115) != 190310499
-                           || OpaqueControlFlow.transformStateKey(var115) != (779021575 ^ var115)
-                           || OpaqueControlFlow.transformStateKey(var115) != 795760138
-                           || OpaqueControlFlow.transformStateKey(var115) != (620226842 ^ var115)
+                        OpaqueControlFlow.transformStateKey(controlState) != (473350627 ^ controlState)
+                           || OpaqueControlFlow.transformStateKey(controlState) != (1049847409 ^ controlState)
+                           || OpaqueControlFlow.transformStateKey(controlState) != 190310499
+                           || OpaqueControlFlow.transformStateKey(controlState) != (779021575 ^ controlState)
+                           || OpaqueControlFlow.transformStateKey(controlState) != 795760138
+                           || OpaqueControlFlow.transformStateKey(controlState) != (620226842 ^ controlState)
                      );
 
                      throw sneakyThrow(new IllegalAccessException("double"));
                   }
                }
 
-               var115 = 311880017;
-               var115 = 2092212214;
-               var115 = 901050951;
+               controlState = 311880017;
+               controlState = 2092212214;
+               controlState = 901050951;
                break;
             }
 
-            var115 = 2121353873;
-            var115 = 1359541989;
-            var115 = 901050951;
+            controlState = 2121353873;
+            controlState = 1359541989;
+            controlState = 901050951;
             break;
          }
 
-         var115 = 1372653706;
-         var115 = 1780243805;
-         var115 = 901050951;
+         controlState = 1372653706;
+         controlState = 1780243805;
+         controlState = 901050951;
          break;
       }
 
-      if (var6 > (901050951 ^ var115)) {
-         if (OpaqueControlFlow.transformStateKey(var115) != -1381526983) {
+      if (drainedPacketCount > (901050951 ^ controlState)) {
+         if (OpaqueControlFlow.transformStateKey(controlState) != -1381526983) {
             do {
-               while (OpaqueControlFlow.transformStateKey(var115) != -1381526983) {
+               while (OpaqueControlFlow.transformStateKey(controlState) != -1381526983) {
                }
             } while (
-               OpaqueControlFlow.transformStateKey(var115) != (599843302 ^ var115)
-                  || OpaqueControlFlow.transformStateKey(var115) != (547903655 ^ var115)
-                  || OpaqueControlFlow.transformStateKey(var115) != -1903672238
-                  || OpaqueControlFlow.transformStateKey(var115) != (258494342 ^ var115)
+               OpaqueControlFlow.transformStateKey(controlState) != (599843302 ^ controlState)
+                  || OpaqueControlFlow.transformStateKey(controlState) != (547903655 ^ controlState)
+                  || OpaqueControlFlow.transformStateKey(controlState) != -1903672238
+                  || OpaqueControlFlow.transformStateKey(controlState) != (258494342 ^ controlState)
             );
 
             throw sneakyThrow(new IOException("double"));
          } else {
-            var115 = 1271174998 ^ var115;
+            controlState = 1271174998 ^ controlState;
             this.clearTrackedGhostEntityIds();
-            if (OpaqueControlFlow.transformStateKey(var115) != -209508213) {
+            if (OpaqueControlFlow.transformStateKey(controlState) != -209508213) {
                do {
-                  while (OpaqueControlFlow.transformStateKey(var115) != -209508213) {
+                  while (OpaqueControlFlow.transformStateKey(controlState) != -209508213) {
                   }
-               } while (OpaqueControlFlow.transformStateKey(var115) != (2082303098 ^ var115));
+               } while (OpaqueControlFlow.transformStateKey(controlState) != (2082303098 ^ controlState));
 
                throw new RuntimeException("double");
             } else {
-               var115 = 477535409 ^ var115;
+               controlState = 477535409 ^ controlState;
             }
          }
       } else {
          while (true) {
-            switch (OpaqueControlFlow.transformSwitchKey(var115)) {
+            switch (OpaqueControlFlow.transformSwitchKey(controlState)) {
                case 135176413:
-                  var115 = 1471286247 ^ var115;
+                  controlState = 1471286247 ^ controlState;
                   return;
                case 318400762:
                   break;
                case 320632900:
                default:
                   do {
-                     while (OpaqueControlFlow.transformStateKey(var115) != (310742779 ^ var115)) {
+                     while (OpaqueControlFlow.transformStateKey(controlState) != (310742779 ^ controlState)) {
                      }
-                  } while (OpaqueControlFlow.transformStateKey(var115) != -442171469 || OpaqueControlFlow.transformStateKey(var115) != (1891439371 ^ var115));
+                  } while (OpaqueControlFlow.transformStateKey(controlState) != -442171469 || OpaqueControlFlow.transformStateKey(controlState) != (1891439371 ^ controlState));
 
                   throw sneakyThrow(new IOException("double"));
                case 966305521:
