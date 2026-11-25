@@ -86,7 +86,7 @@ public final class HudElements {
 
    public static boolean enabled() {
       HUD var1 = HUD.instance;
-      TargetHud var2 = TargetHud.a;
+      TargetHud var2 = TargetHud.instance;
       Nametags var3 = Nametags.instance;
       ItemTags var4 = ItemTags.a;
       TNTTimer var5 = TNTTimer.a;
@@ -1266,9 +1266,9 @@ public final class HudElements {
          strength = Math.max(strength, hud.getBlurStrength());
       }
 
-      TargetHud targetHud = TargetHud.a;
-      if (targetHud != null && targetHud.isEnabled() && targetHud.g() && (TGT_ANIM > 0.01F || Modules.aimAssistCurrentTarget() != null)) {
-         strength = Math.max(strength, targetHud.h());
+      TargetHud targetHud = TargetHud.instance;
+      if (targetHud != null && targetHud.isEnabled() && targetHud.isBlurEnabled() && (TGT_ANIM > 0.01F || Modules.aimAssistCurrentTarget() != null)) {
+         strength = Math.max(strength, targetHud.getBlurStrength());
       }
 
       KeybindList keybindList = KeybindList.a;
@@ -3814,7 +3814,7 @@ public final class HudElements {
    }
 
    private static void drawTarget(long var0, Minecraft var2, float var3, float var4) {
-      TargetHud var16 = TargetHud.a;
+      TargetHud var16 = TargetHud.instance;
       if (var16 != null && var16.isEnabled() && var2.player != null) {
          LivingEntity var17 = null;
 
@@ -3862,9 +3862,9 @@ public final class HudElements {
                var22 = 0.7F;
                var23 = 4;
                var24 = "A10  Netherite Sword";
-               var25 = var16.j();
-               var26 = var16.f();
-               var27 = var16.e();
+               var25 = var16.isGearVisible();
+               var26 = var16.isDistanceVisible();
+               var27 = var16.isHealthVisible();
             } else if (var62) {
                var21 = var17.getName().getString();
                float var519 = Math.max(0.0F, var17.getHealth());
@@ -3884,9 +3884,9 @@ public final class HudElements {
                }
 
                var24 = "A" + var521 + "  " + var523;
-               var25 = var16.j();
-               var26 = var16.f();
-               var27 = var16.e();
+               var25 = var16.isGearVisible();
+               var26 = var16.isDistanceVisible();
+               var27 = var16.isHealthVisible();
                C_NAME = var21;
                C_RATIO = var22;
                C_DIST = var23;
@@ -3904,11 +3904,11 @@ public final class HudElements {
                var27 = C_SHOWHEALTH;
             }
 
-            float var28 = var16.d();
+            float var28 = var16.getWidth();
             float var29 = 65.0F;
-            float var30 = var16.a();
-            float var31 = var16.b();
-            String var32 = var16.c();
+            float var30 = var16.getHudX();
+            float var31 = var16.getHudY();
+            String var32 = var16.getAnchor();
             boolean var33 = "Bottom Center".equals(var32);
             byte var35 = -1;
             int var532 = var32.hashCode() ^ 22848936;
@@ -3997,7 +3997,7 @@ public final class HudElements {
             int var38 = ThemeColors.getAccentRgb();
             int var39 = mix(ThemeColors.getSurfaceRgb(), var38, 0.02F);
             boolean var271;
-            if (var16.g() && fillBlurRRect(var0, var36, var37, var28, var29, 12.0F, var72)) {
+            if (var16.isBlurEnabled() && fillBlurRRect(var0, var36, var37, var28, var29, 12.0F, var72)) {
                var271 = true;
             } else {
                var271 = false;
@@ -4006,7 +4006,7 @@ public final class HudElements {
             float var437 = 12.0F;
             float var476;
             if (var271) {
-               var476 = var16.i() * var72;
+               var476 = var16.getBlurTint() * var72;
             } else {
                var476 = var72;
             }

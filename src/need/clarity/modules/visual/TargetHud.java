@@ -3,53 +3,52 @@ package need.clarity.modules.visual;
 import need.clarity.modules.ModuleBase;
 
 public class TargetHud extends ModuleBase {
-   public static TargetHud a;
+   public static TargetHud instance;
 
    public TargetHud() {
       super("Target Hud", "Visual");
-      a = this;
+      instance = this;
    }
 
-   public int a() {
+   public int getHudX() {
       return this.getSetting("X", 12);
    }
 
-   public int b() {
+   public int getHudY() {
       return this.getSetting("Y", 12);
    }
 
-   public String c() {
+   public String getAnchor() {
       return this.getSetting("Anchor", "Bottom Right");
    }
 
-   public int d() {
-      int var8 = this.getSetting("Width", 224);
-      return Math.max(120, var8);
+   public int getWidth() {
+      int width = this.getSetting("Width", 224);
+      return Math.max(120, width);
    }
 
-   public boolean e() {
+   public boolean isHealthVisible() {
       return this.getSetting("Show Health", true);
    }
 
-   public boolean f() {
+   public boolean isDistanceVisible() {
       return this.getSetting("Show Distance", true);
    }
 
-   public boolean g() {
+   public boolean isBlurEnabled() {
       return this.getSetting("Blur", false);
    }
 
-   public int h() {
-      int var10 = this.getSetting("Blur Strength", 2);
-      int var7 = Math.min(4, var10);
-      return Math.max(1, var7);
+   public int getBlurStrength() {
+      int blurStrength = this.getSetting("Blur Strength", 2);
+      return Math.max(1, Math.min(4, blurStrength));
    }
 
-   public float i() {
+   public float getBlurTint() {
       return Math.max(0.0F, Math.min(1.0F, this.getSetting("Blur Tint", 0.45F)));
    }
 
-   public boolean j() {
+   public boolean isGearVisible() {
       return this.getSetting("Show Gear", true);
    }
 }
