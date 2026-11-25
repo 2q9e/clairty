@@ -27,23 +27,21 @@ import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import need.clarity.util.OpaqueControlFlow;
 
 public class InventoryCleaner extends ModuleBase {
-   private InventoryCleanerState state;
-   private long nextActionAtMillis;
+   private InventoryCleanerState cleanupState;
+   private long nextCleanupActionAtMillis;
    private final List<Integer> selectedInventorySlots;
-   private int nextSlotIndex;
+   private int nextSelectedSlotIndex;
    private long lastOpenInventoryCleanAtMillis;
-   private static final Random delayRandom;
+   private static final Random randomDelayGenerator;
 
    public InventoryCleaner() {
       super("Inventory Cleaner", "utility");
-      this.state = InventoryCleanerState.IDLE;
-      this.nextActionAtMillis = 0L;
-      ArrayList var12 = new ArrayList();
-      this.selectedInventorySlots = var12;
-      this.nextSlotIndex = 0;
+      this.cleanupState = InventoryCleanerState.IDLE;
+      this.nextCleanupActionAtMillis = 0L;
+      this.selectedInventorySlots = new ArrayList<>();
+      this.nextSelectedSlotIndex = 0;
       this.lastOpenInventoryCleanAtMillis = 0L;
    }
 
@@ -55,52 +53,38 @@ public class InventoryCleaner extends ModuleBase {
 
    @Override
    public void onTick() {
-      Minecraft var4 = Minecraft.getInstance();
-      if (this.isEnabled()) {
-         if (var4.player != null && var4.level != null) {
-            Set var5 = this.configuredItems();
-            if (!var5.isEmpty()) {
-               if (this.getSetting("Silent", false)) {
-                  this.tickSilentMode(var4, var5);
-               } else {
-                  this.cleanWhileInventoryOpen(var4, var5);
-               }
-            }
-         }
+      Minecraft minecraft = Minecraft.getInstance();
+      if (!this.isEnabled() || minecraft.player == null || minecraft.level == null) {
+         return;
+      }
+
+      Set<Item> itemsToRemove = this.configuredRemovalItems();
+      if (itemsToRemove.isEmpty()) {
+         return;
+      }
+
+      if (this.getSetting("Silent", false)) {
+         this.tickSilentMode(minecraft, itemsToRemove);
+      } else {
+         this.cleanWhileInventoryOpen(minecraft, itemsToRemove);
       }
    }
 
-   private void cleanWhileInventoryOpen(Minecraft var1, Set<Item> var2) {
-      if (var1.screen instanceof InventoryScreen) {
-         long var6 = System.currentTimeMillis();
-         int var10000 = this.randomizedDelay("Item Delay_lo", "Item Delay_hi");
-         long var23 = var6 - this.lastOpenInventoryCleanAtMillis;
-         long var57 = var10000;
-         if (var23 >= var57) {
-            Inventory var9 = var1.player.getInventory();
+   private void cleanWhileInventoryOpen(Minecraft minecraft, Set<Item> itemsToRemove) {
+      if (minecraft.screen instanceof InventoryScreen) {
+         long currentTimeMillis = nowMillis();
+         int delayMillis = this.randomizedSettingDelay("Item Delay_lo", "Item Delay_hi");
+         if (currentTimeMillis - this.lastOpenInventoryCleanAtMillis >= delayMillis) {
+            Inventory inventory = minecraft.player.getInventory();
 
-            for (int var10 = 0; var10 < 2; var10++) {
-               byte var32;
-               if (var10 == 0) {
-                  var32 = 9;
-               } else {
-                  var32 = 0;
-               }
-
-               byte var44;
-               if (var10 == 0) {
-                  var44 = 36;
-               } else {
-                  var44 = 9;
-               }
-
-               byte var12 = var44;
-
-               for (int var13 = var32; var13 < var12; var13++) {
-                  ItemStack var14 = var9.getItem(var13);
-                  if (!var14.isEmpty() && var2.contains(var14.getItem())) {
-                     this.throwInventoryItem(var1, var13);
-                     this.lastOpenInventoryCleanAtMillis = var6;
+            for (int inventoryRange = 0; inventoryRange < 2; inventoryRange++) {
+               int firstInventorySlot = inventoryRange == 0 ? 9 : 0;
+               int inventorySlotLimit = inventoryRange == 0 ? 36 : 9;
+               for (int inventorySlot = firstInventorySlot; inventorySlot < inventorySlotLimit; inventorySlot++) {
+                  ItemStack stack = inventory.getItem(inventorySlot);
+                  if (!stack.isEmpty() && itemsToRemove.contains(stack.getItem())) {
+                     this.throwInventoryItem(minecraft, inventorySlot);
+                     this.lastOpenInventoryCleanAtMillis = currentTimeMillis;
                      return;
                   }
                }
@@ -109,166 +93,135 @@ public class InventoryCleaner extends ModuleBase {
       }
    }
 
-   private void tickSilentMode(Minecraft var1, Set<Item> var2) {
-      if (var1.screen != null && !(var1.screen instanceof InventoryScreen)) {
-         if (this.state != InventoryCleanerState.IDLE) {
-            this.abortSilentCleanup(var1);
+   private void tickSilentMode(Minecraft minecraft, Set<Item> itemsToRemove) {
+      if (minecraft.screen != null && !(minecraft.screen instanceof InventoryScreen)) {
+         if (this.cleanupState != InventoryCleanerState.IDLE) {
+            this.abortSilentCleanup(minecraft);
          }
 
          MoveFix.setForced(false);
       } else {
-         switch (OpaqueControlFlow.transformSwitchKey(this.state.ordinal() ^ 1226355322)) {
-            case 228561104:
-               this.processNextItemDelay(var1, var2);
-               break;
-            case 228561106:
-               this.finishSilentCleanup(var1);
-               break;
-            case 228561108:
-               this.startSilentCleanup(var1, var2);
-               break;
-            case 228561110:
-               this.processFirstItemDelay(var1, var2);
+         switch (this.cleanupState) {
+            case IDLE -> this.startSilentCleanup(minecraft, itemsToRemove);
+            case FIRST_ITEM_DELAY -> this.processFirstItemDelay(minecraft, itemsToRemove);
+            case NEXT_ITEM_DELAY -> this.processNextItemDelay(minecraft, itemsToRemove);
+            case CLOSE_DELAY -> this.finishSilentCleanup(minecraft);
          }
 
-         boolean var26;
-         if (this.getSetting("Bypass", true) && this.state != InventoryCleanerState.IDLE) {
-            var26 = true;
-         } else {
-            var26 = false;
-         }
-
-         MoveFix.setForced(var26);
+         MoveFix.setForced(this.getSetting("Bypass", true) && this.cleanupState != InventoryCleanerState.IDLE);
       }
    }
 
-   private void startSilentCleanup(Minecraft var1, Set<Item> var2) {
+   private void startSilentCleanup(Minecraft minecraft, Set<Item> itemsToRemove) {
       this.selectedInventorySlots.clear();
-      this.nextSlotIndex = 0;
-      Inventory var8 = var1.player.getInventory();
+      this.nextSelectedSlotIndex = 0;
+      Inventory inventory = minecraft.player.getInventory();
 
-      for (int var9 = 0; var9 < 2; var9++) {
-         byte var40;
-         if (var9 == 0) {
-            var40 = 9;
-         } else {
-            var40 = 0;
-         }
-
-         byte var39;
-         if (var9 == 0) {
-            var39 = 36;
-         } else {
-            var39 = 9;
-         }
-
-         byte var11 = var39;
-
-         for (int var12 = var40; var12 < var11; var12++) {
-            ItemStack var13 = var8.getItem(var12);
-            if (!var13.isEmpty() && var2.contains(var13.getItem())) {
-               this.selectedInventorySlots.add(var12);
+      for (int inventoryRange = 0; inventoryRange < 2; inventoryRange++) {
+         int firstInventorySlot = inventoryRange == 0 ? 9 : 0;
+         int inventorySlotLimit = inventoryRange == 0 ? 36 : 9;
+         for (int inventorySlot = firstInventorySlot; inventorySlot < inventorySlotLimit; inventorySlot++) {
+            ItemStack stack = inventory.getItem(inventorySlot);
+            if (!stack.isEmpty() && itemsToRemove.contains(stack.getItem())) {
+               this.selectedInventorySlots.add(inventorySlot);
             }
          }
       }
 
       if (!this.selectedInventorySlots.isEmpty()) {
-         this.nextActionAtMillis = nowMillis() + this.randomizedDelay("Open Delay_lo", "Open Delay_hi");
-         this.state = InventoryCleanerState.FIRST_ITEM_DELAY;
+         this.nextCleanupActionAtMillis = nowMillis() + this.randomizedSettingDelay("Open Delay_lo", "Open Delay_hi");
+         this.cleanupState = InventoryCleanerState.FIRST_ITEM_DELAY;
       }
    }
 
-   private void processFirstItemDelay(Minecraft var1, Set<Item> var2) {
-      if (nowMillis() >= this.nextActionAtMillis) {
-         this.advancePastInvalidSlots(var1, var2);
-         if (this.nextSlotIndex >= this.selectedInventorySlots.size()) {
-            this.nextActionAtMillis = nowMillis() + this.randomizedDelay("Close Delay_lo", "Close Delay_hi");
-            this.state = InventoryCleanerState.CLOSE_DELAY;
+   private void processFirstItemDelay(Minecraft minecraft, Set<Item> itemsToRemove) {
+      if (nowMillis() >= this.nextCleanupActionAtMillis) {
+         this.advancePastInvalidSlots(minecraft, itemsToRemove);
+         if (this.nextSelectedSlotIndex >= this.selectedInventorySlots.size()) {
+            this.nextCleanupActionAtMillis = nowMillis() + this.randomizedSettingDelay("Close Delay_lo", "Close Delay_hi");
+            this.cleanupState = InventoryCleanerState.CLOSE_DELAY;
          } else {
-            this.throwInventoryItem(var1, this.selectedInventorySlots.get(this.nextSlotIndex));
-            int var29 = this.nextSlotIndex + 1;
-            this.nextSlotIndex = var29;
-            if (this.nextSlotIndex < this.selectedInventorySlots.size()) {
-               this.nextActionAtMillis = nowMillis() + this.randomizedDelay("Silent Item Delay_lo", "Silent Item Delay_hi");
-               this.state = InventoryCleanerState.NEXT_ITEM_DELAY;
+            this.throwInventoryItem(minecraft, this.selectedInventorySlots.get(this.nextSelectedSlotIndex));
+            this.nextSelectedSlotIndex++;
+            if (this.nextSelectedSlotIndex < this.selectedInventorySlots.size()) {
+               this.nextCleanupActionAtMillis = nowMillis() + this.randomizedSettingDelay("Silent Item Delay_lo", "Silent Item Delay_hi");
+               this.cleanupState = InventoryCleanerState.NEXT_ITEM_DELAY;
             } else {
-               this.nextActionAtMillis = nowMillis() + this.randomizedDelay("Close Delay_lo", "Close Delay_hi");
-               this.state = InventoryCleanerState.CLOSE_DELAY;
+               this.nextCleanupActionAtMillis = nowMillis() + this.randomizedSettingDelay("Close Delay_lo", "Close Delay_hi");
+               this.cleanupState = InventoryCleanerState.CLOSE_DELAY;
             }
          }
       }
    }
 
-   private void processNextItemDelay(Minecraft var1, Set<Item> var2) {
-      if (nowMillis() >= this.nextActionAtMillis) {
-         this.advancePastInvalidSlots(var1, var2);
-         if (this.nextSlotIndex >= this.selectedInventorySlots.size()) {
-            this.nextActionAtMillis = nowMillis() + this.randomizedDelay("Close Delay_lo", "Close Delay_hi");
-            this.state = InventoryCleanerState.CLOSE_DELAY;
+   private void processNextItemDelay(Minecraft minecraft, Set<Item> itemsToRemove) {
+      if (nowMillis() >= this.nextCleanupActionAtMillis) {
+         this.advancePastInvalidSlots(minecraft, itemsToRemove);
+         if (this.nextSelectedSlotIndex >= this.selectedInventorySlots.size()) {
+            this.nextCleanupActionAtMillis = nowMillis() + this.randomizedSettingDelay("Close Delay_lo", "Close Delay_hi");
+            this.cleanupState = InventoryCleanerState.CLOSE_DELAY;
          } else {
-            this.throwInventoryItem(var1, this.selectedInventorySlots.get(this.nextSlotIndex));
-            int var33 = this.nextSlotIndex + 1;
-            this.nextSlotIndex = var33;
-            if (this.nextSlotIndex < this.selectedInventorySlots.size()) {
-               this.nextActionAtMillis = nowMillis() + this.randomizedDelay("Silent Item Delay_lo", "Silent Item Delay_hi");
+            this.throwInventoryItem(minecraft, this.selectedInventorySlots.get(this.nextSelectedSlotIndex));
+            this.nextSelectedSlotIndex++;
+            if (this.nextSelectedSlotIndex < this.selectedInventorySlots.size()) {
+               this.nextCleanupActionAtMillis = nowMillis() + this.randomizedSettingDelay("Silent Item Delay_lo", "Silent Item Delay_hi");
             } else {
-               this.nextActionAtMillis = nowMillis() + this.randomizedDelay("Close Delay_lo", "Close Delay_hi");
-               this.state = InventoryCleanerState.CLOSE_DELAY;
+               this.nextCleanupActionAtMillis = nowMillis() + this.randomizedSettingDelay("Close Delay_lo", "Close Delay_hi");
+               this.cleanupState = InventoryCleanerState.CLOSE_DELAY;
             }
          }
       }
    }
 
-   private void advancePastInvalidSlots(Minecraft var1, Set<Item> var2) {
-      while (this.nextSlotIndex < this.selectedInventorySlots.size()) {
-         int var10000 = this.selectedInventorySlots.get(this.nextSlotIndex);
-         Inventory var16 = var1.player.getInventory();
-         int var27 = var10000;
-         ItemStack var7 = var16.getItem(var27);
-         if (var7.isEmpty() || !var2.contains(var7.getItem())) {
-            int var31 = this.nextSlotIndex + 1;
-            this.nextSlotIndex = var31;
+   private void advancePastInvalidSlots(Minecraft minecraft, Set<Item> itemsToRemove) {
+      Inventory inventory = minecraft.player.getInventory();
+      while (this.nextSelectedSlotIndex < this.selectedInventorySlots.size()) {
+         int inventorySlot = this.selectedInventorySlots.get(this.nextSelectedSlotIndex);
+         ItemStack stack = inventory.getItem(inventorySlot);
+         if (stack.isEmpty() || !itemsToRemove.contains(stack.getItem())) {
+            this.nextSelectedSlotIndex++;
             continue;
          }
          break;
       }
    }
 
-   private void finishSilentCleanup(Minecraft var1) {
-      if (nowMillis() >= this.nextActionAtMillis) {
-         this.sendContainerClose(var1);
+   private void finishSilentCleanup(Minecraft minecraft) {
+      if (nowMillis() >= this.nextCleanupActionAtMillis) {
+         this.sendContainerClose(minecraft);
          this.resetState();
       }
    }
 
-   private void throwInventoryItem(Minecraft var1, int var2) {
-      int var13 = menuSlot(var2);
-      if (!var1.player.getInventory().getItem(var2).isEmpty()) {
-         int var15 = var1.player.inventoryMenu.containerId;
-         int var16 = var1.player.inventoryMenu.getStateId();
-         HashGenerator var17 = var1.player.connection.decoratedHashOpsGenenerator();
-         Int2ObjectArrayMap var38 = new Int2ObjectArrayMap();
-         var38.put(var13, HashedStack.create(ItemStack.EMPTY, var17));
-         ClientPacketListener var10000 = var1.player.connection;
-         short var53 = (short)var13;
-         ClickType var10 = ClickType.THROW;
-         HashedStack var12 = HashedStack.EMPTY;
-         ServerboundContainerClickPacket var48 = new ServerboundContainerClickPacket(var15, var16, var53, (byte)1, var10, var38, var12);
-         var10000.send(var48);
-         var1.player.getInventory().setItem(var2, ItemStack.EMPTY);
+   private void throwInventoryItem(Minecraft minecraft, int inventorySlot) {
+      int menuSlot = menuSlot(inventorySlot);
+      if (!minecraft.player.getInventory().getItem(inventorySlot).isEmpty()) {
+         int containerId = minecraft.player.inventoryMenu.containerId;
+         int containerStateId = minecraft.player.inventoryMenu.getStateId();
+         HashGenerator hashGenerator = minecraft.player.connection.decoratedHashOpsGenenerator();
+         Int2ObjectArrayMap<HashedStack> changedSlots = new Int2ObjectArrayMap<>();
+         changedSlots.put(menuSlot, HashedStack.create(ItemStack.EMPTY, hashGenerator));
+         ClientPacketListener connection = minecraft.player.connection;
+         short clickedMenuSlot = (short)menuSlot;
+         ClickType clickType = ClickType.THROW;
+         HashedStack carriedItem = HashedStack.EMPTY;
+         ServerboundContainerClickPacket clickPacket = new ServerboundContainerClickPacket(
+            containerId, containerStateId, clickedMenuSlot, (byte)1, clickType, changedSlots, carriedItem
+         );
+         connection.send(clickPacket);
+         minecraft.player.getInventory().setItem(inventorySlot, ItemStack.EMPTY);
       }
    }
 
-   private void sendContainerClose(Minecraft var1) {
-      ClientPacketListener var10000 = var1.player.connection;
-      int var9 = var1.player.inventoryMenu.containerId;
-      ServerboundContainerClosePacket var3 = new ServerboundContainerClosePacket(var9);
-      var10000.send(var3);
+   private void sendContainerClose(Minecraft minecraft) {
+      int containerId = minecraft.player.inventoryMenu.containerId;
+      ServerboundContainerClosePacket closePacket = new ServerboundContainerClosePacket(containerId);
+      minecraft.player.connection.send(closePacket);
    }
 
-   private void abortSilentCleanup(Minecraft var1) {
-      if (this.state != InventoryCleanerState.IDLE) {
-         this.sendContainerClose(var1);
+   private void abortSilentCleanup(Minecraft minecraft) {
+      if (this.cleanupState != InventoryCleanerState.IDLE) {
+         this.sendContainerClose(minecraft);
       }
 
       MoveFix.setForced(false);
@@ -276,75 +229,69 @@ public class InventoryCleaner extends ModuleBase {
    }
 
    private void resetState() {
-      this.state = InventoryCleanerState.IDLE;
-      this.nextActionAtMillis = 0L;
-      this.nextSlotIndex = 0;
+      this.cleanupState = InventoryCleanerState.IDLE;
+      this.nextCleanupActionAtMillis = 0L;
+      this.nextSelectedSlotIndex = 0;
       this.selectedInventorySlots.clear();
    }
 
-   private Set<Item> configuredItems() {
+   private Set<Item> configuredRemovalItems() {
       try {
-         JsonObject var3 = ClarityConfig.getCurrent().getAsJsonObject("Inventory Cleaner");
-         if (var3 == null) {
+         JsonObject moduleConfig = ClarityConfig.getCurrent().getAsJsonObject("Inventory Cleaner");
+         if (moduleConfig == null) {
             return Collections.emptySet();
          } else {
-            JsonObject var4 = var3.getAsJsonObject("values");
-            if (var4 == null) {
+            JsonObject settingValues = moduleConfig.getAsJsonObject("values");
+            if (settingValues == null) {
                return Collections.emptySet();
             } else {
-               JsonElement var5 = var4.get("Items");
-               if (var5 != null && var5.isJsonArray()) {
-                  JsonArray var6 = var5.getAsJsonArray();
-                  if (var6.size() == 0) {
+               JsonElement itemsSetting = settingValues.get("Items");
+               if (itemsSetting != null && itemsSetting.isJsonArray()) {
+                  JsonArray itemIds = itemsSetting.getAsJsonArray();
+                  if (itemIds.size() == 0) {
                      return Collections.emptySet();
                   } else {
-                     HashSet var29 = new HashSet();
-                     HashSet var7 = var29;
+                     Set<Item> removalItems = new HashSet<>();
 
-                     for (JsonElement var9 : var6) {
-                        if (var9.isJsonPrimitive()) {
+                     for (JsonElement itemIdElement : itemIds) {
+                        if (itemIdElement.isJsonPrimitive()) {
                            try {
-                              String var10 = var9.getAsString();
-                              if (!var10.contains(":")) {
-                                 var10 = "minecraft:" + var10;
+                              String itemId = itemIdElement.getAsString();
+                              if (!itemId.contains(":")) {
+                                 itemId = "minecraft:" + itemId;
                               }
 
-                              Item var11 = (Item)BuiltInRegistries.ITEM.getValue(Identifier.parse(var10));
-                              if (var11 != Items.AIR) {
-                                 var7.add(var11);
+                              Item item = BuiltInRegistries.ITEM.getValue(Identifier.parse(itemId));
+                              if (item != Items.AIR) {
+                                 removalItems.add(item);
                               }
-                           } catch (Exception var56) {
+                           } catch (Exception ignored) {
                            }
                         }
                      }
 
-                     return var7;
+                     return removalItems;
                   }
                } else {
                   return Collections.emptySet();
                }
             }
          }
-      } catch (Exception var57) {
+      } catch (Exception ignored) {
          return Collections.emptySet();
       }
    }
 
-   private static int menuSlot(int var0) {
-      int var4;
-      if (var0 < 9) {
-         var4 = var0 + 36;
-      } else {
-         var4 = var0;
-      }
-
-      return var4;
+   private static int menuSlot(int inventorySlot) {
+      return inventorySlot < 9 ? inventorySlot + 36 : inventorySlot;
    }
 
-   private int randomizedDelay(String var1, String var2) {
-      int var7 = this.getSetting(var1, 0);
-      int var8 = this.getSetting(var2, 0);
-      return var7 >= var8 ? Math.max(0, var7) : var7 + delayRandom.nextInt(var8 - var7 + 1);
+   private int randomizedSettingDelay(String minimumDelaySetting, String maximumDelaySetting) {
+      int minimumDelay = this.getSetting(minimumDelaySetting, 0);
+      int maximumDelay = this.getSetting(maximumDelaySetting, 0);
+      return minimumDelay >= maximumDelay
+         ? Math.max(0, minimumDelay)
+         : minimumDelay + randomDelayGenerator.nextInt(maximumDelay - minimumDelay + 1);
    }
 
    private static long nowMillis() {
@@ -352,7 +299,6 @@ public class InventoryCleaner extends ModuleBase {
    }
 
    static {
-      Random var0 = new Random();
-      delayRandom = var0;
+      randomDelayGenerator = new Random();
    }
 }
