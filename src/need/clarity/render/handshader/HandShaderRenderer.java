@@ -34,13 +34,13 @@ public class HandShaderRenderer {
          whiteTextureId = Identifier.fromNamespaceAndPath("clarity", "textures/misc/white.png");
 
          try {
-            NativeImage var8 = new NativeImage(1, 1, false);
-            var8.setPixel(0, 0, -1);
-            Supplier var18 = () -> "hand_shader_white";
-            DynamicTexture var10 = new DynamicTexture(var18, var8);
-            whiteTexture = var10;
+            NativeImage image = new NativeImage(1, 1, false);
+            image.setPixel(0, 0, -1);
+            Supplier textureName = () -> "hand_shader_white";
+            DynamicTexture texture = new DynamicTexture(textureName, image);
+            whiteTexture = texture;
             Minecraft.getInstance().getTextureManager().register(whiteTextureId, whiteTexture);
-         } catch (Throwable var22) {
+         } catch (Throwable ignoredFailure) {
          }
       }
 
@@ -52,600 +52,474 @@ public class HandShaderRenderer {
          glowRampTextureId = Identifier.fromNamespaceAndPath("clarity", "textures/misc/glow_ramp.png");
 
          try {
-            NativeImage var18 = new NativeImage(64, 4, false);
-            NativeImage var8 = var18;
+            NativeImage image = new NativeImage(64, 4, false);
 
-            for (int var9 = 0; var9 < 4; var9++) {
-               for (int var10 = 0; var10 < 64; var10++) {
-                  float var11 = (float)var10 / 63;
-                  int var66 = Math.round((float)(Math.exp(var11 * var11 * 3.5) * (1.0 - var11 * var11)) * 255.0F);
-                  int var53 = Math.min(255, var66);
-                  int var72 = Math.max(0, var53) << 24 | 16777215;
-                  var8.setPixel(var10, var9, var72);
+            for (int row = 0; row < 4; row++) {
+               for (int column = 0; column < 64; column++) {
+                  float rampPosition = (float)column / 63;
+                  int intensity = Math.round((float)(Math.exp(rampPosition * rampPosition * 3.5) * (1.0 - rampPosition * rampPosition)) * 255.0F);
+                  int clampedIntensity = Math.min(255, intensity);
+                  int pixel = Math.max(0, clampedIntensity) << 24 | 16777215;
+                  image.setPixel(column, row, pixel);
                }
             }
 
-            Supplier var55 = () -> "hand_shader_glow_ramp";
-            DynamicTexture var21 = new DynamicTexture(var55, var8);
-            glowRampTexture = var21;
+            Supplier textureName = () -> "hand_shader_glow_ramp";
+            DynamicTexture texture = new DynamicTexture(textureName, image);
+            glowRampTexture = texture;
             Minecraft.getInstance().getTextureManager().register(glowRampTextureId, glowRampTexture);
-         } catch (Throwable var73) {
+         } catch (Throwable ignoredFailure) {
          }
       }
 
       return glowRampTextureId;
    }
 
-   public static void renderCustomArm(PoseStack var0, SubmitNodeCollector var1, int var2, Identifier var3, ModelPart var4) {
-      int var17 = HandShaderConfig.getEffectiveLight(var2);
-      Identifier var25;
+   public static void renderCustomArm(PoseStack poseStack, SubmitNodeCollector collector, int packedLight, Identifier textureId, ModelPart modelPart) {
+      int effectiveLight = HandShaderConfig.getEffectiveLight(packedLight);
+      Identifier resolvedTexture;
       if (HandShaderConfig.textured) {
-         var25 = var3;
+         resolvedTexture = textureId;
       } else {
-         var25 = getWhiteTexture();
+         resolvedTexture = getWhiteTexture();
       }
 
-      RenderType var37;
+      RenderType renderType;
       if (HandShaderConfig.fullbright) {
-         var37 = RenderTypes.entityTranslucentEmissive(var25);
+         renderType = RenderTypes.entityTranslucentEmissive(resolvedTexture);
       } else {
-         var37 = RenderTypes.entityTranslucent(var25);
+         renderType = RenderTypes.entityTranslucent(resolvedTexture);
       }
 
-      int var20 = HandShaderConfig.getArmColor();
-      int var10 = OverlayTexture.NO_OVERLAY;
-      Object var11 = null;
-      Object var15 = null;
-      var1.submitModelPart(var4, var0, var37, var17, var10, (TextureAtlasSprite)var11, false, false, var20, (CrumblingOverlay)var15, 0);
+      int armColor = HandShaderConfig.getArmColor();
+      int noOverlay = OverlayTexture.NO_OVERLAY;
+      TextureAtlasSprite sprite = null;
+      CrumblingOverlay crumblingOverlay = null;
+      collector.submitModelPart(modelPart, poseStack, renderType, effectiveLight, noOverlay, sprite, false, false, armColor, crumblingOverlay, 0);
       if (HandShaderConfig.outline) {
-         int var10000 = HandShaderConfig.getEffectiveOutlineColor();
-         float var22 = (float)HandShaderConfig.outlineWidth;
-         Visitor var40 = (var4x, var5, var6, var7) -> {
-            float var20x = var7.minX / 16.0F;
-            float var21 = var7.maxX / 16.0F;
-            float var22x = var7.minY / 16.0F;
-            float var23 = var7.maxY / 16.0F;
-            float var24 = var7.minZ / 16.0F;
-            float var25x = var7.maxZ / 16.0F;
+         int outlineColor = HandShaderConfig.getEffectiveOutlineColor();
+         float outlineWidth = (float)HandShaderConfig.outlineWidth;
+         Visitor visitor = (visitedPart, parentPart, cubes, partPose) -> {
+            float minX = partPose.minX / 16.0F;
+            float maxX = partPose.maxX / 16.0F;
+            float minY = partPose.minY / 16.0F;
+            float maxY = partPose.maxY / 16.0F;
+            float minZ = partPose.minZ / 16.0F;
+            float maxZ = partPose.maxZ / 16.0F;
             if (HandShaderConfig.outlineGlow) {
-               float var26 = (float)HandShaderConfig.glowSpread;
-               int var27 = var10000 >> 16 & 0xFF;
-               int var28 = var10000 >> 8 & 0xFF;
-               int var29 = var10000 & 0xFF;
-               int var148 = Math.round((var10000 >> 24 & 0xFF) * 0.55F);
-               int var114 = Math.min(255, var148);
-               int var10000x = Math.max(1, var114) << 24 | var27 << 16 | var28 << 8 | var29;
-               float var33 = 0.04F + 0.035F * var26;
-               int var16 = var10000x;
-               renderSilhouetteGlow(var1, var0, var20x, var22x, var24, var21, var23, var25x, var16, var33);
+               float glowSpread = (float)HandShaderConfig.glowSpread;
+               int red = outlineColor >> 16 & 0xFF;
+               int green = outlineColor >> 8 & 0xFF;
+               int blue = outlineColor & 0xFF;
+               int dimmedAlpha = Math.round((outlineColor >> 24 & 0xFF) * 0.55F);
+               int clampedAlpha = Math.min(255, dimmedAlpha);
+               int glowColor = Math.max(1, clampedAlpha) << 24 | red << 16 | green << 8 | blue;
+               float glowWidth = 0.04F + 0.035F * glowSpread;
+               renderSilhouetteGlow(collector, poseStack, minX, minY, minZ, maxX, maxY, maxZ, glowColor, glowWidth);
             }
 
-            var1.submitCustomGeometry(
-               var0,
+            collector.submitCustomGeometry(
+               poseStack,
                RenderTypes.linesTranslucent(),
-               (var8, var9) -> drawBoxEdges(var9, var8, var20x, var22x, var24, var21, var23, var25x, var10000, var22, 7.0E-4F)
+               (pose, vertexConsumer) -> drawBoxEdges(vertexConsumer, pose, minX, minY, minZ, maxX, maxY, maxZ, outlineColor, outlineWidth, 7.0E-4F)
             );
             if (HandShaderConfig.antialiasing) {
-               int var177 = var10000 >> 16 & 0xFF;
-               int var178 = var10000 >> 8 & 0xFF;
-               int var179 = var10000 & 0xFF;
-               int var135 = Math.round((var10000 >> 24 & 0xFF) * 0.22F);
-               int var182 = Math.max(1, var135) << 24 | var177 << 16 | var178 << 8 | var179;
-               float var183 = var22 + 0.6F;
-               float var184 = 7.0E-4F * (var183 / var22);
-               var1.submitCustomGeometry(
-                  var0,
+               int aaRed = outlineColor >> 16 & 0xFF;
+               int aaGreen = outlineColor >> 8 & 0xFF;
+               int aaBlue = outlineColor & 0xFF;
+               int aaAlpha = Math.round((outlineColor >> 24 & 0xFF) * 0.22F);
+               int aaColor = Math.max(1, aaAlpha) << 24 | aaRed << 16 | aaGreen << 8 | aaBlue;
+               float aaLineWidth = outlineWidth + 0.6F;
+               float aaOffset = 7.0E-4F * (aaLineWidth / outlineWidth);
+               collector.submitCustomGeometry(
+                  poseStack,
                   RenderTypes.linesTranslucent(),
-                  (var9, var10x) -> drawBoxEdges(var10x, var9, var20x, var22x, var24, var21, var23, var25x, var182, var183, var184)
+                  (pose, vertexConsumer) -> drawBoxEdges(vertexConsumer, pose, minX, minY, minZ, maxX, maxY, maxZ, aaColor, aaLineWidth, aaOffset)
                );
             }
          };
-         var4.visit(var0, var40);
+         modelPart.visit(poseStack, visitor);
       }
    }
 
    private static void drawBoxEdges(
-      VertexConsumer var0, Pose var1, float var2, float var3, float var4, float var5, float var6, float var7, int var8, float var9, float var10
+      VertexConsumer vertexConsumer, Pose pose, float minX, float minY, float minZ, float maxX, float maxY, float maxZ, int color, float lineWidth, float padding
    ) {
-      float var21 = var2 - var10;
-      float var22 = var5 + var10;
-      float var23 = var3 - var10;
-      float var24 = var6 + var10;
-      float var25 = var4 - var10;
-      float var26 = var7 + var10;
-      drawEdge(var0, var1, var21, var3, var4, var22, var3, var4, var8, var9);
-      drawEdge(var0, var1, var5, var3, var25, var5, var3, var26, var8, var9);
-      drawEdge(var0, var1, var22, var3, var7, var21, var3, var7, var8, var9);
-      drawEdge(var0, var1, var2, var3, var26, var2, var3, var25, var8, var9);
-      drawEdge(var0, var1, var21, var6, var4, var22, var6, var4, var8, var9);
-      drawEdge(var0, var1, var5, var6, var25, var5, var6, var26, var8, var9);
-      drawEdge(var0, var1, var22, var6, var7, var21, var6, var7, var8, var9);
-      drawEdge(var0, var1, var2, var6, var26, var2, var6, var25, var8, var9);
-      drawEdge(var0, var1, var2, var23, var4, var2, var24, var4, var8, var9);
-      drawEdge(var0, var1, var5, var23, var4, var5, var24, var4, var8, var9);
-      drawEdge(var0, var1, var5, var23, var7, var5, var24, var7, var8, var9);
-      drawEdge(var0, var1, var2, var23, var7, var2, var24, var7, var8, var9);
+      float expandedMinX = minX - padding;
+      float expandedMaxX = maxX + padding;
+      float expandedMinY = minY - padding;
+      float expandedMaxY = maxY + padding;
+      float expandedMinZ = minZ - padding;
+      float expandedMaxZ = maxZ + padding;
+      drawEdge(vertexConsumer, pose, expandedMinX, minY, minZ, expandedMaxX, minY, minZ, color, lineWidth);
+      drawEdge(vertexConsumer, pose, maxX, minY, expandedMinZ, maxX, minY, expandedMaxZ, color, lineWidth);
+      drawEdge(vertexConsumer, pose, expandedMaxX, minY, maxZ, expandedMinX, minY, maxZ, color, lineWidth);
+      drawEdge(vertexConsumer, pose, minX, minY, expandedMaxZ, minX, minY, expandedMinZ, color, lineWidth);
+      drawEdge(vertexConsumer, pose, expandedMinX, maxY, minZ, expandedMaxX, maxY, minZ, color, lineWidth);
+      drawEdge(vertexConsumer, pose, maxX, maxY, expandedMinZ, maxX, maxY, expandedMaxZ, color, lineWidth);
+      drawEdge(vertexConsumer, pose, expandedMaxX, maxY, maxZ, expandedMinX, maxY, maxZ, color, lineWidth);
+      drawEdge(vertexConsumer, pose, minX, maxY, expandedMaxZ, minX, maxY, expandedMinZ, color, lineWidth);
+      drawEdge(vertexConsumer, pose, minX, expandedMinY, minZ, minX, expandedMaxY, minZ, color, lineWidth);
+      drawEdge(vertexConsumer, pose, maxX, expandedMinY, minZ, maxX, expandedMaxY, minZ, color, lineWidth);
+      drawEdge(vertexConsumer, pose, maxX, expandedMinY, maxZ, maxX, expandedMaxY, maxZ, color, lineWidth);
+      drawEdge(vertexConsumer, pose, minX, expandedMinY, maxZ, minX, expandedMaxY, maxZ, color, lineWidth);
    }
 
-   private static void drawEdge(VertexConsumer var0, Pose var1, float var2, float var3, float var4, float var5, float var6, float var7, int var8, float var9) {
-      float var15 = var5 - var2;
-      float var16 = var6 - var3;
-      float var17 = var7 - var4;
-      float var18 = (float)Math.sqrt(var15 * var15 + var16 * var16 + var17 * var17);
-      if (var18 > 1.0E-5F) {
-         var15 /= var18;
-         var16 /= var18;
-         var17 /= var18;
+   private static void drawEdge(VertexConsumer vertexConsumer, Pose pose, float startX, float startY, float startZ, float endX, float endY, float endZ, int color, float lineWidth) {
+      float normalX = endX - startX;
+      float normalY = endY - startY;
+      float normalZ = endZ - startZ;
+      float edgeLength = (float)Math.sqrt(normalX * normalX + normalY * normalY + normalZ * normalZ);
+      if (edgeLength > 1.0E-5F) {
+         normalX /= edgeLength;
+         normalY /= edgeLength;
+         normalZ /= edgeLength;
       }
 
-      var0.addVertex(var1, var2, var3, var4).setColor(var8).setNormal(var1, var15, var16, var17).setLineWidth(var9);
-      var0.addVertex(var1, var5, var6, var7).setColor(var8).setNormal(var1, var15, var16, var17).setLineWidth(var9);
+      vertexConsumer.addVertex(pose, startX, startY, startZ).setColor(color).setNormal(pose, normalX, normalY, normalZ).setLineWidth(lineWidth);
+      vertexConsumer.addVertex(pose, endX, endY, endZ).setColor(color).setNormal(pose, normalX, normalY, normalZ).setLineWidth(lineWidth);
    }
 
    private static void renderSilhouetteGlow(
-      SubmitNodeCollector var0, PoseStack var1, float var2, float var3, float var4, float var5, float var6, float var7, int var8, float var9
+      SubmitNodeCollector collector,
+      PoseStack poseStack,
+      float minX,
+      float minY,
+      float minZ,
+      float maxX,
+      float maxY,
+      float maxZ,
+      int color,
+      float glowWidth
    ) {
-      var0.submitCustomGeometry(var1, RenderTypes.entityTranslucentEmissive(getWhiteTexture()), (var8x, var9x) -> {
-         float[][] var64 = new float[8][];
-         float[] var240 = new float[]{var2, var3, var4};
-         var64[0] = var240;
-         float[] var242 = new float[]{var5, var3, var4};
-         var64[1] = var242;
-         float[] var244 = new float[]{var5, var6, var4};
-         var64[2] = var244;
-         float[] var246 = new float[]{var2, var6, var4};
-         var64[3] = var246;
-         float[] var248 = new float[]{var2, var3, var7};
-         var64[4] = var248;
-         float[] var250 = new float[]{var5, var3, var7};
-         var64[5] = var250;
-         float[] var252 = new float[]{var5, var6, var7};
-         var64[6] = var252;
-         float[] var254 = new float[]{var2, var6, var7};
-         var64[7] = var254;
-         float[][] var26 = var64;
-         float var27 = 0.70710677F;
-         float[][] var67 = new float[12][];
-         float[] var256 = new float[5];
-         float var388 = 7.0F;
-         var256[0] = var388;
-         float var389 = 6.0F;
-         var256[1] = var389;
-         float var390 = 0.0F;
-         var256[2] = var390;
-         float var391 = 0.70710677F;
-         var256[3] = var391;
-         float var392 = 0.70710677F;
-         var256[4] = var392;
-         var67[0] = var256;
-         float[] var258 = new float[5];
-         float var393 = 6.0F;
-         var258[0] = var393;
-         float var394 = 2.0F;
-         var258[1] = var394;
-         float var395 = 0.70710677F;
-         var258[2] = var395;
-         float var396 = 0.70710677F;
-         var258[3] = var396;
-         float var397 = 0.0F;
-         var258[4] = var397;
-         var67[1] = var258;
-         float[] var260 = new float[5];
-         float var398 = 2.0F;
-         var260[0] = var398;
-         float var399 = 3.0F;
-         var260[1] = var399;
-         float var400 = 0.0F;
-         var260[2] = var400;
-         var260[3] = var27;
-         var260[4] = var27;
-         var67[2] = var260;
-         float[] var262 = new float[5];
-         float var403 = 3.0F;
-         var262[0] = var403;
-         float var404 = 7.0F;
-         var262[1] = var404;
-         var262[2] = var27;
-         var262[3] = var27;
-         float var407 = 0.0F;
-         var262[4] = var407;
-         var67[3] = var262;
-         float[] var264 = new float[5];
-         float var408 = 4.0F;
-         var264[0] = var408;
-         float var409 = 5.0F;
-         var264[1] = var409;
-         float var410 = 0.0F;
-         var264[2] = var410;
-         var264[3] = var27;
-         var264[4] = var27;
-         var67[4] = var264;
-         float[] var266 = new float[5];
-         float var413 = 5.0F;
-         var266[0] = var413;
-         float var414 = 1.0F;
-         var266[1] = var414;
-         var266[2] = var27;
-         var266[3] = var27;
-         float var417 = 0.0F;
-         var266[4] = var417;
-         var67[5] = var266;
-         float[] var268 = new float[5];
-         float var418 = 1.0F;
-         var268[0] = var418;
-         float var419 = 0.0F;
-         var268[1] = var419;
-         float var420 = 0.0F;
-         var268[2] = var420;
-         var268[3] = var27;
-         var268[4] = var27;
-         var67[6] = var268;
-         float[] var270 = new float[5];
-         float var423 = 0.0F;
-         var270[0] = var423;
-         float var424 = 4.0F;
-         var270[1] = var424;
-         var270[2] = var27;
-         var270[3] = var27;
-         float var427 = 0.0F;
-         var270[4] = var427;
-         var67[7] = var270;
-         float[] var272 = new float[5];
-         float var428 = 4.0F;
-         var272[0] = var428;
-         float var429 = 7.0F;
-         var272[1] = var429;
-         var272[2] = var27;
-         float var431 = 0.0F;
-         var272[3] = var431;
-         var272[4] = var27;
-         var67[8] = var272;
-         float[] var274 = new float[5];
-         float var433 = 5.0F;
-         var274[0] = var433;
-         float var434 = 6.0F;
-         var274[1] = var434;
-         float var435 = 0.70710677F;
-         var274[2] = var435;
-         float var436 = 0.0F;
-         var274[3] = var436;
-         float var437 = 0.70710677F;
-         var274[4] = var437;
-         var67[9] = var274;
-         float[] var276 = new float[5];
-         float var438 = 1.0F;
-         var276[0] = var438;
-         float var439 = 2.0F;
-         var276[1] = var439;
-         var276[2] = var27;
-         float var441 = 0.0F;
-         var276[3] = var441;
-         var276[4] = var27;
-         var67[10] = var276;
-         float[] var278 = new float[5];
-         float var443 = 0.0F;
-         var278[0] = var443;
-         float var444 = 3.0F;
-         var278[1] = var444;
-         var278[2] = var27;
-         float var446 = 0.0F;
-         var278[3] = var446;
-         var278[4] = var27;
-         var67[11] = var278;
-         float var29 = var9 * var27;
+      collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucentEmissive(getWhiteTexture()), (pose, vertexConsumer) -> {
+         float[][] corners = {
+            {minX, minY, minZ},
+            {maxX, minY, minZ},
+            {maxX, maxY, minZ},
+            {minX, maxY, minZ},
+            {minX, minY, maxZ},
+            {maxX, minY, maxZ},
+            {maxX, maxY, maxZ},
+            {minX, maxY, maxZ}
+         };
+         float diagonal = 0.70710677F;
+         // Each edge stores its start and end corner indices, followed by its outward normal.
+         float[][] edgeDefinitions = {
+            {7.0F, 6.0F, 0.0F, diagonal, diagonal},
+            {6.0F, 2.0F, diagonal, diagonal, 0.0F},
+            {2.0F, 3.0F, 0.0F, diagonal, diagonal},
+            {3.0F, 7.0F, diagonal, diagonal, 0.0F},
+            {4.0F, 5.0F, 0.0F, diagonal, diagonal},
+            {5.0F, 1.0F, diagonal, diagonal, 0.0F},
+            {1.0F, 0.0F, 0.0F, diagonal, diagonal},
+            {0.0F, 4.0F, diagonal, diagonal, 0.0F},
+            {4.0F, 7.0F, diagonal, 0.0F, diagonal},
+            {5.0F, 6.0F, diagonal, 0.0F, diagonal},
+            {1.0F, 2.0F, diagonal, 0.0F, diagonal},
+            {0.0F, 3.0F, diagonal, 0.0F, diagonal}
+         };
+         float tangentPadding = glowWidth * diagonal;
 
-         for (float[] var33 : var67) {
-            int var34 = (int)var33[0];
-            int var35 = (int)var33[1];
-            float var36 = var33[2];
-            float var37 = var33[3];
-            float var38 = var33[4];
-            float var39 = var26[var34][0];
-            float var40 = var26[var34][1];
-            float var41 = var26[var34][2];
-            float var42 = var26[var35][0];
-            float var43 = var26[var35][1];
-            float var44 = var26[var35][2];
-            float var45 = var42 - var39;
-            float var46 = var43 - var40;
-            float var47 = var44 - var41;
-            float var48 = (float)Math.sqrt(var45 * var45 + var46 * var46 + var47 * var47);
-            float var124;
-            if (var48 > 1.0E-4F) {
-               var124 = var45 / var48;
-            } else {
-               var124 = 0.0F;
-            }
-
-            float var127;
-            if (var48 > 1.0E-4F) {
-               var127 = var46 / var48;
-            } else {
-               var127 = 0.0F;
-            }
-
-            float var164;
-            if (var48 > 1.0E-4F) {
-               var164 = var47 / var48;
-            } else {
-               var164 = 0.0F;
-            }
-
-            float var52 = var36 * var9;
-            float var53 = var37 * var9;
-            float var54 = var38 * var9;
-            float var55 = var124 * var29;
-            float var56 = var127 * var29;
-            float var57 = var164 * var29;
-            float var10000 = var39 + var52 - var55;
-            float var59 = var40 + var53 - var56;
-            float var60 = var41 + var54 - var57;
-            float var10001 = var42 + var52 + var55;
-            float var62 = var43 + var53 + var56;
-            float var63 = var44 + var54 + var57;
-            float var16 = var10001;
-            float var19 = var10000;
-            emitGlowQuad(var9x, var8x, var39, var40, var41, var42, var43, var44, var16, var62, var63, var19, var59, var60, var36, var37, var38, var8);
+         for (float[] edge : edgeDefinitions) {
+            int startCornerIndex = (int)edge[0];
+            int endCornerIndex = (int)edge[1];
+            float outwardNormalX = edge[2];
+            float outwardNormalY = edge[3];
+            float outwardNormalZ = edge[4];
+            float normalOffsetX = outwardNormalX * glowWidth;
+            float normalOffsetY = outwardNormalY * glowWidth;
+            float normalOffsetZ = outwardNormalZ * glowWidth;
+            float[] start = corners[startCornerIndex];
+            float[] end = corners[endCornerIndex];
+            float edgeX = end[0] - start[0];
+            float edgeY = end[1] - start[1];
+            float edgeZ = end[2] - start[2];
+            float edgeLength = (float)Math.sqrt(edgeX * edgeX + edgeY * edgeY + edgeZ * edgeZ);
+            float tangentX = edgeLength > 1.0E-4F ? edgeX / edgeLength : 0.0F;
+            float tangentY = edgeLength > 1.0E-4F ? edgeY / edgeLength : 0.0F;
+            float tangentZ = edgeLength > 1.0E-4F ? edgeZ / edgeLength : 0.0F;
+            float outerStartX = start[0] + normalOffsetX - tangentX * tangentPadding;
+            float outerStartY = start[1] + normalOffsetY - tangentY * tangentPadding;
+            float outerStartZ = start[2] + normalOffsetZ - tangentZ * tangentPadding;
+            float outerEndX = end[0] + normalOffsetX + tangentX * tangentPadding;
+            float outerEndY = end[1] + normalOffsetY + tangentY * tangentPadding;
+            float outerEndZ = end[2] + normalOffsetZ + tangentZ * tangentPadding;
+            emitGlowQuad(
+               vertexConsumer,
+               pose,
+               start[0],
+               start[1],
+               start[2],
+               end[0],
+               end[1],
+               end[2],
+               outerEndX,
+               outerEndY,
+               outerEndZ,
+               outerStartX,
+               outerStartY,
+               outerStartZ,
+               outwardNormalX,
+               outwardNormalY,
+               outwardNormalZ,
+               color
+            );
          }
       });
    }
 
    private static void emitGlowQuad(
-      VertexConsumer var0,
-      Pose var1,
-      float var2,
-      float var3,
-      float var4,
-      float var5,
-      float var6,
-      float var7,
-      float var8,
-      float var9,
-      float var10,
-      float var11,
-      float var12,
-      float var13,
-      float var14,
-      float var15,
-      float var16,
-      int var17
+      VertexConsumer vertexConsumer,
+      Pose pose,
+      float innerStartX,
+      float innerStartY,
+      float innerStartZ,
+      float innerEndX,
+      float innerEndY,
+      float innerEndZ,
+      float outerEndX,
+      float outerEndY,
+      float outerEndZ,
+      float outerStartX,
+      float outerStartY,
+      float outerStartZ,
+      float normalX,
+      float normalY,
+      float normalZ,
+      int color
    ) {
-      int var23 = var17 & 16777215;
-      var0.addVertex(var1, var2, var3, var4)
-         .setColor(var17)
+      int transparentColor = color & 16777215;
+      vertexConsumer.addVertex(pose, innerStartX, innerStartY, innerStartZ)
+         .setColor(color)
          .setUv(0.0F, 0.5F)
          .setOverlay(OverlayTexture.NO_OVERLAY)
          .setLight(15728880)
-         .setNormal(var1, var14, var15, var16);
-      var0.addVertex(var1, var5, var6, var7)
-         .setColor(var17)
+         .setNormal(pose, normalX, normalY, normalZ);
+      vertexConsumer.addVertex(pose, innerEndX, innerEndY, innerEndZ)
+         .setColor(color)
          .setUv(0.0F, 0.5F)
          .setOverlay(OverlayTexture.NO_OVERLAY)
          .setLight(15728880)
-         .setNormal(var1, var14, var15, var16);
-      var0.addVertex(var1, var8, var9, var10)
-         .setColor(var23)
+         .setNormal(pose, normalX, normalY, normalZ);
+      vertexConsumer.addVertex(pose, outerEndX, outerEndY, outerEndZ)
+         .setColor(transparentColor)
          .setUv(1.0F, 0.5F)
          .setOverlay(OverlayTexture.NO_OVERLAY)
          .setLight(15728880)
-         .setNormal(var1, var14, var15, var16);
-      var0.addVertex(var1, var11, var12, var13)
-         .setColor(var23)
+         .setNormal(pose, normalX, normalY, normalZ);
+      vertexConsumer.addVertex(pose, outerStartX, outerStartY, outerStartZ)
+         .setColor(transparentColor)
          .setUv(1.0F, 0.5F)
          .setOverlay(OverlayTexture.NO_OVERLAY)
          .setLight(15728880)
-         .setNormal(var1, var14, var15, var16);
-      var0.addVertex(var1, var11, var12, var13)
-         .setColor(var23)
+         .setNormal(pose, normalX, normalY, normalZ);
+      vertexConsumer.addVertex(pose, outerStartX, outerStartY, outerStartZ)
+         .setColor(transparentColor)
          .setUv(1.0F, 0.5F)
          .setOverlay(OverlayTexture.NO_OVERLAY)
          .setLight(15728880)
-         .setNormal(var1, var14, var15, var16);
-      var0.addVertex(var1, var8, var9, var10)
-         .setColor(var23)
+         .setNormal(pose, normalX, normalY, normalZ);
+      vertexConsumer.addVertex(pose, outerEndX, outerEndY, outerEndZ)
+         .setColor(transparentColor)
          .setUv(1.0F, 0.5F)
          .setOverlay(OverlayTexture.NO_OVERLAY)
          .setLight(15728880)
-         .setNormal(var1, var14, var15, var16);
-      var0.addVertex(var1, var5, var6, var7)
-         .setColor(var17)
+         .setNormal(pose, normalX, normalY, normalZ);
+      vertexConsumer.addVertex(pose, innerEndX, innerEndY, innerEndZ)
+         .setColor(color)
          .setUv(0.0F, 0.5F)
          .setOverlay(OverlayTexture.NO_OVERLAY)
          .setLight(15728880)
-         .setNormal(var1, var14, var15, var16);
-      var0.addVertex(var1, var2, var3, var4)
-         .setColor(var17)
+         .setNormal(pose, normalX, normalY, normalZ);
+      vertexConsumer.addVertex(pose, innerStartX, innerStartY, innerStartZ)
+         .setColor(color)
          .setUv(0.0F, 0.5F)
          .setOverlay(OverlayTexture.NO_OVERLAY)
          .setLight(15728880)
-         .setNormal(var1, var14, var15, var16);
+         .setNormal(pose, normalX, normalY, normalZ);
    }
 
    public static void renderItemGlowBox(
-      PoseStack var0, SubmitNodeCollector var1, double var2, double var4, double var6, double var8, double var10, double var12
+      PoseStack poseStack, SubmitNodeCollector collector, double minX, double minY, double minZ, double maxX, double maxY, double maxZ
    ) {
       if (HandShaderConfig.outline) {
-         int var25 = HandShaderConfig.getEffectiveOutlineColor();
-         float var26 = (float)HandShaderConfig.outlineWidth;
-         float var27 = (float)var2;
-         float var28 = (float)var4;
-         float var29 = (float)var6;
-         float var30 = (float)var8;
-         float var31 = (float)var10;
-         float var32 = (float)var12;
+         int outlineColor = HandShaderConfig.getEffectiveOutlineColor();
+         float outlineWidth = (float)HandShaderConfig.outlineWidth;
+         float minXFloat = (float)minX;
+         float minYFloat = (float)minY;
+         float minZFloat = (float)minZ;
+         float maxXFloat = (float)maxX;
+         float maxYFloat = (float)maxY;
+         float maxZFloat = (float)maxZ;
          if (HandShaderConfig.outlineGlow) {
-            float var33 = (float)HandShaderConfig.glowSpread;
-            int var34 = var25 >> 16 & 0xFF;
-            int var35 = var25 >> 8 & 0xFF;
-            int var36 = var25 & 0xFF;
-            int var109 = Math.round((var25 >> 24 & 0xFF) * 0.55F);
-            int var96 = Math.min(255, var109);
-            int var10000 = Math.max(1, var96) << 24 | var34 << 16 | var35 << 8 | var36;
-            float var40 = 0.04F + 0.035F * var33;
-            int var22 = var10000;
-            renderSilhouetteGlow(var1, var0, var27, var28, var29, var30, var31, var32, var22, var40);
+            float glowSpread = (float)HandShaderConfig.glowSpread;
+            int red = outlineColor >> 16 & 0xFF;
+            int green = outlineColor >> 8 & 0xFF;
+            int blue = outlineColor & 0xFF;
+            int dimmedAlpha = Math.round((outlineColor >> 24 & 0xFF) * 0.55F);
+            int clampedAlpha = Math.min(255, dimmedAlpha);
+            int glowColor = Math.max(1, clampedAlpha) << 24 | red << 16 | green << 8 | blue;
+            float glowWidth = 0.04F + 0.035F * glowSpread;
+            renderSilhouetteGlow(collector, poseStack, minXFloat, minYFloat, minZFloat, maxXFloat, maxYFloat, maxZFloat, glowColor, glowWidth);
          }
 
-         var1.submitCustomGeometry(
-            var0, RenderTypes.linesTranslucent(), (var8x, var9) -> drawBoxEdges(var9, var8x, var27, var28, var29, var30, var31, var32, var25, var26, 7.0E-4F)
+         collector.submitCustomGeometry(
+            poseStack, RenderTypes.linesTranslucent(), (pose, vertexConsumer) -> drawBoxEdges(vertexConsumer, pose, minXFloat, minYFloat, minZFloat, maxXFloat, maxYFloat, maxZFloat, outlineColor, outlineWidth, 7.0E-4F)
          );
       }
    }
 
-   public static void renderItemGlowQuads(PoseStack var0, SubmitNodeCollector var1, List<BakedQuad> var2) {
-      if (HandShaderConfig.outline) {
-         if (var2 != null && !var2.isEmpty()) {
-            int var13 = HandShaderConfig.getEffectiveOutlineColor();
-            float var14 = (float)HandShaderConfig.outlineWidth;
-            double var15 = Double.MAX_VALUE;
-            double var17 = Double.MAX_VALUE;
-            double var19 = Double.MAX_VALUE;
-            double var21 = -Double.MAX_VALUE;
-            double var23 = -Double.MAX_VALUE;
-            double var25 = -Double.MAX_VALUE;
+   public static void renderItemGlowQuads(PoseStack poseStack, SubmitNodeCollector collector, List<BakedQuad> quads) {
+      if (HandShaderConfig.outline && quads != null && !quads.isEmpty()) {
+         int outlineColor = HandShaderConfig.getEffectiveOutlineColor();
+         float outlineWidth = (float)HandShaderConfig.outlineWidth;
+         double minX = Double.MAX_VALUE;
+         double minY = Double.MAX_VALUE;
+         double minZ = Double.MAX_VALUE;
+         double maxX = -Double.MAX_VALUE;
+         double maxY = -Double.MAX_VALUE;
+         double maxZ = -Double.MAX_VALUE;
 
-            for (BakedQuad var220 : var2) {
-               for (byte var221 = 0; var221 < 4; var221 += 1) {
-                  Vector3fc var222 = var220.position(var221);
-                  if (var222 != null) {
-                     if (var222.x() < var15) {
-                        var15 = var222.x();
-                     }
+         for (BakedQuad quad : quads) {
+            for (byte vertexIndex = 0; vertexIndex < 4; vertexIndex += 1) {
+               Vector3fc position = quad.position(vertexIndex);
+               if (position != null) {
+                  if (position.x() < minX) {
+                     minX = position.x();
+                  }
 
-                     if (var222.y() < var17) {
-                        var17 = var222.y();
-                     }
+                  if (position.y() < minY) {
+                     minY = position.y();
+                  }
 
-                     if (var222.z() < var19) {
-                        var19 = var222.z();
-                     }
+                  if (position.z() < minZ) {
+                     minZ = position.z();
+                  }
 
-                     if (var222.x() > var21) {
-                        var21 = var222.x();
-                     }
+                  if (position.x() > maxX) {
+                     maxX = position.x();
+                  }
 
-                     if (var222.y() > var23) {
-                        var23 = var222.y();
-                     }
+                  if (position.y() > maxY) {
+                     maxY = position.y();
+                  }
 
-                     if (var222.z() > var25) {
-                        var25 = var222.z();
-                     }
+                  if (position.z() > maxZ) {
+                     maxZ = position.z();
                   }
                }
             }
+         }
 
-            float var219 = (float)Math.max(var21 - var15, Math.max(var23 - var17, var25 - var19));
-            if (!(var219 > 0.0F)) {
-               var219 = 1.0F;
+         float boundsSize = (float)Math.max(maxX - minX, Math.max(maxY - minY, maxZ - minZ));
+         if (!(boundsSize > 0.0F)) {
+            boundsSize = 1.0F;
+         }
+
+         collector.submitCustomGeometry(poseStack, RenderTypes.linesTranslucent(), (pose, vertexConsumer) -> {
+            for (BakedQuad quad : quads) {
+               Vector3fc position0 = quad.position0();
+               Vector3fc position1 = quad.position1();
+               Vector3fc position2 = quad.position2();
+               Vector3fc position3 = quad.position3();
+               drawEdge(vertexConsumer, pose, position0.x(), position0.y(), position0.z(), position1.x(), position1.y(), position1.z(), outlineColor, outlineWidth);
+               drawEdge(vertexConsumer, pose, position1.x(), position1.y(), position1.z(), position2.x(), position2.y(), position2.z(), outlineColor, outlineWidth);
+               drawEdge(vertexConsumer, pose, position2.x(), position2.y(), position2.z(), position3.x(), position3.y(), position3.z(), outlineColor, outlineWidth);
+               drawEdge(vertexConsumer, pose, position3.x(), position3.y(), position3.z(), position0.x(), position0.y(), position0.z(), outlineColor, outlineWidth);
             }
-
-            var1.submitCustomGeometry(var0, RenderTypes.linesTranslucent(), (var3, var4) -> {
-               for (BakedQuad var16 : var2) {
-                  Vector3fc var17x = var16.position0();
-                  Vector3fc var18 = var16.position1();
-                  Vector3fc var19x = var16.position2();
-                  Vector3fc var20 = var16.position3();
-                  drawEdge(var4, var3, var17x.x(), var17x.y(), var17x.z(), var18.x(), var18.y(), var18.z(), var13, var14);
-                  drawEdge(var4, var3, var18.x(), var18.y(), var18.z(), var19x.x(), var19x.y(), var19x.z(), var13, var14);
-                  drawEdge(var4, var3, var19x.x(), var19x.y(), var19x.z(), var20.x(), var20.y(), var20.z(), var13, var14);
-                  drawEdge(var4, var3, var20.x(), var20.y(), var20.z(), var17x.x(), var17x.y(), var17x.z(), var13, var14);
+         });
+         if (HandShaderConfig.outlineGlow) {
+            float glowSpread = (float)HandShaderConfig.glowSpread;
+            int red = outlineColor >> 16 & 0xFF;
+            int green = outlineColor >> 8 & 0xFF;
+            int blue = outlineColor & 0xFF;
+            int dimmedAlpha = Math.round((outlineColor >> 24 & 0xFF) * 0.55F);
+            int clampedAlpha = Math.min(255, dimmedAlpha);
+            int alphaBits = Math.max(1, clampedAlpha) << 24;
+            int redBits = red << 16;
+            int glowColor = alphaBits | redBits | green << 8 | blue;
+            float baseGlowWidth = 0.045F;
+            float spreadScale = 0.04F;
+            float glowWidthIncrease = spreadScale * glowSpread;
+            float glowWidthFactor = baseGlowWidth + glowWidthIncrease;
+            float glowWidth = boundsSize * glowWidthFactor;
+            RenderType glowRenderType = RenderTypes.entityTranslucentEmissive(getWhiteTexture());
+            CustomGeometryRenderer glowRenderer = (pose, vertexConsumer) -> {
+               for (BakedQuad quad : quads) {
+                  Direction direction = quad.direction();
+                  float normalX = direction.getStepX();
+                  float normalY = direction.getStepY();
+                  float normalZ = direction.getStepZ();
+                  Vector3fc position0 = quad.position0();
+                  Vector3fc position1 = quad.position1();
+                  Vector3fc position2 = quad.position2();
+                  Vector3fc position3 = quad.position3();
+                  drawEdgeGlow(vertexConsumer, pose, position0.x(), position0.y(), position0.z(), position1.x(), position1.y(), position1.z(), normalX, normalY, normalZ, glowColor, glowWidth);
+                  drawEdgeGlow(vertexConsumer, pose, position1.x(), position1.y(), position1.z(), position2.x(), position2.y(), position2.z(), normalX, normalY, normalZ, glowColor, glowWidth);
+                  drawEdgeGlow(vertexConsumer, pose, position2.x(), position2.y(), position2.z(), position3.x(), position3.y(), position3.z(), normalX, normalY, normalZ, glowColor, glowWidth);
+                  drawEdgeGlow(vertexConsumer, pose, position3.x(), position3.y(), position3.z(), position0.x(), position0.y(), position0.z(), normalX, normalY, normalZ, glowColor, glowWidth);
                }
-            });
-            if (HandShaderConfig.outlineGlow) {
-               float var10000 = (float)HandShaderConfig.glowSpread;
-               int var10001 = var13 >> 16 & 0xFF;
-               int var30 = var13 >> 8 & 0xFF;
-               int var31 = var13 & 0xFF;
-               int var188 = Math.round((var13 >> 24 & 0xFF) * 0.55F);
-               int var166 = Math.min(255, var188);
-               int var88 = Math.max(1, var166) << 24;
-               int var169 = var10001 << 16;
-               int var34 = var88 | var169 | var30 << 8 | var31;
-               float var173 = 0.045F;
-               float var191 = 0.04F;
-               float var209 = var10000;
-               float var192 = var191 * var209;
-               float var174 = var173 + var192;
-               var10000 = var219 * var174;
-               RenderType var194 = RenderTypes.entityTranslucentEmissive(getWhiteTexture());
-               float var218 = var10000;
-               CustomGeometryRenderer var211 = (var3, var4) -> {
-                  for (BakedQuad var19x : var2) {
-                     Direction var20 = var19x.direction();
-                     float var21x = var20.getStepX();
-                     float var22 = var20.getStepY();
-                     float var23x = var20.getStepZ();
-                     Vector3fc var24 = var19x.position0();
-                     Vector3fc var25x = var19x.position1();
-                     Vector3fc var26 = var19x.position2();
-                     Vector3fc var27 = var19x.position3();
-                     drawEdgeGlow(var4, var3, var24.x(), var24.y(), var24.z(), var25x.x(), var25x.y(), var25x.z(), var21x, var22, var23x, var34, var218);
-                     drawEdgeGlow(var4, var3, var25x.x(), var25x.y(), var25x.z(), var26.x(), var26.y(), var26.z(), var21x, var22, var23x, var34, var218);
-                     drawEdgeGlow(var4, var3, var26.x(), var26.y(), var26.z(), var27.x(), var27.y(), var27.z(), var21x, var22, var23x, var34, var218);
-                     drawEdgeGlow(var4, var3, var27.x(), var27.y(), var27.z(), var24.x(), var24.y(), var24.z(), var21x, var22, var23x, var34, var218);
-                  }
-               };
-               var1.submitCustomGeometry(var0, var194, var211);
-            }
+            };
+            collector.submitCustomGeometry(poseStack, glowRenderType, glowRenderer);
          }
       }
    }
 
    private static void drawEdgeGlow(
-      VertexConsumer var0,
-      Pose var1,
-      float var2,
-      float var3,
-      float var4,
-      float var5,
-      float var6,
-      float var7,
-      float var8,
-      float var9,
-      float var10,
-      int var11,
-      float var12
+      VertexConsumer vertexConsumer,
+      Pose pose,
+      float startX,
+      float startY,
+      float startZ,
+      float endX,
+      float endY,
+      float endZ,
+      float outwardX,
+      float outwardY,
+      float outwardZ,
+      int color,
+      float glowWidth
    ) {
-      float var31 = var5 - var2;
-      float var32 = var6 - var3;
-      float var33 = var7 - var4;
-      float var34 = (float)Math.sqrt(var31 * var31 + var32 * var32 + var33 * var33);
-      float var35 = 0.0F;
-      float var36 = 0.0F;
-      float var37 = 0.0F;
-      if (var34 > 1.0E-5F) {
-         var35 = var31 / var34;
-         var36 = var32 / var34;
-         var37 = var33 / var34;
+      float edgeX = endX - startX;
+      float edgeY = endY - startY;
+      float edgeZ = endZ - startZ;
+      float edgeLength = (float)Math.sqrt(edgeX * edgeX + edgeY * edgeY + edgeZ * edgeZ);
+      float tangentX = 0.0F;
+      float tangentY = 0.0F;
+      float tangentZ = 0.0F;
+      if (edgeLength > 1.0E-5F) {
+         tangentX = edgeX / edgeLength;
+         tangentY = edgeY / edgeLength;
+         tangentZ = edgeZ / edgeLength;
       }
 
-      float var38 = var12 * 0.70710677F;
-      float var39 = var8 * var12;
-      float var40 = var9 * var12;
-      float var41 = var10 * var12;
-      float var42 = var35 * var38;
-      float var43 = var36 * var38;
-      float var44 = var37 * var38;
+      float outerOffset = glowWidth * 0.70710677F;
+      float normalOffsetX = outwardX * glowWidth;
+      float normalOffsetY = outwardY * glowWidth;
+      float normalOffsetZ = outwardZ * glowWidth;
+      float tangentOffsetX = tangentX * outerOffset;
+      float tangentOffsetY = tangentY * outerOffset;
+      float tangentOffsetZ = tangentZ * outerOffset;
       emitGlowQuad(
-         var0,
-         var1,
-         var2,
-         var3,
-         var4,
-         var5,
-         var6,
-         var7,
-         var5 + var39 + var42,
-         var6 + var40 + var43,
-         var7 + var41 + var44,
-         var2 + var39 - var42,
-         var3 + var40 - var43,
-         var4 + var41 - var44,
-         var8,
-         var9,
-         var10,
-         var11
+         vertexConsumer,
+         pose,
+         startX,
+         startY,
+         startZ,
+         endX,
+         endY,
+         endZ,
+         endX + normalOffsetX + tangentOffsetX,
+         endY + normalOffsetY + tangentOffsetY,
+         endZ + normalOffsetZ + tangentOffsetZ,
+         startX + normalOffsetX - tangentOffsetX,
+         startY + normalOffsetY - tangentOffsetY,
+         startZ + normalOffsetZ - tangentOffsetZ,
+         outwardX,
+         outwardY,
+         outwardZ,
+         color
       );
    }
 }
