@@ -63,7 +63,7 @@ public class Hats extends ModuleBase {
          Minecraft var21 = Minecraft.getInstance();
          if (var21 != null && var21.level != null && var21.player != null) {
             boolean var68;
-            if (var21.options.getCameraType().isFirstPerson() && !Freecam.a()) {
+            if (var21.options.getCameraType().isFirstPerson() && !Freecam.isActive()) {
                var68 = true;
             } else {
                var68 = false;

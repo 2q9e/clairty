@@ -36,7 +36,7 @@ public class SmoothCamera extends ModuleBase {
 
    private static boolean on() {
       SmoothCamera var0 = INSTANCE;
-      return var0 != null && var0.isEnabled() && !Freecam.a();
+      return var0 != null && var0.isEnabled() && !Freecam.isActive();
    }
 
    public static float[] smooth(float var0, float var1) {

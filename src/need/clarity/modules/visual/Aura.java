@@ -116,7 +116,7 @@ public class Aura extends ModuleBase {
             this.a(var25, var26, var27);
             this.a(var26, var2);
             boolean var94;
-            if (var25.options.getCameraType().isFirstPerson() && !Freecam.a()) {
+            if (var25.options.getCameraType().isFirstPerson() && !Freecam.isActive()) {
                var94 = true;
             } else {
                var94 = false;

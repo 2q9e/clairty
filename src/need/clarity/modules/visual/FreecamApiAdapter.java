@@ -9,36 +9,36 @@ final class FreecamApiAdapter implements IFreecam {
 
    @Override
    public boolean isActive() {
-      return Freecam.h;
+      return Freecam.active;
    }
 
    @Override
    public boolean shouldFreezePlayer() {
-      return Freecam.f();
+      return Freecam.shouldFreezePlayer();
    }
 
    @Override
    public Vec3 getCameraPos() {
-      return Freecam.a;
+      return Freecam.cameraPosition;
    }
 
    @Override
    public float getCameraYaw() {
-      return Freecam.b;
+      return Freecam.cameraYaw;
    }
 
    @Override
    public float getCameraPitch() {
-      return Freecam.c;
+      return Freecam.cameraPitch;
    }
 
    @Override
-   public void setCameraYaw(float var1) {
-      Freecam.b = var1;
+   public void setCameraYaw(float yaw) {
+      Freecam.cameraYaw = yaw;
    }
 
    @Override
-   public void setCameraPitch(float var1) {
-      Freecam.c = var1;
+   public void setCameraPitch(float pitch) {
+      Freecam.cameraPitch = pitch;
    }
 }

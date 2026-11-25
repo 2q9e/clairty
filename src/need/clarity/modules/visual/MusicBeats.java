@@ -61,7 +61,7 @@ public class MusicBeats extends ModuleBase {
          return;
       }
 
-      boolean firstPerson = minecraft.options.getCameraType().isFirstPerson() && !Freecam.a();
+      boolean firstPerson = minecraft.options.getCameraType().isFirstPerson() && !Freecam.isActive();
       if (firstPerson && this.getSetting("Hide In First Person", false)) {
          return;
       }

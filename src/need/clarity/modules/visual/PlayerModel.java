@@ -141,7 +141,7 @@ public class PlayerModel extends ModuleBase {
    private void b(PoseStack var1, float var2) {
       Minecraft var3 = Minecraft.getInstance();
       if (var3 != null && var3.level != null && var3.player != null) {
-         if (!var3.options.getCameraType().isFirstPerson() || Freecam.a()) {
+         if (!var3.options.getCameraType().isFirstPerson() || Freecam.isActive()) {
             LocalPlayer var4 = var3.player;
             double var5 = this.getSetting("Scale", 1.0F).floatValue();
             boolean var7 = this.getSetting("Through Walls", false);
