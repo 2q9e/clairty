@@ -24,22 +24,22 @@ public class LivingEntityMixin {
          target = "Lnet/minecraft/world/entity/LivingEntity;addDeltaMovement(Lnet/minecraft/world/phys/Vec3;)V"
       )
    )
-   private Vec3 cl$adjustSprintJumpVelocity(Vec3 var1) {
-      Minecraft var2 = Minecraft.getInstance();
-      if (var2.player == null || ((Object)this) != var2.player) {
-         return var1;
+   private Vec3 cl$adjustSprintJumpVelocity(Vec3 velocity) {
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player == null || ((Object)this) != minecraft.player) {
+         return velocity;
       } else if (LocalPlayerRotationState.silentActive && Movement.shouldApplyRotationFix()) {
-         double var3 = Math.sqrt(var1.x * var1.x + var1.z * var1.z);
-         if (var3 < 1.0E-6) {
-            return var1;
+         double horizontalSpeed = Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z);
+         if (horizontalSpeed < 1.0E-6) {
+            return velocity;
          } else {
-            float var5 = LocalPlayerRotationState.tickServerYaw * (float) (Math.PI / 180.0);
-            double var6 = Mth.sin(var5) * -1.0 * var3;
-            double var8 = Mth.cos(var5) * var3;
-            return new Vec3(var6, var1.y, var8);
+            float serverYawRadians = LocalPlayerRotationState.tickServerYaw * (float) (Math.PI / 180.0);
+            double adjustedX = Mth.sin(serverYawRadians) * -1.0 * horizontalSpeed;
+            double adjustedZ = Mth.cos(serverYawRadians) * horizontalSpeed;
+            return new Vec3(adjustedX, velocity.y, adjustedZ);
          }
       } else {
-         return var1;
+         return velocity;
       }
    }
 
@@ -50,11 +50,11 @@ public class LivingEntityMixin {
          target = "Lnet/minecraft/world/entity/LivingEntity;getXRot()F"
       )
    )
-   private float cl$redirectElytraPitch(LivingEntity var1) {
-      Minecraft var2 = Minecraft.getInstance();
-      return var1 == var2.player && LocalPlayerRotationState.silentActive && Movement.shouldApplyRotationFix()
+   private float cl$redirectElytraPitch(LivingEntity entity) {
+      Minecraft minecraft = Minecraft.getInstance();
+      return entity == minecraft.player && LocalPlayerRotationState.silentActive && Movement.shouldApplyRotationFix()
          ? LocalPlayerRotationState.tickServerPitch
-         : var1.getXRot();
+         : entity.getXRot();
    }
 
    @Redirect(
@@ -64,11 +64,11 @@ public class LivingEntityMixin {
          target = "Lnet/minecraft/world/entity/LivingEntity;getLookAngle()Lnet/minecraft/world/phys/Vec3;"
       )
    )
-   private Vec3 cl$redirectElytraLookVector(LivingEntity var1) {
-      Minecraft var2 = Minecraft.getInstance();
-      return var1 == var2.player && LocalPlayerRotationState.silentActive && Movement.shouldApplyRotationFix()
+   private Vec3 cl$redirectElytraLookVector(LivingEntity entity) {
+      Minecraft minecraft = Minecraft.getInstance();
+      return entity == minecraft.player && LocalPlayerRotationState.silentActive && Movement.shouldApplyRotationFix()
          ? Rotation.getRotationVector(LocalPlayerRotationState.tickServerPitch, LocalPlayerRotationState.tickServerYaw)
-         : var1.getLookAngle();
+         : entity.getLookAngle();
    }
 
    @Inject(
@@ -76,11 +76,11 @@ public class LivingEntityMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void cl$overrideSwingDuration(CallbackInfoReturnable<Integer> var1) {
-      Minecraft var2 = Minecraft.getInstance();
-      if (var2.player != null && ((Object)this) == var2.player) {
+   private void cl$overrideSwingDuration(CallbackInfoReturnable<Integer> callbackInfo) {
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player != null && ((Object)this) == minecraft.player) {
          if (Modules.animationsOverrideSwing()) {
-            var1.setReturnValue(Modules.animationsSwingSpeed());
+            callbackInfo.setReturnValue(Modules.animationsSwingSpeed());
          }
       }
    }
