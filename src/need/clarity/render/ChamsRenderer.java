@@ -54,7 +54,7 @@ public final class ChamsRenderer {
    }
 
    static {
-      Hooks.obj1("ChamsRenderer.modelRenderType", var0 -> modelRenderType((Boolean)var0));
+      Hooks.obj1("ChamsRenderer.modelRenderType", throughWalls -> modelRenderType((Boolean)throughWalls));
       Hooks.obj0("ChamsRenderer.throughWallsDepthFunction", ChamsRenderer::throughWallsDepthFunction);
    }
 }
