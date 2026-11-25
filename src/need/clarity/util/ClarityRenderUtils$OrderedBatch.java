@@ -20,80 +20,80 @@ public final class ClarityRenderUtils$OrderedBatch implements CosmeticSink {
    private final Vec3 cam = ClarityRenderUtils.getCameraPos();
    private int n;
 
-   ClarityRenderUtils$OrderedBatch(PoseStack var1, int var2) {
+   ClarityRenderUtils$OrderedBatch(PoseStack poseStack, int renderLayerId) {
       this.vcp = ClarityRenderUtils.getVCP();
-      this.type = ClarityRenderUtils.orderedType(var2);
+      this.type = ClarityRenderUtils.orderedType(renderLayerId);
       this.vc = this.vcp.getBuffer(this.type);
-      this.pose = var1.last();
+      this.pose = poseStack.last();
    }
 
    @Override
-   public void quad(double[] var1, double[] var2, double[] var3, double[] var4, int var5, int var6, int var7, int var8) {
+   public void quad(double[] pointA, double[] pointB, double[] pointC, double[] pointD, int colorA, int colorB, int colorC, int colorD) {
       if (this.n == keys.length) {
          keys = Arrays.copyOf(keys, this.n * 2);
          pos = Arrays.copyOf(pos, this.n * 24);
          col = Arrays.copyOf(col, this.n * 8);
       }
 
-      int var15 = this.n * 12;
-      double var16 = 0.0;
-      double var18 = 0.0;
-      double var20 = 0.0;
+      int positionOffset = this.n * 12;
+      double relativeXSum = 0.0;
+      double relativeYSum = 0.0;
+      double relativeZSum = 0.0;
 
-      for (int var22 = 0; var22 < 4; var22++) {
-         double[] var111;
-         if (var22 == 0) {
-            var111 = var1;
-         } else if (var22 == 1) {
-            var111 = var2;
-         } else if (var22 == 2) {
-            var111 = var3;
+      for (int vertexIndex = 0; vertexIndex < 4; vertexIndex++) {
+         double[] vertexPosition;
+         if (vertexIndex == 0) {
+            vertexPosition = pointA;
+         } else if (vertexIndex == 1) {
+            vertexPosition = pointB;
+         } else if (vertexIndex == 2) {
+            vertexPosition = pointC;
          } else {
-            var111 = var4;
+            vertexPosition = pointD;
          }
 
-         float var24 = (float)(var111[0] - this.cam.x);
-         float var25 = (float)(var111[1] - this.cam.y);
-         float var26 = (float)(var111[2] - this.cam.z);
-         pos[var15 + var22 * 3] = var24;
-         pos[var15 + var22 * 3 + 1] = var25;
-         pos[var15 + var22 * 3 + 2] = var26;
-         var16 += var24;
-         var18 += var25;
-         var20 += var26;
+         float relativeX = (float)(vertexPosition[0] - this.cam.x);
+         float relativeY = (float)(vertexPosition[1] - this.cam.y);
+         float relativeZ = (float)(vertexPosition[2] - this.cam.z);
+         pos[positionOffset + vertexIndex * 3] = relativeX;
+         pos[positionOffset + vertexIndex * 3 + 1] = relativeY;
+         pos[positionOffset + vertexIndex * 3 + 2] = relativeZ;
+         relativeXSum += relativeX;
+         relativeYSum += relativeY;
+         relativeZSum += relativeZ;
       }
 
-      double var224 = var16 * 0.25;
-      double var226 = var18 * 0.25;
-      double var228 = var20 * 0.25;
-      int var230 = this.n * 4;
-      col[var230] = var5;
-      col[var230 + 1] = var6;
-      col[var230 + 2] = var7;
-      col[var230 + 3] = var8;
-      float var10000 = (float)(var224 * var224 + var226 * var226 + var228 * var228);
-      long[] var73 = keys;
-      int var133 = this.n;
-      long var180 = (long)Float.floatToIntBits(var10000) << 32 | this.n;
-      var73[var133] = var180;
-      int var135 = this.n + 1;
-      this.n = var135;
+      double relativeCenterX = relativeXSum * 0.25;
+      double relativeCenterY = relativeYSum * 0.25;
+      double relativeCenterZ = relativeZSum * 0.25;
+      int colorOffset = this.n * 4;
+      col[colorOffset] = colorA;
+      col[colorOffset + 1] = colorB;
+      col[colorOffset + 2] = colorC;
+      col[colorOffset + 3] = colorD;
+      float cameraDistanceSquared = (float)(relativeCenterX * relativeCenterX + relativeCenterY * relativeCenterY + relativeCenterZ * relativeCenterZ);
+      long[] sortKeys = keys;
+      int sortKeyIndex = this.n;
+      long sortKey = (long)Float.floatToIntBits(cameraDistanceSquared) << 32 | this.n;
+      sortKeys[sortKeyIndex] = sortKey;
+      int nextQuadCount = this.n + 1;
+      this.n = nextQuadCount;
    }
 
    public void nextLayer() {
       if (this.n != 0) {
-         int var48 = this.n;
-         Arrays.sort(keys, 0, var48);
+         int quadCount = this.n;
+         Arrays.sort(keys, 0, quadCount);
 
-         for (int var9 = this.n - 1; var9 >= 0; var9 += -1) {
-            int var10 = (int)(keys[var9] & 4294967295L);
-            int var11 = var10 * 12;
-            int var12 = var10 * 4;
+         for (int sortedKeyIndex = this.n - 1; sortedKeyIndex >= 0; sortedKeyIndex += -1) {
+            int quadIndex = (int)(keys[sortedKeyIndex] & 4294967295L);
+            int positionOffset = quadIndex * 12;
+            int colorOffset = quadIndex * 4;
 
-            for (int var13 = 0; var13 < 4; var13++) {
+            for (int vertexIndex = 0; vertexIndex < 4; vertexIndex++) {
                this.vc
-                  .addVertex(this.pose, pos[var11 + var13 * 3], pos[var11 + var13 * 3 + 1], pos[var11 + var13 * 3 + 2])
-                  .setColor(ClarityRenderUtils.anim(col[var12 + var13]));
+                  .addVertex(this.pose, pos[positionOffset + vertexIndex * 3], pos[positionOffset + vertexIndex * 3 + 1], pos[positionOffset + vertexIndex * 3 + 2])
+                  .setColor(ClarityRenderUtils.anim(col[colorOffset + vertexIndex]));
             }
          }
 
