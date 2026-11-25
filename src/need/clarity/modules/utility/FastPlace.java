@@ -5,14 +5,14 @@ import need.clarity.modules.ModuleBase;
 import net.minecraft.client.Minecraft;
 
 public class FastPlace extends ModuleBase {
-   private static final Field a = a();
+   private static final Field RIGHT_CLICK_DELAY_FIELD = findRightClickDelayField();
 
-   private static Field a() {
+   private static Field findRightClickDelayField() {
       try {
-         Field var2 = Minecraft.class.getDeclaredField("rightClickDelay");
-         var2.setAccessible(true);
-         return var2;
-      } catch (NoSuchFieldException var6) {
+         Field field = Minecraft.class.getDeclaredField("rightClickDelay");
+         field.setAccessible(true);
+         return field;
+      } catch (NoSuchFieldException ignored) {
          return null;
       }
    }
@@ -23,23 +23,16 @@ public class FastPlace extends ModuleBase {
 
    @Override
    public void onTick() {
-      if (a != null) {
-         Minecraft var4 = Minecraft.getInstance();
-         if (var4.player != null && var4.level != null) {
-            int var5 = this.getSetting("Delay", 0);
-            if (var5 < 0) {
-               var5 = 0;
-            }
-
-            if (var5 > 4) {
-               var5 = 4;
-            }
-
+      if (RIGHT_CLICK_DELAY_FIELD != null) {
+         Minecraft minecraft = Minecraft.getInstance();
+         if (minecraft.player != null && minecraft.level != null) {
+            int configuredDelay = this.getSetting("Delay", 0);
+            int delay = Math.clamp(configuredDelay, 0, 4);
             try {
-               if (a.getInt(var4) > var5) {
-                  a.setInt(var4, var5);
+               if (RIGHT_CLICK_DELAY_FIELD.getInt(minecraft) > delay) {
+                  RIGHT_CLICK_DELAY_FIELD.setInt(minecraft, delay);
                }
-            } catch (IllegalAccessException var6) {
+            } catch (IllegalAccessException ignored) {
             }
          }
       }
