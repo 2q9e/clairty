@@ -27,21 +27,19 @@ import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.ItemAttributeModifiers.Entry;
-import need.clarity.util.OpaqueControlFlow;
 
 public class AutoArmour extends ModuleBase {
    private static final int[] ARMOR_MENU_SLOT_BY_INDEX;
    private static final EquipmentSlot[] EQUIPMENT_SLOT_BY_INDEX;
-   private AutoArmourState phase = AutoArmourState.READY;
-   private long nextActionAtMillis = 0L;
-   private final List<ArmorUpgradeCandidate> candidates;
+   private AutoArmourState silentEquipState = AutoArmourState.READY;
+   private long nextSilentActionAtMillis = 0L;
+   private final List<ArmorUpgradeCandidate> pendingArmorUpgrades;
    private long lastInventoryEquipAtMillis;
-   private static final Random delayRandom;
+   private static final Random randomDelayGenerator;
 
    public AutoArmour() {
       super("Auto Armour", "utility");
-      ArrayList var11 = new ArrayList();
-      this.candidates = var11;
+      this.pendingArmorUpgrades = new ArrayList<>();
       this.lastInventoryEquipAtMillis = 0L;
    }
 
@@ -53,30 +51,33 @@ public class AutoArmour extends ModuleBase {
 
    @Override
    public void onTick() {
-      Minecraft var4 = Minecraft.getInstance();
-      if (this.isEnabled()) {
-         if (var4.player != null && var4.level != null) {
-            if (this.getSetting("Silent", false)) {
-               this.tickSilentMode(var4);
-            } else {
-               this.equipFromOpenInventory(var4);
-            }
-         }
+      Minecraft minecraft = Minecraft.getInstance();
+      if (!this.isEnabled() || minecraft.player == null || minecraft.level == null) {
+         return;
+      }
+
+      if (this.getSetting("Silent", false)) {
+         this.tickSilentMode(minecraft);
+      } else {
+         this.equipFromOpenInventory(minecraft);
       }
    }
 
-   private void equipFromOpenInventory(Minecraft var1) {
-      if (var1.screen instanceof InventoryScreen) {
-         long var6 = System.currentTimeMillis();
-         int var10000 = this.randomizedDelay("Delay_lo", "Delay_hi");
-         long var19 = var6 - this.lastInventoryEquipAtMillis;
-         long var46 = var10000;
-         if (var19 >= var46) {
-            for (int var9 = 0; var9 < ARMOR_MENU_SLOT_BY_INDEX.length; var9++) {
-               int var10 = this.findBestArmorInventorySlot(var1, var9);
-               if (var10 != -1 && var1.gameMode != null) {
-                  ContainerScreenHelper.shiftClick(var1.gameMode, var1.player.inventoryMenu.containerId, this.inventoryMenuSlot(var10), var1.player);
-                  this.lastInventoryEquipAtMillis = var6;
+   private void equipFromOpenInventory(Minecraft minecraft) {
+      if (minecraft.screen instanceof InventoryScreen) {
+         long currentTimeMillis = nowMillis();
+         int delayMillis = this.randomizedSettingDelay("Delay_lo", "Delay_hi");
+         if (currentTimeMillis - this.lastInventoryEquipAtMillis >= delayMillis) {
+            for (int armorSlotIndex = 0; armorSlotIndex < ARMOR_MENU_SLOT_BY_INDEX.length; armorSlotIndex++) {
+               int inventorySlotIndex = this.findBestArmorInventorySlot(minecraft, armorSlotIndex);
+               if (inventorySlotIndex != -1 && minecraft.gameMode != null) {
+                  ContainerScreenHelper.shiftClick(
+                     minecraft.gameMode,
+                     minecraft.player.inventoryMenu.containerId,
+                     this.inventoryMenuSlot(inventorySlotIndex),
+                     minecraft.player
+                  );
+                  this.lastInventoryEquipAtMillis = currentTimeMillis;
                   return;
                }
             }
@@ -84,135 +85,104 @@ public class AutoArmour extends ModuleBase {
       }
    }
 
-   private void tickSilentMode(Minecraft var1) {
-      if (var1.screen != null && !(var1.screen instanceof InventoryScreen)) {
-         if (this.phase != AutoArmourState.READY) {
-            this.abortSilentEquip(var1);
+   private void tickSilentMode(Minecraft minecraft) {
+      if (minecraft.screen != null && !(minecraft.screen instanceof InventoryScreen)) {
+         if (this.silentEquipState != AutoArmourState.READY) {
+            this.abortSilentEquip(minecraft);
          }
 
          MoveFix.setForced(false);
       } else {
-         switch (OpaqueControlFlow.transformSwitchKey(this.phase.ordinal() ^ 1326342746)) {
-            case 153850240:
-               this.prepareSilentEquip(var1);
-               break;
-            case 153850244:
-               this.closeSilentInventoryWhenReady(var1);
-               break;
-            case 153850270:
-               this.equipSilentCandidates(var1);
+         switch (this.silentEquipState) {
+            case READY -> this.prepareSilentEquip(minecraft);
+            case WAITING_TO_EQUIP -> this.equipSilentCandidates(minecraft);
+            case WAITING_TO_CLOSE -> this.closeSilentInventoryWhenReady(minecraft);
          }
 
-         boolean var27;
-         if (this.getSetting("Bypass", true) && this.phase != AutoArmourState.READY) {
-            var27 = true;
-         } else {
-            var27 = false;
-         }
-
-         MoveFix.setForced(var27);
+         MoveFix.setForced(this.getSetting("Bypass", true) && this.silentEquipState != AutoArmourState.READY);
       }
    }
 
-   private void prepareSilentEquip(Minecraft var1) {
-      this.candidates.clear();
+   private void prepareSilentEquip(Minecraft minecraft) {
+      this.pendingArmorUpgrades.clear();
 
-      for (int var8 = 0; var8 < ARMOR_MENU_SLOT_BY_INDEX.length; var8++) {
-         int var9 = this.findBestArmorInventorySlot(var1, var8);
-         if (var9 != -1) {
-            List var10000 = this.candidates;
-            ArmorUpgradeCandidate var27 = new ArmorUpgradeCandidate(var8, var9);
-            var10000.add(var27);
+      for (int armorSlotIndex = 0; armorSlotIndex < ARMOR_MENU_SLOT_BY_INDEX.length; armorSlotIndex++) {
+         int inventorySlotIndex = this.findBestArmorInventorySlot(minecraft, armorSlotIndex);
+         if (inventorySlotIndex != -1) {
+            this.pendingArmorUpgrades.add(new ArmorUpgradeCandidate(armorSlotIndex, inventorySlotIndex));
          }
       }
 
-      if (!this.candidates.isEmpty()) {
-         this.nextActionAtMillis = nowMillis() + this.randomizedDelay("Open Delay_lo", "Open Delay_hi");
-         this.phase = AutoArmourState.WAITING_TO_EQUIP;
+      if (!this.pendingArmorUpgrades.isEmpty()) {
+         this.nextSilentActionAtMillis = nowMillis() + this.randomizedSettingDelay("Open Delay_lo", "Open Delay_hi");
+         this.silentEquipState = AutoArmourState.WAITING_TO_EQUIP;
       }
    }
 
-   private void equipSilentCandidates(Minecraft var1) {
-      if (nowMillis() >= this.nextActionAtMillis) {
-         for (ArmorUpgradeCandidate upgrade : this.candidates) {
-            ItemStack var11 = var1.player.getInventory().getItem(upgrade.inventorySlotIndex);
-            if (!var11.isEmpty() && this.isArmorForSlot(var11, EQUIPMENT_SLOT_BY_INDEX[upgrade.armorSlotIndex])) {
-               EquipmentSlot var10000 = EQUIPMENT_SLOT_BY_INDEX[upgrade.armorSlotIndex];
-               LocalPlayer var34 = var1.player;
-               EquipmentSlot var48 = var10000;
-               if (!var34.getItemBySlot(var48).isEmpty()) {
-                  this.unequipCurrentArmor(var1, upgrade.armorSlotIndex);
+   private void equipSilentCandidates(Minecraft minecraft) {
+      if (nowMillis() >= this.nextSilentActionAtMillis) {
+         for (ArmorUpgradeCandidate upgrade : this.pendingArmorUpgrades) {
+            ItemStack candidateStack = minecraft.player.getInventory().getItem(upgrade.inventorySlotIndex);
+            if (!candidateStack.isEmpty() && this.isArmorForSlot(candidateStack, EQUIPMENT_SLOT_BY_INDEX[upgrade.armorSlotIndex])) {
+               EquipmentSlot equipmentSlot = EQUIPMENT_SLOT_BY_INDEX[upgrade.armorSlotIndex];
+               LocalPlayer player = minecraft.player;
+               if (!player.getItemBySlot(equipmentSlot).isEmpty()) {
+                  this.unequipCurrentArmor(minecraft, upgrade.armorSlotIndex);
                }
 
-               this.equipCandidateArmor(var1, upgrade.inventorySlotIndex, upgrade.armorSlotIndex);
+               this.equipCandidateArmor(minecraft, upgrade.inventorySlotIndex, upgrade.armorSlotIndex);
             }
          }
 
-         this.candidates.clear();
-         this.nextActionAtMillis = nowMillis() + this.randomizedDelay("Close Delay_lo", "Close Delay_hi");
-         this.phase = AutoArmourState.WAITING_TO_CLOSE;
+         this.pendingArmorUpgrades.clear();
+         this.nextSilentActionAtMillis = nowMillis() + this.randomizedSettingDelay("Close Delay_lo", "Close Delay_hi");
+         this.silentEquipState = AutoArmourState.WAITING_TO_CLOSE;
       }
    }
 
-   private void closeSilentInventoryWhenReady(Minecraft var1) {
-      if (nowMillis() >= this.nextActionAtMillis) {
-         this.sendInventoryClose(var1);
+   private void closeSilentInventoryWhenReady(Minecraft minecraft) {
+      if (nowMillis() >= this.nextSilentActionAtMillis) {
+         this.sendInventoryClose(minecraft);
          this.resetState();
       }
    }
 
-   private int findBestArmorInventorySlot(Minecraft var1, int var2) {
-      EquipmentSlot var6 = EQUIPMENT_SLOT_BY_INDEX[var2];
-      ItemStack var10000 = var1.player.getItemBySlot(var6);
-      int var8 = -1;
-      ItemStack var48 = var10000;
-      int var9 = this.overallArmorRating(var48);
-      Inventory var10 = var1.player.getInventory();
+   private int findBestArmorInventorySlot(Minecraft minecraft, int armorSlotIndex) {
+      EquipmentSlot equipmentSlot = EQUIPMENT_SLOT_BY_INDEX[armorSlotIndex];
+      int bestInventorySlot = -1;
+      int bestArmorRating = this.overallArmorRating(minecraft.player.getItemBySlot(equipmentSlot));
+      Inventory inventory = minecraft.player.getInventory();
 
-      for (int var11 = 0; var11 < 2; var11++) {
-         byte var46;
-         if (var11 == 0) {
-            var46 = 9;
-         } else {
-            var46 = 0;
-         }
-
-         byte var45;
-         if (var11 == 0) {
-            var45 = 36;
-         } else {
-            var45 = 9;
-         }
-
-         byte var13 = var45;
-
-         for (int var14 = var46; var14 < var13; var14++) {
-            ItemStack var15 = var10.getItem(var14);
-            if (!var15.isEmpty() && this.isArmorForSlot(var15, var6)) {
-               int var16 = this.armorRatingForSlot(var15, var6);
-               if (var16 > var9) {
-                  var9 = var16;
-                  var8 = var14;
+      for (int inventoryRange = 0; inventoryRange < 2; inventoryRange++) {
+         int firstInventorySlot = inventoryRange == 0 ? 9 : 0;
+         int inventorySlotLimit = inventoryRange == 0 ? 36 : 9;
+         for (int inventorySlotIndex = firstInventorySlot; inventorySlotIndex < inventorySlotLimit; inventorySlotIndex++) {
+            ItemStack candidateStack = inventory.getItem(inventorySlotIndex);
+            if (!candidateStack.isEmpty() && this.isArmorForSlot(candidateStack, equipmentSlot)) {
+               int candidateArmorRating = this.armorRatingForSlot(candidateStack, equipmentSlot);
+               if (candidateArmorRating > bestArmorRating) {
+                  bestArmorRating = candidateArmorRating;
+                  bestInventorySlot = inventorySlotIndex;
                }
             }
          }
       }
 
-      return var8;
+      return bestInventorySlot;
    }
 
-   private boolean isArmorForSlot(ItemStack var1, EquipmentSlot var2) {
-      if (var1.isEmpty()) {
+   private boolean isArmorForSlot(ItemStack itemStack, EquipmentSlot equipmentSlot) {
+      if (itemStack.isEmpty()) {
          return false;
-      } else {
-         return switch (OpaqueControlFlow.transformSwitchKey(EquipmentSlotSwitchMap.BY_EQUIPMENT_SLOT[var2.ordinal()] ^ 1994688885)) {
-            case 106609838 -> var1.is(ItemTags.FOOT_ARMOR);
-            case 106609840 -> var1.is(ItemTags.LEG_ARMOR);
-            case 106609842 -> var1.is(ItemTags.CHEST_ARMOR);
-            case 106609844 -> var1.is(ItemTags.HEAD_ARMOR);
-            default -> false;
-         };
       }
+
+      return switch (equipmentSlot) {
+         case HEAD -> itemStack.is(ItemTags.HEAD_ARMOR);
+         case CHEST -> itemStack.is(ItemTags.CHEST_ARMOR);
+         case LEGS -> itemStack.is(ItemTags.LEG_ARMOR);
+         case FEET -> itemStack.is(ItemTags.FOOT_ARMOR);
+         default -> false;
+      };
    }
 
    // $VF: Handled exception range with multiple entry points by splitting it
@@ -778,54 +748,57 @@ public class AutoArmour extends ModuleBase {
       }
    }
 
-   private void unequipCurrentArmor(Minecraft var1, int var2) {
-      EquipmentSlot var13 = EQUIPMENT_SLOT_BY_INDEX[var2];
-      int var14 = ARMOR_MENU_SLOT_BY_INDEX[var2];
-      int var15 = var1.player.inventoryMenu.containerId;
-      int var16 = var1.player.inventoryMenu.getStateId();
-      HashGenerator var17 = var1.player.connection.decoratedHashOpsGenenerator();
-      Int2ObjectArrayMap var34 = new Int2ObjectArrayMap();
-      var34.put(var14, HashedStack.create(ItemStack.EMPTY, var17));
-      ClientPacketListener var10000 = var1.player.connection;
-      short var49 = (short)var14;
-      ClickType var10 = ClickType.QUICK_MOVE;
-      HashedStack var12 = HashedStack.EMPTY;
-      ServerboundContainerClickPacket var44 = new ServerboundContainerClickPacket(var15, var16, var49, (byte)0, var10, var34, var12);
-      var10000.send(var44);
-      var1.player.setItemSlot(var13, ItemStack.EMPTY);
+   private void unequipCurrentArmor(Minecraft minecraft, int armorSlotIndex) {
+      EquipmentSlot equipmentSlot = EQUIPMENT_SLOT_BY_INDEX[armorSlotIndex];
+      int menuArmorSlot = ARMOR_MENU_SLOT_BY_INDEX[armorSlotIndex];
+      int containerId = minecraft.player.inventoryMenu.containerId;
+      int containerStateId = minecraft.player.inventoryMenu.getStateId();
+      HashGenerator hashGenerator = minecraft.player.connection.decoratedHashOpsGenenerator();
+      Int2ObjectArrayMap<HashedStack> changedSlots = new Int2ObjectArrayMap<>();
+      changedSlots.put(menuArmorSlot, HashedStack.create(ItemStack.EMPTY, hashGenerator));
+      ClientPacketListener connection = minecraft.player.connection;
+      short clickedSlot = (short)menuArmorSlot;
+      ClickType clickType = ClickType.QUICK_MOVE;
+      HashedStack carriedItem = HashedStack.EMPTY;
+      ServerboundContainerClickPacket clickPacket = new ServerboundContainerClickPacket(
+         containerId, containerStateId, clickedSlot, (byte)0, clickType, changedSlots, carriedItem
+      );
+      connection.send(clickPacket);
+      minecraft.player.setItemSlot(equipmentSlot, ItemStack.EMPTY);
    }
 
-   private void equipCandidateArmor(Minecraft var1, int var2, int var3) {
-      EquipmentSlot var14 = EQUIPMENT_SLOT_BY_INDEX[var3];
-      int var15 = ARMOR_MENU_SLOT_BY_INDEX[var3];
-      int var16 = this.inventoryMenuSlot(var2);
-      ItemStack var17 = var1.player.getInventory().getItem(var2);
-      int var18 = var1.player.inventoryMenu.containerId;
-      int var19 = var1.player.inventoryMenu.getStateId();
-      HashGenerator var20 = var1.player.connection.decoratedHashOpsGenenerator();
-      Int2ObjectArrayMap var43 = new Int2ObjectArrayMap();
-      var43.put(var16, HashedStack.create(ItemStack.EMPTY, var20));
-      var43.put(var15, HashedStack.create(var17, var20));
-      ClientPacketListener var10000 = var1.player.connection;
-      short var72 = (short)var16;
-      ClickType var11 = ClickType.QUICK_MOVE;
-      HashedStack var13 = HashedStack.EMPTY;
-      ServerboundContainerClickPacket var61 = new ServerboundContainerClickPacket(var18, var19, var72, (byte)0, var11, var43, var13);
-      var10000.send(var61);
-      var1.player.getInventory().setItem(var2, ItemStack.EMPTY);
-      var1.player.setItemSlot(var14, var17.copy());
+   private void equipCandidateArmor(Minecraft minecraft, int inventorySlotIndex, int armorSlotIndex) {
+      EquipmentSlot equipmentSlot = EQUIPMENT_SLOT_BY_INDEX[armorSlotIndex];
+      int menuArmorSlot = ARMOR_MENU_SLOT_BY_INDEX[armorSlotIndex];
+      int menuInventorySlot = this.inventoryMenuSlot(inventorySlotIndex);
+      ItemStack candidateStack = minecraft.player.getInventory().getItem(inventorySlotIndex);
+      int containerId = minecraft.player.inventoryMenu.containerId;
+      int containerStateId = minecraft.player.inventoryMenu.getStateId();
+      HashGenerator hashGenerator = minecraft.player.connection.decoratedHashOpsGenenerator();
+      Int2ObjectArrayMap<HashedStack> changedSlots = new Int2ObjectArrayMap<>();
+      changedSlots.put(menuInventorySlot, HashedStack.create(ItemStack.EMPTY, hashGenerator));
+      changedSlots.put(menuArmorSlot, HashedStack.create(candidateStack, hashGenerator));
+      ClientPacketListener connection = minecraft.player.connection;
+      short clickedSlot = (short)menuInventorySlot;
+      ClickType clickType = ClickType.QUICK_MOVE;
+      HashedStack carriedItem = HashedStack.EMPTY;
+      ServerboundContainerClickPacket clickPacket = new ServerboundContainerClickPacket(
+         containerId, containerStateId, clickedSlot, (byte)0, clickType, changedSlots, carriedItem
+      );
+      connection.send(clickPacket);
+      minecraft.player.getInventory().setItem(inventorySlotIndex, ItemStack.EMPTY);
+      minecraft.player.setItemSlot(equipmentSlot, candidateStack.copy());
    }
 
-   private void sendInventoryClose(Minecraft var1) {
-      ClientPacketListener var10000 = var1.player.connection;
-      int var9 = var1.player.inventoryMenu.containerId;
-      ServerboundContainerClosePacket var3 = new ServerboundContainerClosePacket(var9);
-      var10000.send(var3);
+   private void sendInventoryClose(Minecraft minecraft) {
+      int containerId = minecraft.player.inventoryMenu.containerId;
+      ServerboundContainerClosePacket closePacket = new ServerboundContainerClosePacket(containerId);
+      minecraft.player.connection.send(closePacket);
    }
 
-   private void abortSilentEquip(Minecraft var1) {
-      if (this.phase != AutoArmourState.READY) {
-         this.sendInventoryClose(var1);
+   private void abortSilentEquip(Minecraft minecraft) {
+      if (this.silentEquipState != AutoArmourState.READY) {
+         this.sendInventoryClose(minecraft);
       }
 
       MoveFix.setForced(false);
@@ -833,26 +806,21 @@ public class AutoArmour extends ModuleBase {
    }
 
    private void resetState() {
-      this.phase = AutoArmourState.READY;
-      this.nextActionAtMillis = 0L;
-      this.candidates.clear();
+      this.silentEquipState = AutoArmourState.READY;
+      this.nextSilentActionAtMillis = 0L;
+      this.pendingArmorUpgrades.clear();
    }
 
-   private int inventoryMenuSlot(int var1) {
-      int var5;
-      if (var1 < 9) {
-         var5 = var1 + 36;
-      } else {
-         var5 = var1;
-      }
-
-      return var5;
+   private int inventoryMenuSlot(int inventorySlotIndex) {
+      return inventorySlotIndex < 9 ? inventorySlotIndex + 36 : inventorySlotIndex;
    }
 
-   private int randomizedDelay(String var1, String var2) {
-      int var7 = this.getSetting(var1, 0);
-      int var8 = this.getSetting(var2, 0);
-      return var7 >= var8 ? Math.max(0, var7) : var7 + delayRandom.nextInt(var8 - var7 + 1);
+   private int randomizedSettingDelay(String minimumDelaySetting, String maximumDelaySetting) {
+      int minimumDelay = this.getSetting(minimumDelaySetting, 0);
+      int maximumDelay = this.getSetting(maximumDelaySetting, 0);
+      return minimumDelay >= maximumDelay
+         ? Math.max(0, minimumDelay)
+         : minimumDelay + randomDelayGenerator.nextInt(maximumDelay - minimumDelay + 1);
    }
 
    private static long nowMillis() {
@@ -865,20 +833,11 @@ public class AutoArmour extends ModuleBase {
    }
 
    static {
-      int[] var3 = new int[]{5, 6, 7, 8};
-      ARMOR_MENU_SLOT_BY_INDEX = var3;
-      EquipmentSlot[] var5 = new EquipmentSlot[4];
-      EquipmentSlot var17 = EquipmentSlot.HEAD;
-      var5[0] = var17;
-      EquipmentSlot var18 = EquipmentSlot.CHEST;
-      var5[1] = var18;
-      EquipmentSlot var19 = EquipmentSlot.LEGS;
-      var5[2] = var19;
-      EquipmentSlot var20 = EquipmentSlot.FEET;
-      var5[3] = var20;
-      EQUIPMENT_SLOT_BY_INDEX = var5;
-      Random var6 = new Random();
-      delayRandom = var6;
+      ARMOR_MENU_SLOT_BY_INDEX = new int[]{5, 6, 7, 8};
+      EQUIPMENT_SLOT_BY_INDEX = new EquipmentSlot[] {
+         EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
+      };
+      randomDelayGenerator = new Random();
    }
 
    private static int fsmetzrvjgxfgiqb(int var0, int var1) {
