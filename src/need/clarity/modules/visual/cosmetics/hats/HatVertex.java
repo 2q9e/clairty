@@ -10,40 +10,45 @@ final class HatVertex {
    }
 
    static void a(
-      need.clarity.modules.visual.cosmetics.CosmeticRenderContext var0,
-      double[][] var1,
-      DoubleUnaryOperator var2,
-      DoubleUnaryOperator var3,
-      int var4,
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler var5,
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler var6,
-      double var7,
-      double var9,
-      double var11
+      need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext,
+      double[][] path,
+      DoubleUnaryOperator outerRadiusAt,
+      DoubleUnaryOperator innerRadiusAt,
+      int radialSegments,
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler outerColors,
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler innerColors,
+      double outerRadiusScale,
+      double innerRadiusScale,
+      double pathLengthFraction
    ) {
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var0, var1, a, var2, var3, var4, var5);
-      int var55 = (int)Math.round(var11 * (var1.length - 1));
-      int var24 = Math.min(var1.length, Math.max(2, var55) + 1);
-      double[][] var10000 = Arrays.copyOf(var1, var24);
-      double var26 = (double)(var24 - 1) / (var1.length - 1);
-      DoubleUnaryOperator var28 = var0x -> Math.sqrt(Math.max(0.0, 1.0 - var0x * var0x * var0x));
-      double[][] var48 = var10000;
-      double[] var62 = a;
-      DoubleUnaryOperator var65 = var6x -> var2.applyAsDouble(var6x * var26) * var7 * var28.applyAsDouble(var6x);
-      DoubleUnaryOperator var74 = var6x -> var3.applyAsDouble(var6x * var26) * var9 * var28.applyAsDouble(var6x);
-      DoubleUnaryOperator var79 = var5x -> var3.applyAsDouble(var5x * var26) * (1.0 - var9) + 0.007 * (1.0 - var5x);
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler var86 = (var3x, var5x) -> var6.at(var3x, var5x * var26);
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(var0, var48, var62, var65, var74, var79, var4, var86);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, path, a, outerRadiusAt, innerRadiusAt, radialSegments, outerColors);
+      int maxPathSegmentIndex = (int)Math.round(pathLengthFraction * (path.length - 1));
+      int truncatedPathLength = Math.min(path.length, Math.max(2, maxPathSegmentIndex) + 1);
+      double[][] shortenedPath = Arrays.copyOf(path, truncatedPathLength);
+      double pathProgressScale = (double)(truncatedPathLength - 1) / (path.length - 1);
+      DoubleUnaryOperator curveProfile = progress -> Math.sqrt(Math.max(0.0, 1.0 - progress * progress * progress));
+      double[] referenceUp = a;
+      DoubleUnaryOperator radialRadiusAt = progress -> outerRadiusAt.applyAsDouble(progress * pathProgressScale)
+         * outerRadiusScale * curveProfile.applyAsDouble(progress);
+      DoubleUnaryOperator secondaryRadiusAt = progress -> innerRadiusAt.applyAsDouble(progress * pathProgressScale)
+         * innerRadiusScale * curveProfile.applyAsDouble(progress);
+      DoubleUnaryOperator centerOffsetAt = progress -> innerRadiusAt.applyAsDouble(progress * pathProgressScale)
+         * (1.0 - innerRadiusScale) + 0.007 * (1.0 - progress);
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler shortenedPathColors =
+         (angularProgress, pathProgress) -> innerColors.at(angularProgress, pathProgress * pathProgressScale);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+         renderContext, shortenedPath, referenceUp, radialRadiusAt, secondaryRadiusAt, centerOffsetAt, radialSegments, shortenedPathColors
+      );
    }
 
    static {
-      double[] var4 = new double[3];
-      double var2 = 1.0;
-      var4[0] = var2;
-      double var7 = 0.0;
-      var4[1] = var7;
-      double var9 = 0.0;
-      var4[2] = var9;
-      a = var4;
+      double[] referenceUp = new double[3];
+      double referenceX = 1.0;
+      referenceUp[0] = referenceX;
+      double referenceY = 0.0;
+      referenceUp[1] = referenceY;
+      double referenceZ = 0.0;
+      referenceUp[2] = referenceZ;
+      a = referenceUp;
    }
 }
