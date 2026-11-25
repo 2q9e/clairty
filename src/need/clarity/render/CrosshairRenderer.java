@@ -45,7 +45,7 @@ public final class CrosshairRenderer {
    }
 
    public static boolean render(GuiGraphics var0) {
-      CustomCrosshair var1 = CustomCrosshair.a;
+      CustomCrosshair var1 = CustomCrosshair.instance;
       if (var1 != null && var1.isEnabled() && !failed) {
          try {
             return draw(var0, var1);
@@ -72,19 +72,19 @@ public final class CrosshairRenderer {
          double var9 = var2.getWindow().getGuiScale();
          float var11 = Math.max(0.75F, var8 / 1080.0F);
          float var12 = 0.0F;
-         if (var1.q()) {
+         if (var1.dynamicSpreadEnabled()) {
             double var13 = Math.hypot(var3.getDeltaMovement().x, var3.getDeltaMovement().z) * 20.0;
             var12 = (float)Math.min(4.0, var13 * 0.45) + (var3.onGround() ? 0.0F : 2.5F);
          }
 
          spread = spread + (var12 - spread) * Math.min(1.0F, var6 * 12.0F);
          boolean var31 = var2.hitResult != null && var2.hitResult.getType() == Type.ENTITY;
-         target = target + ((var1.w() && var31 ? 1.0F : 0.0F) - target) * Math.min(1.0F, var6 * 14.0F);
-         spinAngle = (spinAngle + var1.m() * 90.0F * var6) % 360.0F;
-         float var14 = var1.v() ? var3.getAttackStrengthScale(0.0F) : 1.0F;
-         float var15 = var1.a(var4);
-         float var16 = var1.b(var4);
-         float var17 = (var1.i() + var1.h() + 22.0F + var1.p() * 8.0F + 4.0F) * var11;
+         target = target + ((var1.targetHighlightEnabled() && var31 ? 1.0F : 0.0F) - target) * Math.min(1.0F, var6 * 14.0F);
+         spinAngle = (spinAngle + var1.spinSpeed() * 90.0F * var6) % 360.0F;
+         float var14 = var1.cooldownRingEnabled() ? var3.getAttackStrengthScale(0.0F) : 1.0F;
+         float var15 = var1.hitAgeSeconds(var4);
+         float var16 = var1.killAgeSeconds(var4);
+         float var17 = (var1.gap() + var1.size() + 22.0F + var1.glow() * 8.0F + 4.0F) * var11;
          int var18 = (int)Math.ceil(2.0F * var17 / var9);
          int var19 = (int)Math.round(var18 * var9);
          if (!ensure(var19)) {
@@ -111,43 +111,43 @@ public final class CrosshairRenderer {
                u2("uRes", var19, var19);
                u2("uOffset", var25, var26);
                u1("uK", var11);
-               u1i("uStyle", styleIndex(var1.b()));
-               u1("uLen", var1.h());
-               u1("uGap", var1.i());
-               u1("uThick", var1.j());
-               u1("uDot", var1.k());
-               u1("uRot", var1.l() + spinAngle);
-               u1("uOutline", var1.n() ? var1.o() : 0.0F);
-               u1("uGlow", var1.p());
+               u1i("uStyle", styleIndex(var1.style()));
+               u1("uLen", var1.size());
+               u1("uGap", var1.gap());
+               u1("uThick", var1.thickness());
+               u1("uDot", var1.dotSize());
+               u1("uRot", var1.rotation() + spinAngle);
+               u1("uOutline", var1.outlineEnabled() ? var1.outlineThickness() : 0.0F);
+               u1("uGlow", var1.glow());
                u1("uTime", (float)((var4 - START) / 1.0E9 % 3600.0));
                u1("uSpread", spread);
-               String var27 = var1.c();
+               String var27 = var1.colorMode();
 
                u1i("uColorMode", switch (var27) {
                   case "Gradient" -> 1;
                   case "Chroma" -> 2;
                   default -> 0;
                });
-               argb("uCol1", ThemeColors.resolveArgb(var1.d(), -1, false));
-               argb("uCol2", ThemeColors.resolveArgb(var1.e(), -8745729, true));
+               argb("uCol1", ThemeColors.resolveArgb(var1.primaryColor(), -1, false));
+               argb("uCol2", ThemeColors.resolveArgb(var1.secondaryColor(), -8745729, true));
                GL20.glUniform3f(loc("uOutCol"), 0.02F, 0.02F, 0.03F);
-               rgb("uHitCol", var1.f());
-               rgb("uTargetCol", var1.g());
-               if (ThemeColors.isThemeValue(var1.f())) {
-                  argb("uHitCol", ThemeColors.resolveArgb(var1.f(), -50373, false));
+               rgb("uHitCol", var1.hitColor());
+               rgb("uTargetCol", var1.targetColor());
+               if (ThemeColors.isThemeValue(var1.hitColor())) {
+                  argb("uHitCol", ThemeColors.resolveArgb(var1.hitColor(), -50373, false));
                }
 
-               if (ThemeColors.isThemeValue(var1.g())) {
-                  argb("uTargetCol", ThemeColors.resolveArgb(var1.g(), -44976, true));
+               if (ThemeColors.isThemeValue(var1.targetColor())) {
+                  argb("uTargetCol", ThemeColors.resolveArgb(var1.targetColor(), -44976, true));
                }
 
                u1("uTarget", target);
                u1("uHitAge", var15);
                u1("uKillAge", var16);
-               u1i("uHitmarker", var1.r() ? 1 : 0);
-               u1i("uExpand", var1.s() ? 1 : 0);
-               u1i("uFlash", var1.t() ? 1 : 0);
-               u1i("uShock", var1.u() ? 1 : 0);
+               u1i("uHitmarker", var1.hitmarkerEnabled() ? 1 : 0);
+               u1i("uExpand", var1.expandOnHit() ? 1 : 0);
+               u1i("uFlash", var1.hitFlashEnabled() ? 1 : 0);
+               u1i("uShock", var1.shockwaveEnabled() ? 1 : 0);
                u1("uCooldown", var14);
                GL30.glBindVertexArray(vao);
                GL11.glDrawArrays(4, 0, 3);

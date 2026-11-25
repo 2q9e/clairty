@@ -8,164 +8,151 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
 public class CustomCrosshair extends ModuleBase {
-   public static CustomCrosshair a;
-   private long b = -1L;
-   private long c = -1L;
-   private LivingEntity d;
-   private long e = 0L;
+   public static CustomCrosshair instance;
+
+   private long lastHitNanos = -1L;
+   private long lastKillNanos = -1L;
+   private LivingEntity lastTarget;
+   private long lastTargetSeenAtNanos;
 
    public CustomCrosshair() {
       super("Custom Crosshair", "Visual");
-      a = this;
-      PerAttackEvents.register(this::a);
+      instance = this;
+      PerAttackEvents.register(this::onAttack);
    }
 
-   public static boolean a() {
-      CustomCrosshair var1 = a;
-      boolean var5;
-      if (var1 != null && var1.isEnabled()) {
-         var5 = true;
-      } else {
-         var5 = false;
-      }
-
-      return var5;
+   public static boolean isActive() {
+      CustomCrosshair crosshair = instance;
+      return crosshair != null && crosshair.isEnabled();
    }
 
-   private void a(EventStartAttack var1) {
-      if (this.isEnabled() && var1.getTarget() instanceof LivingEntity var5 && var5.isAlive()) {
-         if (!this.getSetting("Players Only", true) || var5 instanceof Player) {
-            this.b = System.nanoTime();
-            this.d = var5;
-            this.e = this.b;
+   private void onAttack(EventStartAttack event) {
+      if (this.isEnabled() && event.getTarget() instanceof LivingEntity target && target.isAlive()) {
+         if (!this.getSetting("Players Only", true) || target instanceof Player) {
+            long attackTimeNanos = System.nanoTime();
+            this.lastHitNanos = attackTimeNanos;
+            this.lastTarget = target;
+            this.lastTargetSeenAtNanos = attackTimeNanos;
          }
       }
    }
 
-   public float a(long var1) {
-      LivingEntity var7 = this.d;
-      if (var7 != null) {
-         if (var1 - this.e > 1500000000L) {
-            this.d = null;
-         } else if (var7.isDeadOrDying() || var7.isRemoved() && var7.getRemovalReason() != null && var7.getRemovalReason().shouldDestroy()) {
+   public float hitAgeSeconds(long currentTimeNanos) {
+      LivingEntity target = this.lastTarget;
+      if (target != null) {
+         if (currentTimeNanos - this.lastTargetSeenAtNanos > 1_500_000_000L) {
+            this.lastTarget = null;
+         } else if (target.isDeadOrDying()
+            || target.isRemoved() && target.getRemovalReason() != null && target.getRemovalReason().shouldDestroy()) {
             if (this.getSetting("Kill Effect", true)) {
-               this.c = var1;
+               this.lastKillNanos = currentTimeNanos;
             }
-
-            this.d = null;
+            this.lastTarget = null;
          }
       }
 
-      float var36;
-      if (this.b < 0L) {
-         var36 = -1.0F;
-      } else {
-         var36 = Math.min(5.0F, (float)(var1 - this.b) / 1.0E9F);
+      if (this.lastHitNanos < 0L) {
+         return -1.0F;
       }
-
-      return var36;
+      return Math.min(5.0F, (float)(currentTimeNanos - this.lastHitNanos) / 1.0E9F);
    }
 
-   public float b(long var1) {
-      float var12;
-      if (this.c < 0L) {
-         var12 = -1.0F;
-      } else {
-         var12 = Math.min(5.0F, (float)(var1 - this.c) / 1.0E9F);
+   public float killAgeSeconds(long currentTimeNanos) {
+      if (this.lastKillNanos < 0L) {
+         return -1.0F;
       }
-
-      return var12;
+      return Math.min(5.0F, (float)(currentTimeNanos - this.lastKillNanos) / 1.0E9F);
    }
 
-   public String b() {
+   public String style() {
       return this.getSetting("Style", "Cross");
    }
 
-   public String c() {
+   public String colorMode() {
       return this.getSetting("Color Mode", "Custom");
    }
 
-   public String d() {
+   public String primaryColor() {
       return this.getSetting("Color", "#FFFFFF");
    }
 
-   public String e() {
+   public String secondaryColor() {
       return this.getSetting("Second Colour", "#7A8CFF");
    }
 
-   public String f() {
+   public String hitColor() {
       return this.getSetting("Hit Color", "#FF3B3B");
    }
 
-   public String g() {
+   public String targetColor() {
       return this.getSetting("Target Colour", "#FF5050");
    }
 
-   public float h() {
+   public float size() {
       return this.getSetting("Size", 6.0F);
    }
 
-   public float i() {
+   public float gap() {
       return this.getSetting("Gap", 3.0F);
    }
 
-   public float j() {
+   public float thickness() {
       return this.getSetting("Thickness", 2.0F);
    }
 
-   public float k() {
+   public float dotSize() {
       return this.getSetting("Dot Size", 3.0F);
    }
 
-   public float l() {
+   public float rotation() {
       return this.getSetting("Rotation", 0.0F);
    }
 
-   public float m() {
+   public float spinSpeed() {
       return this.getSetting("Spin", 0.0F);
    }
 
-   public boolean n() {
+   public boolean outlineEnabled() {
       return this.getSetting("Outline", true);
    }
 
-   public float o() {
+   public float outlineThickness() {
       return this.getSetting("Outline Thickness", 1.0F);
    }
 
-   public float p() {
+   public float glow() {
       return this.getSetting("Glow", 0.6F);
    }
 
-   public boolean q() {
+   public boolean dynamicSpreadEnabled() {
       return this.getSetting("Dynamic Spread", false);
    }
 
-   public boolean r() {
+   public boolean hitmarkerEnabled() {
       return this.getSetting("Hitmarker", true);
    }
 
-   public boolean s() {
+   public boolean expandOnHit() {
       return this.getSetting("Hit Expand", true);
    }
 
-   public boolean t() {
+   public boolean hitFlashEnabled() {
       return this.getSetting("Hit Flash", true);
    }
 
-   public boolean u() {
+   public boolean shockwaveEnabled() {
       return this.getSetting("Shockwave", false);
    }
 
-   public boolean v() {
+   public boolean cooldownRingEnabled() {
       return this.getSetting("Cooldown Ring", true);
    }
 
-   public boolean w() {
+   public boolean targetHighlightEnabled() {
       return this.getSetting("Target Color", false);
    }
 
-   public static Minecraft x() {
+   public static Minecraft minecraft() {
       return Minecraft.getInstance();
    }
 }
