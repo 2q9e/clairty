@@ -5,16 +5,16 @@ import need.clarity.modules.ModuleBase;
 import net.minecraft.client.Minecraft;
 
 public class Zoom extends ModuleBase {
-   public static Zoom a;
-   private Integer b;
-   private static float c = 30.0F;
-   private static float d = 70.0F;
+   public static Zoom instance;
+   private Integer previousFov;
+   private static float targetFov = 30.0F;
+   private static float currentFov = 70.0F;
 
    public Zoom() {
       super("Zoom", "Visual");
-      a = this;
-      Hooks.bool0("Zoom.isActive", Zoom::a);
-      Hooks.act1("Zoom.scroll", var0 -> a(((Double)var0).doubleValue()));
+      instance = this;
+      Hooks.bool0("Zoom.isActive", Zoom::isActive);
+      Hooks.act1("Zoom.scroll", value -> adjustZoomFromScroll(((Double)value).doubleValue()));
       if (this.isEnabled()) {
          this.onEnable();
       }
@@ -22,55 +22,48 @@ public class Zoom extends ModuleBase {
 
    @Override
    public void onEnable() {
-      Minecraft var4 = Minecraft.getInstance();
-      if (var4 != null && var4.options != null) {
-         if (this.b == null) {
-            this.b = (Integer)var4.options.fov().get();
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft != null && minecraft.options != null) {
+         if (this.previousFov == null) {
+            this.previousFov = (Integer)minecraft.options.fov().get();
          }
 
-         c = this.getSetting("FOV", 30).intValue();
-         d = ((Integer)var4.options.fov().get()).intValue();
+         targetFov = this.getSetting("FOV", 30).intValue();
+         currentFov = ((Integer)minecraft.options.fov().get()).intValue();
       }
    }
 
    @Override
    public void onDisable() {
-      Minecraft var3 = Minecraft.getInstance();
-      if (var3 != null && var3.options != null && this.b != null) {
-         var3.options.fov().set(this.b);
-         this.b = null;
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft != null && minecraft.options != null && this.previousFov != null) {
+         minecraft.options.fov().set(this.previousFov);
+         this.previousFov = null;
       }
    }
 
    @Override
    public void onTick() {
       if (this.isEnabled()) {
-         Minecraft var4 = Minecraft.getInstance();
-         if (var4 != null && var4.options != null) {
-            d = d + (c - d) * 0.3F;
-            if (Math.abs(d - c) < 0.5F) {
-               d = c;
+         Minecraft minecraft = Minecraft.getInstance();
+         if (minecraft != null && minecraft.options != null) {
+            currentFov += (targetFov - currentFov) * 0.3F;
+            if (Math.abs(currentFov - targetFov) < 0.5F) {
+               currentFov = targetFov;
             }
 
-            var4.options.fov().set(Math.round(d));
+            minecraft.options.fov().set(Math.round(currentFov));
          }
       }
    }
 
-   public static void a(double var0) {
-      if (a()) {
-         c = Math.max(10.0F, Math.min(70.0F, c - (float)var0 * 2.0F));
+   public static void adjustZoomFromScroll(double scrollAmount) {
+      if (isActive()) {
+         targetFov = Math.max(10.0F, Math.min(70.0F, targetFov - (float)scrollAmount * 2.0F));
       }
    }
 
-   public static boolean a() {
-      boolean var3;
-      if (a != null && a.isEnabled()) {
-         var3 = true;
-      } else {
-         var3 = false;
-      }
-
-      return var3;
+   public static boolean isActive() {
+      return instance != null && instance.isEnabled();
    }
 }
