@@ -842,6 +842,7 @@ public class AutoAnchor extends ModuleBase {
    private BlockHitResult safeSideHitResult(Minecraft minecraft) {
       if (this.safeSidePosition == null) {
          return null;
+      }
 
       if (minecraft.hitResult instanceof BlockHitResult currentHit
          && (currentHit.getBlockPos().relative(currentHit.getDirection()).equals(this.safeSidePosition)
