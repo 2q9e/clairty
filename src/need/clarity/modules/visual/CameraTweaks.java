@@ -4,37 +4,30 @@ import need.clarity.api.Hooks;
 import need.clarity.modules.ModuleBase;
 
 public class CameraTweaks extends ModuleBase {
-   private static CameraTweaks a;
+   private static CameraTweaks instance;
 
    public CameraTweaks() {
       super("Camera Tweaks", "Visual");
-      a = this;
-      Hooks.bool0("CameraTweaks.isActive", CameraTweaks::a);
-      Hooks.bool0("CameraTweaks.customDistanceEnabled", CameraTweaks::c);
-      Hooks.dbl0("CameraTweaks.customDistance", CameraTweaks::d);
-      Hooks.bool0("CameraTweaks.noCameraClip", CameraTweaks::b);
+      instance = this;
+      Hooks.bool0("CameraTweaks.isActive", CameraTweaks::isActive);
+      Hooks.bool0("CameraTweaks.customDistanceEnabled", CameraTweaks::isCustomDistanceEnabled);
+      Hooks.dbl0("CameraTweaks.customDistance", CameraTweaks::getCustomDistance);
+      Hooks.bool0("CameraTweaks.noCameraClip", CameraTweaks::isCameraClipDisabled);
    }
 
-   public static boolean a() {
-      boolean var3;
-      if (a != null && a.isEnabled()) {
-         var3 = true;
-      } else {
-         var3 = false;
-      }
-
-      return var3;
+   public static boolean isActive() {
+      return instance != null && instance.isEnabled();
    }
 
-   public static boolean b() {
-      return a == null ? false : a.getSetting("No Camera Clip", true);
+   public static boolean isCameraClipDisabled() {
+      return instance != null && instance.getSetting("No Camera Clip", true);
    }
 
-   public static boolean c() {
-      return a == null ? false : a.getSetting("Camera Distance", false);
+   public static boolean isCustomDistanceEnabled() {
+      return instance != null && instance.getSetting("Camera Distance", false);
    }
 
-   public static float d() {
-      return a == null ? 4.0F : a.getSetting("Distance", 4.0F);
+   public static float getCustomDistance() {
+      return instance == null ? 4.0F : instance.getSetting("Distance", 4.0F);
    }
 }
