@@ -6,7 +6,6 @@ import need.clarity.modules.ModuleBase;
 import need.clarity.modules.movement.MoveFix;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.HashedStack;
 import net.minecraft.network.HashedPatchMap.HashGenerator;
 import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
@@ -15,187 +14,154 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import need.clarity.util.OpaqueControlFlow;
 
 public class SilentTotem extends ModuleBase {
-   private SilentTotemState stage;
-   private long b;
-   private static final Random c;
+   private SilentTotemState state;
+   private long nextActionTimeMs;
+   private static final Random DELAY_RANDOM = new Random();
 
    public SilentTotem() {
       super("Silent Totem", "utility");
-      this.stage = SilentTotemState.IDLE;
-      this.b = 0L;
+      this.state = SilentTotemState.IDLE;
+      this.nextActionTimeMs = 0L;
    }
 
    @Override
    public void onDisable() {
       MoveFix.setForced(false);
-      this.stage = SilentTotemState.IDLE;
+      this.state = SilentTotemState.IDLE;
    }
 
    @Override
    public void onTick() {
-      Minecraft var4 = Minecraft.getInstance();
-      if (this.isEnabled()) {
-         if (var4.player != null && var4.level != null) {
-            if (var4.screen != null && !(var4.screen instanceof InventoryScreen)) {
-               if (this.stage != SilentTotemState.IDLE) {
-                  this.e(var4);
-               }
-            } else {
-               switch (OpaqueControlFlow.transformSwitchKey(this.stage.ordinal() ^ 1781164083)) {
-                  case 229786568:
-                     this.a(var4);
-                     break;
-                  case 229786570:
-                     this.b(var4);
-                     break;
-                  case 229786612:
-                     this.c(var4);
-               }
+      Minecraft minecraft = Minecraft.getInstance();
+      if (!this.isEnabled() || minecraft.player == null || minecraft.level == null) {
+         return;
+      }
 
-               boolean var33;
-               if (this.getSetting("Bypass", true) && this.stage != SilentTotemState.IDLE) {
-                  var33 = true;
-               } else {
-                  var33 = false;
-               }
-
-               MoveFix.setForced(var33);
-            }
+      if (minecraft.screen != null && !(minecraft.screen instanceof InventoryScreen)) {
+         if (this.state != SilentTotemState.IDLE) {
+            this.abortSwap(minecraft);
          }
+         return;
+      }
+
+      switch (this.state) {
+         case IDLE -> this.beginTotemSwap(minecraft);
+         case WAITING_TO_SWAP -> this.completeTotemSwap(minecraft);
+         case WAITING_TO_CLOSE -> this.closeInventoryWhenReady(minecraft);
+      }
+
+      MoveFix.setForced(this.getSetting("Bypass", true) && this.state != SilentTotemState.IDLE);
+   }
+
+   private void beginTotemSwap(Minecraft minecraft) {
+      if (!this.hasOffhandTotem(minecraft) && this.findTotemSlot(minecraft) != -1) {
+         this.nextActionTimeMs = currentTimeMillis() + this.randomDelayBetweenSettings("Open Delay_lo", "Open Delay_hi");
+         this.state = SilentTotemState.WAITING_TO_SWAP;
       }
    }
 
-   private void a(Minecraft var1) {
-      if (!this.f(var1)) {
-         if (this.g(var1) != -1) {
-            this.b = a() + this.a("Open Delay_lo", "Open Delay_hi");
-            this.stage = SilentTotemState.WAITING_TO_SWAP;
+   private void completeTotemSwap(Minecraft minecraft) {
+      if (currentTimeMillis() >= this.nextActionTimeMs) {
+         if (this.hasOffhandTotem(minecraft)) {
+            this.abortSwap(minecraft);
+            return;
          }
-      }
-   }
 
-   private void b(Minecraft var1) {
-      if (a() >= this.b) {
-         if (this.f(var1)) {
-            this.e(var1);
-         } else {
-            int var9 = this.g(var1);
-            if (var9 == -1) {
-               this.stage = SilentTotemState.IDLE;
-            } else {
-               int var24;
-               if (var9 < 9) {
-                  var24 = var9 + 36;
-               } else {
-                  var24 = var9;
-               }
-
-               this.a(var1, var24, var9);
-               this.b = a() + this.a("Close Delay_lo", "Close Delay_hi");
-               this.stage = SilentTotemState.WAITING_TO_CLOSE;
-            }
+         int inventorySlot = this.findTotemSlot(minecraft);
+         if (inventorySlot == -1) {
+            this.state = SilentTotemState.IDLE;
+            return;
          }
+
+         int containerSlot = inventorySlot < 9 ? inventorySlot + 36 : inventorySlot;
+         this.swapOffhandWithInventorySlot(minecraft, containerSlot, inventorySlot);
+         this.nextActionTimeMs = currentTimeMillis() + this.randomDelayBetweenSettings("Close Delay_lo", "Close Delay_hi");
+         this.state = SilentTotemState.WAITING_TO_CLOSE;
       }
    }
 
-   private void c(Minecraft var1) {
-      if (a() >= this.b) {
-         this.d(var1);
-         this.stage = SilentTotemState.IDLE;
+   private void closeInventoryWhenReady(Minecraft minecraft) {
+      if (currentTimeMillis() >= this.nextActionTimeMs) {
+         this.closeInventory(minecraft);
+         this.state = SilentTotemState.IDLE;
       }
    }
 
-   private void a(Minecraft var1, int var2, int var3) {
-      int var14 = var1.player.inventoryMenu.containerId;
-      int var15 = var1.player.inventoryMenu.getStateId();
-      HashGenerator var16 = var1.player.connection.decoratedHashOpsGenenerator();
-      ItemStack var17 = var1.player.getInventory().getItem(var3);
-      ItemStack var18 = var1.player.getOffhandItem();
-      Int2ObjectArrayMap var38 = new Int2ObjectArrayMap();
-      ItemStack var58;
-      if (var18.isEmpty()) {
-         var58 = ItemStack.EMPTY;
-      } else {
-         var58 = var18;
-      }
+   private void swapOffhandWithInventorySlot(Minecraft minecraft, int containerSlot, int inventorySlot) {
+      int containerId = minecraft.player.inventoryMenu.containerId;
+      int stateId = minecraft.player.inventoryMenu.getStateId();
+      HashGenerator hashGenerator = minecraft.player.connection.decoratedHashOpsGenenerator();
+      Inventory inventory = minecraft.player.getInventory();
+      ItemStack inventoryStack = inventory.getItem(inventorySlot);
+      ItemStack offhandStack = minecraft.player.getOffhandItem();
 
-      HashedStack var59 = HashedStack.create(var58, var16);
-      var38.put(var2, var59);
-      HashedStack var61 = HashedStack.create(var17, var16);
-      var38.put(45, var61);
-      ClientPacketListener var10000 = var1.player.connection;
-      short var70 = (short)var2;
-      ClickType var11 = ClickType.SWAP;
-      HashedStack var13 = HashedStack.EMPTY;
-      ServerboundContainerClickPacket var54 = new ServerboundContainerClickPacket(var14, var15, var70, (byte)40, var11, var38, var13);
-      var10000.send(var54);
-      Inventory var48 = var1.player.getInventory();
-      ItemStack var67;
-      if (var18.isEmpty()) {
-         var67 = ItemStack.EMPTY;
-      } else {
-         var67 = var18.copy();
-      }
+      Int2ObjectArrayMap<HashedStack> changedSlots = new Int2ObjectArrayMap<>();
+      ItemStack hashedOffhandStack = offhandStack.isEmpty() ? ItemStack.EMPTY : offhandStack;
+      changedSlots.put(containerSlot, HashedStack.create(hashedOffhandStack, hashGenerator));
+      changedSlots.put(45, HashedStack.create(inventoryStack, hashGenerator));
 
-      var48.setItem(var3, var67);
-      Inventory var71 = var1.player.getInventory();
-      ItemStack var65 = var17.copy();
-      var71.setItem(40, var65);
+      ServerboundContainerClickPacket clickPacket = new ServerboundContainerClickPacket(
+         containerId,
+         stateId,
+         (short)containerSlot,
+         (byte)40,
+         ClickType.SWAP,
+         changedSlots,
+         HashedStack.EMPTY
+      );
+      minecraft.player.connection.send(clickPacket);
+
+      inventory.setItem(inventorySlot, offhandStack.isEmpty() ? ItemStack.EMPTY : offhandStack.copy());
+      inventory.setItem(40, inventoryStack.copy());
    }
 
-   private void d(Minecraft var1) {
-      ClientPacketListener var10000 = var1.player.connection;
-      int var9 = var1.player.inventoryMenu.containerId;
-      ServerboundContainerClosePacket var3 = new ServerboundContainerClosePacket(var9);
-      var10000.send(var3);
+   private void closeInventory(Minecraft minecraft) {
+      int containerId = minecraft.player.inventoryMenu.containerId;
+      minecraft.player.connection.send(new ServerboundContainerClosePacket(containerId));
    }
 
-   private void e(Minecraft var1) {
-      if (this.stage != SilentTotemState.IDLE) {
-         this.d(var1);
+   private void abortSwap(Minecraft minecraft) {
+      if (this.state != SilentTotemState.IDLE) {
+         this.closeInventory(minecraft);
       }
 
       MoveFix.setForced(false);
-      this.stage = SilentTotemState.IDLE;
+      this.state = SilentTotemState.IDLE;
    }
 
-   private boolean f(Minecraft var1) {
-      return var1.player.getOffhandItem().is(Items.TOTEM_OF_UNDYING);
+   private boolean hasOffhandTotem(Minecraft minecraft) {
+      return minecraft.player.getOffhandItem().is(Items.TOTEM_OF_UNDYING);
    }
 
-   private int g(Minecraft var1) {
-      Inventory var4 = var1.player.getInventory();
+   private int findTotemSlot(Minecraft minecraft) {
+      Inventory inventory = minecraft.player.getInventory();
 
-      for (int var5 = 9; var5 < 36; var5++) {
-         if (var4.getItem(var5).is(Items.TOTEM_OF_UNDYING)) {
-            return var5;
+      for (int inventorySlot = 9; inventorySlot < 36; inventorySlot++) {
+         if (inventory.getItem(inventorySlot).is(Items.TOTEM_OF_UNDYING)) {
+            return inventorySlot;
          }
       }
 
-      for (int var26 = 0; var26 < 9; var26++) {
-         if (var4.getItem(var26).is(Items.TOTEM_OF_UNDYING)) {
-            return var26;
+      for (int hotbarSlot = 0; hotbarSlot < 9; hotbarSlot++) {
+         if (inventory.getItem(hotbarSlot).is(Items.TOTEM_OF_UNDYING)) {
+            return hotbarSlot;
          }
       }
 
       return -1;
    }
 
-   private int a(String var1, String var2) {
-      int var7 = this.getSetting(var1, 0);
-      int var8 = this.getSetting(var2, 0);
-      return var7 >= var8 ? Math.max(0, var7) : var7 + c.nextInt(var8 - var7 + 1);
+   private int randomDelayBetweenSettings(String minimumSetting, String maximumSetting) {
+      int minimumDelay = this.getSetting(minimumSetting, 0);
+      int maximumDelay = this.getSetting(maximumSetting, 0);
+      return minimumDelay >= maximumDelay
+         ? Math.max(0, minimumDelay)
+         : minimumDelay + DELAY_RANDOM.nextInt(maximumDelay - minimumDelay + 1);
    }
 
-   private static long a() {
+   private static long currentTimeMillis() {
       return System.currentTimeMillis();
-   }
-
-   static {
-      Random var0 = new Random();
-      c = var0;
    }
 }
