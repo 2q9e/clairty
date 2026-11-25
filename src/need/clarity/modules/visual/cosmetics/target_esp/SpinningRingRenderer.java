@@ -3,18 +3,18 @@ package need.clarity.modules.visual.cosmetics.target_esp;
 import java.util.function.DoubleUnaryOperator;
 
 public final class SpinningRingRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
-   private static final double a = 0.42;
-   private static final double b = 0.78;
-   private static final double c = 0.83;
-   private static final int d = 12;
-   private final TargetEffectSettings e;
+   private static final double FIRST_RING_BASE_HEIGHT = 0.42;
+   private static final double SECOND_RING_BASE_HEIGHT = 0.78;
+   private static final double INNER_RADIUS_ANGLE = 0.83;
+   private static final int SPOKE_COUNT = 12;
+   private final TargetEffectSettings effectSettings;
 
    public SpinningRingRenderer() {
       this(TargetEffectSettings.defaults());
    }
 
    public SpinningRingRenderer(TargetEffectSettings settings) {
-      this.e = settings;
+      this.effectSettings = settings;
    }
 
    @Override
@@ -26,24 +26,24 @@ public final class SpinningRingRenderer implements need.clarity.modules.visual.c
          animationTime = 0.0;
       }
 
-      double effectProgress = this.e.ageProgress();
-      double heightScale = this.e.heightScale();
+      double effectProgress = this.effectSettings.ageProgress();
+      double heightScale = this.effectSettings.heightScale();
       double remainingProgress = 1.0 - effectProgress;
-      double phaseAngle = (Math.PI * 2) * this.e.phase();
-      double rotationDirection = this.e.directionSign();
+      double phaseAngle = (Math.PI * 2) * this.effectSettings.phase();
+      double rotationDirection = this.effectSettings.directionSign();
       double firstRingVerticalOffset;
       if (context.animate) {
-         firstRingVerticalOffset = 0.1 * this.e.verticalExtent() * Math.sin(animationTime * 0.8);
+         firstRingVerticalOffset = 0.1 * this.effectSettings.verticalExtent() * Math.sin(animationTime * 0.8);
       } else {
          firstRingVerticalOffset = 0.0;
       }
 
-      double innerRadius = Math.max(this.e.horizontalExtent() * 1.1 / Math.cos(0.83), this.e.horizontalExtent() + 0.12 * heightScale);
-      double outerRadius = Math.max(this.e.horizontalExtent() + 0.3 * heightScale, innerRadius + 0.16 * heightScale);
+      double innerRadius = Math.max(this.effectSettings.horizontalExtent() * 1.1 / Math.cos(INNER_RADIUS_ANGLE), this.effectSettings.horizontalExtent() + 0.12 * heightScale);
+      double outerRadius = Math.max(this.effectSettings.horizontalExtent() + 0.3 * heightScale, innerRadius + 0.16 * heightScale);
       double radiusScale = 1.0 + remainingProgress * 0.8;
       double outerRingRadius = outerRadius * radiusScale;
       double outerRingWidth = 0.026 * heightScale;
-      double firstRingBaseHeight = 0.42;
+      double firstRingBaseHeight = FIRST_RING_BASE_HEIGHT;
       double firstRingPulseAmplitude = 0.06;
       double firstRingPulse;
       if (context.animate) {
@@ -57,11 +57,11 @@ public final class SpinningRingRenderer implements need.clarity.modules.visual.c
       double firstRingPhaseOffset = phaseAngle * 0.12;
       int firstRingSecondaryColor = context.secondaryColor;
       int firstRingPrimaryColor = context.primaryColor;
-      this.a(context, firstRingVerticalOffset, outerRingRadius, outerRingWidth, firstRingHeight, firstRingPhaseOffset, phaseAngle, rotationDirection, firstRingSecondaryColor, firstRingPrimaryColor, true, 32, 4, effectProgress);
+      this.drawRingLayer(context, firstRingVerticalOffset, outerRingRadius, outerRingWidth, firstRingHeight, firstRingPhaseOffset, phaseAngle, rotationDirection, firstRingSecondaryColor, firstRingPrimaryColor, true, 32, 4, effectProgress);
       double secondRingVerticalOffset = -firstRingVerticalOffset;
       double innerRingRadius = innerRadius * radiusScale;
       double innerRingWidth = 0.023 * heightScale;
-      double secondRingBaseHeight = 0.78;
+      double secondRingBaseHeight = SECOND_RING_BASE_HEIGHT;
       double secondRingPulseAmplitude = 0.05;
       double secondRingPulse;
       if (context.animate) {
@@ -77,10 +77,10 @@ public final class SpinningRingRenderer implements need.clarity.modules.visual.c
       double secondRingDirection = -rotationDirection;
       int secondRingPrimaryColor = context.primaryColor;
       int secondRingSecondaryColor = context.secondaryColor;
-      this.a(context, secondRingVerticalOffset, innerRingRadius, innerRingWidth, secondRingHeight, secondRingRotation, secondRingCounterRotation, secondRingDirection, secondRingPrimaryColor, secondRingSecondaryColor, false, 0, 3, effectProgress);
+      this.drawRingLayer(context, secondRingVerticalOffset, innerRingRadius, innerRingWidth, secondRingHeight, secondRingRotation, secondRingCounterRotation, secondRingDirection, secondRingPrimaryColor, secondRingSecondaryColor, false, 0, 3, effectProgress);
    }
 
-   private void a(
+   private void drawRingLayer(
       need.clarity.modules.visual.cosmetics.CosmeticRenderContext context,
       double verticalOffset,
       double ringRadius,
@@ -103,7 +103,7 @@ public final class SpinningRingRenderer implements need.clarity.modules.visual.c
       context.rotateY(spinAngle);
       double[] direction = context.getCameraPositionInLocalSpace();
       double renderScale = context.getRenderScale();
-      double heightScale = this.e.heightScale();
+      double heightScale = this.effectSettings.heightScale();
       DoubleUnaryOperator edgeFadeOperator = progress -> {
          double normalizedProgress;
          if (phaseDirection > 0.0) {
@@ -153,8 +153,8 @@ public final class SpinningRingRenderer implements need.clarity.modules.visual.c
          double spokeLength = 0.075 * heightScale;
          double spokeWidth = ringWidth * 0.95;
 
-         for (int spokeIndex = 0; spokeIndex < 12; spokeIndex++) {
-            double spokeProgress = spokeIndex / 12.0;
+         for (int spokeIndex = 0; spokeIndex < SPOKE_COUNT; spokeIndex++) {
+            double spokeProgress = spokeIndex / (double)SPOKE_COUNT;
             double spokeAngle = (Math.PI * 2) * spokeProgress;
             double spokeEdgeFade = edgeFadeOperator.applyAsDouble(spokeProgress);
             double spokeOpacity = positionOpacityOperator.applyAsDouble(spokeProgress);
