@@ -27,6 +27,7 @@ import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.ItemAttributeModifiers.Entry;
+import need.clarity.util.OpaqueControlFlow;
 
 public class AutoArmour extends ModuleBase {
    private static final int[] ARMOR_MENU_SLOT_BY_INDEX;
