@@ -64,26 +64,36 @@ public final class WorldFx {
    }
 
    public static void vertex(
-      float var0, float var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8, float var9, float var10
+      float x,
+      float y,
+      float z,
+      float textureU,
+      float textureV,
+      float red,
+      float green,
+      float blue,
+      float alpha,
+      float effectData0,
+      float effectData1
    ) {
       if (buf.remaining() < 11) {
          buf = MemoryUtil.memRealloc(buf, buf.capacity() * 2);
       }
 
-      buf.put(var0).put(var1).put(var2).put(var3).put(var4).put(var5).put(var6).put(var7).put(var8).put(var9).put(var10);
+      buf.put(x).put(y).put(z).put(textureU).put(textureV).put(red).put(green).put(blue).put(alpha).put(effectData0).put(effectData1);
       verts++;
    }
 
-   public static void flushTextured(String var0, boolean var1, int var2, Consumer<Shader> var3) {
-      if (var2 == 0) {
+   public static void flushTextured(String shaderKey, boolean throughWalls, int textureId, Consumer<Shader> uniformSetter) {
+      if (textureId == 0) {
          begin();
       } else {
-         int var4 = 0;
+         int previousSampler = 0;
 
          try {
             GlStateManager._activeTexture(33984);
-            var4 = GL11.glGetInteger(35097);
-            int var5 = GL11.glGetInteger(32873);
+            previousSampler = GL11.glGetInteger(35097);
+            int previousTexture = GL11.glGetInteger(32873);
             if (linearSampler == 0) {
                linearSampler = GL33.glGenSamplers();
                GL33.glSamplerParameteri(linearSampler, 10241, 9729);
@@ -92,25 +102,25 @@ public final class WorldFx {
                GL33.glSamplerParameteri(linearSampler, 10243, 33071);
             }
 
-            GlStateManager._bindTexture(var2);
+            GlStateManager._bindTexture(textureId);
             GL33.glBindSampler(0, linearSampler);
-            flush(var0, var1, var3);
+            flush(shaderKey, throughWalls, uniformSetter);
             GlStateManager._activeTexture(33984);
-            GlStateManager._bindTexture(var5);
+            GlStateManager._bindTexture(previousTexture);
          } finally {
-            GL33.glBindSampler(0, var4);
+            GL33.glBindSampler(0, previousSampler);
          }
       }
    }
 
-   public static void flush(String var0, boolean var1, Consumer<Shader> var2) {
+   public static void flush(String shaderKey, boolean throughWalls, Consumer<Shader> uniformSetter) {
       try {
          if (verts == 0) {
             return;
          }
 
-         Shader var3 = shader(var0);
-         if (var3 == null) {
+         Shader shader = shader(shaderKey);
+         if (shader == null) {
             return;
          }
 
@@ -118,17 +128,17 @@ public final class WorldFx {
             return;
          }
 
-         RenderTarget var4 = Minecraft.getInstance().getMainRenderTarget();
-         if (var4 == null) {
+         RenderTarget renderTarget = Minecraft.getInstance().getMainRenderTarget();
+         if (renderTarget == null) {
             return;
          }
 
-         try (RawGlStateCapture var5 = RawGlStateCapture.capture()) {
-            if (RawFramebufferUtil.bindDirect(var4)) {
+         try (RawGlStateCapture ignored = RawGlStateCapture.capture()) {
+            if (RawFramebufferUtil.bindDirect(renderTarget)) {
                GlStateManager._disableScissorTest();
                GlStateManager._disableCull();
                GlStateManager._depthMask(false);
-               if (var1) {
+               if (throughWalls) {
                   GlStateManager._disableDepthTest();
                } else {
                   GlStateManager._enableDepthTest();
@@ -146,20 +156,20 @@ public final class WorldFx {
                GL30.glBindVertexArray(vao);
                GL15.glBindBuffer(34962, vbo);
                GL15.glBufferData(34962, buf, 35040);
-               var3.bind();
-               var3.setUniformMatrix4f("uViewProj", viewProj.get(mat));
-               setAxes(var3);
-               if (var2 != null) {
-                  var2.accept(var3);
+               shader.bind();
+               shader.setUniformMatrix4f("uViewProj", viewProj.get(mat));
+               setAxes(shader);
+               if (uniformSetter != null) {
+                  uniformSetter.accept(shader);
                }
 
                GL11.glDrawArrays(4, 0, verts);
-               var3.unbind();
+               shader.unbind();
                GL30.glBindVertexArray(0);
                return;
             }
          }
-      } catch (Throwable var14) {
+      } catch (Throwable ignored) {
          return;
       } finally {
          buf.clear();
@@ -167,20 +177,20 @@ public final class WorldFx {
       }
    }
 
-   public static void drawInstanced(String var0, int var1, boolean var2, int var3, Consumer<Shader> var4) {
-      if (var1 > 0) {
+   public static void drawInstanced(String shaderKey, int instanceCount, boolean throughWalls, int textureId, Consumer<Shader> uniformSetter) {
+      if (instanceCount > 0) {
          try {
-            Shader var5 = shader(var0);
-            if (var5 != null) {
+            Shader shader = shader(shaderKey);
+            if (shader != null) {
                if (SkyShaderRenderer.levelViewProjection(viewProj)) {
-                  RenderTarget var6 = Minecraft.getInstance().getMainRenderTarget();
-                  if (var6 != null) {
-                     try (RawGlStateCapture var7 = RawGlStateCapture.capture()) {
-                        if (RawFramebufferUtil.bindDirect(var6)) {
+                  RenderTarget renderTarget = Minecraft.getInstance().getMainRenderTarget();
+                  if (renderTarget != null) {
+                     try (RawGlStateCapture ignored = RawGlStateCapture.capture()) {
+                        if (RawFramebufferUtil.bindDirect(renderTarget)) {
                            GlStateManager._disableScissorTest();
                            GlStateManager._disableCull();
                            GlStateManager._depthMask(false);
-                           if (var2) {
+                           if (throughWalls) {
                               GlStateManager._disableDepthTest();
                            } else {
                               GlStateManager._enableDepthTest();
@@ -195,26 +205,26 @@ public final class WorldFx {
                            }
 
                            GL30.glBindVertexArray(emptyVao);
-                           int var8 = 0;
-                           if (var3 != 0) {
+                           int previousSampler = 0;
+                           if (textureId != 0) {
                               GlStateManager._activeTexture(33984);
-                              var8 = GL11.glGetInteger(35097);
-                              GlStateManager._bindTexture(var3);
+                              previousSampler = GL11.glGetInteger(35097);
+                              GlStateManager._bindTexture(textureId);
                               GL33.glBindSampler(0, 0);
                            }
 
-                           var5.bind();
-                           var5.setUniformMatrix4f("uViewProj", viewProj.get(mat));
-                           setAxes(var5);
-                           if (var4 != null) {
-                              var4.accept(var5);
+                           shader.bind();
+                           shader.setUniformMatrix4f("uViewProj", viewProj.get(mat));
+                           setAxes(shader);
+                           if (uniformSetter != null) {
+                              uniformSetter.accept(shader);
                            }
 
-                           GL31.glDrawArraysInstanced(5, 0, 4, var1);
-                           var5.unbind();
+                           GL31.glDrawArraysInstanced(5, 0, 4, instanceCount);
+                           shader.unbind();
                            GL30.glBindVertexArray(0);
-                           if (var3 != 0) {
-                              GL33.glBindSampler(0, var8);
+                           if (textureId != 0) {
+                              GL33.glBindSampler(0, previousSampler);
                            }
 
                            return;
@@ -223,20 +233,20 @@ public final class WorldFx {
                   }
                }
             }
-         } catch (Throwable var12) {
+         } catch (Throwable ignored) {
          }
       }
    }
 
-   private static void setAxes(Shader var0) {
+   private static void setAxes(Shader shader) {
       SkyShaderRenderer.cameraAxes(axR, axU, axF);
-      var0.setUniform3f("uRight", axR[0], axR[1], axR[2]);
-      var0.setUniform3f("uUp", axU[0], axU[1], axU[2]);
-      var0.setUniform3f("uFwd", axF[0], axF[1], axF[2]);
+      shader.setUniform3f("uRight", axR[0], axR[1], axR[2]);
+      shader.setUniform3f("uUp", axU[0], axU[1], axU[2]);
+      shader.setUniform3f("uFwd", axF[0], axF[1], axF[2]);
    }
 
-   public static void axes(float[] var0, float[] var1, float[] var2) {
-      SkyShaderRenderer.cameraAxes(var0, var1, var2);
+   public static void axes(float[] right, float[] up, float[] forward) {
+      SkyShaderRenderer.cameraAxes(right, up, forward);
    }
 
    private static void createVao() {
@@ -255,19 +265,19 @@ public final class WorldFx {
       GL30.glBindVertexArray(0);
    }
 
-   private static Shader shader(String var0) {
-      Shader var1 = shaders.get(var0);
-      if (var1 == null && !failed.contains(var0)) {
+   private static Shader shader(String shaderKey) {
+      Shader shader = shaders.get(shaderKey);
+      if (shader == null && !failed.contains(shaderKey)) {
          try {
-            var1 = new Shader("worldfx", var0);
-            shaders.put(var0, var1);
-         } catch (Exception var2) {
-            failed.add(var0);
+            shader = new Shader("worldfx", shaderKey);
+            shaders.put(shaderKey, shader);
+         } catch (Exception ignored) {
+            failed.add(shaderKey);
          }
 
-         return var1;
+         return shader;
       } else {
-         return var1;
+         return shader;
       }
    }
 }
