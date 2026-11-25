@@ -73,7 +73,7 @@ final class WingGeometry {
    }
 
    static double[] quadraticBezierPoint(double[] start, double[] control, double[] end, double amount) {
-      return CosmeticGeometry.a(start, control, end, amount);
+      return CosmeticGeometry.quadraticBezierPoint(start, control, end, amount);
    }
 
    static double smoothStep(double amount) {

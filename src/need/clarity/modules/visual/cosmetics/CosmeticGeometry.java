@@ -36,7 +36,7 @@ public final class CosmeticGeometry {
       return new double[]{vector[0] + x, vector[1] + y, vector[2] + z};
    }
 
-   public static double[] a(double[] start, double[] control, double[] end, double amount) {
+   public static double[] quadraticBezierPoint(double[] start, double[] control, double[] end, double amount) {
       double inverseAmount = 1.0 - amount;
       double startWeight = inverseAmount * inverseAmount;
       double controlWeight = 2.0 * inverseAmount * amount;
@@ -473,7 +473,7 @@ public final class CosmeticGeometry {
             double inverseAmount = 1.0 - amount;
             double[] point;
             if (controlPoints.length == 3) {
-               point = a(controlPoints[0], controlPoints[1], controlPoints[2], amount);
+               point = quadraticBezierPoint(controlPoints[0], controlPoints[1], controlPoints[2], amount);
             } else {
                point = new double[3];
                for (int axis = 0; axis < 3; axis++) {
