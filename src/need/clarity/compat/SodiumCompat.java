@@ -7,17 +7,17 @@ public final class SodiumCompat {
    }
 
    private static boolean detect() {
-      String[] var9 = new String[2];
-      String var2 = "net.caffeinemc.mods.sodium.client.SodiumClientMod";
-      var9[0] = var2;
-      String var25 = "me.jellysquid.mods.sodium.client.SodiumClientMod";
-      var9[1] = var25;
+      String[] sodiumClassNames = new String[2];
+      String modernSodiumClassName = "net.caffeinemc.mods.sodium.client.SodiumClientMod";
+      sodiumClassNames[0] = modernSodiumClassName;
+      String legacySodiumClassName = "me.jellysquid.mods.sodium.client.SodiumClientMod";
+      sodiumClassNames[1] = legacySodiumClassName;
 
-      for (String var7 : var9) {
+      for (String className : sodiumClassNames) {
          try {
-            Class.forName(var7);
+            Class.forName(className);
             return true;
-         } catch (ClassNotFoundException var26) {
+         } catch (ClassNotFoundException ignored) {
          }
       }
 
