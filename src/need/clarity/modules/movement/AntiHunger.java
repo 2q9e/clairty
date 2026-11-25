@@ -10,26 +10,20 @@ public class AntiHunger extends ModuleBase {
    public AntiHunger() {
       super("Anti Hunger", "Movement");
       instance = this;
-      Hooks.bool0("AntiHunger.spoof", () -> {
-         boolean var5;
-         if (instance != null && instance.isEnabled() && instance.canSuppressHunger()) {
-            var5 = true;
-         } else {
-            var5 = false;
-         }
+      Hooks.bool0("AntiHunger.spoof", AntiHunger::shouldSpoofGroundState);
+   }
 
-         return var5;
-      });
+   private static boolean shouldSpoofGroundState() {
+      AntiHunger antiHunger = instance;
+      return antiHunger != null && antiHunger.isEnabled() && antiHunger.canSuppressHunger();
    }
 
    public boolean canSuppressHunger() {
-      Minecraft var4 = Minecraft.getInstance();
-      if (var4.player == null) {
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player == null || !minecraft.player.onGround() || minecraft.player.fallDistance > 0.5F) {
          return false;
-      } else if (!var4.player.onGround()) {
-         return false;
-      } else {
-         return var4.player.fallDistance > 0.5 ? false : var4.gameMode == null || !var4.gameMode.isDestroying();
       }
+
+      return minecraft.gameMode == null || !minecraft.gameMode.isDestroying();
    }
 }
