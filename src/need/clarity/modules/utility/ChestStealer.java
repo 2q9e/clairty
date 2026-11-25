@@ -16,7 +16,6 @@ import need.clarity.modules.movement.MoveFix;
 import need.clarity.util.ContainerScreenHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.game.ServerboundContainerClosePacket;
 import net.minecraft.resources.Identifier;
@@ -25,303 +24,296 @@ import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import need.clarity.util.OpaqueControlFlow;
 
 public class ChestStealer extends ModuleBase {
-   private static ChestStealer a;
+   private static ChestStealer instance;
    private ChestStealerState state = ChestStealerState.IDLE;
-   private long c = 0L;
-   private boolean d = false;
-   private AbstractContainerMenu e = null;
-   private final List<Integer> f;
-   private int g;
-   private long h;
-   private boolean i;
-   private static final Random j;
+   private long nextActionTimeMs = 0L;
+   private boolean captureRequested = false;
+   private AbstractContainerMenu containerMenu = null;
+   private final List<Integer> itemSlots;
+   private int nextSlotIndex;
+   private long lastActionTimeMs;
+   private boolean itemSlotsPrepared;
+   private static final Random RANDOM = new Random();
 
    public ChestStealer() {
       super("Chest Stealer", "utility");
-      ArrayList var19 = new ArrayList();
-      this.f = var19;
-      this.g = 0;
-      this.h = 0L;
-      this.i = false;
-      a = this;
-      Hooks.bool0("ChestStealer.tryCapture", ChestStealer::a);
+      this.itemSlots = new ArrayList<>();
+      this.nextSlotIndex = 0;
+      this.lastActionTimeMs = 0L;
+      this.itemSlotsPrepared = false;
+      instance = this;
+      Hooks.bool0("ChestStealer.tryCapture", ChestStealer::requestSilentCapture);
    }
 
-   public static boolean a() {
-      ChestStealer var4 = a;
-      if (var4 == null || !var4.isEnabled()) {
+   public static boolean requestSilentCapture() {
+      ChestStealer chestStealer = instance;
+      if (chestStealer == null || !chestStealer.isEnabled()) {
          return false;
-      } else if (!"Silent".equals(var4.getSetting("Collection Mode", "Normal"))) {
-         return false;
-      } else if (var4.state != ChestStealerState.IDLE) {
-         return false;
-      } else {
-         var4.d = true;
-         return true;
       }
+      if (!"Silent".equals(chestStealer.getSetting("Collection Mode", "Normal"))) {
+         return false;
+      }
+      if (chestStealer.state != ChestStealerState.IDLE) {
+         return false;
+      }
+
+      chestStealer.captureRequested = true;
+      return true;
    }
 
    @Override
    public void onDisable() {
-      this.b();
+      this.resetState();
    }
 
    @Override
    public void onTick() {
-      Minecraft var5 = Minecraft.getInstance();
-      if (this.isEnabled()) {
-         if (var5.player != null && var5.level != null) {
-            if ("Silent".equals(this.getSetting("Collection Mode", "Normal"))) {
-               this.b(var5);
-            } else {
-               this.a(var5);
-            }
-         }
+      Minecraft minecraft = Minecraft.getInstance();
+      if (!this.isEnabled() || minecraft.player == null || minecraft.level == null) {
+         return;
       }
-   }
 
-   private void a(Minecraft var1) {
-      if (!(var1.screen instanceof AbstractContainerScreen var6)) {
-         this.b();
+      if ("Silent".equals(this.getSetting("Collection Mode", "Normal"))) {
+         this.tickSilentMode(minecraft);
       } else {
-         AbstractContainerMenu var84 = var6.getMenu();
-         if (!(var84 instanceof ChestMenu)) {
-            this.b();
-         } else {
-            if (!this.i) {
-               this.a(var84, this.c());
-               this.i = true;
-            }
-
-            this.a(var84);
-            if (this.g >= this.f.size()) {
-               this.b();
-            } else {
-               long var8 = System.currentTimeMillis();
-               int var10 = this.d();
-               if (var8 - this.h >= var10) {
-                  do {
-                     this.a(var84);
-                     if (this.g >= this.f.size()) {
-                        this.b();
-                        return;
-                     }
-
-                     ContainerScreenHelper.shiftClick(var1.gameMode, var84.containerId, this.f.get(this.g), var1.player);
-                     int var62 = this.g + 1;
-                     this.g = var62;
-                  } while (var10 == 0 && this.g < this.f.size());
-
-                  this.h = var8;
-               }
-            }
-         }
+         this.tickNormalMode(minecraft);
       }
    }
 
-   private void b(Minecraft var1) {
-      switch (OpaqueControlFlow.transformSwitchKey(this.state.ordinal() ^ 1834817940)) {
-         case 65277133:
-            this.d(var1);
-            break;
-         case 65277135:
-            this.e(var1);
-            break;
-         case 65277139:
-            this.c(var1);
+   private void tickNormalMode(Minecraft minecraft) {
+      if (!(minecraft.screen instanceof AbstractContainerScreen<?> containerScreen)) {
+         this.resetState();
+         return;
       }
 
-      boolean var18;
-      if (this.getSetting("Bypass", true) && this.state != ChestStealerState.IDLE) {
-         var18 = true;
+      AbstractContainerMenu menu = containerScreen.getMenu();
+      if (!(menu instanceof ChestMenu)) {
+         this.resetState();
+         return;
+      }
+
+      if (!this.itemSlotsPrepared) {
+         this.collectItemSlots(menu, this.readWhitelistedItems());
+         this.itemSlotsPrepared = true;
+      }
+
+      this.skipEmptySlots(menu);
+      if (this.nextSlotIndex >= this.itemSlots.size()) {
+         this.resetState();
+         return;
+      }
+
+      long now = System.currentTimeMillis();
+      int itemDelayMs = this.randomItemDelayMs();
+      if (now - this.lastActionTimeMs >= itemDelayMs) {
+         do {
+            this.skipEmptySlots(menu);
+            if (this.nextSlotIndex >= this.itemSlots.size()) {
+               this.resetState();
+               return;
+            }
+
+            ContainerScreenHelper.shiftClick(
+               minecraft.gameMode,
+               menu.containerId,
+               this.itemSlots.get(this.nextSlotIndex),
+               minecraft.player
+            );
+            this.nextSlotIndex++;
+         } while (itemDelayMs == 0 && this.nextSlotIndex < this.itemSlots.size());
+
+         this.lastActionTimeMs = now;
+      }
+   }
+
+   private void tickSilentMode(Minecraft minecraft) {
+      switch (this.state) {
+         case IDLE -> this.beginSilentCollection(minecraft);
+         case COLLECTING -> this.collectNextSilentItem(minecraft);
+         case WAIT_CLOSE -> this.closeSilentCollectionWhenReady(minecraft);
+      }
+
+      MoveFix.setForced(this.getSetting("Bypass", true) && this.state != ChestStealerState.IDLE);
+   }
+
+   private void beginSilentCollection(Minecraft minecraft) {
+      if (!this.captureRequested) {
+         return;
+      }
+
+      AbstractContainerMenu menu = minecraft.player.containerMenu;
+      if (!(menu instanceof ChestMenu)) {
+         this.captureRequested = false;
+         return;
+      }
+
+      this.containerMenu = menu;
+      this.collectItemSlots(menu, this.readWhitelistedItems());
+      this.captureRequested = false;
+      if (this.itemSlots.isEmpty()) {
+         this.closeContainer(minecraft);
+         this.resetState();
       } else {
-         var18 = false;
-      }
-
-      MoveFix.setForced(var18);
-   }
-
-   private void c(Minecraft var1) {
-      if (this.d) {
-         AbstractContainerMenu var6 = var1.player.containerMenu;
-         if (!(var6 instanceof ChestMenu)) {
-            this.d = false;
-         } else {
-            this.e = var6;
-            this.a(var6, this.c());
-            this.d = false;
-            if (this.f.isEmpty()) {
-               this.f(var1);
-               this.b();
-            } else {
-               this.c = e() + this.d();
-               this.state = ChestStealerState.COLLECTING;
-            }
-         }
+         this.nextActionTimeMs = currentTimeMillis() + this.randomItemDelayMs();
+         this.state = ChestStealerState.COLLECTING;
       }
    }
 
-   private void d(Minecraft var1) {
-      if (var1.player.containerMenu == var1.player.inventoryMenu) {
-         this.b();
-      } else if (e() >= this.c) {
-         int var6 = this.d();
-         int var7 = var1.player.containerMenu.containerId;
+   private void collectNextSilentItem(Minecraft minecraft) {
+      if (minecraft.player.containerMenu == minecraft.player.inventoryMenu) {
+         this.resetState();
+         return;
+      }
+
+      if (currentTimeMillis() >= this.nextActionTimeMs) {
+         int itemDelayMs = this.randomItemDelayMs();
+         int openContainerId = minecraft.player.containerMenu.containerId;
 
          do {
-            this.a(this.e);
-            if (this.g >= this.f.size()) {
-               this.c = e() + var6;
+            this.skipEmptySlots(this.containerMenu);
+            if (this.nextSlotIndex >= this.itemSlots.size()) {
+               this.nextActionTimeMs = currentTimeMillis() + itemDelayMs;
                this.state = ChestStealerState.WAIT_CLOSE;
                return;
             }
 
-            ContainerScreenHelper.shiftClick(var1.gameMode, var7, this.f.get(this.g), var1.player);
-            int var39 = this.g + 1;
-            this.g = var39;
-         } while (var6 == 0);
+            ContainerScreenHelper.shiftClick(
+               minecraft.gameMode,
+               openContainerId,
+               this.itemSlots.get(this.nextSlotIndex),
+               minecraft.player
+            );
+            this.nextSlotIndex++;
+         } while (itemDelayMs == 0);
 
-         this.c = e() + var6;
+         this.nextActionTimeMs = currentTimeMillis() + itemDelayMs;
       }
    }
 
-   private void e(Minecraft var1) {
-      if (var1.player.containerMenu == var1.player.inventoryMenu) {
-         this.b();
-      } else if (e() >= this.c) {
-         this.f(var1);
-         this.b();
+   private void closeSilentCollectionWhenReady(Minecraft minecraft) {
+      if (minecraft.player.containerMenu == minecraft.player.inventoryMenu) {
+         this.resetState();
+      } else if (currentTimeMillis() >= this.nextActionTimeMs) {
+         this.closeContainer(minecraft);
+         this.resetState();
       }
    }
 
-   private void a(AbstractContainerMenu var1, Set<Item> var2) {
-      this.f.clear();
-      this.g = 0;
-      boolean var38;
-      if ("Whitelist".equals(this.getSetting("Item Mode", "All")) && !var2.isEmpty()) {
-         var38 = true;
-      } else {
-         var38 = false;
-      }
+   private void collectItemSlots(AbstractContainerMenu menu, Set<Item> whitelistedItems) {
+      this.itemSlots.clear();
+      this.nextSlotIndex = 0;
+      boolean useWhitelist = "Whitelist".equals(this.getSetting("Item Mode", "All")) && !whitelistedItems.isEmpty();
+      int containerSlotCount = menu.slots.size() - 36;
 
-      boolean var7 = var38;
-      int var8 = var1.slots.size() - 36;
-
-      for (int var9 = 0; var9 < var8; var9++) {
-         ItemStack var10 = var1.getSlot(var9).getItem();
-         if (!var10.isEmpty() && (!var7 || var2.contains(var10.getItem()))) {
-            this.f.add(var9);
+      for (int slotIndex = 0; slotIndex < containerSlotCount; slotIndex++) {
+         ItemStack stack = menu.getSlot(slotIndex).getItem();
+         if (!stack.isEmpty() && (!useWhitelist || whitelistedItems.contains(stack.getItem()))) {
+            this.itemSlots.add(slotIndex);
          }
       }
 
       if ("Random".equals(this.getSetting("Slot Order", "Normal"))) {
-         Collections.shuffle(this.f, j);
+         Collections.shuffle(this.itemSlots, RANDOM);
       }
    }
 
-   private void a(AbstractContainerMenu var1) {
-      if (var1 != null) {
-         while (this.g < this.f.size()) {
-            int var5 = this.f.get(this.g);
-            if (var5 < var1.slots.size() && !var1.getSlot(var5).getItem().isEmpty()) {
-               break;
-            }
+   private void skipEmptySlots(AbstractContainerMenu menu) {
+      if (menu == null) {
+         return;
+      }
 
-            int var28 = this.g + 1;
-            this.g = var28;
+      while (this.nextSlotIndex < this.itemSlots.size()) {
+         int slotIndex = this.itemSlots.get(this.nextSlotIndex);
+         if (slotIndex < menu.slots.size() && !menu.getSlot(slotIndex).getItem().isEmpty()) {
+            return;
          }
+
+         this.nextSlotIndex++;
       }
    }
 
-   private void f(Minecraft var1) {
-      if (var1.player != null && this.e != null) {
-         ClientPacketListener var10000 = var1.player.connection;
-         int var17 = this.e.containerId;
-         ServerboundContainerClosePacket var3 = new ServerboundContainerClosePacket(var17);
-         var10000.send(var3);
-         var1.player.containerMenu = var1.player.inventoryMenu;
+   private void closeContainer(Minecraft minecraft) {
+      if (minecraft.player != null && this.containerMenu != null) {
+         minecraft.player.connection.send(new ServerboundContainerClosePacket(this.containerMenu.containerId));
+         minecraft.player.containerMenu = minecraft.player.inventoryMenu;
       }
    }
 
-   private void b() {
+   private void resetState() {
       MoveFix.setForced(false);
       this.state = ChestStealerState.IDLE;
-      this.c = 0L;
-      this.d = false;
-      this.e = null;
-      this.f.clear();
-      this.g = 0;
-      this.i = false;
-      this.h = 0L;
+      this.nextActionTimeMs = 0L;
+      this.captureRequested = false;
+      this.containerMenu = null;
+      this.itemSlots.clear();
+      this.nextSlotIndex = 0;
+      this.itemSlotsPrepared = false;
+      this.lastActionTimeMs = 0L;
    }
 
-   private Set<Item> c() {
+   private Set<Item> readWhitelistedItems() {
       if (!"Whitelist".equals(this.getSetting("Item Mode", "All"))) {
          return Collections.emptySet();
-      } else {
-         try {
-            JsonObject var5 = ClarityConfig.getCurrent().getAsJsonObject("Chest Stealer");
-            if (var5 == null) {
-               return Collections.emptySet();
-            } else {
-               JsonObject var6 = var5.getAsJsonObject("values");
-               if (var6 == null) {
-                  return Collections.emptySet();
-               } else {
-                  JsonElement var7 = var6.get("Items");
-                  if (var7 != null && var7.isJsonArray()) {
-                     JsonArray var8 = var7.getAsJsonArray();
-                     if (var8.size() == 0) {
-                        return Collections.emptySet();
-                     } else {
-                        HashSet var35 = new HashSet();
-                        HashSet var9 = var35;
+      }
 
-                        for (JsonElement var11 : var8) {
-                           if (var11.isJsonPrimitive()) {
-                              try {
-                                 String var12 = var11.getAsString();
-                                 if (!var12.contains(":")) {
-                                    var12 = "minecraft:" + var12;
-                                 }
-
-                                 Item var13 = (Item)BuiltInRegistries.ITEM.getValue(Identifier.parse(var12));
-                                 if (var13 != Items.AIR) {
-                                    var9.add(var13);
-                                 }
-                              } catch (Exception var61) {
-                              }
-                           }
-                        }
-
-                        return var9;
-                     }
-                  } else {
-                     return Collections.emptySet();
-                  }
-               }
-            }
-         } catch (Exception var62) {
+      try {
+         JsonObject moduleConfig = ClarityConfig.getCurrent().getAsJsonObject("Chest Stealer");
+         if (moduleConfig == null) {
             return Collections.emptySet();
          }
+
+         JsonObject values = moduleConfig.getAsJsonObject("values");
+         if (values == null) {
+            return Collections.emptySet();
+         }
+
+         JsonElement itemsElement = values.get("Items");
+         if (itemsElement == null || !itemsElement.isJsonArray()) {
+            return Collections.emptySet();
+         }
+
+         JsonArray itemEntries = itemsElement.getAsJsonArray();
+         if (itemEntries.isEmpty()) {
+            return Collections.emptySet();
+         }
+
+         Set<Item> items = new HashSet<>();
+         for (JsonElement itemEntry : itemEntries) {
+            if (!itemEntry.isJsonPrimitive()) {
+               continue;
+            }
+
+            try {
+               String itemId = itemEntry.getAsString();
+               if (!itemId.contains(":")) {
+                  itemId = "minecraft:" + itemId;
+               }
+
+               Item item = (Item)BuiltInRegistries.ITEM.getValue(Identifier.parse(itemId));
+               if (item != Items.AIR) {
+                  items.add(item);
+               }
+            } catch (Exception ignored) {
+            }
+         }
+
+         return items;
+      } catch (Exception ignored) {
+         return Collections.emptySet();
       }
    }
 
-   private int d() {
-      int var5 = this.getSetting("Item Delay_lo", 50);
-      int var6 = this.getSetting("Item Delay_hi", 100);
-      return var5 >= var6 ? Math.max(0, var5) : var5 + j.nextInt(var6 - var5 + 1);
+   private int randomItemDelayMs() {
+      int minimumDelayMs = this.getSetting("Item Delay_lo", 50);
+      int maximumDelayMs = this.getSetting("Item Delay_hi", 100);
+      return minimumDelayMs >= maximumDelayMs
+         ? Math.max(0, minimumDelayMs)
+         : minimumDelayMs + RANDOM.nextInt(maximumDelayMs - minimumDelayMs + 1);
    }
 
-   private static long e() {
+   private static long currentTimeMillis() {
       return System.currentTimeMillis();
-   }
-
-   static {
-      Random var0 = new Random();
-      j = var0;
    }
 }
