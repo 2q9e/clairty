@@ -19,8 +19,8 @@ public final class ModuleRegistry {
    private ModuleRegistry() {
    }
 
-   public static void register(ModuleBase var0) {
-      modules.put(var0.getName(), var0);
+   public static void register(ModuleBase module) {
+      modules.put(module.getName(), module);
       tickOrder = null;
    }
 
@@ -35,8 +35,8 @@ public final class ModuleRegistry {
       return order;
    }
 
-   public static ModuleBase get(String var0) {
-      return modules.get(var0);
+   public static ModuleBase get(String moduleName) {
+      return modules.get(moduleName);
    }
 
    public static List<ModuleBase> all() {
@@ -48,19 +48,22 @@ public final class ModuleRegistry {
          tickRegistered = true;
          ClientTickEvents.START_CLIENT_TICK
             .register(
-               (StartTick)var0 -> {
-                  for (ModuleBase var9 : tickOrder()) {
-                     if (var9.isEnabled()) {
+               (StartTick)client -> {
+                  for (ModuleBase module : tickOrder()) {
+                     if (module.isEnabled()) {
                         try {
-                           var9.onTick();
-                        } catch (Throwable var12) {
-                           Throwable var10 = var12;
-
+                           module.onTick();
+                        } catch (Throwable tickError) {
                            try {
                               Telemetry.warn(
-                                 "module.tick.fail", Map.of("module", var9.getName(), "err", String.valueOf(var10), "cause", String.valueOf(var10.getCause()))
+                                 "module.tick.fail",
+                                 Map.of(
+                                    "module", module.getName(),
+                                    "err", String.valueOf(tickError),
+                                    "cause", String.valueOf(tickError.getCause())
+                                 )
                               );
-                           } catch (Throwable var11) {
+                           } catch (Throwable ignored) {
                            }
                         }
                      }
@@ -71,14 +74,13 @@ public final class ModuleRegistry {
    }
 
    public static void syncFromConfig() {
-      for (ModuleBase var3 : all()) {
-         boolean var1 = ClarityConfig.isEnabled(var3.getName());
-         var3.setEnabled(var1);
+      for (ModuleBase module : all()) {
+         boolean enabled = ClarityConfig.isEnabled(module.getName());
+         module.setEnabled(enabled);
       }
    }
 
    static {
-      LinkedHashMap var0 = new LinkedHashMap();
-      modules = var0;
+      modules = new LinkedHashMap<>();
    }
 }
