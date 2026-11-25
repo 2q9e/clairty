@@ -3,7 +3,6 @@ package need.clarity.render.worldfx;
 import com.mojang.blaze3d.opengl.GlStateManager;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import need.clarity.render.sky.SkyShaderRenderer;
 import need.clarity.util.ClarityRenderUtils;
@@ -22,104 +21,125 @@ public final class CorpseFx {
    private CorpseFx() {
    }
 
-   public static CorpseFx$Slot acquire(int var0, int var1) {
-      CorpseFx$Slot var2 = null;
-
-      for (CorpseFx$Slot var6 : SLOTS) {
-         boolean var7 = false;
-         Iterator var8 = corpses.iterator();
-
-         while (var8.hasNext()) {
-            if (((CorpseFx$Corpse)var8.next()).slot == var6) {
-               var7 = true;
+   public static CorpseFx$Slot acquire(int width, int height) {
+      CorpseFx$Slot availableSlot = null;
+      for (CorpseFx$Slot slot : SLOTS) {
+         boolean slotInUse = false;
+         for (CorpseFx$Corpse corpse : corpses) {
+            if (corpse.slot == slot) {
+               slotInUse = true;
                break;
             }
          }
 
-         if (!var7) {
-            var2 = var6;
+         if (!slotInUse) {
+            availableSlot = slot;
             break;
          }
       }
 
-      if (var2 == null) {
-         var2 = corpses.get(0).slot;
+      if (availableSlot == null) {
+         availableSlot = corpses.get(0).slot;
          corpses.remove(0);
       }
 
-      if (var2.fbo == 0 || var2.w != var0 || var2.h != var1) {
-         if (var2.tex == 0) {
-            var2.tex = GL11.glGenTextures();
+      if (availableSlot.fbo == 0 || availableSlot.w != width || availableSlot.h != height) {
+         if (availableSlot.tex == 0) {
+            availableSlot.tex = GL11.glGenTextures();
          }
 
          GlStateManager._activeTexture(33984);
-         int var9 = GL11.glGetInteger(32873);
-         GlStateManager._bindTexture(var2.tex);
+         int previousTextureBinding = GL11.glGetInteger(32873);
+         GlStateManager._bindTexture(availableSlot.tex);
          GL11.glTexParameteri(3553, 10241, 9729);
          GL11.glTexParameteri(3553, 10240, 9729);
          GL11.glTexParameteri(3553, 10242, 33071);
          GL11.glTexParameteri(3553, 10243, 33071);
          GL11.glTexParameteri(3553, 33085, 0);
-         int var10 = GL11.glGetInteger(35055);
+         int previousPixelUnpackBuffer = GL11.glGetInteger(35055);
          GL15.glBindBuffer(35052, 0);
-         GL11.glTexImage2D(3553, 0, 32856, var0, var1, 0, 6408, 5121, (ByteBuffer)null);
-         GL15.glBindBuffer(35052, var10);
-         GlStateManager._bindTexture(var9);
-         if (var2.fbo == 0) {
-            var2.fbo = GL30.glGenFramebuffers();
+         GL11.glTexImage2D(3553, 0, 32856, width, height, 0, 6408, 5121, (ByteBuffer)null);
+         GL15.glBindBuffer(35052, previousPixelUnpackBuffer);
+         GlStateManager._bindTexture(previousTextureBinding);
+         if (availableSlot.fbo == 0) {
+            availableSlot.fbo = GL30.glGenFramebuffers();
          }
 
-         int var11 = GL11.glGetInteger(36006);
-         GL30.glBindFramebuffer(36160, var2.fbo);
-         GL30.glFramebufferTexture2D(36160, 36064, 3553, var2.tex, 0);
-         GL30.glBindFramebuffer(36160, var11);
-         var2.w = var0;
-         var2.h = var1;
+         int previousFramebuffer = GL11.glGetInteger(36006);
+         GL30.glBindFramebuffer(36160, availableSlot.fbo);
+         GL30.glFramebufferTexture2D(36160, 36064, 3553, availableSlot.tex, 0);
+         GL30.glBindFramebuffer(36160, previousFramebuffer);
+         availableSlot.w = width;
+         availableSlot.h = height;
       }
 
-      return var2;
+      return availableSlot;
    }
 
-   public static int fbo(CorpseFx$Slot var0) {
-      return var0.fbo;
+   public static int fbo(CorpseFx$Slot slot) {
+      return slot.fbo;
    }
 
-   public static void add(CorpseFx$Slot var0, double[] var1, double[] var2, double[] var3, double var4, int var6) {
-      corpses.add(new CorpseFx$Corpse(var0, var1, var2, var3, var4, System.nanoTime(), var6, counter++ * 0.6180339F % 1.0F, null, null));
-   }
-
-   public static void addAnchored(CorpseFx$Slot var0, double[] var1, double var2, double var4, double var6, double var8, double var10, int var12) {
+   public static void add(
+      CorpseFx$Slot slot, double[] origin, double[] horizontalAxis, double[] verticalAxis, double groundHeight, int style
+   ) {
       corpses.add(
          new CorpseFx$Corpse(
-            var0,
-            new double[3],
-            new double[3],
-            new double[3],
-            var10,
+            slot,
+            origin,
+            horizontalAxis,
+            verticalAxis,
+            groundHeight,
             System.nanoTime(),
-            var12,
+            style,
             counter++ * 0.6180339F % 1.0F,
-            var1,
-            new double[]{var2, var4, var6, var8}
+            null,
+            null
          )
       );
    }
 
-   private static void place(CorpseFx$Corpse var0) {
-      if (var0.anchor != null) {
-         float[] var1 = new float[3];
-         float[] var2 = new float[3];
-         float[] var3 = new float[3];
-         SkyShaderRenderer.cameraAxes(var1, var2, var3);
-         double var4 = var0.box[0];
-         double var6 = var0.box[1];
-         double var8 = var0.box[2];
-         double var10 = var0.box[3];
+   public static void addAnchored(
+      CorpseFx$Slot slot,
+      double[] anchor,
+      double centerX,
+      double centerY,
+      double width,
+      double height,
+      double groundHeight,
+      int style
+   ) {
+      corpses.add(
+         new CorpseFx$Corpse(
+            slot,
+            new double[3],
+            new double[3],
+            new double[3],
+            groundHeight,
+            System.nanoTime(),
+            style,
+            counter++ * 0.6180339F % 1.0F,
+            anchor,
+            new double[]{centerX, centerY, width, height}
+         )
+      );
+   }
 
-         for (int var12 = 0; var12 < 3; var12++) {
-            var0.o[var12] = var0.anchor[var12] + var1[var12] * (var4 - var8 / 2.0) + var2[var12] * (var6 - var10 / 2.0);
-            var0.u[var12] = var1[var12] * var8;
-            var0.v[var12] = var2[var12] * var10;
+   private static void place(CorpseFx$Corpse corpse) {
+      if (corpse.anchor != null) {
+         float[] cameraRight = new float[3];
+         float[] cameraUp = new float[3];
+         float[] cameraForward = new float[3];
+         SkyShaderRenderer.cameraAxes(cameraRight, cameraUp, cameraForward);
+         double centerX = corpse.box[0];
+         double centerY = corpse.box[1];
+         double width = corpse.box[2];
+         double height = corpse.box[3];
+
+         for (int axis = 0; axis < 3; axis++) {
+            corpse.o[axis] = corpse.anchor[axis] + cameraRight[axis] * (centerX - width / 2.0) + cameraUp[axis] * (centerY - height / 2.0);
+            corpse.u[axis] = cameraRight[axis] * width;
+            corpse.v[axis] = cameraUp[axis] * height;
          }
       }
    }
@@ -128,301 +148,400 @@ public final class CorpseFx {
       return corpses.isEmpty();
    }
 
-   public static void render(float[] var0, float[] var1, boolean var2) {
-      long var3 = System.nanoTime();
-      corpses.removeIf(var2x -> (var3 - var2x.t) / 1.0E9 > 2.1F);
+   public static void render(float[] color1, float[] color2, boolean renderDepth) {
+      long currentTimeNanos = System.nanoTime();
+      corpses.removeIf(corpse -> (currentTimeNanos - corpse.t) / 1.0E9 > 2.1F);
       if (!corpses.isEmpty()) {
-         Vec3 var5 = ClarityRenderUtils.getCameraPos();
-         float var6 = (float)(var3 / 1.0E9 % 3600.0);
+         Vec3 cameraPosition = ClarityRenderUtils.getCameraPos();
+         float shaderTime = (float)(currentTimeNanos / 1.0E9 % 3600.0);
 
-         for (CorpseFx$Corpse var8 : corpses) {
-            float var9 = (float)((var3 - var8.t) / 1.0E9);
-            place(var8);
+         for (CorpseFx$Corpse corpse : corpses) {
+            float ageSeconds = (float)((currentTimeNanos - corpse.t) / 1.0E9);
+            place(corpse);
             WorldFx.begin();
-            emit(var8, var9, var5);
+            emit(corpse, ageSeconds, cameraPosition);
             if (!WorldFx.isEmpty()) {
-               WorldFx.flushTextured("corpse", var2, var8.slot.tex, var3x -> {
-                  var3x.setUniform1i("uTex", 0);
-                  var3x.setUniform3f("uColor1", var0[0], var0[1], var0[2]);
-                  var3x.setUniform3f("uColor2", var1[0], var1[1], var1[2]);
-                  var3x.setUniform1f("uTime", var6);
+               WorldFx.flushTextured("corpse", renderDepth, corpse.slot.tex, shader -> {
+                  shader.setUniform1i("uTex", 0);
+                  shader.setUniform3f("uColor1", color1[0], color1[1], color1[2]);
+                  shader.setUniform3f("uColor2", color2[0], color2[1], color2[2]);
+                  shader.setUniform1f("uTime", shaderTime);
                });
             }
          }
       }
    }
 
-   private static void emit(CorpseFx$Corpse var0, float var1, Vec3 var2) {
-      double[] var3 = var0.u;
-      double[] var4 = var0.v;
-      double[] var5 = norm(cross(var3, var4));
-      double var6 = Math.max(0.0F, var1 - 0.32F);
-      float var8 = (float)(1.0 - smooth(1.75, 2.1F, var1));
-      float var9 = var0.style == 2 ? (float)smooth(0.75, 1.6, var1) : (float)smooth(1.0, 1.95, var1);
-      if (var0.style == 2) {
-         byte var47 = 3;
-         int var48 = 0;
+   private static void emit(CorpseFx$Corpse corpse, float ageSeconds, Vec3 cameraPosition) {
+      double[] horizontalAxis = corpse.u;
+      double[] verticalAxis = corpse.v;
+      double[] surfaceNormal = norm(cross(horizontalAxis, verticalAxis));
+      double cutElapsed = Math.max(0.0F, ageSeconds - 0.32F);
+      float fadeAlpha = (float)(1.0 - smooth(1.75, 2.1F, ageSeconds));
+      float styleAlpha = corpse.style == 2 ? (float)smooth(0.75, 1.6, ageSeconds) : (float)smooth(1.0, 1.95, ageSeconds);
+      if (corpse.style == 2) {
+         int triangleIndex = 0;
+         for (int row = 0; row < 5; row++) {
+            for (int column = 0; column < 3; column++) {
+               for (int triangleHalf = 0; triangleHalf < 2; triangleHalf++, triangleIndex++) {
+                  double uStart = (double)column / 3;
+                  double uEnd = (double)(column + 1) / 3;
+                  double vStart = (double)row / 5;
+                  double vEnd = (double)(row + 1) / 5;
+                  double[][] triangleCoordinates;
+                  if (((column + row + triangleHalf) & 1) == 0) {
+                     triangleCoordinates = triangleHalf == 0
+                        ? new double[][]{{uStart, vStart}, {uEnd, vStart}, {uEnd, vEnd}}
+                        : new double[][]{{uStart, vStart}, {uEnd, vEnd}, {uStart, vEnd}};
+                  } else {
+                     triangleCoordinates = triangleHalf == 0
+                        ? new double[][]{{uStart, vStart}, {uEnd, vStart}, {uStart, vEnd}}
+                        : new double[][]{{uEnd, vStart}, {uEnd, vEnd}, {uStart, vEnd}};
+                  }
 
-         for (int var49 = 0; var49 < 5; var49++) {
-            for (int var51 = 0; var51 < 3; var51++) {
-               for (int var52 = 0; var52 < 2; var48++) {
-                  double var53 = (double)var51 / 3;
-                  double var54 = (double)(var51 + 1) / 3;
-                  double var59 = (double)var49 / 5;
-                  double var62 = (double)(var49 + 1) / 5;
-                  double[][] var63 = (var51 + var49 + var52 & 1) == 0
-                     ? (
-                        var52 == 0
-                           ? new double[][]{{var53, var59}, {var54, var59}, {var54, var62}}
-                           : new double[][]{{var53, var59}, {var54, var62}, {var53, var62}}
-                     )
-                     : (
-                        var52 == 0
-                           ? new double[][]{{var53, var59}, {var54, var59}, {var53, var62}}
-                           : new double[][]{{var54, var59}, {var54, var62}, {var53, var62}}
-                     );
-                  double var65 = (var63[0][0] + var63[1][0] + var63[2][0]) / 3.0;
-                  double var66 = (var63[0][1] + var63[1][1] + var63[2][1]) / 3.0;
-                  double var67 = hash(var48 * 1.7 + var0.seed * 13.0F);
-                  double var69 = hash(var48 * 3.1 + var0.seed * 7.0F);
-                  double var71 = hash(var48 * 5.3 + 2.0);
-                  double var35 = Math.max(0.0, var1 - 0.25);
-                  double[] var10000 = norm(add(mul(var3, var65 - 0.5), mul(var4, var66 - 0.5)));
-                  double var72 = 1.3 + 1.6 * var67;
-                  double var73 = (1.0 - Math.exp(-2.2 * var35)) / 2.2;
-                  double[] var74 = add(add(mul(var10000, var72 * var73), mul(var5, (var69 - 0.5) * 1.6 * var73)), new double[]{0.0, -3.5 * var35 * var35, 0.0});
-                  double var43 = (var71 - 0.5) * 9.0 * var35;
-                  double var45 = 1.0 - 0.35 * smooth(0.6, 1.6, var1);
-                  poly(var0, var63, var74, var43, var45, var5, var2, var8, var9, null, 0.0, true);
-                  var52++;
+                  double centerU = (triangleCoordinates[0][0] + triangleCoordinates[1][0] + triangleCoordinates[2][0]) / 3.0;
+                  double centerV = (triangleCoordinates[0][1] + triangleCoordinates[1][1] + triangleCoordinates[2][1]) / 3.0;
+                  double outwardSeed = hash(triangleIndex * 1.7 + corpse.seed * 13.0F);
+                  double normalSeed = hash(triangleIndex * 3.1 + corpse.seed * 7.0F);
+                  double rotationSeed = hash(triangleIndex * 5.3 + 2.0);
+                  double fragmentAge = Math.max(0.0, ageSeconds - 0.25);
+                  double[] radialDirection = norm(
+                     add(mul(horizontalAxis, centerU - 0.5), mul(verticalAxis, centerV - 0.5))
+                  );
+                  double outwardSpeed = 1.3 + 1.6 * outwardSeed;
+                  double displacement = (1.0 - Math.exp(-2.2 * fragmentAge)) / 2.2;
+                  double[] translation = add(
+                     add(
+                        mul(radialDirection, outwardSpeed * displacement),
+                        mul(surfaceNormal, (normalSeed - 0.5) * 1.6 * displacement)
+                     ),
+                     new double[]{0.0, -3.5 * fragmentAge * fragmentAge, 0.0}
+                  );
+                  double rotationAngle = (rotationSeed - 0.5) * 9.0 * fragmentAge;
+                  double fragmentScale = 1.0 - 0.35 * smooth(0.6, 1.6, ageSeconds);
+                  emitPolygon(
+                     corpse,
+                     triangleCoordinates,
+                     translation,
+                     rotationAngle,
+                     fragmentScale,
+                     surfaceNormal,
+                     cameraPosition,
+                     fadeAlpha,
+                     styleAlpha,
+                     null,
+                     0.0,
+                     true
+                  );
                }
             }
          }
 
-         if (var1 > 0.15 && var1 < 0.6) {
-            float var50 = (float)(1.0 - smooth(0.25, 0.6, var1)) * (float)smooth(0.15, 0.25, var1);
-            streak(var0, new double[]{0.15, 0.2}, new double[]{0.85, 0.8}, 0.05, var50, var2);
-            streak(var0, new double[]{0.85, 0.2}, new double[]{0.15, 0.8}, 0.05, var50, var2);
+         if (ageSeconds > 0.15 && ageSeconds < 0.6) {
+            float crossFade = (float)(1.0 - smooth(0.25, 0.6, ageSeconds)) * (float)smooth(0.15, 0.25, ageSeconds);
+            emitStreak(corpse, new double[]{0.15, 0.2}, new double[]{0.85, 0.8}, 0.05, crossFade, cameraPosition);
+            emitStreak(corpse, new double[]{0.85, 0.2}, new double[]{0.15, 0.8}, 0.05, crossFade, cameraPosition);
          }
       } else {
-         double var10 = var0.style == 0 ? 0.55 + (var0.seed - 0.5) * 0.4 : 0.0;
-         double[] var12 = new double[]{Math.cos(var10), Math.sin(var10)};
-         double[] var13 = new double[]{-var12[1], var12[0]};
-         double[] var14 = new double[]{0.5, var0.style == 0 ? 0.5 : 0.52};
-         double[][] var15 = new double[][]{{0.0, 0.0}, {1.0, 0.0}, {1.0, 1.0}, {0.0, 1.0}};
-         double var16 = smooth(0.0, 0.55, var6);
-         boolean var18 = var1 >= 0.32F;
+         double orientationAngle = corpse.style == 0 ? 0.55 + (corpse.seed - 0.5) * 0.4 : 0.0;
+         double[] orientation = new double[]{Math.cos(orientationAngle), Math.sin(orientationAngle)};
+         double[] perpendicular = new double[]{-orientation[1], orientation[0]};
+         double[] cutCenter = new double[]{0.5, corpse.style == 0 ? 0.5 : 0.52};
+         double[][] unitSquare = new double[][]{{0.0, 0.0}, {1.0, 0.0}, {1.0, 1.0}, {0.0, 1.0}};
+         double cutProgress = smooth(0.0, 0.55, cutElapsed);
+         boolean cutIsActive = ageSeconds >= 0.32F;
 
-         for (byte var19 = -1; var19 <= 1; var19 += 2) {
-            double[][] var20 = clip(var15, var13, var14, var19);
-            if (var20.length >= 3) {
-               double[] var22;
-               double var23;
-               if (var0.style == 0) {
-                  var22 = add(
-                     mul(var3, var13[0] * var19 * 0.16 * var16 + var12[0] * var19 * 0.1 * var16),
-                     mul(var4, var13[1] * var19 * 0.16 * var16 + var12[1] * var19 * 0.1 * var16)
+         for (byte side = -1; side <= 1; side += 2) {
+            double[][] clippedPolygon = clip(unitSquare, perpendicular, cutCenter, side);
+            if (clippedPolygon.length >= 3) {
+               double[] translation;
+               double rotationAngle;
+               if (corpse.style == 0) {
+                  translation = add(
+                     mul(horizontalAxis, perpendicular[0] * side * 0.16 * cutProgress + orientation[0] * side * 0.1 * cutProgress),
+                     mul(verticalAxis, perpendicular[1] * side * 0.16 * cutProgress + orientation[1] * side * 0.1 * cutProgress)
                   );
-                  var23 = var19 * 0.55 * var16;
+                  rotationAngle = side * 0.55 * cutProgress;
                } else {
-                  double var25 = var19 > 0 ? 0.45 * var16 : 0.0;
-                  var22 = add(mul(var3, var25), mul(var4, var19 > 0 ? 0.02 * var16 : -0.03 * var16));
-                  var23 = var19 > 0 ? -0.9 * var16 : 0.0;
+                  double liftedPosition = side > 0 ? 0.45 * cutProgress : 0.0;
+                  translation = add(
+                     mul(horizontalAxis, liftedPosition),
+                     mul(verticalAxis, side > 0 ? 0.02 * cutProgress : -0.03 * cutProgress)
+                  );
+                  rotationAngle = side > 0 ? -0.9 * cutProgress : 0.0;
                }
 
-               double var64 = var19 <= 0 && var0.style != 0 ? 1.0 * var6 * var6 : 3.25 * var6 * var6;
-               double[] var21 = add(var22, new double[]{0.0, -var64, 0.0});
-               double var27 = Double.MAX_VALUE;
-
-               for (double[] var32 : var20) {
-                  double[] var33 = world(var0, var32);
-                  var27 = Math.min(var27, var33[1]);
+               double fallingDistance = side <= 0 && corpse.style != 0
+                  ? 1.0 * cutElapsed * cutElapsed
+                  : 3.25 * cutElapsed * cutElapsed;
+               double[] fallTranslation = add(translation, new double[]{0.0, -fallingDistance, 0.0});
+               double lowestVertexY = Double.MAX_VALUE;
+               for (double[] uv : clippedPolygon) {
+                  double[] worldPosition = toWorld(corpse, uv);
+                  lowestVertexY = Math.min(lowestVertexY, worldPosition[1]);
                }
 
-               if (var27 + var21[1] < var0.ground) {
-                  var21[1] = var0.ground - var27;
+               if (lowestVertexY + fallTranslation[1] < corpse.ground) {
+                  fallTranslation[1] = corpse.ground - lowestVertexY;
                }
 
-               poly(var0, var20, var21, var23, 1.0, var5, var2, var8, var9, var18 ? var13 : null, dot2(var13, var14), false);
+               emitPolygon(
+                  corpse,
+                  clippedPolygon,
+                  fallTranslation,
+                  rotationAngle,
+                  1.0,
+                  surfaceNormal,
+                  cameraPosition,
+                  fadeAlpha,
+                  styleAlpha,
+                  cutIsActive ? perpendicular : null,
+                  dot2(perpendicular, cutCenter),
+                  false
+               );
             }
          }
 
-         if (var18 && var6 < 0.7) {
-            for (int var55 = 0; var55 < 22; var55++) {
-               double var57 = hash(var55 * 2.3 + var0.seed * 17.0F);
-               double var61 = hash(var55 * 4.7 + var0.seed * 5.0F);
-               double var24 = hash(var55 * 7.9 + 1.0);
-               double var26 = var6 - var24 * 0.08;
-               if (!(var26 <= 0.0)) {
-                  double var28 = (var57 - 0.5) * 1.1;
-                  double var68 = var61 < 0.5 ? -1.0 : 1.0;
-                  double var70 = 0.6 + 0.9 * var61;
-                  double var34 = var13[0] * var68 * var70 + var12[0] * (var24 - 0.5) * 0.8;
-                  double var36 = var13[1] * var68 * var70 + var12[1] * (var24 - 0.5) * 0.8;
-                  double var38 = var14[0] + var12[0] * var28 + var34 * var26;
-                  double var40 = var14[1] + var12[1] * var28 + var36 * var26 - 1.6 * var26 * var26;
-                  double var42 = var38 - var34 * 0.045;
-                  double var44 = var40 - (var36 - 3.2 * var26) * 0.045;
-                  float var46 = (float)(1.0 - smooth(0.15, 0.7, var6)) * var8;
-                  streak(var0, new double[]{var42, var44}, new double[]{var38, var40}, 0.012, var46, var2);
+         if (cutIsActive && cutElapsed < 0.7) {
+            for (int particleIndex = 0; particleIndex < 22; particleIndex++) {
+               double lateralSeed = hash(particleIndex * 2.3 + corpse.seed * 17.0F);
+               double velocitySeed = hash(particleIndex * 4.7 + corpse.seed * 5.0F);
+               double delaySeed = hash(particleIndex * 7.9 + 1.0);
+               double particleAge = cutElapsed - delaySeed * 0.08;
+               if (!(particleAge <= 0.0)) {
+                  double lateralOffset = (lateralSeed - 0.5) * 1.1;
+                  double directionSign = velocitySeed < 0.5 ? -1.0 : 1.0;
+                  double velocityScale = 0.6 + 0.9 * velocitySeed;
+                  double velocityU = perpendicular[0] * directionSign * velocityScale + orientation[0] * (delaySeed - 0.5) * 0.8;
+                  double velocityV = perpendicular[1] * directionSign * velocityScale + orientation[1] * (delaySeed - 0.5) * 0.8;
+                  double particleU = cutCenter[0] + orientation[0] * lateralOffset + velocityU * particleAge;
+                  double particleV = cutCenter[1] + orientation[1] * lateralOffset + velocityV * particleAge - 1.6 * particleAge * particleAge;
+                  double streakStartU = particleU - velocityU * 0.045;
+                  double streakStartV = particleV - (velocityV - 3.2 * particleAge) * 0.045;
+                  float emberAlpha = (float)(1.0 - smooth(0.15, 0.7, cutElapsed)) * fadeAlpha;
+                  emitStreak(
+                     corpse,
+                     new double[]{streakStartU, streakStartV},
+                     new double[]{particleU, particleV},
+                     0.012,
+                     emberAlpha,
+                     cameraPosition
+                  );
                }
             }
          }
 
-         if (var1 > 0.19999999284744263 && var1 < 0.6199999928474427) {
-            float var56 = (float)(smooth(0.19999999284744263, 0.32F, var1) * (1.0 - smooth(0.3699999928474426, 0.6199999928474427, var1)));
-            double[] var58 = new double[]{var14[0] - var12[0] * 0.85, var14[1] - var12[1] * 0.85};
-            double[] var60 = new double[]{var14[0] + var12[0] * 0.85, var14[1] + var12[1] * 0.85};
-            streak(var0, var58, var60, 0.045, var56, var2);
+         if (ageSeconds > 0.19999999284744263 && ageSeconds < 0.6199999928474427) {
+            float cutStreakAlpha = (float)(
+               smooth(0.19999999284744263, 0.32F, ageSeconds) * (1.0 - smooth(0.3699999928474426, 0.6199999928474427, ageSeconds))
+            );
+            double[] streakStart = new double[]{cutCenter[0] - orientation[0] * 0.85, cutCenter[1] - orientation[1] * 0.85};
+            double[] streakEnd = new double[]{cutCenter[0] + orientation[0] * 0.85, cutCenter[1] + orientation[1] * 0.85};
+            emitStreak(corpse, streakStart, streakEnd, 0.045, cutStreakAlpha, cameraPosition);
          }
       }
    }
 
-   private static void poly(
-      CorpseFx$Corpse var0,
-      double[][] var1,
-      double[] var2,
-      double var3,
-      double var5,
-      double[] var7,
-      Vec3 var8,
-      float var9,
-      float var10,
-      double[] var11,
-      double var12,
-      boolean var14
+   private static void emitPolygon(
+      CorpseFx$Corpse corpse,
+      double[][] polygonCoordinates,
+      double[] translation,
+      double rotationAngle,
+      double scale,
+      double[] surfaceNormal,
+      Vec3 cameraPosition,
+      float fadeAlpha,
+      float styleAlpha,
+      double[] cutNormal,
+      double cutOffset,
+      boolean bypassCut
    ) {
-      int var15 = var1.length;
-      double[][] var16 = new double[var15][];
-      double[] var17 = new double[]{0.0, 0.0, 0.0};
+      int vertexCount = polygonCoordinates.length;
+      double[][] worldVertices = new double[vertexCount][];
+      double[] polygonCenter = new double[]{0.0, 0.0, 0.0};
 
-      for (int var18 = 0; var18 < var15; var18++) {
-         var16[var18] = world(var0, var1[var18]);
-         var17 = add(var17, var16[var18]);
+      for (int vertexIndex = 0; vertexIndex < vertexCount; vertexIndex++) {
+         worldVertices[vertexIndex] = toWorld(corpse, polygonCoordinates[vertexIndex]);
+         polygonCenter = add(polygonCenter, worldVertices[vertexIndex]);
       }
 
-      var17 = mul(var17, 1.0 / var15);
+      polygonCenter = mul(polygonCenter, 1.0 / vertexCount);
 
-      for (int var21 = 0; var21 < var15; var21++) {
-         double[] var19 = mul(sub(var16[var21], var17), var5);
-         var16[var21] = add(add(var17, rotate(var19, var7, var3)), var2);
+      for (int vertexIndex = 0; vertexIndex < vertexCount; vertexIndex++) {
+         double[] offsetFromCenter = mul(sub(worldVertices[vertexIndex], polygonCenter), scale);
+         worldVertices[vertexIndex] = add(add(polygonCenter, rotateAroundAxis(offsetFromCenter, surfaceNormal, rotationAngle)), translation);
       }
 
-      for (int var22 = 1; var22 < var15 - 1; var22++) {
-         v(var16[0], var1[0], var8, var9, var10, var11, var12, var14);
-         v(var16[var22], var1[var22], var8, var9, var10, var11, var12, var14);
-         v(var16[var22 + 1], var1[var22 + 1], var8, var9, var10, var11, var12, var14);
+      for (int triangleIndex = 1; triangleIndex < vertexCount - 1; triangleIndex++) {
+         emitVertex(
+            worldVertices[0], polygonCoordinates[0], cameraPosition, fadeAlpha, styleAlpha, cutNormal, cutOffset, bypassCut
+         );
+         emitVertex(
+            worldVertices[triangleIndex],
+            polygonCoordinates[triangleIndex],
+            cameraPosition,
+            fadeAlpha,
+            styleAlpha,
+            cutNormal,
+            cutOffset,
+            bypassCut
+         );
+         emitVertex(
+            worldVertices[triangleIndex + 1],
+            polygonCoordinates[triangleIndex + 1],
+            cameraPosition,
+            fadeAlpha,
+            styleAlpha,
+            cutNormal,
+            cutOffset,
+            bypassCut
+         );
       }
    }
 
-   private static void v(double[] var0, double[] var1, Vec3 var2, float var3, float var4, double[] var5, double var6, boolean var8) {
-      float var9 = !var8 && var5 != null ? (float)(dot2(var5, var1) - var6) : 99.0F;
+   private static void emitVertex(
+      double[] worldPosition,
+      double[] textureCoordinates,
+      Vec3 cameraPosition,
+      float fadeAlpha,
+      float styleAlpha,
+      double[] cutNormal,
+      double cutOffset,
+      boolean bypassCut
+   ) {
+      float cutDistance = !bypassCut && cutNormal != null ? (float)(dot2(cutNormal, textureCoordinates) - cutOffset) : 99.0F;
       WorldFx.vertex(
-         (float)(var0[0] - var2.x), (float)(var0[1] - var2.y), (float)(var0[2] - var2.z), (float)var1[0], (float)var1[1], 1.0F, 1.0F, 1.0F, var3, var4, var9
+         (float)(worldPosition[0] - cameraPosition.x),
+         (float)(worldPosition[1] - cameraPosition.y),
+         (float)(worldPosition[2] - cameraPosition.z),
+         (float)textureCoordinates[0],
+         (float)textureCoordinates[1],
+         1.0F,
+         1.0F,
+         1.0F,
+         fadeAlpha,
+         styleAlpha,
+         cutDistance
       );
    }
 
-   private static void streak(CorpseFx$Corpse var0, double[] var1, double[] var2, double var3, float var5, Vec3 var6) {
-      double[] var7 = world(var0, var1);
-      double[] var8 = world(var0, var2);
-      double[] var10000 = sub(var8, var7);
-      double[] var10 = norm(cross(var0.u, var0.v));
-      double[] var11 = mul(norm(cross(var10000, var10)), var3 * Math.sqrt(dot(var0.u, var0.u)));
-      double[] var12 = mul(var10, -0.03);
-      double[][] var13 = new double[][]{add(sub(var7, var11), var12), add(sub(var8, var11), var12), add(add(var8, var11), var12), add(add(var7, var11), var12)};
-      double[][] var14 = new double[][]{{-1.0, -1.0}, {1.0, -1.0}, {1.0, 1.0}, {-1.0, 1.0}};
+   private static void emitStreak(
+      CorpseFx$Corpse corpse, double[] startCoordinates, double[] endCoordinates, double width, float alpha, Vec3 cameraPosition
+   ) {
+      double[] worldStart = toWorld(corpse, startCoordinates);
+      double[] worldEnd = toWorld(corpse, endCoordinates);
+      double[] streakDirection = sub(worldEnd, worldStart);
+      double[] surfaceNormal = norm(cross(corpse.u, corpse.v));
+      double[] widthOffset = mul(norm(cross(streakDirection, surfaceNormal)), width * Math.sqrt(dot(corpse.u, corpse.u)));
+      double[] normalOffset = mul(surfaceNormal, -0.03);
+      double[][] quadVertices = new double[][]{
+         add(sub(worldStart, widthOffset), normalOffset),
+         add(sub(worldEnd, widthOffset), normalOffset),
+         add(add(worldEnd, widthOffset), normalOffset),
+         add(add(worldStart, widthOffset), normalOffset)
+      };
+      double[][] textureCoordinates = new double[][]{{-1.0, -1.0}, {1.0, -1.0}, {1.0, 1.0}, {-1.0, 1.0}};
 
-      for (int var19 : new int[]{0, 1, 2, 0, 2, 3}) {
+      for (int vertexIndex : new int[]{0, 1, 2, 0, 2, 3}) {
          WorldFx.vertex(
-            (float)(var13[var19][0] - var6.x),
-            (float)(var13[var19][1] - var6.y),
-            (float)(var13[var19][2] - var6.z),
-            (float)var14[var19][0],
-            (float)var14[var19][1],
+            (float)(quadVertices[vertexIndex][0] - cameraPosition.x),
+            (float)(quadVertices[vertexIndex][1] - cameraPosition.y),
+            (float)(quadVertices[vertexIndex][2] - cameraPosition.z),
+            (float)textureCoordinates[vertexIndex][0],
+            (float)textureCoordinates[vertexIndex][1],
             1.0F,
             1.0F,
             1.0F,
-            var5,
+            alpha,
             0.0F,
             -100.0F
          );
       }
    }
 
-   private static double[] world(CorpseFx$Corpse var0, double[] var1) {
-      return add(add(var0.o, mul(var0.u, var1[0])), mul(var0.v, var1[1]));
+   private static double[] toWorld(CorpseFx$Corpse corpse, double[] textureCoordinates) {
+      return add(add(corpse.o, mul(corpse.u, textureCoordinates[0])), mul(corpse.v, textureCoordinates[1]));
    }
 
-   private static double[][] clip(double[][] var0, double[] var1, double[] var2, int var3) {
-      ArrayList<double[]> var4 = new ArrayList<>();
-      double var5 = dot2(var1, var2);
+   private static double[][] clip(double[][] polygon, double[] normal, double[] center, int side) {
+      ArrayList<double[]> clippedVertices = new ArrayList<>();
+      double planeOffset = dot2(normal, center);
 
-      for (int var7 = 0; var7 < var0.length; var7++) {
-         double[] var8 = var0[var7];
-         double[] var9 = var0[(var7 + 1) % var0.length];
-         double var10 = var3 * (dot2(var1, var8) - var5);
-         double var12 = var3 * (dot2(var1, var9) - var5);
-         if (var10 >= 0.0) {
-            var4.add(var8);
+      for (int vertexIndex = 0; vertexIndex < polygon.length; vertexIndex++) {
+         double[] start = polygon[vertexIndex];
+         double[] end = polygon[(vertexIndex + 1) % polygon.length];
+         double startDistance = side * (dot2(normal, start) - planeOffset);
+         double endDistance = side * (dot2(normal, end) - planeOffset);
+         if (startDistance >= 0.0) {
+            clippedVertices.add(start);
          }
 
-         if (var10 >= 0.0 != var12 >= 0.0) {
-            double var14 = var10 / (var10 - var12);
-            var4.add(new double[]{var8[0] + (var9[0] - var8[0]) * var14, var8[1] + (var9[1] - var8[1]) * var14});
+         if (startDistance >= 0.0 != endDistance >= 0.0) {
+            double intersectionProgress = startDistance / (startDistance - endDistance);
+            clippedVertices.add(
+               new double[]{
+                  start[0] + (end[0] - start[0]) * intersectionProgress,
+                  start[1] + (end[1] - start[1]) * intersectionProgress
+               }
+            );
          }
       }
 
-      return var4.toArray(new double[0][]);
+      return clippedVertices.toArray(new double[0][]);
    }
 
-   private static double[] rotate(double[] var0, double[] var1, double var2) {
-      double var4 = Math.cos(var2);
-      double var6 = Math.sin(var2);
-      double[] var8 = cross(var1, var0);
-      double var9 = dot(var1, var0);
+   private static double[] rotateAroundAxis(double[] vector, double[] axis, double angle) {
+      double cosine = Math.cos(angle);
+      double sine = Math.sin(angle);
+      double[] axisCrossVector = cross(axis, vector);
+      double axisDotVector = dot(axis, vector);
       return new double[]{
-         var0[0] * var4 + var8[0] * var6 + var1[0] * var9 * (1.0 - var4),
-         var0[1] * var4 + var8[1] * var6 + var1[1] * var9 * (1.0 - var4),
-         var0[2] * var4 + var8[2] * var6 + var1[2] * var9 * (1.0 - var4)
+         vector[0] * cosine + axisCrossVector[0] * sine + axis[0] * axisDotVector * (1.0 - cosine),
+         vector[1] * cosine + axisCrossVector[1] * sine + axis[1] * axisDotVector * (1.0 - cosine),
+         vector[2] * cosine + axisCrossVector[2] * sine + axis[2] * axisDotVector * (1.0 - cosine)
       };
    }
 
-   private static double smooth(double var0, double var2, double var4) {
-      double var6 = Math.max(0.0, Math.min(1.0, (var4 - var0) / (var2 - var0)));
-      return var6 * var6 * (3.0 - 2.0 * var6);
+   private static double smooth(double start, double end, double value) {
+      double progress = Math.max(0.0, Math.min(1.0, (value - start) / (end - start)));
+      return progress * progress * (3.0 - 2.0 * progress);
    }
 
-   private static double hash(double var0) {
-      double var2 = Math.sin(var0 * 127.1) * 43758.5453;
-      return var2 - Math.floor(var2);
+   private static double hash(double value) {
+      double sineValue = Math.sin(value * 127.1) * 43758.5453;
+      return sineValue - Math.floor(sineValue);
    }
 
-   private static double dot2(double[] var0, double[] var1) {
-      return var0[0] * var1[0] + var0[1] * var1[1];
+   private static double dot2(double[] first, double[] second) {
+      return first[0] * second[0] + first[1] * second[1];
    }
 
-   private static double dot(double[] var0, double[] var1) {
-      return var0[0] * var1[0] + var0[1] * var1[1] + var0[2] * var1[2];
+   private static double dot(double[] first, double[] second) {
+      return first[0] * second[0] + first[1] * second[1] + first[2] * second[2];
    }
 
-   private static double[] add(double[] var0, double[] var1) {
-      return new double[]{var0[0] + var1[0], var0[1] + var1[1], var0[2] + var1[2]};
+   private static double[] add(double[] first, double[] second) {
+      return new double[]{first[0] + second[0], first[1] + second[1], first[2] + second[2]};
    }
 
-   private static double[] sub(double[] var0, double[] var1) {
-      return new double[]{var0[0] - var1[0], var0[1] - var1[1], var0[2] - var1[2]};
+   private static double[] sub(double[] first, double[] second) {
+      return new double[]{first[0] - second[0], first[1] - second[1], first[2] - second[2]};
    }
 
-   private static double[] mul(double[] var0, double var1) {
-      return new double[]{var0[0] * var1, var0[1] * var1, var0[2] * var1};
+   private static double[] mul(double[] vector, double scalar) {
+      return new double[]{vector[0] * scalar, vector[1] * scalar, vector[2] * scalar};
    }
 
-   private static double[] cross(double[] var0, double[] var1) {
-      return new double[]{var0[1] * var1[2] - var0[2] * var1[1], var0[2] * var1[0] - var0[0] * var1[2], var0[0] * var1[1] - var0[1] * var1[0]};
+   private static double[] cross(double[] first, double[] second) {
+      return new double[]{
+         first[1] * second[2] - first[2] * second[1],
+         first[2] * second[0] - first[0] * second[2],
+         first[0] * second[1] - first[1] * second[0]
+      };
    }
 
-   private static double[] norm(double[] var0) {
-      double var1 = Math.sqrt(dot(var0, var0));
-      return var1 < 1.0E-9 ? new double[]{0.0, 0.0, 1.0} : mul(var0, 1.0 / var1);
+   private static double[] norm(double[] vector) {
+      double length = Math.sqrt(dot(vector, vector));
+      return length < 1.0E-9 ? new double[]{0.0, 0.0, 1.0} : mul(vector, 1.0 / length);
    }
 }
