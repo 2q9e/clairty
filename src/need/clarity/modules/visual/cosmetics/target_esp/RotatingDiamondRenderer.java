@@ -1,15 +1,16 @@
 package need.clarity.modules.visual.cosmetics.target_esp;
 
 public final class RotatingDiamondRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
-   private static final int a = 6;
-   private final TargetEffectSettings b;
+   private static final int DIAMOND_FACE_COUNT = 6;
+   private static final int FACE_COLOR_PALETTE_SIZE = 6;
+   private final TargetEffectSettings effectSettings;
 
    public RotatingDiamondRenderer() {
       this(TargetEffectSettings.defaults());
    }
 
    public RotatingDiamondRenderer(TargetEffectSettings effectSettings) {
-      this.b = effectSettings;
+      this.effectSettings = effectSettings;
    }
 
    @Override
@@ -21,8 +22,8 @@ public final class RotatingDiamondRenderer implements need.clarity.modules.visua
          animationTime = 0.0;
       }
 
-      double ageProgress = this.b.ageProgress();
-      double sizeScale = this.b.heightScale();
+      double ageProgress = this.effectSettings.ageProgress();
+      double sizeScale = this.effectSettings.heightScale();
       double upperTipHeight = 0.16 * sizeScale;
       double diamondRadius = 0.3 * sizeScale;
       double lowerTipDepth = 0.4 * sizeScale;
@@ -33,9 +34,9 @@ public final class RotatingDiamondRenderer implements need.clarity.modules.visua
          verticalBob = 0.0;
       }
 
-      double targetBaseHeight = this.b.verticalExtent() + 0.12 * sizeScale + lowerTipDepth;
+      double targetBaseHeight = this.effectSettings.verticalExtent() + 0.12 * sizeScale + lowerTipDepth;
       double renderCenterY = targetBaseHeight + verticalBob + (1.0 - ageProgress) * 0.9 * sizeScale;
-      double rotationAngle = (Math.PI * 2) * this.b.phase();
+      double rotationAngle = (Math.PI * 2) * this.effectSettings.phase();
       context.pushTransform();
       context.translate(0.0, renderCenterY, 0.0);
       double tiltAngle;
@@ -46,56 +47,56 @@ public final class RotatingDiamondRenderer implements need.clarity.modules.visua
       }
 
       context.rotateZ(tiltAngle);
-      this.a(context, sizeScale, upperTipHeight, lowerTipDepth, renderCenterY, ageProgress);
+      this.drawGroundShadow(context, lowerTipDepth, upperTipHeight, renderCenterY, ageProgress);
       context.pushTransform();
       context.rotateY(rotationAngle);
-      this.a(context, upperTipHeight, diamondRadius, lowerTipDepth, ageProgress);
+      this.drawDiamond(context, upperTipHeight, diamondRadius, lowerTipDepth, ageProgress);
       context.popTransform();
       context.pushTransform();
       context.rotateY(-rotationAngle * 1.7 + 0.5);
-      this.b(context, upperTipHeight * 0.46, diamondRadius * 0.5, lowerTipDepth * 0.5, ageProgress);
+      this.drawSquareBipyramidAccent(context, upperTipHeight * 0.46, diamondRadius * 0.5, lowerTipDepth * 0.5, ageProgress);
       context.popTransform();
-      this.a(context, animationTime, sizeScale, upperTipHeight, diamondRadius, lowerTipDepth, ageProgress);
+      this.drawOrbitingRibbons(context, animationTime, sizeScale, upperTipHeight, diamondRadius, lowerTipDepth, ageProgress);
       context.popTransform();
    }
 
-   private static double[][] a(double radius, double startAngle) {
-      double[][] vertices = new double[6][];
+   private static double[][] createRingVertices(double radius, double startAngle) {
+      double[][] vertices = new double[DIAMOND_FACE_COUNT][];
 
-      for (int vertexIndex = 0; vertexIndex < 6; vertexIndex++) {
-         double vertexAngle = startAngle + (Math.PI * 2) * vertexIndex / 6.0;
+      for (int vertexIndex = 0; vertexIndex < DIAMOND_FACE_COUNT; vertexIndex++) {
+         double vertexAngle = startAngle + (Math.PI * 2) * vertexIndex / DIAMOND_FACE_COUNT;
          vertices[vertexIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(radius * Math.cos(vertexAngle), 0.0, radius * Math.sin(vertexAngle));
       }
 
       return vertices;
    }
 
-   private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double radius, double upperTipHeight, double lowerTipDepth, double opacity) {
-      double[][] ringVertices = a(radius, 0.0);
+   private void drawDiamond(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double radius, double upperTipHeight, double lowerTipDepth, double opacity) {
+      double[][] ringVertices = createRingVertices(radius, 0.0);
       double[] upperApex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, upperTipHeight, 0.0);
       double[] lowerApex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, -lowerTipDepth, 0.0);
       int upperColor = context.primaryColor;
       int lowerColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(context.secondaryColor, context.primaryColor, 0.3);
 
-      for (int faceIndex = 0; faceIndex < 6; faceIndex++) {
-         int nextFaceIndex = (faceIndex + 1) % 6;
-         this.a(context, ringVertices[faceIndex], ringVertices[nextFaceIndex], upperApex, upperColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(upperColor, 0.55), faceIndex, opacity, false);
-         this.a(context, ringVertices[nextFaceIndex], ringVertices[faceIndex], lowerApex, lowerColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(lowerColor, 0.5), faceIndex, opacity, true);
+      for (int faceIndex = 0; faceIndex < DIAMOND_FACE_COUNT; faceIndex++) {
+         int nextFaceIndex = (faceIndex + 1) % DIAMOND_FACE_COUNT;
+         this.drawPyramidFace(context, ringVertices[faceIndex], ringVertices[nextFaceIndex], upperApex, upperColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(upperColor, 0.55), faceIndex, opacity, false);
+         this.drawPyramidFace(context, ringVertices[nextFaceIndex], ringVertices[faceIndex], lowerApex, lowerColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(lowerColor, 0.5), faceIndex, opacity, true);
       }
 
       int upperEdgeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.75), 0.92 * opacity);
       int lowerEdgeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(lowerColor, 0.65), 0.85 * opacity);
-      double edgeThickness = 0.0065 * this.b.heightScale();
+      double edgeThickness = 0.0065 * this.effectSettings.heightScale();
 
-      for (int edgeIndex = 0; edgeIndex < 6; edgeIndex++) {
-         int nextEdgeIndex = (edgeIndex + 1) % 6;
+      for (int edgeIndex = 0; edgeIndex < DIAMOND_FACE_COUNT; edgeIndex++) {
+         int nextEdgeIndex = (edgeIndex + 1) % DIAMOND_FACE_COUNT;
          TargetEffectMath.drawPrismSegment(context, ringVertices[edgeIndex], upperApex, edgeThickness, upperEdgeColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(upperEdgeColor, 0.98 * opacity), false);
          TargetEffectMath.drawPrismSegment(context, ringVertices[edgeIndex], lowerApex, edgeThickness, lowerEdgeColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(lowerEdgeColor, 0.98 * opacity), false);
          TargetEffectMath.drawPrismSegment(context, ringVertices[edgeIndex], ringVertices[nextEdgeIndex], edgeThickness * 1.2, upperEdgeColor, upperEdgeColor, false);
       }
    }
 
-   private void a(
+   private void drawPyramidFace(
       need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double[] pointA, double[] pointB, double[] apex, int baseColor, int sideColor, int faceIndex, double opacity, boolean isLowerFace
    ) {
       double[] faceCentroid = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
@@ -108,7 +109,7 @@ public final class RotatingDiamondRenderer implements need.clarity.modules.visua
       double faceLighting = Math.pow(context.getCameraAlignment(centroidForLighting, faceNormal), 6.0);
       double baseBrightness = 0.68;
       double paletteRange = 0.3;
-      int faceColorIndex = faceIndex * 5;
+      int faceColorIndex = faceIndex * (FACE_COLOR_PALETTE_SIZE - 1);
       byte lowerFaceColorOffset;
       if (isLowerFace) {
          lowerFaceColorOffset = 2;
@@ -116,8 +117,8 @@ public final class RotatingDiamondRenderer implements need.clarity.modules.visua
          lowerFaceColorOffset = 0;
       }
 
-      double paletteSlot = (faceColorIndex + lowerFaceColorOffset) % 6;
-      double paletteBrightnessOffset = paletteRange * paletteSlot / 5.0;
+      double paletteSlot = (faceColorIndex + lowerFaceColorOffset) % FACE_COLOR_PALETTE_SIZE;
+      double paletteBrightnessOffset = paletteRange * paletteSlot / (FACE_COLOR_PALETTE_SIZE - 1);
       double faceBrightness = baseBrightness + paletteBrightnessOffset;
       int blendedBaseColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(baseColor, sideColor, 0.15);
       double colorBrightness = faceBrightness;
@@ -130,7 +131,7 @@ public final class RotatingDiamondRenderer implements need.clarity.modules.visua
       context.drawTriangle(pointA, pointB, apex, faceColor, faceColor, faceHighlightColor);
    }
 
-   private void b(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double baseRadius, double upperTipHeight, double lowerTipDepth, double opacity) {
+   private void drawSquareBipyramidAccent(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double baseRadius, double upperTipHeight, double lowerTipDepth, double opacity) {
       double[][] ringVertices = new double[4][];
 
       for (int cornerIndex = 0; cornerIndex < 4; cornerIndex++) {
@@ -175,14 +176,14 @@ public final class RotatingDiamondRenderer implements need.clarity.modules.visua
       }
    }
 
-   private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double animationTime, double sizeScale, double upperTipHeight, double diamondRadius, double lowerTipDepth) {
-      double shadowUpperY = -upperTipHeight;
-      double shadowLowerY = -(diamondRadius - this.b.verticalExtent()) + 0.02;
+   private void drawGroundShadow(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double lowerTipDepth, double upperTipHeight, double renderCenterY, double ageProgress) {
+      double shadowUpperY = -lowerTipDepth;
+      double shadowLowerY = -(renderCenterY - this.effectSettings.verticalExtent()) + 0.02;
       if (!(shadowLowerY > shadowUpperY - 0.05)) {
-         int shadowColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.4), 0.3 * lowerTipDepth);
+         int shadowColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.4), 0.3 * ageProgress);
          int shadowAccentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(context.secondaryColor, 0.0);
-         double shadowInnerHalfWidth = sizeScale * 0.1;
-         double shadowOuterHalfWidth = sizeScale * 0.95;
+         double shadowInnerHalfWidth = upperTipHeight * 0.1;
+         double shadowOuterHalfWidth = upperTipHeight * 0.95;
          context.drawQuad(
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(-shadowInnerHalfWidth, shadowUpperY, 0.0),
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(shadowInnerHalfWidth, shadowUpperY, 0.0),
@@ -206,7 +207,7 @@ public final class RotatingDiamondRenderer implements need.clarity.modules.visua
       }
    }
 
-   private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double animationTime, double sizeScale, double upperTipHeight, double diamondRadius, double lowerTipDepth, double ageProgress) {
+   private void drawOrbitingRibbons(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double animationTime, double sizeScale, double upperTipHeight, double diamondRadius, double lowerTipDepth, double ageProgress) {
       for (int ribbonIndex = 0; ribbonIndex < 4; ribbonIndex++) {
          double fullRotation = Math.PI * 2;
          double baseRotationFraction = ribbonIndex / 4.0;
@@ -218,7 +219,7 @@ public final class RotatingDiamondRenderer implements need.clarity.modules.visua
             animationPhase = 0.0;
          }
 
-         double phaseOffset = rotationSpeedFactor * animationPhase * this.b.directionSign();
+         double phaseOffset = rotationSpeedFactor * animationPhase * this.effectSettings.directionSign();
          double rotatedFraction = baseRotationFraction + phaseOffset;
          double ribbonAngle = fullRotation * rotatedFraction + ribbonIndex * 0.7;
          double ribbonRadius = upperTipHeight * 2.15;
