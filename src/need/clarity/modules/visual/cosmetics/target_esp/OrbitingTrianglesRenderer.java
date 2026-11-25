@@ -1,18 +1,18 @@
 package need.clarity.modules.visual.cosmetics.target_esp;
 
 public final class OrbitingTrianglesRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
-   private static final int a = 5;
-   private static final int b = 6;
-   private static final double c = 0.13;
-   private static final double d = Math.sqrt(3.0);
-   private final TargetEffectSettings e;
+   private static final int ORBIT_LAYER_COUNT = 5;
+   private static final int TRAIL_LAST_INDEX = 6;
+   private static final double TRAIL_ANGLE_SPACING = 0.13;
+   private static final double SQRT_THREE = Math.sqrt(3.0);
+   private final TargetEffectSettings settings;
 
    public OrbitingTrianglesRenderer() {
       this(TargetEffectSettings.defaults());
    }
 
    public OrbitingTrianglesRenderer(TargetEffectSettings settings) {
-      this.e = settings;
+      this.settings = settings;
    }
 
    @Override
@@ -25,19 +25,19 @@ public final class OrbitingTrianglesRenderer implements need.clarity.modules.vis
       }
 
       double animationTime = animationClock;
-      double ageProgress = this.e.ageProgress();
-      double motionScale = this.e.heightScale();
+      double ageProgress = this.settings.ageProgress();
+      double motionScale = this.settings.heightScale();
       double fadeProgress = 1.0 - ageProgress;
-      double orbitSpeed = this.e.directionSign();
-      double orbitPhase = (Math.PI * 2) * this.e.phase() * 0.6 - fadeProgress * 2.4 * orbitSpeed;
+      double orbitSpeed = this.settings.directionSign();
+      double orbitPhase = (Math.PI * 2) * this.settings.phase() * 0.6 - fadeProgress * 2.4 * orbitSpeed;
       double triangleScale = TargetEffectMath.clamp(0.42 * motionScale, 0.22, 1.4);
-      double baseOrbitRadius = this.e.horizontalExtent() + 0.26 * motionScale + fadeProgress * 1.2 * motionScale;
-      double verticalSpread = this.e.verticalExtent() * 0.82;
+      double baseOrbitRadius = this.settings.horizontalExtent() + 0.26 * motionScale + fadeProgress * 1.2 * motionScale;
+      double verticalSpread = this.settings.verticalExtent() * 0.82;
       double[] cameraPosition = renderContext.getCameraPositionInLocalSpace();
       double cameraScale = renderContext.getRenderScale();
 
-      for (int layerIndex = 0; layerIndex < 5; layerIndex++) {
-         double layerProgress = (layerIndex + 0.5) / 5.0;
+      for (int layerIndex = 0; layerIndex < ORBIT_LAYER_COUNT; layerIndex++) {
+         double layerProgress = (layerIndex + 0.5) / ORBIT_LAYER_COUNT;
          double layerBaseY = (layerProgress - 0.5) * 2.0 * verticalSpread;
          double verticalBob;
          if (renderContext.animate) {
@@ -55,12 +55,12 @@ public final class OrbitingTrianglesRenderer implements need.clarity.modules.vis
          }
 
          double orbitRadius = baseOrbitRadius + radiusBob;
-         double triangleOrbitAngle = orbitPhase + (Math.PI * 2) * layerIndex / 5.0;
-         double triangleRotation = (Math.PI * 2) * this.e.phase() * 1.8 + layerIndex * 1.3;
+         double triangleOrbitAngle = orbitPhase + (Math.PI * 2) * layerIndex / ORBIT_LAYER_COUNT;
+         double triangleRotation = (Math.PI * 2) * this.settings.phase() * 1.8 + layerIndex * 1.3;
          int layerColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(renderContext.primaryColor, renderContext.secondaryColor, layerProgress);
 
-         for (byte triangleIndex = 6; triangleIndex >= 0; triangleIndex += -1) {
-            double triangleAngle = triangleOrbitAngle - triangleIndex * 0.13 * orbitSpeed;
+         for (byte triangleIndex = TRAIL_LAST_INDEX; triangleIndex >= 0; triangleIndex--) {
+            double triangleAngle = triangleOrbitAngle - triangleIndex * TRAIL_ANGLE_SPACING * orbitSpeed;
             double centerX = orbitRadius * Math.cos(triangleAngle);
             double centerZ = orbitRadius * Math.sin(triangleAngle);
             double visibility = ageProgress * TargetEffectMath.cameraVisibility(cameraPosition, centerX, layerY, centerZ, cameraScale);
@@ -70,9 +70,9 @@ public final class OrbitingTrianglesRenderer implements need.clarity.modules.vis
                renderContext.rotateY((Math.PI / 2) - triangleAngle + triangleRotation);
                renderContext.rotateX(0.42);
                if (triangleIndex == 0) {
-                  this.a(renderContext, triangleScale, layerColor, layerProgress, visibility, layerIndex);
+                  this.drawOrbitTriangle(renderContext, triangleScale, layerColor, visibility, layerIndex);
                } else {
-                  a(renderContext, triangleScale * (1.0 - 0.09 * triangleIndex), layerColor, 0.3 * (1.0 - triangleIndex / 7.0) * visibility);
+                  drawTrailTriangle(renderContext, triangleScale * (1.0 - 0.09 * triangleIndex), layerColor, 0.3 * (1.0 - triangleIndex / (TRAIL_LAST_INDEX + 1.0)) * visibility);
                }
 
                renderContext.popTransform();
@@ -81,9 +81,9 @@ public final class OrbitingTrianglesRenderer implements need.clarity.modules.vis
       }
    }
 
-   private static double[][] a(double triangleSize, double verticalDirection) {
-      double vertexHeight = triangleSize / d;
-      double halfVertexHeight = triangleSize / (2.0 * d);
+   private static double[][] createTriangleVertices(double triangleSize, double verticalDirection) {
+      double vertexHeight = triangleSize / SQRT_THREE;
+      double halfVertexHeight = triangleSize / (2.0 * SQRT_THREE);
       double[][] vertices = new double[3][];
       double[] topVertex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, verticalDirection * vertexHeight, 0.0);
       vertices[0] = topVertex;
@@ -94,8 +94,8 @@ public final class OrbitingTrianglesRenderer implements need.clarity.modules.vis
       return vertices;
    }
 
-   private static void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double triangleSize, int baseColor, double opacity) {
-      double[][] triangleVertices = a(triangleSize, 1.0);
+   private static void drawTrailTriangle(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double triangleSize, int baseColor, double opacity) {
+      double[][] triangleVertices = createTriangleVertices(triangleSize, 1.0);
       double[] center = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.0, 0.0);
       int faceColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(baseColor, opacity);
       int edgeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(baseColor, opacity * 0.2);
@@ -105,8 +105,8 @@ public final class OrbitingTrianglesRenderer implements need.clarity.modules.vis
       }
    }
 
-   private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double triangleSize, int baseColor, double layerProgress, double opacity, int orbitIndex) {
-      double[][] triangleVertices = a(triangleSize, 1.0);
+   private void drawOrbitTriangle(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double triangleSize, int baseColor, double opacity, int orbitIndex) {
+      double[][] triangleVertices = createTriangleVertices(triangleSize, 1.0);
       double[] center = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.0, 0.0);
       double[] surfaceNormal = new double[3];
       double normalX = 0.0;
@@ -124,7 +124,7 @@ public final class OrbitingTrianglesRenderer implements need.clarity.modules.vis
          renderContext.drawTriangle(center, triangleVertices[faceIndex], triangleVertices[(faceIndex + 1) % 3], shadowColor, faceColor, faceColor);
       }
 
-      double outlineWidth = 0.0105 * this.e.heightScale();
+      double outlineWidth = 0.0105 * this.settings.heightScale();
       int primaryEdgeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(baseColor, 0.3 + 0.45 * surfaceFacing), Math.min(1.0, 0.92 * lightIntensity) * opacity
       );
@@ -151,7 +151,7 @@ public final class OrbitingTrianglesRenderer implements need.clarity.modules.vis
          TargetEffectMath.drawPrismSegment(renderContext, edgeStart, edgeEnd, outlineWidth, edgeStartColor, edgeEndColor, false);
       }
 
-      double[][] innerTriangle = a(triangleSize * 0.44, -1.0);
+      double[][] innerTriangle = createTriangleVertices(triangleSize * 0.44, -1.0);
       int innerTriangleColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(baseColor, 0.65), Math.min(1.0, 0.85 * lightIntensity) * opacity);
       renderContext.drawTriangle(
          innerTriangle[0], innerTriangle[1], innerTriangle[2], innerTriangleColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(innerTriangleColor, 0.8), need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(innerTriangleColor, 0.8)
