@@ -24,86 +24,86 @@ import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.entity.player.PlayerSkin;
 
 public class SkinChanger extends ModuleBase {
-   public static volatile SkinChanger a;
-   private static final Map<String, Identifier> b;
-   private volatile Identifier f;
-   private volatile String g = "";
-   private int h = 0;
-   private int i = 0;
+   public static volatile SkinChanger instance;
+   private static final Map<String, Identifier> customSkinTextureCache;
+   private volatile Identifier loadedCustomSkinTextureId;
+   private volatile String lastRequestedSkinName = "";
+   private int tickCounter = 0;
+   private int nextCustomSkinRetryTick = 0;
 
    public SkinChanger() {
       super("Skin Changer", "Visual");
-      a = this;
+      instance = this;
    }
 
    @Override
    public void onEnable() {
-      this.g = "";
-      this.i = 0;
+      this.lastRequestedSkinName = "";
+      this.nextCustomSkinRetryTick = 0;
    }
 
    @Override
    public void onDisable() {
-      this.f = null;
-      this.g = "";
+      this.loadedCustomSkinTextureId = null;
+      this.lastRequestedSkinName = "";
    }
 
    @Override
    public void onTick() {
-      int var34 = this.h + 1;
-      this.h = var34;
-      String var3 = c();
-      boolean var4 = var3.startsWith("custom_");
-      boolean var15;
-      if (var4 && this.f == null && var3.equals(this.g)) {
-         var15 = true;
+      int updatedTickCount = this.tickCounter + 1;
+      this.tickCounter = updatedTickCount;
+      String selectedSkinName = selectedSkinName();
+      boolean isCustomSkin = selectedSkinName.startsWith("custom_");
+      boolean shouldRetryCustomSkinLoad;
+      if (isCustomSkin && this.loadedCustomSkinTextureId == null && selectedSkinName.equals(this.lastRequestedSkinName)) {
+         shouldRetryCustomSkinLoad = true;
       } else {
-         var15 = false;
+         shouldRetryCustomSkinLoad = false;
       }
 
-      if (!var3.equals(this.g) || var15 && this.h >= this.i) {
-         this.g = var3;
-         this.f = null;
-         if (var4) {
+      if (!selectedSkinName.equals(this.lastRequestedSkinName) || shouldRetryCustomSkinLoad && this.tickCounter >= this.nextCustomSkinRetryTick) {
+         this.lastRequestedSkinName = selectedSkinName;
+         this.loadedCustomSkinTextureId = null;
+         if (isCustomSkin) {
             try {
-               this.d(var3);
-            } catch (Throwable var50) {
+               this.loadCustomSkin(selectedSkinName);
+            } catch (Throwable ignoredSkinLoadFailure) {
             }
 
-            if (this.f == null) {
-               this.i = this.h + 40;
+            if (this.loadedCustomSkinTextureId == null) {
+               this.nextCustomSkinRetryTick = this.tickCounter + 40;
             }
          }
       }
    }
 
-   public static PlayerSkin a(PlayerSkin var0) {
-      SkinChanger var8 = a;
-      if (var8 != null && var8.isEnabled() && var0 != null) {
-         String var9 = d();
-         if (!var9.isEmpty()) {
-            Minecraft var11 = Minecraft.getInstance();
-            if (var11 != null && var11.player != null && var11.player.getGameProfile().name().equalsIgnoreCase(var9)) {
-               return var0;
+   public static PlayerSkin overrideSkin(PlayerSkin originalSkin) {
+      SkinChanger skinChanger = instance;
+      if (skinChanger != null && skinChanger.isEnabled() && originalSkin != null) {
+         String copiedPlayerName = copyPlayerName();
+         if (!copiedPlayerName.isEmpty()) {
+            Minecraft minecraftClient = Minecraft.getInstance();
+            if (minecraftClient != null && minecraftClient.player != null && minecraftClient.player.getGameProfile().name().equalsIgnoreCase(copiedPlayerName)) {
+               return originalSkin;
             }
 
-            return var8.b(var9);
+            return skinChanger.findPlayerSkin(copiedPlayerName);
          }
 
-         String var44 = c();
-         if ("default".equals(var44)) {
+         String selectedSkinName = selectedSkinName();
+         if ("default".equals(selectedSkinName)) {
             return DefaultPlayerSkin.getDefaultSkin();
          } else {
-            Identifier var11 = var8.f;
-            if (var11 == null) {
+            Identifier customSkinId = skinChanger.loadedCustomSkinTextureId;
+            if (customSkinId == null) {
                return null;
             } else {
-               ResourceTexture var32 = new ResourceTexture(var11, var11);
-               Texture var38 = var0.cape();
-               Texture var39 = var0.elytra();
-               PlayerModelType var40 = var8.a(var0.model());
-               boolean var43 = var0.secure();
-               return new PlayerSkin(var32, var38, var39, var40, var43);
+               ResourceTexture skinTexture = new ResourceTexture(customSkinId, customSkinId);
+               Texture capeTexture = originalSkin.cape();
+               Texture elytraTexture = originalSkin.elytra();
+               PlayerModelType modelType = skinChanger.resolvePlayerModelType(originalSkin.model());
+               boolean secure = originalSkin.secure();
+               return new PlayerSkin(skinTexture, capeTexture, elytraTexture, modelType, secure);
             }
          }
       } else {
@@ -111,12 +111,12 @@ public class SkinChanger extends ModuleBase {
       }
    }
 
-   private PlayerSkin b(String var1) {
-      Minecraft var5 = Minecraft.getInstance();
-      if (var5 != null && var5.level != null && var1 != null && !var1.isBlank()) {
-         for (AbstractClientPlayer var6 : var5.level.players()) {
-            if (var6 != var5.player && var6.getGameProfile().name().equalsIgnoreCase(var1)) {
-               return var6.getSkin();
+   private PlayerSkin findPlayerSkin(String playerName) {
+      Minecraft minecraftClient = Minecraft.getInstance();
+      if (minecraftClient != null && minecraftClient.level != null && playerName != null && !playerName.isBlank()) {
+         for (AbstractClientPlayer otherPlayer : minecraftClient.level.players()) {
+            if (otherPlayer != minecraftClient.player && otherPlayer.getGameProfile().name().equalsIgnoreCase(playerName)) {
+               return otherPlayer.getSkin();
             }
          }
       }
@@ -126,66 +126,66 @@ public class SkinChanger extends ModuleBase {
 
    // $VF: Handled exception range with multiple entry points by splitting it
    // $VF: Duplicated exception handlers to handle obfuscated exceptions
-   private void d(String var1) {
-      Identifier var6 = b.get(var1);
-      if (var6 != null) {
-         this.f = var6;
+   private void loadCustomSkin(String skinName) {
+      Identifier cachedSkinId = customSkinTextureCache.get(skinName);
+      if (cachedSkinId != null) {
+         this.loadedCustomSkinTextureId = cachedSkinId;
       } else {
-         String var7 = ClarityConfig.getCustomSkinUrl(var1);
-         if (var7 != null && !var7.isEmpty()) {
-            String var25;
-            if (var7.contains(",")) {
-               var25 = var7.substring(var7.indexOf(44) + 1);
+         String encodedSkinDataUrl = ClarityConfig.getCustomSkinUrl(skinName);
+         if (encodedSkinDataUrl != null && !encodedSkinDataUrl.isEmpty()) {
+            String base64Payload;
+            if (encodedSkinDataUrl.contains(",")) {
+               base64Payload = encodedSkinDataUrl.substring(encodedSkinDataUrl.indexOf(44) + 1);
             } else {
-               var25 = var7;
+               base64Payload = encodedSkinDataUrl;
             }
 
-            Decoder var26 = Base64.getDecoder();
-            String var58 = var25.trim();
-            byte[] var9 = var26.decode(var58);
+            Decoder base64Decoder = Base64.getDecoder();
+            String encodedImageData = base64Payload.trim();
+            byte[] imageBytes = base64Decoder.decode(encodedImageData);
 
-            Throwable var76;
+            Throwable imageReadFailure;
             try {
                label68: {
-                  ByteArrayInputStream var28 = new ByteArrayInputStream(var9);
-                  ByteArrayInputStream var10 = var28;
+                  ByteArrayInputStream imageInputStream = new ByteArrayInputStream(imageBytes);
+                  ByteArrayInputStream streamToClose = imageInputStream;
 
                   try {
-                     NativeImage var11 = NativeImage.read(var10);
-                     if (var11.getHeight() == 32 && var11.getWidth() == 64) {
-                        var11 = a(var11);
+                     NativeImage decodedSkinImage = NativeImage.read(streamToClose);
+                     if (decodedSkinImage.getHeight() == 32 && decodedSkinImage.getWidth() == 64) {
+                        decodedSkinImage = expandLegacySkinImage(decodedSkinImage);
                      }
 
-                     Identifier var12 = Clarity.createIdentifier("skins/" + var1.toLowerCase(Locale.ROOT));
-                     Supplier var70 = () -> var1 + "_custom_skin";
-                     DynamicTexture var41 = new DynamicTexture(var70, var11);
-                     TextureManager var43 = Minecraft.getInstance().getTextureManager();
-                     var43.register(var12, var41);
-                     b.put(var1, var12);
-                     this.f = var12;
-                  } catch (Throwable var79) {
-                     var76 = var79;
+                     Identifier customSkinId = Clarity.createIdentifier("skins/" + skinName.toLowerCase(Locale.ROOT));
+                     Supplier textureNameSupplier = () -> skinName + "_custom_skin";
+                     DynamicTexture dynamicTexture = new DynamicTexture(textureNameSupplier, decodedSkinImage);
+                     TextureManager textureManager = Minecraft.getInstance().getTextureManager();
+                     textureManager.register(customSkinId, dynamicTexture);
+                     customSkinTextureCache.put(skinName, customSkinId);
+                     this.loadedCustomSkinTextureId = customSkinId;
+                  } catch (Throwable imageRegistrationFailure) {
+                     imageReadFailure = imageRegistrationFailure;
 
                      try {
-                        var10.close();
-                     } catch (Throwable var80) {
-                        var79.addSuppressed(var80);
+                        streamToClose.close();
+                     } catch (Throwable ignoredStreamCloseFailure) {
+                        imageRegistrationFailure.addSuppressed(ignoredStreamCloseFailure);
                      }
                      break label68;
                   }
 
-                  var28.close();
+                  imageInputStream.close();
                   return;
                }
-            } catch (IOException var81) {
+            } catch (IOException imageCloseFailure) {
                return;
             }
 
             try {
-               throw var76;
-            } catch (IOException var78) {
-            } catch (Throwable var82) {
-               throw sneakyThrow(var82);
+               throw imageReadFailure;
+            } catch (IOException ignoredImageIoFailure) {
+            } catch (Throwable unexpectedImageFailure) {
+               throw sneakyThrow(unexpectedImageFailure);
             }
          }
       }
@@ -196,102 +196,102 @@ public class SkinChanger extends ModuleBase {
       throw (T)throwable;
    }
 
-   private static NativeImage a(NativeImage var0) {
-      NativeImage var1 = new NativeImage(64, 64, true);
-      NativeImage var7 = var1;
+   private static NativeImage expandLegacySkinImage(NativeImage legacySkinImage) {
+      NativeImage expandedSkinImage = new NativeImage(64, 64, true);
+      NativeImage destinationImage = expandedSkinImage;
 
-      for (int var8 = 0; var8 < 32; var8++) {
-         for (int var9 = 0; var9 < 64; var9++) {
-            var7.setPixel(var9, var8, var0.getPixel(var9, var8));
+      for (int rowIndex = 0; rowIndex < 32; rowIndex++) {
+         for (int columnIndex = 0; columnIndex < 64; columnIndex++) {
+            destinationImage.setPixel(columnIndex, rowIndex, legacySkinImage.getPixel(columnIndex, rowIndex));
          }
       }
 
-      a(var7, 4, 16, 20, 48, 4, 4);
-      a(var7, 8, 16, 24, 48, 4, 4);
-      a(var7, 0, 20, 24, 52, 4, 12);
-      a(var7, 4, 20, 20, 52, 4, 12);
-      a(var7, 8, 20, 16, 52, 4, 12);
-      a(var7, 12, 20, 28, 52, 4, 12);
-      a(var7, 44, 16, 36, 48, 4, 4);
-      a(var7, 48, 16, 40, 48, 4, 4);
-      a(var7, 40, 20, 40, 52, 4, 12);
-      a(var7, 44, 20, 36, 52, 4, 12);
-      a(var7, 48, 20, 32, 52, 4, 12);
-      a(var7, 52, 20, 44, 52, 4, 12);
-      var0.close();
-      return var7;
+      copyMirroredSkinRegion(destinationImage, 4, 16, 20, 48, 4, 4);
+      copyMirroredSkinRegion(destinationImage, 8, 16, 24, 48, 4, 4);
+      copyMirroredSkinRegion(destinationImage, 0, 20, 24, 52, 4, 12);
+      copyMirroredSkinRegion(destinationImage, 4, 20, 20, 52, 4, 12);
+      copyMirroredSkinRegion(destinationImage, 8, 20, 16, 52, 4, 12);
+      copyMirroredSkinRegion(destinationImage, 12, 20, 28, 52, 4, 12);
+      copyMirroredSkinRegion(destinationImage, 44, 16, 36, 48, 4, 4);
+      copyMirroredSkinRegion(destinationImage, 48, 16, 40, 48, 4, 4);
+      copyMirroredSkinRegion(destinationImage, 40, 20, 40, 52, 4, 12);
+      copyMirroredSkinRegion(destinationImage, 44, 20, 36, 52, 4, 12);
+      copyMirroredSkinRegion(destinationImage, 48, 20, 32, 52, 4, 12);
+      copyMirroredSkinRegion(destinationImage, 52, 20, 44, 52, 4, 12);
+      legacySkinImage.close();
+      return destinationImage;
    }
 
-   private static void a(NativeImage var0, int var1, int var2, int var3, int var4, int var5, int var6) {
-      for (int var14 = 0; var14 < var6; var14++) {
-         for (int var15 = 0; var15 < var5; var15++) {
-            var0.setPixel(var3 + var5 - 1 - var15, var4 + var14, var0.getPixel(var1 + var15, var2 + var14));
+   private static void copyMirroredSkinRegion(NativeImage image, int sourceX, int sourceY, int destinationX, int destinationY, int width, int height) {
+      for (int rowOffset = 0; rowOffset < height; rowOffset++) {
+         for (int columnOffset = 0; columnOffset < width; columnOffset++) {
+            image.setPixel(destinationX + width - 1 - columnOffset, destinationY + rowOffset, image.getPixel(sourceX + columnOffset, sourceY + rowOffset));
          }
       }
    }
 
-   private PlayerModelType a(PlayerModelType var1) {
-      String var5 = this.getSetting("Model", "Auto");
-      if ("Slim".equals(var5)) {
+   private PlayerModelType resolvePlayerModelType(PlayerModelType originalModelType) {
+      String modelSetting = this.getSetting("Model", "Auto");
+      if ("Slim".equals(modelSetting)) {
          return PlayerModelType.SLIM;
       } else {
-         return "Wide".equals(var5) ? PlayerModelType.WIDE : var1;
+         return "Wide".equals(modelSetting) ? PlayerModelType.WIDE : originalModelType;
       }
    }
 
-   public static boolean a() {
-      boolean var3;
-      if (a != null && a.isEnabled()) {
-         var3 = true;
+   public static boolean isSkinChangerEnabled() {
+      boolean enabled;
+      if (instance != null && instance.isEnabled()) {
+         enabled = true;
       } else {
-         var3 = false;
+         enabled = false;
       }
 
-      return var3;
+      return enabled;
    }
 
-   public Identifier b() {
-      return this.f;
+   public Identifier getLoadedSkinTextureId() {
+      return this.loadedCustomSkinTextureId;
    }
 
-   public static String c() {
-      if (a == null) {
+   public static String selectedSkinName() {
+      if (instance == null) {
          return "none";
       } else {
-         Object var3 = a.getSetting("Skin", "none");
-         String var8;
-         if (var3 != null) {
-            var8 = var3.toString();
+         Object configuredSkinValue = instance.getSetting("Skin", "none");
+         String selectedSkin;
+         if (configuredSkinValue != null) {
+            selectedSkin = configuredSkinValue.toString();
          } else {
-            var8 = "none";
+            selectedSkin = "none";
          }
 
-         return var8;
+         return selectedSkin;
       }
    }
 
-   public static String d() {
-      if (a == null) {
+   public static String copyPlayerName() {
+      if (instance == null) {
          return "";
       } else {
-         String var3 = a.getSetting("Copy Player", "");
-         String var9;
-         if (var3 == null) {
-            var9 = "";
+         String copyPlayerSetting = instance.getSetting("Copy Player", "");
+         String playerName;
+         if (copyPlayerSetting == null) {
+            playerName = "";
          } else {
-            var9 = var3.trim();
+            playerName = copyPlayerSetting.trim();
          }
 
-         return var9;
+         return playerName;
       }
    }
 
-   public static void a(String var0) {
-      b.remove(var0);
+   public static void invalidateCustomSkinCacheEntry(String skinName) {
+      customSkinTextureCache.remove(skinName);
    }
 
    static {
-      ConcurrentHashMap var0 = new ConcurrentHashMap();
-      b = var0;
+      ConcurrentHashMap skinTextureCache = new ConcurrentHashMap();
+      customSkinTextureCache = skinTextureCache;
    }
 }
