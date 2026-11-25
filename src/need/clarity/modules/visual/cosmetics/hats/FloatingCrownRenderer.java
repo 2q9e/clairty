@@ -34,8 +34,8 @@ public final class FloatingCrownRenderer implements need.clarity.modules.visual.
       double animationTime = frameTime;
       int primaryColor = context.primaryColor;
       int secondaryColor = context.secondaryColor;
-      int primaryShade = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.55);
-      int secondaryShade = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(secondaryColor, 0.6);
+      int primaryShade = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.55);
+      int secondaryShade = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.6);
       double crownVerticalOffset;
       if (this.j.i()) {
          crownVerticalOffset = 0.06;
@@ -57,14 +57,14 @@ public final class FloatingCrownRenderer implements need.clarity.modules.visual.
       double crownBandHeight = 0.2 + crownBob;
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler crownBodyColor = (position, shade) -> {
          double brightnessWave = 0.55 + 0.45 * (0.5 + 0.5 * Math.cos(position * (Math.PI * 2) * 6.0 - animationTime * 0.8));
-         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(secondaryShade, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(secondaryColor, 0.85), shade), 0.24 * shade * shade * brightnessWave * brightnessPulse
+         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(secondaryShade, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.85), shade), 0.24 * shade * shade * brightnessWave * brightnessPulse
          );
       };
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.01, crownBandHeight, 0.285, 0.235, 24, crownBodyColor, false, false);
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler innerBandColor = (position, shade) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(secondaryColor, 0.85), secondaryShade, need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(shade)
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler innerBandColor = (position, shade) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.85), secondaryShade, need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(shade)
          ),
          0.3 * Math.pow(1.0 - shade, 1.4) * brightnessPulse
       );
@@ -77,7 +77,7 @@ public final class FloatingCrownRenderer implements need.clarity.modules.visual.
          double crownPeakHeight = 0.2 + crownBobOffset - 0.006;
          double crownPeakRadius = floatingCrownRadius + 0.03;
          double peakGlowIntensity = crownGlowIntensity;
-         need.clarity.modules.visual.cosmetics.CosmeticColorSampler floatingBandColor = (position, shade) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
+         need.clarity.modules.visual.cosmetics.CosmeticColorSampler floatingBandColor = (position, shade) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
             secondaryShade, 0.55 * peakGlowIntensity * Math.sin(Math.PI * shade)
          );
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, crownPeakHeight, floatingCrownRadius, crownPeakRadius, 28, floatingBandColor);
@@ -98,7 +98,7 @@ public final class FloatingCrownRenderer implements need.clarity.modules.visual.
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler outerCrownBandColor = (position, shade) -> HatMeshPrimitives.a(primaryColor, position, 0.3 + 0.45 * shade, animationTime, 0.12);
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.0, 0.05, 0.24, 0.262, 28, outerCrownBandColor, false, false);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler innerCrownBandColor = (position, shade) -> HatMeshPrimitives.a(
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.2), position, 0.85 + 0.15 * shade, animationTime, 0.12
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.2), position, 0.85 + 0.15 * shade, animationTime, 0.12
       );
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.0, 0.011, 0.243, 0.251, 28, innerCrownBandColor, false, false);
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.03900000000000001, 0.05, 0.254, 0.266, 28, innerCrownBandColor, false, false);
@@ -131,7 +131,7 @@ public final class FloatingCrownRenderer implements need.clarity.modules.visual.
          DoubleUnaryOperator crownPeakRadiusFunction = radiusProgress -> 0.046 * Math.pow(1.0 - radiusProgress, 0.85) * (0.62 + 1.1 * radiusProgress);
          DoubleUnaryOperator crownTipRadiusFunction = radiusProgress -> 0.0085 * Math.pow(1.0 - radiusProgress, 0.6) + 0.001;
          byte crownPeakIndexForColor = crownPeakIndex;
-         need.clarity.modules.visual.cosmetics.CosmeticColorSampler crownPeakColor = (pathProgress, radiusProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(
+         need.clarity.modules.visual.cosmetics.CosmeticColorSampler crownPeakColor = (pathProgress, radiusProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(
             HatMeshPrimitives.a(primaryColor, (crownPeakIndexForColor + radiusProgress) / 6.0, 0.35 + 0.5 * (0.5 + 0.5 * Math.cos(pathProgress * (Math.PI * 2))), animationTime, 0.12),
             0.25 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((radiusProgress - 0.6) / 0.4)
          );
@@ -182,14 +182,14 @@ public final class FloatingCrownRenderer implements need.clarity.modules.visual.
          context,
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.02, floatingHeight + 0.03, 0.03),
          0.11,
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(secondaryColor, 0.7),
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.7),
          HatMeshPrimitives.a(context, 2.9, 0.05)
       );
       context.pushTransform();
       context.translate(0.0, floatingHeight, 0.0);
       context.rotateX(0.9);
       context.rotateY(animationTime * 0.8);
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler centerpieceBandColor = (position, shade) -> HatMeshPrimitives.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.15), position, 0.9, animationTime, 0.12);
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler centerpieceBandColor = (position, shade) -> HatMeshPrimitives.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.15), position, 0.9, animationTime, 0.12);
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.0, 0.088, 0.097, 20, centerpieceBandColor);
       context.popTransform();
       context.popTransform();

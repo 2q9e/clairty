@@ -67,7 +67,7 @@ public final class LightPillarRenderer implements need.clarity.modules.visual.co
 
       double visibilityFactor = cameraInsideVisibility;
       int primaryColor = context.primaryColor;
-      int secondaryColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(context.secondaryColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(context.secondaryColor, 0.4), 0.5);
+      int secondaryColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(context.secondaryColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.secondaryColor, 0.4), 0.5);
       double currentPillarRadius = pillarRadius * 0.86;
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler outerPillarColorSampler = (angularProgress, verticalProgress) -> {
          double angularPulse = 0.68 + 0.32 * Math.sin((angularProgress * 7.0 + phaseOffset * 0.6) * (Math.PI * 2));
@@ -75,9 +75,9 @@ public final class LightPillarRenderer implements need.clarity.modules.visual.co
          double heightFade = 0.36 * Math.pow(1.0 - verticalProgress, 1.5);
          double angularPulseCopy = angularPulse;
          angularPulse = heightFade * angularPulseCopy * heightPulse + 0.04 * (1.0 - verticalProgress);
-         int effectColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(primaryColor, secondaryColor, Math.pow(verticalProgress, 0.8));
+         int effectColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(primaryColor, secondaryColor, Math.pow(verticalProgress, 0.8));
          double sampleAlpha = angularPulse * effectIntensity * visibilityFactor;
-         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(effectColor, sampleAlpha);
+         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(effectColor, sampleAlpha);
       };
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, bottomY, topY, pillarRadius, currentPillarRadius, 28, outerPillarColorSampler, false, false);
       double coreTopY = topY * 0.94 + bottomY * 0.06;
@@ -88,16 +88,16 @@ public final class LightPillarRenderer implements need.clarity.modules.visual.co
          double heightFade = 0.5 * Math.pow(1.0 - verticalProgress, 1.2);
          double angularPulseCopy = angularPulse;
          angularPulse = heightFade * angularPulseCopy;
-         int shadeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(primaryColor, secondaryColor, verticalProgress), 0.25);
+         int shadeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(primaryColor, secondaryColor, verticalProgress), 0.25);
          double pillarAlpha = angularPulse * effectIntensity * visibilityFactor;
-         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(shadeColor, pillarAlpha);
+         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(shadeColor, pillarAlpha);
       };
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, bottomY, coreTopY, innerRadius, currentPillarRadius, 18, innerPillarColorSampler, false, false);
       calculatedEffectValue = 0.028 * heightScale;
       double[] pillarBase = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, bottomY, 0.0);
       double[] pillarTop = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, topY * 0.93 + bottomY * 0.07, 0.0);
       double centerCoreRadius = calculatedEffectValue;
-      int coreBaseColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.7);
+      int coreBaseColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.7);
       double coreIntensity = 0.85 * effectIntensity;
       double coreCameraVisibility;
       if (cameraInsidePillar) {
@@ -107,8 +107,8 @@ public final class LightPillarRenderer implements need.clarity.modules.visual.co
       }
 
       double coreAlpha = coreIntensity * coreCameraVisibility;
-      int coreColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(coreBaseColor, coreAlpha);
-      int outlineColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(secondaryColor, 0.5), 0.0);
+      int coreColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(coreBaseColor, coreAlpha);
+      int outlineColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.5), 0.0);
       TargetEffectMath.a(context, pillarBase, pillarTop, centerCoreRadius, coreColor, outlineColor, false);
       double rotationSpeed = 0.9 * this.h.d();
 
@@ -118,8 +118,8 @@ public final class LightPillarRenderer implements need.clarity.modules.visual.co
          double ribbonHalfWidth = 0.05 * heightScale / Math.max(pillarRadius, 0.2);
          double upperRadius = pillarRadius * 0.8;
          double upperY = bottomY + pillarRise * 0.82;
-         int ribbonColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.35), 0.3 * effectIntensity * visibilityFactor);
-         int secondaryColorShade = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(secondaryColor, 0.0);
+         int ribbonColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.35), 0.3 * effectIntensity * visibilityFactor);
+         int secondaryColorShade = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(secondaryColor, 0.0);
          context.drawQuad(
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(pillarRadius * 0.98 * Math.cos(baseAngle - ribbonHalfWidth), bottomY, pillarRadius * 0.98 * Math.sin(baseAngle - ribbonHalfWidth)),
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(pillarRadius * 0.98 * Math.cos(baseAngle + ribbonHalfWidth), bottomY, pillarRadius * 0.98 * Math.sin(baseAngle + ribbonHalfWidth)),
@@ -143,8 +143,8 @@ public final class LightPillarRenderer implements need.clarity.modules.visual.co
       double coreBottomY = bottomY + verticalOffset;
       double outerCoreRadius = pillarRadius * 1.05;
       double coreAnimationIntensity = animationIntensity;
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler coreColorSampler = (angularProgress, verticalProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.25 * (1.0 - verticalProgress)), 0.62 * Math.pow(1.0 - verticalProgress, 1.1) * coreAnimationIntensity * effectIntensity
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler coreColorSampler = (angularProgress, verticalProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.25 * (1.0 - verticalProgress)), 0.62 * Math.pow(1.0 - verticalProgress, 1.1) * coreAnimationIntensity * effectIntensity
       );
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, coreBottomY, outerCoreRadius, 24, coreColorSampler);
 
@@ -159,14 +159,14 @@ public final class LightPillarRenderer implements need.clarity.modules.visual.co
          double beamRadius = pillarRadius * (0.7 + 1.5 * beamProgress);
          double beamWidth = 0.07 * heightScale * (1.0 - 0.5 * beamProgress);
          calculatedEffectValue = 0.6 * Math.pow(1.0 - beamProgress, 1.6) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(beamProgress * 8.0) * effectIntensity;
-         int beamBaseColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.3);
+         int beamBaseColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.3);
          double beamIntensity = calculatedEffectValue;
-         int beamColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(beamBaseColor, beamIntensity);
+         int beamColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(beamBaseColor, beamIntensity);
          double beamBottomY = bottomY + verticalOffset * 1.5;
          double beamLowerRadius = beamRadius - beamWidth;
          double beamUpperRadius = beamRadius + beamWidth;
-         need.clarity.modules.visual.cosmetics.CosmeticColorSampler beamColorSampler = (angularProgress, verticalProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-            beamColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(beamColor) / 255.0 * (1.0 - Math.abs(2.0 * verticalProgress - 1.0) * 0.7)
+         need.clarity.modules.visual.cosmetics.CosmeticColorSampler beamColorSampler = (angularProgress, verticalProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+            beamColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.alpha(beamColor) / 255.0 * (1.0 - Math.abs(2.0 * verticalProgress - 1.0) * 0.7)
          );
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, beamBottomY, beamLowerRadius, beamUpperRadius, 28, beamColorSampler);
       }
@@ -181,14 +181,14 @@ public final class LightPillarRenderer implements need.clarity.modules.visual.co
 
          calculatedEffectValue = bottomY + pillarRise * beamProgress;
          effectCurveValue = 0.55 * Math.sin(beamProgress * Math.PI) * (1.0 - beamProgress) * effectIntensity * visibilityFactor;
-         int sparkBaseColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(primaryColor, secondaryColor, beamProgress), 0.45);
+         int sparkBaseColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(primaryColor, secondaryColor, beamProgress), 0.45);
          double beamAlpha = effectCurveValue;
-         int sparkColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(sparkBaseColor, beamAlpha);
+         int sparkColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(sparkBaseColor, beamAlpha);
          double beamY = calculatedEffectValue;
          double beamLowerRadius = pillarRadius * 1.01 - 0.04 * heightScale;
          double beamUpperRadius = pillarRadius * 1.01;
-         need.clarity.modules.visual.cosmetics.CosmeticColorSampler pillarColorSampler = (angularProgress, verticalProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-            sparkColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(sparkColor) / 255.0 * (0.25 + 0.75 * verticalProgress)
+         need.clarity.modules.visual.cosmetics.CosmeticColorSampler pillarColorSampler = (angularProgress, verticalProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+            sparkColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.alpha(sparkColor) / 255.0 * (0.25 + 0.75 * verticalProgress)
          );
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, beamY, beamLowerRadius, beamUpperRadius, 28, pillarColorSampler);
       }
@@ -211,8 +211,8 @@ public final class LightPillarRenderer implements need.clarity.modules.visual.co
          double sparkSize = 0.028 * heightScale * (1.0 - 0.45 * sparkProgress) * (0.7 + 0.6 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(sparkIndex + 60));
          double sparkIntensity = Math.sin(sparkProgress * Math.PI) * 0.85 * effectIntensity * TargetEffectMath.a(cameraPosition, sparkX, sparkY, sparkZ, contextScale);
          if (!(sparkIntensity < 0.02)) {
-            int sparkColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(primaryColor, secondaryColor, sparkProgress), 0.55), sparkIntensity
+            int sparkColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(primaryColor, secondaryColor, sparkProgress), 0.55), sparkIntensity
             );
             context.drawQuad(
                need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(sparkX - sparkSize, sparkY, sparkZ),

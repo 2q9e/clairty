@@ -63,34 +63,34 @@ public final class AuraSakuraRenderer implements need.clarity.modules.visual.cos
       double ringHeight = 0.014;
       double innerRadius = 0.1;
       double outerRadius = effectRadius * 1.2;
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler ringColorSampler = (angleFraction, radialFraction) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(secondaryColor, primaryColor, radialFraction), 0.26 * Math.pow(1.0 - radialFraction, 1.3)
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler ringColorSampler = (angleFraction, radialFraction) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(secondaryColor, primaryColor, radialFraction), 0.26 * Math.pow(1.0 - radialFraction, 1.3)
       );
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, ringHeight, innerRadius, outerRadius, 24, ringColorSampler);
    }
 
    private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double petalSize, double facingScale, double visibility) {
       int basePetalColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(context.secondaryColor, context.primaryColor, 0.15), facingScale), 0.95
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(context.secondaryColor, context.primaryColor, 0.15), facingScale), 0.95
          ),
          visibility
       );
       int middlePetalColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(context.secondaryColor, context.primaryColor, 0.55), facingScale), 0.95
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(context.secondaryColor, context.primaryColor, 0.55), facingScale), 0.95
          ),
          visibility
       );
       int centerPetalColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(context.primaryColor, 0.45), facingScale), 0.93
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.45), facingScale), 0.93
          ),
          visibility
       );
       int highlightPetalColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(context.primaryColor, 0.25), facingScale), 0.9
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.25), facingScale), 0.9
          ),
          visibility
       );
@@ -199,14 +199,14 @@ public final class AuraSakuraRenderer implements need.clarity.modules.visual.cos
       }
 
       double ribbonHalfWidth = 0.07;
-      int ribbonShadowColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(context.primaryColor, 0.2);
+      int ribbonShadowColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.2);
       int ribbonBaseColor = context.secondaryColor;
 
       for (int segmentIndex = 0; segmentIndex < 15; segmentIndex++) {
          double segmentStart = (double)segmentIndex / 15;
          double segmentEnd = (double)(segmentIndex + 1) / 15;
-         int segmentStartColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(ribbonBaseColor, ribbonShadowColor, segmentStart), 0.28 * Math.sin(Math.PI * segmentStart));
-         int segmentEndColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(ribbonBaseColor, ribbonShadowColor, segmentEnd), 0.28 * Math.sin(Math.PI * segmentEnd));
+         int segmentStartColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(ribbonBaseColor, ribbonShadowColor, segmentStart), 0.28 * Math.sin(Math.PI * segmentStart));
+         int segmentEndColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(ribbonBaseColor, ribbonShadowColor, segmentEnd), 0.28 * Math.sin(Math.PI * segmentEnd));
          double[] startPoint = ribbonPoints[segmentIndex];
          double[] endPoint = ribbonPoints[segmentIndex + 1];
          context.drawQuad(
@@ -372,11 +372,11 @@ public final class AuraSakuraRenderer implements need.clarity.modules.visual.cos
          }
 
          double centerOpacity = 0.95;
-         int centerColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(16771238, centerOpacity), visibility);
+         int centerColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(16771238, centerOpacity), visibility);
          int secondaryColor = context.secondaryColor;
          double centerColorMix = 0.4;
          int centerEdgeColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(16771238, secondaryColor, centerColorMix), 0.9), visibility
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(16771238, secondaryColor, centerColorMix), 0.9), visibility
          );
          double centerX = 0.0;
          double centerZ = 0.0;

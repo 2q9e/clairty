@@ -18,7 +18,7 @@ final class AuraIcosphereState {
    AuraIcosphereState(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, AuraIcosphereSettings settings) {
       this.a = renderContext.primaryColor;
       this.b = renderContext.secondaryColor;
-      this.c = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(renderContext.primaryColor, renderContext.secondaryColor, 0.5), 0.82);
+      this.c = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(renderContext.primaryColor, renderContext.secondaryColor, 0.5), 0.82);
       this.h = renderContext.animate;
       double animationTime;
       if (this.h) {
@@ -172,18 +172,18 @@ final class AuraIcosphereState {
    }
 
    private int a(AuraIcosphereVertex vertex, double alpha) {
-      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(this.b, this.a, 0.5 + 0.5 * vertex.b), alpha);
+      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(this.b, this.a, 0.5 + 0.5 * vertex.b), alpha);
    }
 
    int a(AuraIcosphereVertex vertex, double opacityScale, boolean highlightPass) {
       int baseColor = this.a(vertex, 0.1 + 0.3 * vertex.c);
       if (highlightPass) {
-         baseColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
-            baseColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(this.a, this.b, 0.5 - 0.5 * vertex.b), 0.35), 0.5
+         baseColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
+            baseColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(this.a, this.b, 0.5 - 0.5 * vertex.b), 0.35), 0.5
          );
       }
 
-      int litColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(baseColor, this.c, Math.min(1.0, vertex.f * 0.8));
+      int litColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(baseColor, this.c, Math.min(1.0, vertex.f * 0.8));
       double vertexOpacity = (0.055 + 0.22 * vertex.c * vertex.c + 0.16 * vertex.e + 0.7 * vertex.f) * opacityScale;
       double faceVisibility;
       if (vertex.d) {
@@ -195,11 +195,11 @@ final class AuraIcosphereState {
       double edgeVisibility = this.g;
       double combinedVisibility = faceVisibility * edgeVisibility * vertex.g;
       double finalOpacity = vertexOpacity * combinedVisibility;
-      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(litColor, Math.min(0.85, finalOpacity));
+      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(litColor, Math.min(0.85, finalOpacity));
    }
 
    int a(AuraIcosphereVertex vertex) {
-      int baseColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(this.a(vertex, 0.35 + 0.3 * vertex.c), this.c, Math.min(1.0, vertex.f * 0.9));
+      int baseColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(this.a(vertex, 0.35 + 0.3 * vertex.c), this.c, Math.min(1.0, vertex.f * 0.9));
       double vertexOpacity = 0.32 + 0.42 * Math.pow(vertex.c, 1.5) + 0.45 * vertex.e + 0.6 * vertex.f;
       double faceVisibility;
       if (vertex.d) {
@@ -211,6 +211,6 @@ final class AuraIcosphereState {
       double edgeVisibility = this.g;
       double combinedVisibility = faceVisibility * edgeVisibility * vertex.g;
       double finalOpacity = vertexOpacity * combinedVisibility;
-      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(baseColor, Math.min(0.95, finalOpacity));
+      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(baseColor, Math.min(0.95, finalOpacity));
    }
 }

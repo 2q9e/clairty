@@ -63,16 +63,16 @@ public final class CornerBracketsRenderer implements need.clarity.modules.visual
                double cornerOpacity = ageProgress * TargetEffectMath.a(cameraPosition, cornerPosition[0], cornerPosition[1], cornerPosition[2], cameraScale);
                cornerIndex++;
                if (!(cornerOpacity < 0.01)) {
-                  int cornerColorBase = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(renderContext.primaryColor, Math.min(1.0, 0.3 + 0.45 * activationPulse));
+                  int cornerColorBase = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(renderContext.primaryColor, Math.min(1.0, 0.3 + 0.45 * activationPulse));
                   int primaryColor = renderContext.primaryColor;
                   int blendedColor = cornerColorBase;
                   double blendAmount = 0.5;
-                  int cornerColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-                     need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(primaryColor, blendedColor, blendAmount), Math.min(1.0, 0.95 * cornerPulse) * cornerOpacity
+                  int cornerColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+                     need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(primaryColor, blendedColor, blendAmount), Math.min(1.0, 0.95 * cornerPulse) * cornerOpacity
                   );
-                  int secondaryStrokeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(renderContext.secondaryColor, 0.6 * cornerOpacity);
-                  int centerHighlightColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(renderContext.primaryColor, 0.3 * cornerPulse * cornerOpacity);
-                  int edgeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(renderContext.secondaryColor, 0.05 * cornerOpacity);
+                  int secondaryStrokeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(renderContext.secondaryColor, 0.6 * cornerOpacity);
+                  int centerHighlightColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(renderContext.primaryColor, 0.3 * cornerPulse * cornerOpacity);
+                  int edgeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(renderContext.secondaryColor, 0.05 * cornerOpacity);
                   double[][] bracketEndpoints = new double[3][];
                   double[] xEndpoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(cornerPosition[0] - xSign * horizontalBracketLength, cornerPosition[1], cornerPosition[2]);
                   bracketEndpoints[0] = xEndpoint;
@@ -86,8 +86,8 @@ public final class CornerBracketsRenderer implements need.clarity.modules.visual
                      TargetEffectMath.a(renderContext, cornerPosition, bracketEndpoint, longStrokeWidth, centerHighlightColor, edgeColor, true);
                   }
 
-                  int centerGlowColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-                     need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(renderContext.primaryColor, 0.6 + 0.3 * activationPulse), Math.min(1.0, 0.95 * cornerPulse) * cornerOpacity
+                  int centerGlowColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+                     need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(renderContext.primaryColor, 0.6 + 0.3 * activationPulse), Math.min(1.0, 0.95 * cornerPulse) * cornerOpacity
                   );
                   need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
                      renderContext,
@@ -97,10 +97,10 @@ public final class CornerBracketsRenderer implements need.clarity.modules.visual
                      cornerPosition[0] + centerHaloRadius,
                      cornerPosition[1] + centerHaloRadius,
                      cornerPosition[2] + centerHaloRadius,
-                     need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(centerGlowColor, 0.85),
+                     need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(centerGlowColor, 0.85),
                      centerGlowColor
                   );
-                  int outerGlowColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(renderContext.primaryColor, 0.3), (0.18 + 0.25 * activationPulse) * cornerOpacity);
+                  int outerGlowColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(renderContext.primaryColor, 0.3), (0.18 + 0.25 * activationPulse) * cornerOpacity);
                   double outerGlowRadius = centerHaloRadius * 1.9;
                   need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
                      renderContext, cornerPosition[0] - outerGlowRadius, cornerPosition[1] - outerGlowRadius, cornerPosition[2] - outerGlowRadius, cornerPosition[0] + outerGlowRadius, cornerPosition[1] + outerGlowRadius, cornerPosition[2] + outerGlowRadius, outerGlowColor, outerGlowColor

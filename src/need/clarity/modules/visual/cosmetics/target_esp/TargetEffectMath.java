@@ -127,13 +127,13 @@ final class TargetEffectMath {
 
       for (byte segmentIndex = 0; segmentIndex < 4; segmentIndex += 1) {
          int nextSegmentIndex = segmentIndex + 1 & 3;
-         int shadedStartColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(startColor, shadeFactors[segmentIndex]);
-         int shadedEndColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(endColor, shadeFactors[segmentIndex]);
+         int shadedStartColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(startColor, shadeFactors[segmentIndex]);
+         int shadedEndColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(endColor, shadeFactors[segmentIndex]);
          renderContext.drawQuad(startCorners[segmentIndex], startCorners[nextSegmentIndex], endCorners[nextSegmentIndex], endCorners[segmentIndex], shadedStartColor, shadedStartColor, shadedEndColor, shadedEndColor);
       }
 
       if (drawEndCap) {
-         int endCapColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(endColor, 1.1);
+         int endCapColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(endColor, 1.1);
          double[] firstEndCapCorner = endCorners[0];
          double[] secondEndCapCorner = endCorners[1];
          double[] thirdEndCapCorner = endCorners[2];

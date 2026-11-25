@@ -45,8 +45,8 @@ final class HatMeshPrimitives {
             double[] faceNormal = computedFaceNormal;
             int faceIndex = segmentIndex + sideIndex * segmentCount;
             int faceColor = a(context, faceCenter, faceNormal, primaryColor, secondaryColor, rotationTime, phaseOffset, faceIndex);
-            int highlightColorA = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(faceColor, 0.88);
-            int highlightColorB = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(faceColor, 0.88);
+            int highlightColorA = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(faceColor, 0.88);
+            int highlightColorB = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(faceColor, 0.88);
             double sideBrightness;
             if (sideIndex == 0) {
                sideBrightness = 1.18;
@@ -54,7 +54,7 @@ final class HatMeshPrimitives {
                sideBrightness = 1.04;
             }
 
-            int sideColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(faceColor, sideBrightness);
+            int sideColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(faceColor, sideBrightness);
             context.drawTriangle(startVertex, endVertex, centerVertex, highlightColorA, highlightColorB, sideColor);
          }
       }
@@ -69,13 +69,13 @@ final class HatMeshPrimitives {
       double baseBrightnessFactor = 0.5 + 0.65 * faceLighting;
       double edgeShade = (1.0 - faceLighting) * (1.0 - faceLighting);
       double brightnessFactor = baseBrightnessFactor;
-      int shadedBaseColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(primaryColor, brightnessFactor), need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(accentColor, 0.35), 0.5 * edgeShade
+      int shadedBaseColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(primaryColor, brightnessFactor), need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(accentColor, 0.35), 0.5 * edgeShade
       );
-      double glowAlpha = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
+      double glowAlpha = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.clampUnit(
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((faceLighting - 0.45) / 0.4) * (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(animationTime * 3.1 + phaseOffset + faceIndex * 2.1))) * 0.85
       );
-      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(shadedBaseColor, glowAlpha);
+      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(shadedBaseColor, glowAlpha);
    }
 
    static void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double[] spikeTip, double spikeLength, int spikeColor, double pulse) {
@@ -125,10 +125,10 @@ final class HatMeshPrimitives {
 
          double scaledRadius = spikeLength * (0.35 + 0.65 * pulse);
          double crossSectionWidth = scaledRadius * 0.13;
-         int visibleColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(spikeColor, 0.85), need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(pulse)
+         int visibleColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(spikeColor, 0.85), need.clarity.modules.visual.cosmetics.CosmeticColorUtils.clampUnit(pulse)
          );
-         int transparentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(spikeColor, 0.0);
+         int transparentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(spikeColor, 0.0);
          a(context, spikeTip, rightAxis, upAxis, scaledRadius, crossSectionWidth, visibleColor, transparentColor);
          a(context, spikeTip, upAxis, rightAxis, scaledRadius * 0.8, crossSectionWidth, visibleColor, transparentColor);
       }
@@ -150,7 +150,7 @@ final class HatMeshPrimitives {
    }
 
    static void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double[] beadCenter, double beadRadius, int beadColor) {
-      if (need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(beadColor) >= 6 && !(beadRadius <= 0.0)) {
+      if (need.clarity.modules.visual.cosmetics.CosmeticColorUtils.alpha(beadColor) >= 6 && !(beadRadius <= 0.0)) {
          double[] initialRightAxis = new double[3];
          double rightAxisX = 1.0;
          initialRightAxis[0] = rightAxisX;
@@ -216,16 +216,16 @@ final class HatMeshPrimitives {
    }
 
    static void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double centerX, double centerY, double centerZ, double radius, int baseColor) {
-      int highlightColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(baseColor, 0.62);
-      int shadowColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(baseColor, 0.93);
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler colorSampler = (u, v) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(highlightColor, shadowColor, v);
+      int highlightColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(baseColor, 0.62);
+      int shadowColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(baseColor, 0.93);
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler colorSampler = (u, v) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(highlightColor, shadowColor, v);
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, centerX, centerY, centerZ, radius, 5, 3, colorSampler);
    }
 
    static int a(int baseColor, double angle, double verticalPosition, double animationTime, double phaseOffset) {
       double wavePosition = need.clarity.modules.visual.cosmetics.hats.HatGeometryUtils.a(angle - animationTime * phaseOffset + 0.5) - 0.5;
       double waveAlpha = Math.exp(-(wavePosition / 0.09) * (wavePosition / 0.09));
-      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(baseColor, 0.74 + 0.3 * verticalPosition), 0.42 * waveAlpha);
+      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(baseColor, 0.74 + 0.3 * verticalPosition), 0.42 * waveAlpha);
    }
 
    static double[] a(double radius, double angle, double height) {

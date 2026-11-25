@@ -114,35 +114,35 @@ public final class AuraRingRenderer implements need.clarity.modules.visual.cosme
 
          double fullProgress = 1.0;
          double edgeIntensity = Math.pow(fullProgress - directedProgress, 2.2);
-         int gradientColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(alternateColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(ringBaseColor, 0.35), edgeIntensity);
+         int gradientColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(alternateColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(ringBaseColor, 0.35), edgeIntensity);
          double ringOpacity = 0.28 + 0.72 * edgeIntensity;
          double cameraVisibility = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
             cameraPosition, ringRadius * Math.cos(ringProgress * (Math.PI * 2)), 0.0, ringRadius * Math.sin(ringProgress * (Math.PI * 2)), cameraScale
          );
          double combinedOpacity = ringOpacity * cameraVisibility * (0.55 + 0.45 * verticalShade);
-         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(gradientColor, combinedOpacity);
+         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(gradientColor, combinedOpacity);
       };
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.0, ringRadius - 0.018, ringRadius + 0.018, segmentCount, ringColorSampler);
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler sideColorSampler = (sideProgress, sideShade) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(ringColorSampler.at(sideProgress, 0.5), 0.75 + 0.25 * sideShade);
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler sideColorSampler = (sideProgress, sideShade) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleAlpha(ringColorSampler.at(sideProgress, 0.5), 0.75 + 0.25 * sideShade);
       double innerHeight = -0.015;
       double outerHeight = 0.015;
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler sideSampler = sideColorSampler;
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, innerHeight, outerHeight, ringRadius, ringRadius, segmentCount, sideSampler, false, false);
       double centerVisibility = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(cameraPosition, ringRadius, 0.0, 0.0, cameraScale);
       if (centerVisibility > 0.02) {
-         int centerColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(ringBaseColor, 0.55);
+         int centerColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(ringBaseColor, 0.55);
          double centerX = 0.0;
          double centerY = 0.0;
          double centerRadius = 0.028;
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler centerGlowSampler = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
-            (sideProgress, sideShade) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
-               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(centerColor, 0.3), need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(centerColor, 0.7), sideShade
+            (sideProgress, sideShade) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
+               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(centerColor, 0.3), need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(centerColor, 0.7), sideShade
             ),
             centerVisibility
          );
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, ringRadius, centerX, centerY, centerRadius, 6, 3, centerGlowSampler);
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler centerCoreSampler = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
-            (sideProgress, sideShade) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(ringBaseColor, 0.3), 0.2), centerVisibility
+            (sideProgress, sideShade) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(ringBaseColor, 0.3), 0.2), centerVisibility
          );
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, ringRadius, 0.0, 0.0, 0.06, 6, 3, centerCoreSampler);
       }

@@ -72,17 +72,17 @@ public final class StagAntlersRenderer implements need.clarity.modules.visual.co
       double pulseStrength = animationPulse;
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler3D antlerColorSampler = (angularProgress, surfaceProgress, heightProgress) -> {
          double antlerProgress = (angularProgress + heightProgress) / 2.0;
-         int antlerColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(primaryColor, 0.5),
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.3),
+         int antlerColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(primaryColor, 0.5),
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.3),
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(antlerProgress * 1.25)
          );
          if (angularProgress >= 1) {
-            antlerColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(antlerColor, secondaryColor, 0.65 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((heightProgress - 0.55) / 0.45));
+            antlerColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(antlerColor, secondaryColor, 0.65 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((heightProgress - 0.55) / 0.45));
          }
 
-         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(antlerColor, 0.45 * need.clarity.modules.visual.cosmetics.hats.HatGeometryUtils.a(antlerProgress, pulseStrength, 0.12)),
+         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(antlerColor, 0.45 * need.clarity.modules.visual.cosmetics.hats.HatGeometryUtils.a(antlerProgress, pulseStrength, 0.12)),
             0.86 + 0.14 * Math.cos(surfaceProgress * (Math.PI * 2))
          );
       };
@@ -108,8 +108,8 @@ public final class StagAntlersRenderer implements need.clarity.modules.visual.co
          double antlerLength = 0.5;
          double antlerWidth = 0.036;
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, antlerMeshState, antlerBasePosition, antlerTipDirection, antlerLength, antlerWidth, antlerColorSampler);
-         need.clarity.modules.visual.cosmetics.CosmeticColorSampler antlerHighlightSampler = (highlightProgress, highlightShade) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(primaryColor, 0.45), 0.8 + 0.3 * highlightShade
+         need.clarity.modules.visual.cosmetics.CosmeticColorSampler antlerHighlightSampler = (highlightProgress, highlightShade) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(primaryColor, 0.45), 0.8 + 0.3 * highlightShade
          );
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.12, -0.005, -0.03, 0.052, 0.036, 0.052, 8, 4, antlerHighlightSampler);
       }

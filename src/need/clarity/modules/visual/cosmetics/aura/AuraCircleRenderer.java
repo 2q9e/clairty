@@ -76,9 +76,9 @@ public final class AuraCircleRenderer implements CosmeticRenderer {
       double oppositeOrbitPhase = -this.settings.e() * 0.6 * (Math.PI * 2) + Math.PI / 6.0;
       double pulsePhase = context.animate ? animationTime * 0.3 : 0.15;
       double ringPulse = AuraGeometryUtils.a(context, 1.6, 0.0);
-      int accentColor = CosmeticColorUtils.d(context.primaryColor, 0.25);
+      int accentColor = CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.25);
       int primaryColor = context.secondaryColor;
-      int tintedColor = CosmeticColorUtils.d(context.secondaryColor, 0.6);
+      int tintedColor = CosmeticColorUtils.blendTowardWhite(context.secondaryColor, 0.6);
 
       drawAuraRing(context, radius, ringPulse);
       drawOrbitBands(context, radius, pulsePhase, accentColor, primaryColor, tintedColor);
@@ -98,8 +98,8 @@ public final class AuraCircleRenderer implements CosmeticRenderer {
    private static void drawAuraRing(CosmeticRenderContext context, double radius, double ringPulse) {
       double alpha = 0.2 + 0.07 * ringPulse;
       double outerRadius = radius * 1.03;
-      CosmeticColorSampler colorSampler = (angle, progress) -> CosmeticColorUtils.b(
-         CosmeticColorUtils.a(context.secondaryColor, context.primaryColor, progress),
+      CosmeticColorSampler colorSampler = (angle, progress) -> CosmeticColorUtils.withAlpha(
+         CosmeticColorUtils.blendArgb(context.secondaryColor, context.primaryColor, progress),
          alpha * Math.pow(1.0 - progress, 1.3)
       );
       CosmeticGeometry.a(context, RING_THICKNESS, outerRadius, RING_SEGMENT_COUNT, colorSampler);
@@ -117,9 +117,9 @@ public final class AuraCircleRenderer implements CosmeticRenderer {
             1.0 - AuraGeometryUtils.a(angle - highlightAngle),
             4.0
          );
-         int color = CosmeticColorUtils.a(baseColor, highlightColor, highlight);
+         int color = CosmeticColorUtils.blendArgb(baseColor, highlightColor, highlight);
          double alpha = minimumAlpha + (maximumAlpha - minimumAlpha) * highlight;
-         return CosmeticColorUtils.b(color, alpha);
+         return CosmeticColorUtils.withAlpha(color, alpha);
       };
    }
 
@@ -142,8 +142,8 @@ public final class AuraCircleRenderer implements CosmeticRenderer {
    }
 
    private static void drawRingMarkers(CosmeticRenderContext context, double radius, double phase, int color) {
-      int dimColor = CosmeticColorUtils.b(color, 0.55);
-      int accentColor = CosmeticColorUtils.b(CosmeticColorUtils.d(color, 0.3), 0.85);
+      int dimColor = CosmeticColorUtils.withAlpha(color, 0.55);
+      int accentColor = CosmeticColorUtils.withAlpha(CosmeticColorUtils.blendTowardWhite(color, 0.3), 0.85);
 
       for (int markerIndex = 0; markerIndex < RING_SEGMENT_COUNT; markerIndex++) {
          double angle = phase + (Math.PI * 2) * markerIndex / RING_SEGMENT_COUNT;
@@ -196,12 +196,12 @@ public final class AuraCircleRenderer implements CosmeticRenderer {
          double pulse = context.animate
             ? 0.5 + 0.5 * Math.sin(animationTime * 2.0 + petalIndex * 0.9)
             : 0.5;
-         int ribbonColor = CosmeticColorUtils.b(
-            CosmeticColorUtils.a(context.secondaryColor, context.primaryColor, 0.3),
+         int ribbonColor = CosmeticColorUtils.withAlpha(
+            CosmeticColorUtils.blendArgb(context.secondaryColor, context.primaryColor, 0.3),
             0.85
          );
-         int petalColor = CosmeticColorUtils.b(
-            CosmeticColorUtils.a(context.secondaryColor, accentColor, 0.25 + 0.6 * pulse),
+         int petalColor = CosmeticColorUtils.withAlpha(
+            CosmeticColorUtils.blendArgb(context.secondaryColor, accentColor, 0.25 + 0.6 * pulse),
             1.0
          );
 
@@ -242,8 +242,8 @@ public final class AuraCircleRenderer implements CosmeticRenderer {
             radius * 0.855 * sinShadowAngle,
             radius * 0.006,
             ribbonHeight,
-            CosmeticColorUtils.b(context.secondaryColor, 0.45),
-            CosmeticColorUtils.b(context.secondaryColor, 0.45)
+            CosmeticColorUtils.withAlpha(context.secondaryColor, 0.45),
+            CosmeticColorUtils.withAlpha(context.secondaryColor, 0.45)
          );
       }
    }
@@ -269,8 +269,8 @@ public final class AuraCircleRenderer implements CosmeticRenderer {
          };
       }
 
-      int outerColor = CosmeticColorUtils.b(accentColor, 0.95);
-      int innerColor = CosmeticColorUtils.b(primaryColor, 0.95);
+      int outerColor = CosmeticColorUtils.withAlpha(accentColor, 0.95);
+      int innerColor = CosmeticColorUtils.withAlpha(primaryColor, 0.95);
 
       for (int side = 0; side < 2; side++) {
          for (int edge = 0; edge < 3; edge++) {
@@ -294,8 +294,8 @@ public final class AuraCircleRenderer implements CosmeticRenderer {
       double rayPulse = AuraGeometryUtils.a(context, 2.4, 0.0);
       double rayLength = radius * (0.03 + 0.006 * rayPulse);
       double rayHeight = ringHeight + CORE_HEIGHT;
-      int rayStartColor = CosmeticColorUtils.b(-1, 0.95);
-      int rayEndColor = CosmeticColorUtils.b(tintedColor, 0.85);
+      int rayStartColor = CosmeticColorUtils.withAlpha(-1, 0.95);
+      int rayEndColor = CosmeticColorUtils.withAlpha(tintedColor, 0.85);
       for (double[] vertex : hexagonVertices) {
          AuraGeometryUtils.a(
             context,
@@ -311,17 +311,17 @@ public final class AuraCircleRenderer implements CosmeticRenderer {
       }
 
       CosmeticColorSampler outerCoreRing = CosmeticGeometry.b(
-         CosmeticColorUtils.b(primaryColor, 0.9),
-         CosmeticColorUtils.b(tintedColor, 0.9)
+         CosmeticColorUtils.withAlpha(primaryColor, 0.9),
+         CosmeticColorUtils.withAlpha(tintedColor, 0.9)
       );
       CosmeticGeometry.a(context, ringHeight, radius * 0.338, radius * 0.354, 32, outerCoreRing);
 
-      CosmeticColorSampler innerCoreRing = CosmeticGeometry.a(CosmeticColorUtils.b(tintedColor, 0.95));
+      CosmeticColorSampler innerCoreRing = CosmeticGeometry.a(CosmeticColorUtils.withAlpha(tintedColor, 0.95));
       CosmeticGeometry.a(context, ringHeight, radius * 0.09, radius * 0.108, 20, innerCoreRing);
 
       double centerPulseRadius = radius * (0.045 + 0.012 * rayPulse);
-      int centerStartColor = CosmeticColorUtils.b(-1, 0.95);
-      int centerEndColor = CosmeticColorUtils.b(tintedColor, 0.8);
+      int centerStartColor = CosmeticColorUtils.withAlpha(-1, 0.95);
+      int centerEndColor = CosmeticColorUtils.withAlpha(tintedColor, 0.8);
       AuraGeometryUtils.a(
          context,
          0.0,
@@ -346,7 +346,7 @@ public final class AuraCircleRenderer implements CosmeticRenderer {
       double innerRadius = pulseRadius - radius * 0.012;
       double outerRadius = pulseRadius + radius * 0.012;
       CosmeticColorSampler haloColor = CosmeticGeometry.a(
-         CosmeticColorUtils.b(CosmeticColorUtils.d(color, 0.4), alpha)
+         CosmeticColorUtils.withAlpha(CosmeticColorUtils.blendTowardWhite(color, 0.4), alpha)
       );
       CosmeticGeometry.a(context, 0.039, innerRadius, outerRadius, 40, haloColor);
    }
@@ -370,11 +370,11 @@ public final class AuraCircleRenderer implements CosmeticRenderer {
          double spikeHeight = 0.32 + 0.26 * pulse;
          double x = spikeRingRadius * Math.cos(angle);
          double z = spikeRingRadius * Math.sin(angle);
-         int spikeStartColor = CosmeticColorUtils.b(
-            CosmeticColorUtils.a(primaryColor, accentColor, 0.5),
+         int spikeStartColor = CosmeticColorUtils.withAlpha(
+            CosmeticColorUtils.blendArgb(primaryColor, accentColor, 0.5),
             0.55
          );
-         int spikeEndColor = CosmeticColorUtils.b(primaryColor, 0.0);
+         int spikeEndColor = CosmeticColorUtils.withAlpha(primaryColor, 0.0);
          AuraGeometryUtils.a(
             context,
             x,
@@ -420,8 +420,8 @@ public final class AuraCircleRenderer implements CosmeticRenderer {
          }
 
          double particleWidth = 0.16 + 0.12 * CosmeticGeometry.b(particleIndex * 5 + 9);
-         int particleColor = CosmeticColorUtils.b(CosmeticColorUtils.d(color, 0.4), alpha);
-         int transparentColor = CosmeticColorUtils.b(context.secondaryColor, 0.0);
+         int particleColor = CosmeticColorUtils.withAlpha(CosmeticColorUtils.blendTowardWhite(color, 0.4), alpha);
+         int transparentColor = CosmeticColorUtils.withAlpha(context.secondaryColor, 0.0);
          AuraGeometryUtils.a(
             context,
             x,

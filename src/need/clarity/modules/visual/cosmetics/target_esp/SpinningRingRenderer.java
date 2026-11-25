@@ -132,9 +132,9 @@ public final class SpinningRingRenderer implements need.clarity.modules.visual.c
 
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler ringColorSampler = (progress, angularProgress) -> {
          double edgeFade = edgeFadeOperator.applyAsDouble(progress);
-         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(
-               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(primaryColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(secondaryColor, 0.45), edgeFade),
+         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(
+               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(primaryColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.45), edgeFade),
                0.72 + 0.28 * Math.cos((angularProgress - 0.25) * (Math.PI * 2))
             ),
             (0.34 + 0.62 * edgeFade) * positionOpacityOperator.applyAsDouble(progress) * fadeAmount
@@ -145,8 +145,8 @@ public final class SpinningRingRenderer implements need.clarity.modules.visual.c
          double accentWidth = ringWidth * 3.0;
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler accentColorSampler = (progress, angularProgress) -> {
             double progressFade = edgeFadeOperator.applyAsDouble(progress);
-            return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(primaryColor, secondaryColor, progressFade), (0.05 + 0.13 * progressFade) * positionOpacityOperator.applyAsDouble(progress) * fadeAmount
+            return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(primaryColor, secondaryColor, progressFade), (0.05 + 0.13 * progressFade) * positionOpacityOperator.applyAsDouble(progress) * fadeAmount
             );
          };
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.0, ringRadius, accentWidth, accentSegments, 3, accentColorSampler);
@@ -160,9 +160,9 @@ public final class SpinningRingRenderer implements need.clarity.modules.visual.c
             double spokeOpacity = positionOpacityOperator.applyAsDouble(spokeProgress);
             double[] innerSpokePoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((ringRadius + ringWidth * 0.8) * Math.cos(spokeAngle), 0.0, (ringRadius + ringWidth * 0.8) * Math.sin(spokeAngle));
             double[] outerSpokePoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((ringRadius + ringWidth + spokeLength) * Math.cos(spokeAngle), 0.0, (ringRadius + ringWidth + spokeLength) * Math.sin(spokeAngle));
-            int spokeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(primaryColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(secondaryColor, 0.5), 0.4 + 0.6 * spokeEdgeFade);
+            int spokeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(primaryColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.5), 0.4 + 0.6 * spokeEdgeFade);
             double[] innerPoint = innerSpokePoint;
-            need.clarity.modules.visual.cosmetics.CosmeticColorSampler spokeColorSampler = (ringProgress, shade) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
+            need.clarity.modules.visual.cosmetics.CosmeticColorSampler spokeColorSampler = (ringProgress, shade) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
                spokeColor, (0.75 - 0.35 * shade) * spokeOpacity * fadeAmount
             );
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, innerPoint, outerSpokePoint, spokeWidth, 3, spokeColorSampler);

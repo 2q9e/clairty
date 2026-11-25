@@ -57,7 +57,7 @@ public final class OrbitingTrianglesRenderer implements need.clarity.modules.vis
          double orbitRadius = baseOrbitRadius + radiusBob;
          double triangleOrbitAngle = orbitPhase + (Math.PI * 2) * layerIndex / 5.0;
          double triangleRotation = (Math.PI * 2) * this.e.k() * 1.8 + layerIndex * 1.3;
-         int layerColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(renderContext.primaryColor, renderContext.secondaryColor, layerProgress);
+         int layerColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(renderContext.primaryColor, renderContext.secondaryColor, layerProgress);
 
          for (byte triangleIndex = 6; triangleIndex >= 0; triangleIndex += -1) {
             double triangleAngle = triangleOrbitAngle - triangleIndex * 0.13 * orbitSpeed;
@@ -97,8 +97,8 @@ public final class OrbitingTrianglesRenderer implements need.clarity.modules.vis
    private static void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double triangleSize, int baseColor, double opacity) {
       double[][] triangleVertices = a(triangleSize, 1.0);
       double[] center = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.0, 0.0);
-      int faceColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(baseColor, opacity);
-      int edgeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(baseColor, opacity * 0.2);
+      int faceColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(baseColor, opacity);
+      int edgeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(baseColor, opacity * 0.2);
 
       for (int edgeIndex = 0; edgeIndex < 3; edgeIndex++) {
          renderContext.drawTriangle(center, triangleVertices[edgeIndex], triangleVertices[(edgeIndex + 1) % 3], edgeColor, faceColor, faceColor);
@@ -117,18 +117,18 @@ public final class OrbitingTrianglesRenderer implements need.clarity.modules.vis
       surfaceNormal[2] = normalZ;
       double surfaceFacing = Math.pow(renderContext.getCameraAlignment(center, surfaceNormal), 3.0);
       double lightIntensity = 0.75 + 0.25 * TargetEffectMath.a(renderContext, 2.4, orbitIndex * 1.9) + 0.35 * surfaceFacing;
-      int faceColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(baseColor, 0.35 * surfaceFacing), Math.min(1.0, 0.4 * lightIntensity) * opacity);
-      int shadowColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(baseColor, 0.04 * opacity);
+      int faceColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(baseColor, 0.35 * surfaceFacing), Math.min(1.0, 0.4 * lightIntensity) * opacity);
+      int shadowColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(baseColor, 0.04 * opacity);
 
       for (int faceIndex = 0; faceIndex < 3; faceIndex++) {
          renderContext.drawTriangle(center, triangleVertices[faceIndex], triangleVertices[(faceIndex + 1) % 3], shadowColor, faceColor, faceColor);
       }
 
       double outlineWidth = 0.0105 * this.e.f();
-      int primaryEdgeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(baseColor, 0.3 + 0.45 * surfaceFacing), Math.min(1.0, 0.92 * lightIntensity) * opacity
+      int primaryEdgeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(baseColor, 0.3 + 0.45 * surfaceFacing), Math.min(1.0, 0.92 * lightIntensity) * opacity
       );
-      int secondaryEdgeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(baseColor, renderContext.secondaryColor, 0.35), Math.min(1.0, 0.78 * lightIntensity) * opacity);
+      int secondaryEdgeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(baseColor, renderContext.secondaryColor, 0.35), Math.min(1.0, 0.78 * lightIntensity) * opacity);
 
       for (int edgeIndex = 0; edgeIndex < 3; edgeIndex++) {
          int nextEdgeIndex = (edgeIndex + 1) % 3;
@@ -152,9 +152,9 @@ public final class OrbitingTrianglesRenderer implements need.clarity.modules.vis
       }
 
       double[][] innerTriangle = a(triangleSize * 0.44, -1.0);
-      int innerTriangleColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(baseColor, 0.65), Math.min(1.0, 0.85 * lightIntensity) * opacity);
+      int innerTriangleColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(baseColor, 0.65), Math.min(1.0, 0.85 * lightIntensity) * opacity);
       renderContext.drawTriangle(
-         innerTriangle[0], innerTriangle[1], innerTriangle[2], innerTriangleColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(innerTriangleColor, 0.8), need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(innerTriangleColor, 0.8)
+         innerTriangle[0], innerTriangle[1], innerTriangle[2], innerTriangleColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(innerTriangleColor, 0.8), need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(innerTriangleColor, 0.8)
       );
    }
 }

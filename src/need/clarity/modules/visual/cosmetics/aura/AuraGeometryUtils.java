@@ -28,7 +28,7 @@ final class AuraGeometryUtils {
       if (alpha >= 0.999) {
          adjustedColor = color;
       } else {
-         adjustedColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(color, alpha);
+         adjustedColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleAlpha(color, alpha);
       }
 
       return adjustedColor;
@@ -39,7 +39,7 @@ final class AuraGeometryUtils {
       if (alpha >= 0.999) {
          adjustedSampler = colorSampler;
       } else {
-         adjustedSampler = (angularProgress, surfaceProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(colorSampler.at(angularProgress, surfaceProgress), alpha);
+         adjustedSampler = (angularProgress, surfaceProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleAlpha(colorSampler.at(angularProgress, surfaceProgress), alpha);
       }
 
       return adjustedSampler;

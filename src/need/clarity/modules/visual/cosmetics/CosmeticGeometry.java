@@ -13,11 +13,11 @@ public final class CosmeticGeometry {
    }
 
    public static CosmeticColorSampler a(int startColor, int endColor) {
-      return (u, v) -> CosmeticColorUtils.a(startColor, endColor, v);
+      return (u, v) -> CosmeticColorUtils.blendArgb(startColor, endColor, v);
    }
 
    public static CosmeticColorSampler b(int startColor, int endColor) {
-      return (u, v) -> CosmeticColorUtils.a(startColor, endColor, 1.0 - Math.abs(2.0 * u - 1.0));
+      return (u, v) -> CosmeticColorUtils.blendArgb(startColor, endColor, 1.0 - Math.abs(2.0 * u - 1.0));
    }
 
    public static double[] a(double x, double y, double z) {
@@ -49,7 +49,7 @@ public final class CosmeticGeometry {
    }
 
    public static double a(double amount) {
-      double clampedAmount = CosmeticColorUtils.a(amount);
+      double clampedAmount = CosmeticColorUtils.clampUnit(amount);
       return clampedAmount * clampedAmount * (3.0 - 2.0 * clampedAmount);
    }
 
@@ -322,27 +322,27 @@ public final class CosmeticGeometry {
             a(radius * endCos, bottomY, radius * endSin),
             a(radius * endCos, topY, radius * endSin),
             a(radius * startCos, topY, radius * startSin),
-            CosmeticColorUtils.c(colors.at(middleU, 0.0), seamShade),
-            CosmeticColorUtils.c(colors.at(middleU, 0.0), seamShade),
-            CosmeticColorUtils.c(colors.at(middleU, 1.0), seamShade),
-            CosmeticColorUtils.c(colors.at(middleU, 1.0), seamShade)
+            CosmeticColorUtils.scaleBrightness(colors.at(middleU, 0.0), seamShade),
+            CosmeticColorUtils.scaleBrightness(colors.at(middleU, 0.0), seamShade),
+            CosmeticColorUtils.scaleBrightness(colors.at(middleU, 1.0), seamShade),
+            CosmeticColorUtils.scaleBrightness(colors.at(middleU, 1.0), seamShade)
          );
          if (capEnds) {
             context.drawTriangle(
                a(0.0, bottomY, 0.0),
                a(radius * endCos, bottomY, radius * endSin),
                a(radius * startCos, bottomY, radius * startSin),
-               CosmeticColorUtils.c(colors.at(middleU, 0.0), 0.7),
-               CosmeticColorUtils.c(colors.at(middleU, 0.0), 0.7),
-               CosmeticColorUtils.c(colors.at(middleU, 0.0), 0.7)
+               CosmeticColorUtils.scaleBrightness(colors.at(middleU, 0.0), 0.7),
+               CosmeticColorUtils.scaleBrightness(colors.at(middleU, 0.0), 0.7),
+               CosmeticColorUtils.scaleBrightness(colors.at(middleU, 0.0), 0.7)
             );
             context.drawTriangle(
                a(0.0, topY, 0.0),
                a(radius * startCos, topY, radius * startSin),
                a(radius * endCos, topY, radius * endSin),
-               CosmeticColorUtils.c(colors.at(middleU, 1.0), 1.1),
-               CosmeticColorUtils.c(colors.at(middleU, 1.0), 1.1),
-               CosmeticColorUtils.c(colors.at(middleU, 1.0), 1.1)
+               CosmeticColorUtils.scaleBrightness(colors.at(middleU, 1.0), 1.1),
+               CosmeticColorUtils.scaleBrightness(colors.at(middleU, 1.0), 1.1),
+               CosmeticColorUtils.scaleBrightness(colors.at(middleU, 1.0), 1.1)
             );
          }
       }
@@ -359,16 +359,16 @@ public final class CosmeticGeometry {
 
       for (int face = 0; face < faceCorners.length; face++) {
          int[] cornerIndices = faceCorners[face];
-         int firstFaceColor = CosmeticColorUtils.c(firstColor, faceShade[face]);
-         int secondFaceColor = CosmeticColorUtils.c(secondColor, faceShade[face]);
+         int firstFaceColor = CosmeticColorUtils.scaleBrightness(firstColor, faceShade[face]);
+         int secondFaceColor = CosmeticColorUtils.scaleBrightness(secondColor, faceShade[face]);
          context.drawQuad(
             corners[cornerIndices[0]], corners[cornerIndices[1]], corners[cornerIndices[2]], corners[cornerIndices[3]],
             firstFaceColor, firstFaceColor, secondFaceColor, secondFaceColor
          );
       }
 
-      int topColor = CosmeticColorUtils.c(secondColor, 1.1);
-      int bottomColor = CosmeticColorUtils.c(firstColor, 0.6);
+      int topColor = CosmeticColorUtils.scaleBrightness(secondColor, 1.1);
+      int bottomColor = CosmeticColorUtils.scaleBrightness(firstColor, 0.6);
       context.drawQuad(corners[3], corners[2], corners[6], corners[7], topColor);
       context.drawQuad(corners[0], corners[4], corners[5], corners[1], bottomColor);
    }
@@ -411,9 +411,9 @@ public final class CosmeticGeometry {
          double seamShade = waveShading(middleU * (Math.PI * 2));
          double[] firstRingPoint = addScaledVectors(start, basis[0], radius * Math.cos(startU * (Math.PI * 2)), basis[1], radius * Math.sin(startU * (Math.PI * 2)));
          double[] secondRingPoint = addScaledVectors(start, basis[0], radius * Math.cos(endU * (Math.PI * 2)), basis[1], radius * Math.sin(endU * (Math.PI * 2)));
-         int firstColor = CosmeticColorUtils.c(colors.at(middleU, 0.0), seamShade);
-         int repeatedFirstColor = CosmeticColorUtils.c(colors.at(middleU, 0.0), seamShade);
-         int endColor = CosmeticColorUtils.c(colors.at(middleU, 1.0), seamShade);
+         int firstColor = CosmeticColorUtils.scaleBrightness(colors.at(middleU, 0.0), seamShade);
+         int repeatedFirstColor = CosmeticColorUtils.scaleBrightness(colors.at(middleU, 0.0), seamShade);
+         int endColor = CosmeticColorUtils.scaleBrightness(colors.at(middleU, 1.0), seamShade);
          context.drawTriangle(firstRingPoint, secondRingPoint, end, firstColor, repeatedFirstColor, endColor);
       }
    }

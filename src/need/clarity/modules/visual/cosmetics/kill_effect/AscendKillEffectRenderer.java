@@ -94,7 +94,7 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
          double[] transform = context.getCameraPositionInLocalSpace();
          double effectRadius = a(entityWidth, entityHeight);
          double groundY = groundFunction.at(0.0, 0.0);
-         int secondaryColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(context.secondaryColor, 0.55);
+         int secondaryColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.secondaryColor, 0.55);
          int primaryColor = context.primaryColor;
          this.a(context, groundFunction, effectRadius, ageProgress, secondaryColor, primaryColor);
          double plumeTopY = groundY;
@@ -215,8 +215,8 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
             * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(
                transform, sampleRadius * Math.cos(angle), 0.0, sampleRadius * Math.sin(angle), normalizedScale
             );
-         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(primaryColor, secondaryColor, 0.25 * (1.0 - heightProgress)),
+         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(primaryColor, secondaryColor, 0.25 * (1.0 - heightProgress)),
             brightness
          );
       };
@@ -231,10 +231,10 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
             * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(
                transform, sampleRadius * Math.cos(angle), 0.0, sampleRadius * Math.sin(angle), normalizedScale
             );
-         int color = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
+         int color = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
             secondaryColor, primaryColor, need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(radialProgress * 1.1)
          );
-         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(color, brightness);
+         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(color, brightness);
       };
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.0, innerRadius, outerRadius, 24, ringColorSampler);
       double spokeRadius = radius + 0.4 * plumeBaseWidth;
@@ -248,8 +248,8 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
             * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(
                transform, spokeRadius * Math.cos(angle), 0.0, spokeRadius * Math.sin(angle), normalizedScale
             );
-         int color = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(secondaryColor, primaryColor, 0.45);
-         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(color, brightness);
+         int color = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(secondaryColor, primaryColor, 0.45);
+         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(color, brightness);
       };
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
          context, innerRingOffset, innerRingWidth, spokeRadius, spokeRadius, 24, spokeColorSampler, false, false
@@ -278,8 +278,8 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
             );
          }
 
-         int contourColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(secondaryColor, contourOpacity);
-         int transparentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(primaryColor, 0.0);
+         int contourColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(secondaryColor, contourOpacity);
+         int transparentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(primaryColor, 0.0);
          double[] origin = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.0, 0.0);
 
          for (int segmentIndex = 0; segmentIndex < 14; segmentIndex++) {
@@ -307,14 +307,14 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
          );
       double plumeBaseY = groundY + 0.03;
       if (!(plumeOpacity < 0.01) && !(plumeTopY <= plumeBaseY + 0.1)) {
-         int plumeCoreColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(secondaryColor, primaryColor, 0.45), 0.2 * plumeOpacity
+         int plumeCoreColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(secondaryColor, primaryColor, 0.45), 0.2 * plumeOpacity
          );
-         int plumeEdgeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(primaryColor, 0.035 * plumeOpacity);
+         int plumeEdgeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(primaryColor, 0.035 * plumeOpacity);
          double plumeBaseRadius = 0.7 * effectRadius;
          double plumeTopRadius = 0.45 * effectRadius;
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler plumeColorSampler = (angleProgress, heightProgress) ->
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(plumeCoreColor, plumeEdgeColor, heightProgress);
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(plumeCoreColor, plumeEdgeColor, heightProgress);
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
             context, plumeBaseY, plumeTopY, plumeBaseRadius, plumeTopRadius, 12, plumeColorSampler, false, false
          );
@@ -339,17 +339,17 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
          double ringOuterRadius = groundRingRadius + ringHalfWidth;
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler groundRingColorSampler = (angleProgress, radialProgress) -> {
             double radialOpacity = Math.pow(Math.max(0.0, 1.0 - Math.abs(radialProgress - 0.5) / 0.5), 0.9);
-            int color = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(secondaryColor, primaryColor, radialProgress);
+            int color = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(secondaryColor, primaryColor, radialProgress);
             double opacity = 0.85 * groundRingOpacity * radialOpacity;
-            return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(color, opacity);
+            return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(color, opacity);
          };
          need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(
             context, groundFunction, 0.04, ringInnerRadius, ringOuterRadius, 24, groundRingColorSampler
          );
          double outerGlowRadius = 1.25 * effectRadius;
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler outerGlowColorSampler = (angleProgress, radialProgress) ->
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(secondaryColor, primaryColor, radialProgress),
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(secondaryColor, primaryColor, radialProgress),
                0.34 * groundRingOpacity * Math.pow(1.0 - radialProgress, 1.4)
             );
          need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(
@@ -419,8 +419,8 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
                   * (0.6 + 0.8 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(seed + 9))
                   * (1.0 - 0.4 * particleAge);
                double particleHeight = particleWidth * 1.7;
-               int particleColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-                  need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
+               int particleColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+                  need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
                      secondaryColor, context.primaryColor, 0.25 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(seed + 10)
                   ),
                   particleOpacity
@@ -444,7 +444,7 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
                   need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleX, particleY, particleZ - particleWidth),
                   need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleX + particleHeight, particleY, particleZ),
                   need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleX, particleY, particleZ + particleWidth),
-                  need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(particleColor, 0.6)
+                  need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleAlpha(particleColor, 0.6)
                );
             }
          }

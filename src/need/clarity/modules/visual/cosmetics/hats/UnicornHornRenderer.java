@@ -36,11 +36,11 @@ public final class UnicornHornRenderer implements need.clarity.modules.visual.co
       int accentColor = -1592772;
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler hornColorSampler = (sampleAngle, sampleHeight) -> {
          double stripeIntensity = 0.5 + 0.5 * Math.cos(3.0 * sampleAngle * (Math.PI * 2) - 13.823007675795091 * sampleHeight);
-         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(
-               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
-                  need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(secondaryColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.35), stripeIntensity),
-                  need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.7),
+         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(
+               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
+                  need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(secondaryColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.35), stripeIntensity),
+                  need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.7),
                   0.15
                ),
                0.55 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((sampleHeight - 0.55) / 0.45) + 0.12 * animationPulse * sampleHeight
@@ -51,19 +51,19 @@ public final class UnicornHornRenderer implements need.clarity.modules.visual.co
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.0, 0.062, 0.56, 3, hornLength, hornWidth, 9, 12, hornColorSampler);
       double[] lowerTailPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, -0.02, 0.0);
       double[] upperTailPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.05, 0.0);
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler lowerAccentSampler = (sampleAngle, sampleHeight) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler lowerAccentSampler = (sampleAngle, sampleHeight) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(
          accentColor, 0.8 + 0.25 * Math.cos(sampleAngle * (Math.PI * 2)) + 0.1 * sampleHeight
       );
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, lowerTailPoint, upperTailPoint, 0.072, 0.066, 8, lowerAccentSampler, true);
       lowerTailPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.05, 0.0);
       upperTailPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.062, 0.0);
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler upperAccentSampler = (sampleAngle, sampleHeight) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(accentColor, 0.25), 0.9
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler upperAccentSampler = (sampleAngle, sampleHeight) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(accentColor, 0.25), 0.9
       );
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, lowerTailPoint, upperTailPoint, 0.074, 0.074, 8, upperAccentSampler, true);
       double glowRadius = 0.017 * (1.0 + 0.2 * animationPulse);
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler glowSampler = (sampleAngle, sampleHeight) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.6), 0.35 + 0.25 * animationPulse
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler glowSampler = (sampleAngle, sampleHeight) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.6), 0.35 + 0.25 * animationPulse
       );
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.0, 0.56, 0.0, glowRadius, 8, 4, glowSampler);
       double sparkleRotation = animationTime * this.e.h() * 4.0;
@@ -83,7 +83,7 @@ public final class UnicornHornRenderer implements need.clarity.modules.visual.co
             }
 
             double sparkleAlpha = 0.75;
-            int sparkleColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(sparkleBaseColor, sparkleAlpha), 0.95 * Math.sin(Math.PI * sparkleProgress));
+            int sparkleColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(sparkleBaseColor, sparkleAlpha), 0.95 * Math.sin(Math.PI * sparkleProgress));
             double sparklePhase = elapsedAnimationTime * 1.4 + sparkleIndex;
 
             for (int sparkleLayer = 0; sparkleLayer < 2; sparkleLayer++) {

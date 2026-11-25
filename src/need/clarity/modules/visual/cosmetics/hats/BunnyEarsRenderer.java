@@ -70,15 +70,15 @@ public final class BunnyEarsRenderer implements need.clarity.modules.visual.cosm
          0.115 + 0.03 * animatedEarBend, 0.5 - 0.05 * animatedEarBend, 0.0
       );
       double[][] earCenterline = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(9, earControlPoints);
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler outerEarColorSampler = (angularProgress, surfaceProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
-            primaryColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.25), surfaceProgress
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler outerEarColorSampler = (angularProgress, surfaceProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
+            primaryColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.25), surfaceProgress
          ),
          0.86 + 0.14 * Math.cos(angularProgress * (Math.PI * 2))
       );
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler innerEarColorSampler = (angularProgress, surfaceProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(secondaryColor, 0.2),
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(secondaryColor, 0.35),
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler innerEarColorSampler = (angularProgress, surfaceProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(secondaryColor, 0.2),
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.35),
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(surfaceProgress * 1.2)
       );
       DoubleUnaryOperator outerWidthAt = progress -> 0.07 * widthProfile(progress);

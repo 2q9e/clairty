@@ -82,7 +82,7 @@ public final class AuraParticleOrbitRenderer implements CosmeticRenderer {
          phaseOpacity = Math.max(phaseOpacity, 0.75 * Math.sin(Math.PI * (phase - 0.5) / 0.22));
       }
 
-      return CosmeticColorUtils.a(phaseOpacity);
+      return CosmeticColorUtils.clampUnit(phaseOpacity);
    }
 
    private static double seededRandom(int seed, int channel) {
@@ -248,7 +248,7 @@ public final class AuraParticleOrbitRenderer implements CosmeticRenderer {
          this.drawRibbon(context, cameraPosition, branchMesh, branchProgress, branchOpacity, branchWidthScale, particleOpacity * 0.8);
       }
 
-      this.drawSpark(context, cameraPosition, endpoint, particleOpacity, CosmeticColorUtils.a(context.primaryColor, context.secondaryColor, 1.0));
+      this.drawSpark(context, cameraPosition, endpoint, particleOpacity, CosmeticColorUtils.blendArgb(context.primaryColor, context.secondaryColor, 1.0));
    }
 
    private static double[][] disturbPath(double[][] path, double amplitude, int seed) {
@@ -372,12 +372,12 @@ public final class AuraParticleOrbitRenderer implements CosmeticRenderer {
             pathPoint[2] + viewOffset[2] - sideVector[2] * innerWidth
          );
          double distanceFade = AuraGeometryUtils.a(cameraPosition, pathPoint[0], pathPoint[1], pathPoint[2], cameraDistanceScale);
-         int pointColor = CosmeticColorUtils.a(context.primaryColor, context.secondaryColor, progress[pointIndex]);
-         outerColors[pointIndex] = CosmeticColorUtils.b(
-            CosmeticColorUtils.d(pointColor, 0.05), Math.min(0.9, 0.55 * opacity * opacityByPoint[pointIndex] * distanceFade)
+         int pointColor = CosmeticColorUtils.blendArgb(context.primaryColor, context.secondaryColor, progress[pointIndex]);
+         outerColors[pointIndex] = CosmeticColorUtils.withAlpha(
+            CosmeticColorUtils.blendTowardWhite(pointColor, 0.05), Math.min(0.9, 0.55 * opacity * opacityByPoint[pointIndex] * distanceFade)
          );
-         innerColors[pointIndex] = CosmeticColorUtils.b(
-            CosmeticColorUtils.d(pointColor, 0.72), Math.min(1.0, opacity * opacityByPoint[pointIndex] * distanceFade)
+         innerColors[pointIndex] = CosmeticColorUtils.withAlpha(
+            CosmeticColorUtils.blendTowardWhite(pointColor, 0.72), Math.min(1.0, opacity * opacityByPoint[pointIndex] * distanceFade)
          );
       }
 
@@ -413,10 +413,10 @@ public final class AuraParticleOrbitRenderer implements CosmeticRenderer {
          point[1] + viewDirection[1] * CAMERA_OFFSET * 2.0,
          point[2] + viewDirection[2] * CAMERA_OFFSET * 2.0
       );
-      int coreColor = CosmeticColorUtils.d(CosmeticColorUtils.a(context.primaryColor, context.secondaryColor, 0.6), 0.9);
+      int coreColor = CosmeticColorUtils.blendTowardWhite(CosmeticColorUtils.blendArgb(context.primaryColor, context.secondaryColor, 0.6), 0.9);
       double coreOpacity = Math.min(1.0, 0.95 * opacity * cameraDistanceFade);
-      int visibleCoreColor = CosmeticColorUtils.b(coreColor, coreOpacity);
-      int transparentEdgeColor = CosmeticColorUtils.b(CosmeticColorUtils.d(edgeColor, 0.3), 0.0);
+      int visibleCoreColor = CosmeticColorUtils.withAlpha(coreColor, coreOpacity);
+      int transparentEdgeColor = CosmeticColorUtils.withAlpha(CosmeticColorUtils.blendTowardWhite(edgeColor, 0.3), 0.0);
       double[][][] crossAxes = {
          {horizontalAxis, verticalAxis},
          {verticalAxis, horizontalAxis}

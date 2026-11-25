@@ -30,9 +30,9 @@ public final class IceCrownRenderer implements need.clarity.modules.visual.cosme
       }
 
       double time = animationTime;
-      int highlightColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(context.primaryColor, context.secondaryColor, 0.6), 0.72);
-      int accentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(context.primaryColor, 0.55);
-      int baseColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(context.primaryColor, 0.82);
+      int highlightColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(context.primaryColor, context.secondaryColor, 0.6), 0.72);
+      int accentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.55);
+      int baseColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.82);
       context.pushTransform();
       double translationX = 0.0;
       double translationY;
@@ -47,11 +47,11 @@ public final class IceCrownRenderer implements need.clarity.modules.visual.cosme
       double crownBaseHeight = 0.0;
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler crownColorSampler = (sampleX, sampleZ) -> {
          double pulseStrength = a(sampleX, time, 0.0);
-         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(highlightColor, accentColor, 0.25 + 0.6 * sampleZ), 0.45 * pulseStrength);
+         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(highlightColor, accentColor, 0.25 + 0.6 * sampleZ), 0.45 * pulseStrength);
       };
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.0, 0.06, 0.286, 14, crownBaseHeight, crownColorSampler, false);
       double innerBandHeight = 0.0;
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler innerBandColorSampler = (sampleX, sampleZ) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(baseColor, 0.4 * a(sampleX, time, 0.0));
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler innerBandColorSampler = (sampleX, sampleZ) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(baseColor, 0.4 * a(sampleX, time, 0.0));
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.046, 0.066, 0.29, 14, innerBandHeight, innerBandColorSampler, false);
 
       for (int beadIndex = 0; beadIndex < 12; beadIndex++) {
@@ -106,7 +106,7 @@ public final class IceCrownRenderer implements need.clarity.modules.visual.cosme
             gemRadius = 0.075;
          }
 
-         int gemColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(context.primaryColor, 0.85);
+         int gemColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.85);
          double gemPulse = HatMeshPrimitives.a(context, 3.3, spikeIndex * 0.23);
          HatMeshPrimitives.a(context, spikeTip, gemRadius, gemColor, gemPulse);
       }
@@ -133,7 +133,7 @@ public final class IceCrownRenderer implements need.clarity.modules.visual.cosme
          double particleCenterHeight = particleHeight;
          double[] particlePosition = HatMeshPrimitives.a(particleRadius, particleAngle, particleCenterHeight);
          double particleThickness = 0.01;
-         int particleColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(context.primaryColor, 0.9), 0.85 * particleFade);
+         int particleColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.9), 0.85 * particleFade);
          HatMeshPrimitives.a(context, particlePosition, particleThickness, particleColor);
       }
 
@@ -204,13 +204,13 @@ public final class IceCrownRenderer implements need.clarity.modules.visual.cosme
          double directionalBrightnessContribution = directionalBrightnessScale * directionalBrightness;
          double facetBrightness = baseBrightness + directionalBrightnessContribution;
          double glowStrength = a(spikePhase + facetIndex * 0.012, animationTime, 0.0);
-         int highlightFaceColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(highlightColor, facetBrightness), 0.3 * glowStrength);
-         int accentFaceColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(accentColor, facetBrightness), 0.55 * glowStrength);
+         int highlightFaceColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(highlightColor, facetBrightness), 0.3 * glowStrength);
+         int accentFaceColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(accentColor, facetBrightness), 0.55 * glowStrength);
          double[] outerEndVertex = outerEnd;
-         int highlightFirstColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(highlightFaceColor, 0.9);
-         int highlightSecondColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(highlightFaceColor, 0.9);
-         int accentFirstColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(accentFaceColor, 0.8);
-         int accentSecondColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(accentFaceColor, 0.8);
+         int highlightFirstColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(highlightFaceColor, 0.9);
+         int highlightSecondColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(highlightFaceColor, 0.9);
+         int accentFirstColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(accentFaceColor, 0.8);
+         int accentSecondColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(accentFaceColor, 0.8);
          context.drawQuad(outerStart, outerEndVertex, innerEnd, innerStart, highlightFirstColor, highlightSecondColor, accentFirstColor, accentSecondColor);
          double[] undersideNormal = need.clarity.modules.visual.cosmetics.CosmeticGeometry.c(
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(innerEnd, innerStart), need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(spikeTip, innerStart)
@@ -223,26 +223,26 @@ public final class IceCrownRenderer implements need.clarity.modules.visual.cosme
          double undersideCenterZ = (innerStart[2] + innerEnd[2] + spikeTip[2]) / 3.0;
          undersideCenter[2] = undersideCenterZ;
          double undersideBrightness = 0.55 + 0.65 * context.getCameraAlignment(undersideCenter, undersideNormal);
-         double specularStrength = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
+         double specularStrength = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.clampUnit(
             0.75 * a(spikePhase + facetIndex * 0.012, animationTime, 0.0)
                + 0.5
                   * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((context.getCameraAlignment(undersideCenter, undersideNormal) - 0.7) / 0.3)
                   * (0.5 + 0.5 * Math.sin(animationTime * 2.7 + spikeIndex * 2.1 + facetIndex * 1.9))
          );
-         int undersideColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(accentColor, undersideBrightness);
+         int undersideColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(accentColor, undersideBrightness);
          double specularBaseStrength = 0.2;
          double specularHighlightScale = 0.65;
          double specularHighlightAmount = specularStrength;
          double specularHighlightContribution = specularHighlightScale * specularHighlightAmount;
          double specularMultiplier = specularBaseStrength + specularHighlightContribution;
-         int shadedUndersideColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(undersideColor, specularMultiplier);
+         int shadedUndersideColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(undersideColor, specularMultiplier);
          context.drawTriangle(
             innerStart,
             innerEnd,
             spikeTip,
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(shadedUndersideColor, 0.78),
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(shadedUndersideColor, 0.78),
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(shadedUndersideColor, 0.5), 0.5)
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(shadedUndersideColor, 0.78),
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(shadedUndersideColor, 0.78),
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(shadedUndersideColor, 0.5), 0.5)
          );
       }
    }

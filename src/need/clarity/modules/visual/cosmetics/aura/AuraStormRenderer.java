@@ -147,18 +147,18 @@ public final class AuraStormRenderer implements need.clarity.modules.visual.cosm
             double colorScale = 0.5;
             double scaledColorVariation = colorVariation;
             double shadedColorScale = colorScale * scaledColorVariation;
-            int strandColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(accentColor, shadedColorScale);
-            int blendedColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(context.secondaryColor, context.primaryColor, 0.45);
-            int highlightColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(context.primaryColor, 0.7);
+            int strandColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(accentColor, shadedColorScale);
+            int blendedColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(context.secondaryColor, context.primaryColor, 0.45);
+            int highlightColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.7);
             double phaseOffset = orbIndex * 1.9;
             need.clarity.modules.visual.cosmetics.CosmeticColorSampler colorSampler = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
                (strandFraction, edgeFraction) -> {
                   double shimmer = 0.94 + 0.06 * Math.cos(strandFraction * (Math.PI * 2) * 2.0 + phaseOffset);
-                  int edgeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(strandColor, blendedColor, Math.pow(edgeFraction, 0.9));
+                  int edgeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(strandColor, blendedColor, Math.pow(edgeFraction, 0.9));
                   double shimmerAmount = shimmer;
-                  return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-                     need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
-                        need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(edgeColor, shimmerAmount), highlightColor, flashOpacity * 0.85 * (1.0 - 0.5 * edgeFraction)
+                  return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+                     need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
+                        need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(edgeColor, shimmerAmount), highlightColor, flashOpacity * 0.85 * (1.0 - 0.5 * edgeFraction)
                      ),
                      0.92
                   );
@@ -193,8 +193,8 @@ public final class AuraStormRenderer implements need.clarity.modules.visual.cosm
          * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((height - 0.02) / 0.15);
       if (!(visibility < 0.04)) {
          double strandHalfWidth = 0.007;
-         int accentShade = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(context.primaryColor, 0.5), 0.8 * visibility);
-         int transparentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(context.primaryColor, 0.0);
+         int accentShade = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.5), 0.8 * visibility);
+         int transparentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(context.primaryColor, 0.0);
          double strandHeight = widthScale * verticalExtent;
          context.drawQuad(
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(xPosition - strandHalfWidth, height, zPosition),
@@ -233,7 +233,7 @@ public final class AuraStormRenderer implements need.clarity.modules.visual.cosm
       double ringWidth = 0.04 + 0.2 * ringProgress;
       double opacity = 0.55 * Math.pow(1.0 - ringProgress, 1.2);
       if (!(opacity < 0.03)) {
-         int ringColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(context.primaryColor, 0.4), opacity);
+         int ringColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.4), opacity);
          context.pushTransform();
          context.translate(ringRadius * Math.cos(angle), 0.018, ringRadius * Math.sin(angle));
          double innerRadius = ringWidth - 0.018;
@@ -264,7 +264,7 @@ public final class AuraStormRenderer implements need.clarity.modules.visual.cosm
 
       double trailAngle = initialAngle + animatedRotation;
       double trailRadius = particleRadius * (0.95 + 0.1 * trailIndex);
-      int trailColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(context.primaryColor, 0.3);
+      int trailColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.3);
       double[][] trailPoints = new double[11][];
 
       for (int pointIndex = 0; pointIndex <= 10; pointIndex++) {
@@ -280,8 +280,8 @@ public final class AuraStormRenderer implements need.clarity.modules.visual.cosm
          if (!(visibility <= 0.03)) {
             double startHalfWidth = 0.055 * Math.pow(Math.sin(Math.PI * segmentStartProgress), 0.8) + 0.004;
             double endHalfWidth = 0.055 * Math.pow(Math.sin(Math.PI * segmentEndProgress), 0.8) + 0.004;
-            int startColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(trailColor, 0.38 * Math.sin(Math.PI * segmentStartProgress) * visibility);
-            int endColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(trailColor, 0.38 * Math.sin(Math.PI * segmentEndProgress) * visibility);
+            int startColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(trailColor, 0.38 * Math.sin(Math.PI * segmentStartProgress) * visibility);
+            int endColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(trailColor, 0.38 * Math.sin(Math.PI * segmentEndProgress) * visibility);
             double[] segmentStart = trailPoints[segmentIndex];
             double[] segmentEnd = trailPoints[segmentIndex + 1];
             context.drawQuad(
@@ -349,16 +349,16 @@ public final class AuraStormRenderer implements need.clarity.modules.visual.cosm
       double sparkZ = particleSample.f();
       double zeroOffset = 0.0;
       double sparkOpacity = 0.55 * flashOpacity;
-      int sparkColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(-1, sparkOpacity);
-      int transparentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(context.primaryColor, 0.0);
+      int sparkColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(-1, sparkOpacity);
+      int transparentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(context.primaryColor, 0.0);
       need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(context, sparkX, sparkZ, 0.55, 0.03, 10, zeroOffset, sparkColor, transparentColor);
    }
 
    private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double[][] lightningPoints, double halfWidth, double flashOpacity) {
       int baseColor = context.primaryColor;
       double blendFactor = 0.2;
-      int innerColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(-1, baseColor, blendFactor), flashOpacity);
-      int outerColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(context.primaryColor, 0.32 * flashOpacity);
+      int innerColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(-1, baseColor, blendFactor), flashOpacity);
+      int outerColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(context.primaryColor, 0.32 * flashOpacity);
 
       for (int segmentIndex = 0; segmentIndex < lightningPoints.length - 1; segmentIndex++) {
          double[] segmentStart = lightningPoints[segmentIndex];

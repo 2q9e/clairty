@@ -39,7 +39,7 @@ public final class TiaraRenderer implements need.clarity.modules.visual.cosmetic
       double animationTime = animationTimeValue;
       int primaryColor = context.primaryColor;
       int secondaryColor = context.secondaryColor;
-      int accentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.55);
+      int accentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.55);
       context.pushTransform();
       double translateX = 0.0;
       double translateY;
@@ -74,10 +74,10 @@ public final class TiaraRenderer implements need.clarity.modules.visual.cosmetic
             a(segmentEndAngle, 0.0, 0.003),
             a(segmentEndAngle, 0.013, 0.003),
             a(segmentStartAngle, 0.013, 0.003),
-            HatMeshPrimitives.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.2), segmentStart, 0.8, animationTime, 0.1),
-            HatMeshPrimitives.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.2), segmentEnd, 0.8, animationTime, 0.1),
-            HatMeshPrimitives.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.2), segmentEnd, 1.0, animationTime, 0.1),
-            HatMeshPrimitives.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.2), segmentStart, 1.0, animationTime, 0.1)
+            HatMeshPrimitives.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.2), segmentStart, 0.8, animationTime, 0.1),
+            HatMeshPrimitives.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.2), segmentEnd, 0.8, animationTime, 0.1),
+            HatMeshPrimitives.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.2), segmentEnd, 1.0, animationTime, 0.1),
+            HatMeshPrimitives.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.2), segmentStart, 1.0, animationTime, 0.1)
          );
       }
 
@@ -215,7 +215,7 @@ public final class TiaraRenderer implements need.clarity.modules.visual.cosmetic
 
          DoubleUnaryOperator curlRadiusFunction = ignoredProgress -> 0.0048;
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler curlColorSampler = (pointAlongCurl, unusedColorArgument) -> HatMeshPrimitives.a(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.1), 0.5 + 0.1 * curlColorSide, 0.6 + 0.3 * Math.cos(pointAlongCurl * (Math.PI * 2)), animationTime, 0.1
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.1), 0.5 + 0.1 * curlColorSide, 0.6 + 0.3 * Math.cos(pointAlongCurl * (Math.PI * 2)), animationTime, 0.1
          );
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, curlPoints, curlRadiusFunction, 3, curlColorSampler, false, false);
       }
@@ -240,7 +240,7 @@ public final class TiaraRenderer implements need.clarity.modules.visual.cosmetic
       if (!centerOrnament) {
          double outerRadius = ornamentRadius * 0.98;
          double outerHeight = ornamentRadius * 1.36;
-         need.clarity.modules.visual.cosmetics.CosmeticColorSampler decorationColorSampler = (positionAlongDecoration, unusedColorArgument) -> HatMeshPrimitives.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.25), positionAlongDecoration, 0.9, animationTime, 0.1);
+         need.clarity.modules.visual.cosmetics.CosmeticColorSampler decorationColorSampler = (positionAlongDecoration, unusedColorArgument) -> HatMeshPrimitives.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.25), positionAlongDecoration, 0.9, animationTime, 0.1);
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.004, outerRadius, outerHeight, 8, decorationColorSampler);
       }
 
@@ -253,7 +253,7 @@ public final class TiaraRenderer implements need.clarity.modules.visual.cosmetic
          ornamentScale = 0.055;
       }
 
-      int ornamentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(shadowColor, 0.6);
+      int ornamentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(shadowColor, 0.6);
       double geometryScale;
       if (centerOrnament) {
          geometryScale = 2.6;

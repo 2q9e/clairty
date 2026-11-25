@@ -59,21 +59,21 @@ public final class AuraRuneRenderer implements need.clarity.modules.visual.cosme
    private static void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, int runeIndex, int detailLevel, double visibility, double animationPulse) {
       int primaryColor = context.primaryColor;
       int secondaryColor = context.secondaryColor;
-      int runeBaseColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(primaryColor, secondaryColor, 0.2), 0.45);
+      int runeBaseColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(primaryColor, secondaryColor, 0.2), 0.45);
       double coreBlend = 0.2 + 0.25 * animationPulse;
-      int brightAccentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(secondaryColor, -1, coreBlend);
-      int darkAccentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(secondaryColor, 0.3);
+      int brightAccentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(secondaryColor, -1, coreBlend);
+      int darkAccentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.3);
       double edgeBlend = 0.15 + 0.45 * animationPulse;
-      int edgeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(darkAccentColor, -1, edgeBlend);
+      int edgeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(darkAccentColor, -1, edgeBlend);
       context.pushTransform();
       context.rotateX(Math.PI / 2);
       double ringStartAngle = 0.0;
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler innerRingColors = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
-         (u, v) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(runeBaseColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(runeBaseColor, 0.2), v), visibility
+         (u, v) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(runeBaseColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(runeBaseColor, 0.2), v), visibility
       );
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, -0.02, 0.02, 0.15, 6, ringStartAngle, innerRingColors, true);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler outerRingColors = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
-         (u, v) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(brightAccentColor, 0.35), brightAccentColor, v), visibility
+         (u, v) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(brightAccentColor, 0.35), brightAccentColor, v), visibility
       );
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.022, 0.12, 0.1425, 6, outerRingColors);
       if (detailLevel >= 1) {
@@ -82,7 +82,7 @@ public final class AuraRuneRenderer implements need.clarity.modules.visual.cosme
 
       context.popTransform();
       double[][] runeSegments = e[runeIndex % e.length];
-      int firstStrokeColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(secondaryColor, primaryColor, 0.35), visibility);
+      int firstStrokeColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(secondaryColor, primaryColor, 0.35), visibility);
       int secondStrokeColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(edgeColor, visibility);
       double[][] segments = runeSegments;
       int segmentCount = segments.length;
@@ -96,9 +96,9 @@ public final class AuraRuneRenderer implements need.clarity.modules.visual.cosme
       }
 
       int coreColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(secondaryColor, 0.3), 0.26 + 0.18 * animationPulse), visibility
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.3), 0.26 + 0.18 * animationPulse), visibility
       );
-      int coreBaseColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(secondaryColor, 0.0);
+      int coreBaseColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(secondaryColor, 0.0);
       a(context, 0.25, 0.045, coreColor, coreBaseColor);
       if (detailLevel >= 1) {
          a(context, 0.25, -0.045, coreColor, coreBaseColor);

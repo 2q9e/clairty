@@ -35,7 +35,7 @@ public final class FlameCrownRenderer implements need.clarity.modules.visual.cos
       double animationTime = frameTime;
       int primaryColor = context.primaryColor;
       int secondaryColor = context.secondaryColor;
-      int flameAccentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(secondaryColor, 0.78);
+      int flameAccentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(secondaryColor, 0.78);
       context.pushTransform();
       double translateX = 0.0;
       double translateY;
@@ -50,17 +50,17 @@ public final class FlameCrownRenderer implements need.clarity.modules.visual.cos
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler flameColorSampler = (positionProgress, shadeProgress) -> {
          double flameWave = 0.5 + 0.5 * Math.sin(positionProgress * (Math.PI * 2) * 7.0 + animationTime * 1.6 + 1.7 * Math.sin(positionProgress * (Math.PI * 2) * 3.0));
          double flameStrength = (0.1 + 0.75 * shadeProgress * shadeProgress) * (0.45 + 0.55 * flameWave);
-         int shadowColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(secondaryColor, 0.1);
+         int shadowColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.1);
          double flameColorStrength = flameStrength;
-         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(flameAccentColor, shadowColor, flameColorStrength);
+         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(flameAccentColor, shadowColor, flameColorStrength);
       };
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.0, 0.075, 0.262, 0.285, 28, flameColorSampler, false, false);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler crownRingColorSampler = (positionProgress, shadeProgress) -> {
          double ringWave = 0.5 + 0.5 * Math.sin(animationTime * 5.0 + positionProgress * (Math.PI * 2) * 4.0);
-         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(secondaryColor, primaryColor, 0.35 + 0.5 * ringWave);
+         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(secondaryColor, primaryColor, 0.35 + 0.5 * ringWave);
       };
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.062, 0.079, 0.283, 0.29, 28, crownRingColorSampler, false, false);
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler accentRingColorSampler = (unusedPosition, unusedProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(secondaryColor, 0.68);
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler accentRingColorSampler = (unusedPosition, unusedProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(secondaryColor, 0.68);
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.0, 0.014, 0.265, 0.272, 28, accentRingColorSampler, false, false);
 
       for (int crownFlameIndex = 0; crownFlameIndex < 7; crownFlameIndex++) {
@@ -76,8 +76,8 @@ public final class FlameCrownRenderer implements need.clarity.modules.visual.cos
             spikeBase, 0.028 * Math.cos(spikeAngle) - spikeWobble * Math.sin(spikeAngle), 0.095 * spikePulse, 0.028 * Math.sin(spikeAngle) + spikeWobble * Math.cos(spikeAngle)
          );
          double spikeRadius = 0.03;
-         need.clarity.modules.visual.cosmetics.CosmeticColorSampler spikeColorSampler = (unusedPosition, positionProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(secondaryColor, primaryColor, positionProgress * 0.7), 0.9 * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((positionProgress - 0.3) / 0.7))
+         need.clarity.modules.visual.cosmetics.CosmeticColorSampler spikeColorSampler = (unusedPosition, positionProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(secondaryColor, primaryColor, positionProgress * 0.7), 0.9 * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((positionProgress - 0.3) / 0.7))
          );
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, spikeBase, spikeTip, spikeRadius, 3, spikeColorSampler);
       }
@@ -100,9 +100,9 @@ public final class FlameCrownRenderer implements need.clarity.modules.visual.cos
          double sparkLength = 0.07 + 0.19 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(sparkIndex * 5 + 11) + 0.03 * sparkFlicker;
          double sparkRadius = 0.14500000000000002 + sparkFlicker * (0.3 + 0.24 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(sparkIndex * 3 + 17));
          double sparkBrightness = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(sparkFlicker * 7.0) * (1.0 - sparkFlicker * sparkFlicker);
-         int sparkBaseColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.55), secondaryColor, sparkFlicker);
+         int sparkBaseColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.55), secondaryColor, sparkFlicker);
          double sparkVisibility = sparkBrightness;
-         int sparkColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(sparkBaseColor, sparkVisibility);
+         int sparkColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(sparkBaseColor, sparkVisibility);
          double sparkRadiusForMesh = sparkRadius;
          double[] sparkPosition = HatMeshPrimitives.a(sparkLength, sparkAngle, sparkRadiusForMesh);
          double sparkMarkerRadius = 0.011 * (1.0 - 0.55 * sparkFlicker);
@@ -152,17 +152,17 @@ public final class FlameCrownRenderer implements need.clarity.modules.visual.cos
       DoubleUnaryOperator radiusProfile = profileProgress -> flameRadius * Math.pow(1.0 - profileProgress, 1.15) * (0.75 + 0.55 * Math.sin(Math.PI * Math.pow(profileProgress, 0.8)));
       DoubleUnaryOperator thicknessProfile = profileProgress -> 0.3 * flameRadius * Math.pow(1.0 - profileProgress, 1.15) * (0.75 + 0.55 * Math.sin(Math.PI * Math.pow(profileProgress, 0.8)));
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler flameColorSampler = (circumferenceProgress, heightProgress) -> {
-         int blendedColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
-               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(secondaryColor, 0.8), secondaryColor, need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(heightProgress / 0.35)
+         int blendedColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
+               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(secondaryColor, 0.8), secondaryColor, need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(heightProgress / 0.35)
             ),
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(secondaryColor, primaryColor, 0.6),
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(secondaryColor, primaryColor, 0.6),
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((heightProgress - 0.45) / 0.4)
          );
          double flameCosine = Math.abs(Math.cos(circumferenceProgress * (Math.PI * 2)));
          double flameOpacity = 0.9 * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((heightProgress - 0.55) / 0.45)) * (1.0 - 0.5 * flameCosine * flameCosine);
-         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(blendedColor, 1.0 + 0.14 * Math.sin(animationTime * 9.0 + heightProgress * 6.0 + flameIndex)), flameOpacity
+         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(blendedColor, 1.0 + 0.14 * Math.sin(animationTime * 9.0 + heightProgress * 6.0 + flameIndex)), flameOpacity
          );
       };
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, flamePath, flameSideAxis, radiusProfile, thicknessProfile, 5, flameColorSampler);
@@ -177,15 +177,15 @@ public final class FlameCrownRenderer implements need.clarity.modules.visual.cos
       radiusProfile = profileProgress -> 0.5 * flameRadius * (1.0 - profileProgress) * (0.8 + 0.4 * Math.sin(Math.PI * profileProgress));
       thicknessProfile = profileProgress -> 0.36 * flameRadius * (1.0 - 0.5 * profileProgress) * (1.0 - Math.pow(profileProgress, 4.0));
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler innerFlameColorSampler = (circumferenceProgress, heightProgress) -> {
-         int blendedColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.3),
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.85),
+         int blendedColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.3),
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.85),
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(heightProgress)
          );
          double innerFlameCosine = Math.abs(Math.cos(circumferenceProgress * (Math.PI * 2)));
          double innerFlameOpacity = (0.98 - 0.55 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((heightProgress - 0.5) / 0.5)) * (1.0 - 0.35 * innerFlameCosine * innerFlameCosine);
-         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(blendedColor, 1.0 + 0.12 * Math.sin(animationTime * 12.0 + flameIndex * 1.3)), innerFlameOpacity
+         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(blendedColor, 1.0 + 0.12 * Math.sin(animationTime * 12.0 + flameIndex * 1.3)), innerFlameOpacity
          );
       };
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, innerFlamePath, flameSideAxis, radiusProfile, thicknessProfile, 4, innerFlameColorSampler);

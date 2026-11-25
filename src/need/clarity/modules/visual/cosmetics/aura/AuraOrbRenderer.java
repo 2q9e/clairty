@@ -109,8 +109,8 @@ public final class AuraOrbRenderer implements need.clarity.modules.visual.cosmet
                need.clarity.modules.visual.cosmetics.CosmeticColorSampler trailColorSampler = (ignoredPosition, shade) -> {
                   double segmentShadeProgress = (capturedStart + shade) / capturedCount;
                   return need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
-                     need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-                        need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(firstTrailColor, secondTrailColor, segmentShadeProgress), 0.25),
+                     need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+                        need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(firstTrailColor, secondTrailColor, segmentShadeProgress), 0.25),
                         0.75 * Math.pow(1.0 - segmentShadeProgress, 1.4)
                      ),
                      cameraVisibility
@@ -127,7 +127,7 @@ public final class AuraOrbRenderer implements need.clarity.modules.visual.cosmet
             }
 
             double orbRadius = 0.055 * orbPulseScale;
-            int orbColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(firstTrailColor, 0.35);
+            int orbColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(firstTrailColor, 0.35);
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
                renderContext,
                orbPosition[0],
@@ -137,8 +137,8 @@ public final class AuraOrbRenderer implements need.clarity.modules.visual.cosmet
                sphereLongitudeSegments,
                sphereRingSegments,
                need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
-                  (vertexPosition, shadeFactor) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
-                     need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(orbColor, 0.35), need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(orbColor, 0.65), shadeFactor
+                  (vertexPosition, shadeFactor) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
+                     need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(orbColor, 0.35), need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(orbColor, 0.65), shadeFactor
                   ),
                   cameraVisibility
                )
@@ -150,7 +150,7 @@ public final class AuraOrbRenderer implements need.clarity.modules.visual.cosmet
             double glowRadius = orbRadius * 2.1;
             double glowOpacity = coreOpacity;
             need.clarity.modules.visual.cosmetics.CosmeticColorSampler glowColorSampler = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
-               (ignoredGlowPosition, shadeFactor) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(firstTrailColor, 0.3), glowOpacity), cameraVisibility
+               (ignoredGlowPosition, shadeFactor) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(firstTrailColor, 0.3), glowOpacity), cameraVisibility
             );
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, orbX, orbY, orbZ, glowRadius, sphereLongitudeSegments, sphereRingSegments, glowColorSampler);
          }

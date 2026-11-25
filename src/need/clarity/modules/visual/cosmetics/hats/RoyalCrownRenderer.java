@@ -38,8 +38,8 @@ public final class RoyalCrownRenderer implements need.clarity.modules.visual.cos
       double animationTime = frameTime;
       int primaryColor = renderContext.primaryColor;
       int secondaryColor = renderContext.secondaryColor;
-      int secondaryHighlight = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(secondaryColor, 0.5);
-      int primaryShade = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.55);
+      int secondaryHighlight = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(secondaryColor, 0.5);
+      int primaryShade = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.55);
       renderContext.pushTransform();
       double translateX = 0.0;
       double translateY;
@@ -54,7 +54,7 @@ public final class RoyalCrownRenderer implements need.clarity.modules.visual.cos
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler crownBodyColor = (colorPosition, shade) -> HatMeshPrimitives.a(primaryColor, colorPosition, 0.3 + 0.45 * shade, animationTime, 0.12);
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.0, 0.125, 0.255, 0.298, 24, crownBodyColor, false, false);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler accentRingColor = (colorPosition, shade) -> HatMeshPrimitives.a(
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.18), colorPosition, 0.75 + 0.25 * shade, animationTime, 0.12
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.18), colorPosition, 0.75 + 0.25 * shade, animationTime, 0.12
       );
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.0, 0.026, 0.259, a(0.026) + 0.004, 24, accentRingColor, false, false);
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.099, 0.125, a(0.099) + 0.004, 0.302, 24, accentRingColor, false, false);
@@ -90,7 +90,7 @@ public final class RoyalCrownRenderer implements need.clarity.modules.visual.cos
 
          double ornamentDepthScale = 1.32;
          double ornamentDepth = outerOrnamentDepth * ornamentDepthScale;
-         need.clarity.modules.visual.cosmetics.CosmeticColorSampler ornamentBandColor = (colorPosition, shade) -> HatMeshPrimitives.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.25), colorPosition, 0.9, animationTime, 0.12);
+         need.clarity.modules.visual.cosmetics.CosmeticColorSampler ornamentBandColor = (colorPosition, shade) -> HatMeshPrimitives.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.25), colorPosition, 0.9, animationTime, 0.12);
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, decorationHeight, ornamentWidth, ornamentDepth, 8, ornamentBandColor);
          double crownOrnamentWidth;
          if (isPrimaryOrnament) {
@@ -132,7 +132,7 @@ public final class RoyalCrownRenderer implements need.clarity.modules.visual.cos
             ornamentSize = 0.055;
          }
 
-         int ornamentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(secondaryColor, 0.6);
+         int ornamentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.6);
          double ornamentTime = HatMeshPrimitives.a(renderContext, 2.9, ornamentIndex * 0.27);
          HatMeshPrimitives.a(renderContext, ornamentCenter, ornamentSize, ornamentColor, ornamentTime);
          renderContext.popTransform();
@@ -147,9 +147,9 @@ public final class RoyalCrownRenderer implements need.clarity.modules.visual.cos
          HatMeshPrimitives.a(renderContext, orbEnd[0], orbEnd[1] + 0.008, orbEnd[2], 0.015, secondaryColor);
       }
 
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler crownBandColor = (crownBandPosition, bandProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(secondaryHighlight, 0.45), secondaryHighlight, need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(bandProgress * 1.2)
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler crownBandColor = (crownBandPosition, bandProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(secondaryHighlight, 0.45), secondaryHighlight, need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(bandProgress * 1.2)
          ),
          0.9 + 0.1 * Math.cos(crownBandPosition * (Math.PI * 2) * 2.0) + 0.18 * bandProgress * bandProgress
       );
@@ -185,11 +185,11 @@ public final class RoyalCrownRenderer implements need.clarity.modules.visual.cos
          renderContext,
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.012, crownTopHeight + 0.022, 0.028),
          0.07,
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.7),
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.7),
          HatMeshPrimitives.a(renderContext, 3.3, 0.5)
       );
       double baseHeight = crownTopHeight + 0.032;
-      int bandColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.15);
+      int bandColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.15);
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, -0.008, baseHeight, -0.008, 0.008, baseHeight + 0.085, 0.008, primaryColor, bandColor);
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, -0.034, baseHeight + 0.048, -0.008, 0.034, baseHeight + 0.064, 0.008, primaryColor, bandColor);
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, -0.008, baseHeight + 0.048, -0.034, 0.008, baseHeight + 0.064, 0.034, primaryColor, bandColor);

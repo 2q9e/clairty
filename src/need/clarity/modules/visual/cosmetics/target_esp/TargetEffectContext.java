@@ -113,7 +113,7 @@ final class TargetEffectContext {
    }
 
    private int a(TargetEffectVertex vertex, double alpha) {
-      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(this.b, this.a, 0.5 + 0.5 * vertex.b), alpha);
+      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(this.b, this.a, 0.5 + 0.5 * vertex.b), alpha);
    }
 
    int a(TargetEffectVertex vertex, TargetEffectVertex modulationVertex) {
@@ -132,8 +132,8 @@ final class TargetEffectContext {
       double cameraEdgeFactor = this.f;
       double combinedVisibility = facingAlpha * cameraEdgeFactor * vertex.h * this.g;
       double finalOpacity = shimmerIntensity * combinedVisibility;
-      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(baseColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(this.a, 0.6), Math.min(1.0, vertex.f * 0.5 + vertex.e * 0.4)),
+      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(baseColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(this.a, 0.6), Math.min(1.0, vertex.f * 0.5 + vertex.e * 0.4)),
          Math.min(0.8, finalOpacity)
       );
    }
@@ -154,7 +154,7 @@ final class TargetEffectContext {
       double maximumOpacity = 0.95;
       double boundedOpacity = computedOpacity;
       double finalOpacity = Math.min(maximumOpacity, boundedOpacity);
-      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(baseColor, finalOpacity);
+      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(baseColor, finalOpacity);
    }
 
    int a(TargetEffectVertex vertex, boolean highlightPass) {
@@ -183,6 +183,6 @@ final class TargetEffectContext {
 
       double visibleWaveAlpha = waveAlpha * verticalVisibility;
       double finalOpacity = (effectAlpha + visibleWaveAlpha) * (this.f * vertex.h * this.g);
-      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(baseColor, Math.min(0.5, finalOpacity));
+      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(baseColor, Math.min(0.5, finalOpacity));
    }
 }

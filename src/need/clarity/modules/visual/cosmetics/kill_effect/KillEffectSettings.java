@@ -63,7 +63,7 @@ public record KillEffectSettings(double width, double height, double age, double
    }
 
    public double b() {
-      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(this.age / this.life);
+      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.clampUnit(this.age / this.life);
    }
 
    public double c() {

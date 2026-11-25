@@ -35,8 +35,8 @@ public final class SpikedCrownRenderer implements need.clarity.modules.visual.co
       double frameTime = animationTime;
       int primaryColor = context.primaryColor;
       int secondaryColor = context.secondaryColor;
-      int primaryHighlight = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(primaryColor, 0.22);
-      int primaryShade = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.5);
+      int primaryHighlight = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(primaryColor, 0.22);
+      int primaryShade = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.5);
       context.pushTransform();
       double translateX = 0.0;
       double translateY;
@@ -131,7 +131,7 @@ public final class SpikedCrownRenderer implements need.clarity.modules.visual.co
             ornamentSize = 0.05;
          }
 
-         int ornamentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(secondaryColor, 0.6);
+         int ornamentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.6);
          double ornamentMotion = HatMeshPrimitives.a(context, 3.1, ornamentIndex * 0.31);
          HatMeshPrimitives.a(context, ornamentCenter, ornamentSize, ornamentColor, ornamentMotion);
          context.popTransform();
@@ -146,14 +146,14 @@ public final class SpikedCrownRenderer implements need.clarity.modules.visual.co
          double pulseValue = spikePulse;
          double animatedIntensity = pulseAmplitude * pulseValue;
          double spikeIntensity = baseIntensity + animatedIntensity;
-         int spikeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(secondaryColor, spikeIntensity);
+         int spikeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, spikeIntensity);
          double[] spikeBasePoint = HatMeshPrimitives.a(0.27799999999999997, spikeTipAngle, 0.089);
          double spikeLength = 0.03 + 0.04 * spikeHeight;
          double[] spikeTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(spikeBasePoint, spikeLength * Math.cos(spikeTipAngle), spikeHeight, spikeLength * Math.sin(spikeTipAngle));
          double spikeThickness = 0.026 + 0.05 * spikeHeight;
          byte spikeSectionIndex = spikeTipIndex;
          int spikeSectionColor = spikeColor;
-         need.clarity.modules.visual.cosmetics.CosmeticColorSampler spikeBodyColorSampler = (unusedPosition, shade) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
+         need.clarity.modules.visual.cosmetics.CosmeticColorSampler spikeBodyColorSampler = (unusedPosition, shade) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
             HatMeshPrimitives.a(primaryColor, spikeSectionIndex / 9.0, 0.35 + 0.4 * (1.0 - shade), frameTime, 0.1), spikeSectionColor, need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((shade - 0.55) / 0.45)
          );
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, spikeBasePoint, spikeTip, spikeThickness, 4, spikeBodyColorSampler);
@@ -162,7 +162,7 @@ public final class SpikedCrownRenderer implements need.clarity.modules.visual.co
                context,
                need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(spikeTip, 0.0, 0.008, 0.0),
                0.07,
-               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(secondaryColor, 0.7),
+               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.7),
                HatMeshPrimitives.a(context, 3.7, spikeTipIndex * 0.19)
             );
          }

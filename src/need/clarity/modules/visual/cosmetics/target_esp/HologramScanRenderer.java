@@ -64,7 +64,7 @@ public final class HologramScanRenderer implements need.clarity.modules.visual.c
 
       double speed = this.b.d();
       double directedSpeed = phaseDirection * speed;
-      int accentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(context.secondaryColor, 0.55);
+      int accentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.secondaryColor, 0.55);
       double[] cameraPosition = context.getCameraPositionInLocalSpace();
       double footprintMargin = 0.006;
       double footprintRadius = horizontalRadius + footprintMargin;
@@ -96,9 +96,9 @@ public final class HologramScanRenderer implements need.clarity.modules.visual.c
          double[] currentCorner = footprintCorners[cornerIndex];
          double[] nextCorner = footprintCorners[cornerIndex + 1 & 3];
          double cameraFade = TargetEffectMath.a(cameraPosition, (currentCorner[0] + nextCorner[0]) * 0.5, scanHeight, (currentCorner[1] + nextCorner[1]) * 0.5, cameraScale);
-         int faceColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
-               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(context.primaryColor, 0.5), need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(accentColor, 0.35), 0.8
+         int faceColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
+               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.5), need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(accentColor, 0.35), 0.8
             ),
             0.95 * opacity * cameraFade
          );
@@ -107,8 +107,8 @@ public final class HologramScanRenderer implements need.clarity.modules.visual.c
          double[] upperNextCorner = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(nextCorner[0], scanHeight + wallHalfHeight, nextCorner[1]);
          double[] upperCurrentCorner = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(currentCorner[0], scanHeight + wallHalfHeight, currentCorner[1]);
          context.drawQuad(lowerCurrentCorner, lowerNextCorner, upperNextCorner, upperCurrentCorner, faceColor);
-         int transparentAccent = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(accentColor, 0.0);
-         int bandColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(accentColor, 0.45 * opacity * cameraFade);
+         int transparentAccent = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(accentColor, 0.0);
+         int bandColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(accentColor, 0.45 * opacity * cameraFade);
          context.drawQuad(
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(currentCorner[0], scanHeight + wallHalfHeight, currentCorner[1]),
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(nextCorner[0], scanHeight + wallHalfHeight, nextCorner[1]),
@@ -133,12 +133,12 @@ public final class HologramScanRenderer implements need.clarity.modules.visual.c
          double innerBandHeight = scanHeight + scanDirection * wallHalfHeight;
          if (Math.abs(scanPlaneHeight - innerBandHeight) > 1.0E-4) {
             double scanCoverageRatio = Math.min(1.0, Math.abs(scanPlaneHeight - innerBandHeight) / scanTravel);
-            int outerBandColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(accentColor, 0.26 * opacity * cameraFade);
+            int outerBandColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(accentColor, 0.26 * opacity * cameraFade);
             double bandOpacity = 0.26;
             double fullOpacity = 1.0;
             double remainingOpacity = fullOpacity - scanCoverageRatio;
             double innerBandOpacity = bandOpacity * remainingOpacity * opacity * cameraFade;
-            int innerBandColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(accentColor, innerBandOpacity);
+            int innerBandColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(accentColor, innerBandOpacity);
             context.drawQuad(
                need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(currentCorner[0], innerBandHeight, currentCorner[1]),
                need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(nextCorner[0], innerBandHeight, nextCorner[1]),
@@ -152,8 +152,8 @@ public final class HologramScanRenderer implements need.clarity.modules.visual.c
          }
       }
 
-      int centerFillColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(accentColor, 0.05 * opacity);
-      int centerHighlightColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(accentColor, 0.17 * opacity);
+      int centerFillColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(accentColor, 0.05 * opacity);
+      int centerHighlightColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(accentColor, 0.17 * opacity);
       double[] scanCenter = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, scanHeight, 0.0);
 
       for (byte cornerIndex = 0; cornerIndex < 4; cornerIndex += 1) {
@@ -169,7 +169,7 @@ public final class HologramScanRenderer implements need.clarity.modules.visual.c
          );
       }
 
-      int gridLineColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(accentColor, 0.2), 0.34 * opacity);
+      int gridLineColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(accentColor, 0.2), 0.34 * opacity);
       double gridLineHalfWidth = 0.006 * heightScale;
 
       for (byte gridLineIndex = 0; gridLineIndex < 5; gridLineIndex += 1) {
@@ -191,7 +191,7 @@ public final class HologramScanRenderer implements need.clarity.modules.visual.c
       }
 
       double gridCellSize = 0.1 * heightScale;
-      int cornerHighlightColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(accentColor, 0.3), 0.9 * opacity);
+      int cornerHighlightColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(accentColor, 0.3), 0.9 * opacity);
 
       for (int cornerIndex = 0; cornerIndex < 4; cornerIndex++) {
          double cornerXSign;

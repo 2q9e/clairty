@@ -67,13 +67,13 @@ public final class ThornHaloRenderer implements need.clarity.modules.visual.cosm
       renderContext.pushTransform();
       renderContext.translate(0.0, 0.27 + verticalBob, 0.0);
       renderContext.rotateY(ringRotation);
-      DoubleFunction colorAtProgress = angularProgress -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(primaryColor, secondaryColor, 0.5 + 0.5 * Math.sin(angularProgress * (Math.PI * 2) * 2.0));
+      DoubleFunction colorAtProgress = angularProgress -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(primaryColor, secondaryColor, 0.5 + 0.5 * Math.sin(angularProgress * (Math.PI * 2) * 2.0));
 
       for (int loopCounter = 0; loopCounter < 48; loopCounter++) {
          int segmentIndex = loopCounter;
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler segmentColorSampler = (angularProgress, verticalProgress) -> {
             double segmentProgress = (segmentIndex + verticalProgress) / 48.0;
-            return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c((Integer)colorAtProgress.apply(segmentProgress), 0.85 + 0.15 * Math.cos(angularProgress * (Math.PI * 2)));
+            return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness((Integer)colorAtProgress.apply(segmentProgress), 0.85 + 0.15 * Math.cos(angularProgress * (Math.PI * 2)));
          };
          double[] segmentStart = a(segmentIndex, animatedPhase);
          double[] segmentEnd = a(segmentIndex + 1, animatedPhase);
@@ -133,15 +133,15 @@ public final class ThornHaloRenderer implements need.clarity.modules.visual.cosm
             spikeShade = 0.5;
          }
 
-         int spikeSecondaryColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(secondaryColor, spikeShade);
-         need.clarity.modules.visual.cosmetics.CosmeticColorSampler spikeColorSampler = (angularProgress, verticalProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
+         int spikeSecondaryColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, spikeShade);
+         need.clarity.modules.visual.cosmetics.CosmeticColorSampler spikeColorSampler = (angularProgress, verticalProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
             spikeColor, spikeSecondaryColor, need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(verticalProgress)
          );
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, spikeBase, spikeTip, 0.021, 4, spikeColorSampler);
       }
 
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler haloColorSampler = (haloProgress, haloShade) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d((Integer)colorAtProgress.apply(haloProgress), 0.45), 0.34 * (1.0 - haloShade) * (1.0 - haloShade)
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler haloColorSampler = (haloProgress, haloShade) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite((Integer)colorAtProgress.apply(haloProgress), 0.45), 0.34 * (1.0 - haloShade) * (1.0 - haloShade)
       );
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, -0.012, 0.27999999999999997, 0.44, 36, haloColorSampler);
       renderContext.popTransform();

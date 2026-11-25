@@ -9,55 +9,55 @@ final class WingGeometry {
    }
 
    static int alpha(int color) {
-      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(color);
+      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.alpha(color);
    }
 
    static int red(int color) {
-      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(color);
+      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.red(color);
    }
 
    static int green(int color) {
-      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(color);
+      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.green(color);
    }
 
    static int blue(int color) {
-      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(color);
+      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blue(color);
    }
 
    static int argb(int alpha, int red, int green, int blue) {
-      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(alpha, red, green, blue);
+      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.argb(alpha, red, green, blue);
    }
 
    static int clampColorChannel(int channel) {
-      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(channel);
+      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.clampColorChannel(channel);
    }
 
    static double clampUnit(double value) {
-      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(value);
+      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.clampUnit(value);
    }
 
    static int blendArgb(int startColor, int endColor, double blendAmount) {
-      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(startColor, endColor, blendAmount);
+      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(startColor, endColor, blendAmount);
    }
 
    static int scaleAlpha(int color, double alphaScale) {
-      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(color, alphaScale);
+      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleAlpha(color, alphaScale);
    }
 
    static int withAlpha(int color, double alpha) {
-      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(color, alpha);
+      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(color, alpha);
    }
 
    static int scaleBrightness(int color, double brightnessScale) {
-      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(color, brightnessScale);
+      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(color, brightnessScale);
    }
 
    static int blendTowardWhite(int color, double blendAmount) {
-      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(color, blendAmount);
+      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(color, blendAmount);
    }
 
    static int blendTowardBlack(int color, double blendAmount) {
-      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(color, blendAmount);
+      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(color, blendAmount);
    }
 
    static double[] point(double x, double y, double z) {

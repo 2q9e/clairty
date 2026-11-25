@@ -54,29 +54,29 @@ public final class AuraVoidRenderer implements need.clarity.modules.visual.cosme
       }
 
       double coreRadius = radius * breathingScale;
-      int dimCoreColor = CosmeticColorUtils.c(context.secondaryColor, 0.16);
-      int brightCoreColor = CosmeticColorUtils.c(context.secondaryColor, 0.55);
-      int accentColor = CosmeticColorUtils.d(context.primaryColor, 0.2);
+      int dimCoreColor = CosmeticColorUtils.scaleBrightness(context.secondaryColor, 0.16);
+      int brightCoreColor = CosmeticColorUtils.scaleBrightness(context.secondaryColor, 0.55);
+      int accentColor = CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.2);
       double coreRingThickness = 0.012;
       double outerRingRadius = coreRadius * 1.15;
-      CosmeticColorSampler coreSampler = (angle, radialProgress) -> CosmeticColorUtils.b(
-         CosmeticColorUtils.a(dimCoreColor, brightCoreColor, radialProgress * radialProgress),
+      CosmeticColorSampler coreSampler = (angle, radialProgress) -> CosmeticColorUtils.withAlpha(
+         CosmeticColorUtils.blendArgb(dimCoreColor, brightCoreColor, radialProgress * radialProgress),
          0.88 * (1.0 - CosmeticGeometry.a((radialProgress - 0.72) / 0.28))
       );
       CosmeticGeometry.a(context, coreRingThickness, outerRingRadius, 24, coreSampler);
 
       double firstWispInnerRadius = coreRadius * 0.8;
       double firstWispOuterRadius = coreRadius * 0.9;
-      CosmeticColorSampler firstWispSampler = (angle, radialProgress) -> CosmeticColorUtils.b(
-         CosmeticColorUtils.a(context.secondaryColor, accentColor, radialProgress),
+      CosmeticColorSampler firstWispSampler = (angle, radialProgress) -> CosmeticColorUtils.withAlpha(
+         CosmeticColorUtils.blendArgb(context.secondaryColor, accentColor, radialProgress),
          rippleFactor(angle, animationPhase) * radialProgress
       );
       CosmeticGeometry.a(context, 0.028, firstWispInnerRadius, firstWispOuterRadius, 20, firstWispSampler);
 
       double secondWispInnerRadius = coreRadius * 0.9;
       double secondWispOuterRadius = coreRadius;
-      CosmeticColorSampler secondWispSampler = (angle, radialProgress) -> CosmeticColorUtils.b(
-         CosmeticColorUtils.a(accentColor, context.primaryColor, radialProgress),
+      CosmeticColorSampler secondWispSampler = (angle, radialProgress) -> CosmeticColorUtils.withAlpha(
+         CosmeticColorUtils.blendArgb(accentColor, context.primaryColor, radialProgress),
          rippleFactor(angle, animationPhase) * (1.0 - radialProgress)
       );
       CosmeticGeometry.a(context, 0.028, secondWispInnerRadius, secondWispOuterRadius, 20, secondWispSampler);
@@ -111,8 +111,8 @@ public final class AuraVoidRenderer implements need.clarity.modules.visual.cosme
          horizonRadius += 0.012 * Math.sin(animationPhase * 4.0);
       }
 
-      int horizonColor = CosmeticColorUtils.b(-1, 0.9);
-      int transparentAccent = CosmeticColorUtils.b(context.primaryColor, 0.0);
+      int horizonColor = CosmeticColorUtils.withAlpha(-1, 0.9);
+      int transparentAccent = CosmeticColorUtils.withAlpha(context.primaryColor, 0.0);
       AuraGeometryUtils.a(context, 0.0, 0.0, horizonRadius, 0.028, 8, 0.0, horizonColor, transparentAccent);
    }
 
@@ -122,8 +122,8 @@ public final class AuraVoidRenderer implements need.clarity.modules.visual.cosme
    }
 
    private static int strandColor(CosmeticRenderContext context, int accentColor, double progress) {
-      return CosmeticColorUtils.b(
-         CosmeticColorUtils.a(accentColor, context.primaryColor, progress),
+      return CosmeticColorUtils.withAlpha(
+         CosmeticColorUtils.blendArgb(accentColor, context.primaryColor, progress),
          0.65 * Math.pow(1.0 - progress, 0.8)
       );
    }
@@ -210,17 +210,17 @@ public final class AuraVoidRenderer implements need.clarity.modules.visual.cosme
          );
       }
 
-      int ribbonColor = CosmeticColorUtils.c(context.secondaryColor, 0.22);
-      int highlightColor = CosmeticColorUtils.d(context.primaryColor, 0.1);
+      int ribbonColor = CosmeticColorUtils.scaleBrightness(context.secondaryColor, 0.22);
+      int highlightColor = CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.1);
       for (int segmentIndex = 0; segmentIndex < pointCount - 1; segmentIndex++) {
          double startProgress = segmentIndex / (pointCount - 1.0);
          double endProgress = (segmentIndex + 1) / (pointCount - 1.0);
          double startTaper = 1.0 - Math.pow(startProgress, 2.6);
          double endTaper = 1.0 - Math.pow(endProgress, 2.6);
-         int startCoreColor = AuraGeometryUtils.a(CosmeticColorUtils.b(ribbonColor, 0.86 * startTaper), visibility);
-         int endCoreColor = AuraGeometryUtils.a(CosmeticColorUtils.b(ribbonColor, 0.86 * endTaper), visibility);
-         int startHighlight = AuraGeometryUtils.a(CosmeticColorUtils.b(highlightColor, 0.5 * startTaper), visibility);
-         int endHighlight = AuraGeometryUtils.a(CosmeticColorUtils.b(highlightColor, 0.5 * endTaper), visibility);
+         int startCoreColor = AuraGeometryUtils.a(CosmeticColorUtils.withAlpha(ribbonColor, 0.86 * startTaper), visibility);
+         int endCoreColor = AuraGeometryUtils.a(CosmeticColorUtils.withAlpha(ribbonColor, 0.86 * endTaper), visibility);
+         int startHighlight = AuraGeometryUtils.a(CosmeticColorUtils.withAlpha(highlightColor, 0.5 * startTaper), visibility);
+         int endHighlight = AuraGeometryUtils.a(CosmeticColorUtils.withAlpha(highlightColor, 0.5 * endTaper), visibility);
          context.drawQuad(
             positiveEdge[segmentIndex],
             path[segmentIndex],
@@ -273,10 +273,10 @@ public final class AuraVoidRenderer implements need.clarity.modules.visual.cosme
          return;
       }
 
-      int coreColor = CosmeticColorUtils.b(CosmeticColorUtils.c(context.secondaryColor, 0.35), 0.92);
-      int accentColor = CosmeticColorUtils.b(CosmeticColorUtils.d(context.primaryColor, 0.15), 0.96);
+      int coreColor = CosmeticColorUtils.withAlpha(CosmeticColorUtils.scaleBrightness(context.secondaryColor, 0.35), 0.92);
+      int accentColor = CosmeticColorUtils.withAlpha(CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.15), 0.96);
       CosmeticColorSampler shardColor = AuraGeometryUtils.a(
-         (u, v) -> CosmeticColorUtils.a(coreColor, accentColor, Math.pow(v, 1.6)), visibility
+         (u, v) -> CosmeticColorUtils.blendArgb(coreColor, accentColor, Math.pow(v, 1.6)), visibility
       );
       context.pushTransform();
       context.translate(shardX, shardY, shardZ);
@@ -317,7 +317,7 @@ public final class AuraVoidRenderer implements need.clarity.modules.visual.cosme
       context.rotateZ(1.05 + wobble);
       double[] center = context.getCameraPositionInLocalSpace();
       double visibilityScale = context.getRenderScale();
-      int darkAccent = CosmeticColorUtils.d(context.primaryColor, 0.35);
+      int darkAccent = CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.35);
       int foregroundColor = context.primaryColor;
       double outerRadius = horizonRadius + 0.1;
       CosmeticColorSampler horizonSampler = (angleProgress, radialProgress) -> {
@@ -331,8 +331,8 @@ public final class AuraVoidRenderer implements need.clarity.modules.visual.cosme
                horizonRadius * Math.sin(angle),
                visibilityScale
             );
-         int color = CosmeticColorUtils.a(foregroundColor, darkAccent, animatedWave);
-         return CosmeticColorUtils.b(color, visibility);
+         int color = CosmeticColorUtils.blendArgb(foregroundColor, darkAccent, animatedWave);
+         return CosmeticColorUtils.withAlpha(color, visibility);
       };
       CosmeticGeometry.a(context, 0.0, horizonRadius, outerRadius, 28, horizonSampler);
       context.popTransform();
@@ -363,9 +363,9 @@ public final class AuraVoidRenderer implements need.clarity.modules.visual.cosme
          }
 
          double particleSize = 0.026 * (0.8 + 0.5 * CosmeticGeometry.b(particleIndex * 41 + 4));
-         int highlight = CosmeticColorUtils.d(context.primaryColor, 0.2);
+         int highlight = CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.2);
          double colorBlend = particleProgress * particleProgress;
-         int particleColor = CosmeticColorUtils.b(CosmeticColorUtils.a(highlight, -1, colorBlend), visibility);
+         int particleColor = CosmeticColorUtils.withAlpha(CosmeticColorUtils.blendArgb(highlight, -1, colorBlend), visibility);
          context.drawQuad(
             CosmeticGeometry.a(x - particleSize, y, z),
             CosmeticGeometry.a(x, y - particleSize * 1.6, z),

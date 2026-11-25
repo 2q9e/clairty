@@ -86,11 +86,11 @@ public final class ShatterKillEffectRenderer implements need.clarity.modules.vis
    private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, KillEffectGroundFunction groundFunction, double widthScale, double age, double effectAlpha) {
       double ringAlpha = 0.45 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(age / 0.02) * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(age / 0.7)) * effectAlpha;
       if (!(age <= 0.0) && !(ringAlpha < 0.01)) {
-         int shadowColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(renderContext.secondaryColor, 0.6);
+         int shadowColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(renderContext.secondaryColor, 0.6);
          int baseColor = renderContext.primaryColor;
          double ringRadius = 0.55 + 0.8 * widthScale;
-         need.clarity.modules.visual.cosmetics.CosmeticColorSampler colorSampler = (radialPosition, samplePosition) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(shadowColor, baseColor, samplePosition), ringAlpha * Math.pow(1.0 - samplePosition, 1.3)
+         need.clarity.modules.visual.cosmetics.CosmeticColorSampler colorSampler = (radialPosition, samplePosition) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(shadowColor, baseColor, samplePosition), ringAlpha * Math.pow(1.0 - samplePosition, 1.3)
          );
          need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(renderContext, groundFunction, 0.03, ringRadius, 20, colorSampler);
       }
@@ -101,7 +101,7 @@ public final class ShatterKillEffectRenderer implements need.clarity.modules.vis
          double expansion = 1.0 - Math.pow(1.0 - Math.min(1.0, age / 0.28), 3.0);
          double streakAlpha = 0.9 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(age / 0.02) * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((progress - 0.5) / 0.5));
          if (!(streakAlpha < 0.01)) {
-            int shadowColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(renderContext.secondaryColor, 0.6);
+            int shadowColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(renderContext.secondaryColor, 0.6);
             int baseColor = renderContext.primaryColor;
             double colorMix = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(progress / 0.5);
 
@@ -136,10 +136,10 @@ public final class ShatterKillEffectRenderer implements need.clarity.modules.vis
                   offsetsX,
                   offsetsZ,
                   lineWidths,
-                  (samplePosition, samplePositionMix) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-                     need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
-                        need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(shadowColor, baseColor, colorMix),
-                        need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(baseColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(baseColor, 0.3), colorMix),
+                  (samplePosition, samplePositionMix) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+                     need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
+                        need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(shadowColor, baseColor, colorMix),
+                        need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(baseColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(baseColor, 0.3), colorMix),
                         samplePositionMix
                      ),
                      streakAlpha * (1.0 - 0.75 * samplePositionMix)
@@ -279,7 +279,7 @@ public final class ShatterKillEffectRenderer implements need.clarity.modules.vis
                   double heightColorMix = (row + 0.5) / rows;
                   int primaryColor = renderContext.primaryColor;
                   int secondaryColor = renderContext.secondaryColor;
-                  int blockColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(primaryColor, secondaryColor, heightColorMix);
+                  int blockColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(primaryColor, secondaryColor, heightColorMix);
                   double flickerWave = Math.pow(
                      Math.max(
                         0.0,
@@ -293,10 +293,10 @@ public final class ShatterKillEffectRenderer implements need.clarity.modules.vis
                   double flashContribution = flashAlpha * 0.55;
                   double flickerContribution = flickerWave * 0.5;
                   double flickerAmount = flashContribution + flickerContribution;
-                  int topColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-                     need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(blockColor, 0.82), flickerAmount * 0.6), drawAlpha
+                  int topColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+                     need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(blockColor, 0.82), flickerAmount * 0.6), drawAlpha
                   );
-                  int sideColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(blockColor, 0.3 + flickerAmount), drawAlpha);
+                  int sideColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(blockColor, 0.3 + flickerAmount), drawAlpha);
                   renderContext.pushTransform();
                   renderContext.translate(currentX + bobX, cubeCenterY, currentZ + bobZ).rotateY(rotationZ).rotateX(rotationX).rotateZ(rotationY);
                   double negativeCubeSizeX = -cubeSize;
@@ -317,8 +317,8 @@ public final class ShatterKillEffectRenderer implements need.clarity.modules.vis
          if (!(sparkAlpha < 0.01)) {
             double width = this.n.f();
             double height = this.n.g();
-            int primaryColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(renderContext.secondaryColor, 0.7), 0.95 * sparkAlpha);
-            int secondaryColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(renderContext.primaryColor, 0.55 * sparkAlpha);
+            int primaryColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(renderContext.secondaryColor, 0.7), 0.95 * sparkAlpha);
+            int secondaryColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(renderContext.primaryColor, 0.55 * sparkAlpha);
 
             for (int sparkIndex = 0; sparkIndex < 30; sparkIndex++) {
                int randomSeed = this.n.l() * 337 + sparkIndex * 29;
@@ -363,7 +363,7 @@ public final class ShatterKillEffectRenderer implements need.clarity.modules.vis
          double radius = 0.4 * Math.max(0.55 * height, width) * (0.35 + 1.5 * (1.0 - Math.pow(1.0 - ageFraction, 2.0)));
          double sphereAlpha = 0.55 * Math.pow(1.0 - ageFraction, 1.5);
          double sphereCenterY = Math.max(0.5 * height, radius + 0.03);
-         int shadowColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(renderContext.secondaryColor, 0.8);
+         int shadowColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(renderContext.secondaryColor, 0.8);
          int baseColor = renderContext.primaryColor;
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler colorSampler = (angularPosition, verticalPosition) -> {
             double latitude = (-Math.PI / 2) + Math.PI * verticalPosition;
@@ -376,8 +376,8 @@ public final class ShatterKillEffectRenderer implements need.clarity.modules.vis
             double directionZ = Math.cos(latitude) * Math.sin(longitude);
             direction[2] = directionZ;
             double colorMix = renderContext.getCameraAlignment(need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(radius * direction[0], sphereCenterY + radius * direction[1], radius * direction[2]), direction);
-            return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(baseColor, shadowColor, colorMix), sphereAlpha * (0.25 + 0.75 * Math.pow(colorMix, 1.5))
+            return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(baseColor, shadowColor, colorMix), sphereAlpha * (0.25 + 0.75 * Math.pow(colorMix, 1.5))
             );
          };
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.0, sphereCenterY, 0.0, radius, 8, 4, colorSampler);

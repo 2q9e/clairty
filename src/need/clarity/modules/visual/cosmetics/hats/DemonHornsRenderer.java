@@ -57,12 +57,12 @@ public final class DemonHornsRenderer implements need.clarity.modules.visual.cos
       hornPathPoints[3] = hornTipPoint;
       double[][] hornPath = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(10, hornPathPoints);
       double[] tipPosition = hornPath[10];
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler hornSurfaceSampler = (angularProgress, lengthProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
-               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(primaryColor, 0.55), primaryColor, need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(lengthProgress / 0.55)
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler hornSurfaceSampler = (angularProgress, lengthProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
+               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(primaryColor, 0.55), primaryColor, need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(lengthProgress / 0.55)
             ),
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(secondaryColor, 0.15 + 0.25 * pulseStrength),
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.15 + 0.25 * pulseStrength),
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((lengthProgress - 0.55) / 0.45)
          ),
          (0.84 + 0.16 * Math.cos(lengthProgress * (Math.PI * 2) * 5.0)) * (0.88 + 0.12 * Math.cos(angularProgress * (Math.PI * 2)))
@@ -73,11 +73,11 @@ public final class DemonHornsRenderer implements need.clarity.modules.visual.cos
       double[] baseTangent = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(hornPath, 0);
       double[] innerRootPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(hornPath[0], -baseTangent[0] * 0.05, -baseTangent[1] * 0.05, -baseTangent[2] * 0.05);
       double[] outerRootPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(hornPath[0], baseTangent[0] * 0.045, baseTangent[1] * 0.045, baseTangent[2] * 0.045);
-      int innerHornColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(primaryColor, 0.6);
+      int innerHornColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(primaryColor, 0.6);
       double[] innerRootPointCopy = innerRootPoint;
       double rootStartRadius = 0.076;
       double rootEndRadius = 0.062;
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler rootConnectorSampler = (angularProgress, surfaceProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler rootConnectorSampler = (angularProgress, surfaceProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(
          innerHornColor, 0.82 + 0.18 * Math.cos(angularProgress * (Math.PI * 2))
       );
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, innerRootPointCopy, outerRootPoint, rootStartRadius, rootEndRadius, 8, rootConnectorSampler, true);
@@ -86,8 +86,8 @@ public final class DemonHornsRenderer implements need.clarity.modules.visual.cos
       double featureOriginY = tipPosition[1] + 0.006;
       double featureOriginZ = tipPosition[2];
       double featureRadius = 0.026 * hornScale;
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler hornTipSampler = (surfaceProgress, surfaceAngle) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(secondaryColor, 0.45), 0.5 + 0.3 * pulseStrength
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler hornTipSampler = (surfaceProgress, surfaceAngle) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.45), 0.5 + 0.3 * pulseStrength
       );
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, featureOriginX, featureOriginY, featureOriginZ, featureRadius, 8, 4, hornTipSampler);
 
@@ -99,8 +99,8 @@ public final class DemonHornsRenderer implements need.clarity.modules.visual.cos
          featureOriginY = tipPosition[1] + 0.03 + thornProgress * 0.2;
          featureOriginZ = tipPosition[2] + 0.02 * Math.cos(thornAngle);
          featureRadius = 0.011 * (1.0 - 0.5 * thornProgress);
-         need.clarity.modules.visual.cosmetics.CosmeticColorSampler thornSampler = (surfaceProgress, surfaceAngle) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(secondaryColor, 0.55), thornOpacity
+         need.clarity.modules.visual.cosmetics.CosmeticColorSampler thornSampler = (surfaceProgress, surfaceAngle) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.55), thornOpacity
          );
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, featureOriginX, featureOriginY, featureOriginZ, featureRadius, 4, 2, thornSampler);
       }

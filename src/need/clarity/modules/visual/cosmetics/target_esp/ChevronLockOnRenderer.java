@@ -115,15 +115,15 @@ public final class ChevronLockOnRenderer implements need.clarity.modules.visual.
                int secondaryColor = context.secondaryColor;
                double colorStrength = 0.85;
                double accentStrength = colorStrength * colorProgress;
-               int baseColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(primaryColor, secondaryColor, accentStrength);
-               int edgeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-                  need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(baseColor, 0.25 + 0.55 * layerIntensity), Math.min(1.0, 0.7 + 0.3 * layerIntensity) * cameraFade
+               int baseColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(primaryColor, secondaryColor, accentStrength);
+               int edgeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+                  need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(baseColor, 0.25 + 0.55 * layerIntensity), Math.min(1.0, 0.7 + 0.3 * layerIntensity) * cameraFade
                );
-               int highlightColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-                  need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(baseColor, context.secondaryColor, 0.5), (0.62 + 0.25 * layerIntensity) * cameraFade
+               int highlightColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+                  need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(baseColor, context.secondaryColor, 0.5), (0.62 + 0.25 * layerIntensity) * cameraFade
                );
-               int faceColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(baseColor, (0.42 + 0.36 * layerIntensity) * cameraFade);
-               int outlineColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(baseColor, 0.16 * cameraFade);
+               int faceColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(baseColor, (0.42 + 0.36 * layerIntensity) * cameraFade);
+               int outlineColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(baseColor, 0.16 * cameraFade);
                double halfThickness = chevronThickness * 0.5;
                double[][] chevronTips = new double[][]{firstChevronTip, secondChevronTip};
 
@@ -166,8 +166,8 @@ public final class ChevronLockOnRenderer implements need.clarity.modules.visual.
                   need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(layerCenterPoint[0], layerCenterPoint[1] - halfThickness, layerCenterPoint[2]),
                   need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(layerCenterPoint[0], layerCenterPoint[1] + halfThickness, layerCenterPoint[2]),
                   highlightWidth,
-                  need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(edgeColor, 0.9),
-                  need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(edgeColor, 0.25),
+                  need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(edgeColor, 0.9),
+                  need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(edgeColor, 0.25),
                   true
                );
             }

@@ -32,7 +32,7 @@ public final class ChinaHatRenderer implements need.clarity.modules.visual.cosme
          int startColor = paletteColors[colorIndex];
          int endColor = paletteColors[nextColorIndex];
          double segmentProgress = normalizedAngle % segmentAngle / segmentAngle;
-         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(startColor, endColor, segmentProgress);
+         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(startColor, endColor, segmentProgress);
       }
    }
 
@@ -57,27 +57,27 @@ public final class ChinaHatRenderer implements need.clarity.modules.visual.cosme
       }
 
       int[] paletteColors = this.j.d();
-      double primaryColorValue = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(this.j.f());
-      double secondaryColorValue = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(this.j.e());
+      double primaryColorValue = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.clampUnit(this.j.f());
+      double secondaryColorValue = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.clampUnit(this.j.e());
       renderContext.pushTransform();
       renderContext.scaleTransform(0.9375);
       renderContext.translate(0.0, hatHeight - 0.3, 0.0);
       renderContext.rotateY(rotationAngle);
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler topSurfaceColorSampler = (angularProgress, heightProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler topSurfaceColorSampler = (angularProgress, heightProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
          a(a(angularProgress), paletteColors), primaryColorValue + (secondaryColorValue - primaryColorValue) * heightProgress
       );
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.0, 0.65, 0.3, 40, topSurfaceColorSampler, false);
       if (this.i) {
-         need.clarity.modules.visual.cosmetics.CosmeticColorSampler undersideColorSampler = (angularProgress, heightProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(a(a(angularProgress), paletteColors), 1.0 - 0.75 * (1.0 - heightProgress)),
+         need.clarity.modules.visual.cosmetics.CosmeticColorSampler undersideColorSampler = (angularProgress, heightProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(a(a(angularProgress), paletteColors), 1.0 - 0.75 * (1.0 - heightProgress)),
             primaryColorValue + (secondaryColorValue - primaryColorValue) * heightProgress
          );
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, -0.0015, 0.6474, 0.3, 40, undersideColorSampler, false);
       }
 
       if (this.h) {
-         need.clarity.modules.visual.cosmetics.CosmeticColorSampler brimColorSampler = (angularProgress, heightProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(a(a(angularProgress), paletteColors), 0.5), 1.0
+         need.clarity.modules.visual.cosmetics.CosmeticColorSampler brimColorSampler = (angularProgress, heightProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(a(a(angularProgress), paletteColors), 0.5), 1.0
          );
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.0, 0.65, 0.012, 40, 4, brimColorSampler);
       }

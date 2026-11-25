@@ -355,7 +355,7 @@ public class TargetESP extends ModuleBase {
          int rgbColor = argbColor & 16777215;
          int opaqueBaseColor = 0xFF000000 | rgbColor;
          int opaqueFlashColor = 0xFF000000 | this.hitFlashColor;
-         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(opaqueBaseColor, opaqueFlashColor, this.hitFlashProgress)
+         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(opaqueBaseColor, opaqueFlashColor, this.hitFlashProgress)
                & 16777215
             | argbColor & 0xFF000000;
       }

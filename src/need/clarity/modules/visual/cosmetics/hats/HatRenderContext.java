@@ -47,13 +47,13 @@ public final class HatRenderContext implements need.clarity.modules.visual.cosme
       renderContext.translate(0.18, -0.01, -0.005);
       renderContext.rotateZ(-0.35 + 0.22 * animatedCrownTilt);
       renderContext.scaleTransform(1.0 + 0.06 * animatedCrownTilt);
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler crownColorSampler = (angularProgress, verticalProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler crownColorSampler = (angularProgress, verticalProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(
          primaryColor, 0.72 + 0.32 * verticalProgress + 0.06 * Math.cos(angularProgress * (Math.PI * 2))
       );
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.0, 0.024, 0.0, 0.125, 0.125, 0.06, 10, 5, crownColorSampler);
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler bandColorSampler = (angularProgress, verticalProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(secondaryColor, 0.25),
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(secondaryColor, 0.3), verticalProgress
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler bandColorSampler = (angularProgress, verticalProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(secondaryColor, 0.25),
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.3), verticalProgress
       );
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.0, 0.02, 0.032, 0.076, 0.076, 0.046, 8, 4, bandColorSampler);
       renderContext.popTransform();

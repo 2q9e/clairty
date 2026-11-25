@@ -25,12 +25,12 @@ public final class VikingHornsRenderer implements need.clarity.modules.visual.co
 
       int primaryColor = context.primaryColor;
       int secondaryColor = context.secondaryColor;
-      int secondaryDarkTone = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(secondaryColor, 0.45);
-      int secondaryLightTone = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(secondaryColor, 0.2);
+      int secondaryDarkTone = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(secondaryColor, 0.45);
+      int secondaryLightTone = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.2);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler helmetColors = (circumferenceU, surfaceV) -> {
          double shimmerStrength = Math.pow(Math.max(0.0, Math.cos((circumferenceU - animationTime * 0.22) * (Math.PI * 2))), 5.0) * 0.55;
-         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
+         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
                secondaryDarkTone, secondaryLightTone, 0.35 + 0.35 * surfaceV
             ),
             shimmerStrength
@@ -44,7 +44,7 @@ public final class VikingHornsRenderer implements need.clarity.modules.visual.co
          context, helmetBottomY, helmetTopY, helmetRadius, 4, helmetStartAngle, helmetColors, false
       );
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler helmetBandColors = (circumferenceU, surfaceV) ->
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(secondaryLightTone, 0.25);
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryLightTone, 0.25);
       double lowerBandStartAngle = Math.PI / 4;
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
          context, -0.113, -0.1, 0.352, 4, lowerBandStartAngle, helmetBandColors, false
@@ -63,8 +63,8 @@ public final class VikingHornsRenderer implements need.clarity.modules.visual.co
       double[][] centerlinePath = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(10, centerlineControlPoints);
       DoubleUnaryOperator centerlineRadius = pathProgress -> 0.018;
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler centerlineColors = (circumferenceU, pathProgress) ->
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
                secondaryDarkTone, secondaryLightTone, 0.5 + 0.5 * Math.cos(circumferenceU * (Math.PI * 2))
             ),
             0.95
@@ -85,8 +85,8 @@ public final class VikingHornsRenderer implements need.clarity.modules.visual.co
          double[] hornBaseStart = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.236, -0.065, 0.0);
          double[] hornBaseEnd = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.3, -0.065, 0.0);
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler hornBaseColors = (circumferenceU, surfaceV) ->
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(
-               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(
+               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
                   secondaryDarkTone, secondaryLightTone, 0.4 + 0.4 * Math.cos(circumferenceU * (Math.PI * 2))
                ),
                0.95
@@ -106,11 +106,11 @@ public final class VikingHornsRenderer implements need.clarity.modules.visual.co
          double[][] hornPath = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(12, hornControlPoints);
          DoubleUnaryOperator hornRadiusByProgress = pathProgress -> 0.05 * Math.pow(1.0 - pathProgress, 0.75) + 0.005;
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler hornColors = (circumferenceU, pathProgress) ->
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(
-               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(
-                  need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
-                     need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(primaryColor, 0.35),
-                     need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.15),
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(
+               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(
+                  need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
+                     need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(primaryColor, 0.35),
+                     need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.15),
                      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(pathProgress / 0.7)
                   ),
                   0.45 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((pathProgress - 0.65) / 0.35)

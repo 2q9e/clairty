@@ -65,7 +65,7 @@ public final class ClassicHaloRenderer implements need.clarity.modules.visual.co
       context.scaleTransform(haloScale);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler haloColors = (circumferenceU, tubeV) -> {
          double gradientPosition = a(circumferenceU + gradientPhase);
-         int gradientColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
+         int gradientColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
             primaryColor, secondaryColor, 1.0 - Math.abs(2.0 * gradientPosition - 1.0)
          );
          double animatedHighlight = Math.pow(
@@ -75,8 +75,8 @@ public final class ClassicHaloRenderer implements need.clarity.modules.visual.co
          double lowerTubeShadow = Math.max(0.0, -Math.sin(tubeV * Math.PI * 2.0));
          double tubeHighlightStrength = 0.3 * upperTubeLight;
          double animatedHighlightStrength = 0.55 * animatedHighlight;
-         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(
+         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(
                gradientColor, tubeHighlightStrength + animatedHighlightStrength
             ),
             1.0 - 0.22 * lowerTubeShadow
@@ -84,13 +84,13 @@ public final class ClassicHaloRenderer implements need.clarity.modules.visual.co
       };
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.0, 0.3, 0.022, 36, 6, haloColors);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler upperGlowColors = (circumferenceU, surfaceV) ->
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(haloColors.at(circumferenceU, 0.25), 0.45),
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(haloColors.at(circumferenceU, 0.25), 0.45),
             0.55 * surfaceV * surfaceV
          );
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler lowerGlowColors = (circumferenceU, surfaceV) ->
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(haloColors.at(circumferenceU, 0.25), 0.45),
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(haloColors.at(circumferenceU, 0.25), 0.45),
             0.55 * (1.0 - surfaceV) * (1.0 - surfaceV)
          );
       double glowBottomY = 0.0;
@@ -103,7 +103,7 @@ public final class ClassicHaloRenderer implements need.clarity.modules.visual.co
          context, 0.0, 0.3, 0.42, 36, lowerGlowColors
       );
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler innerHaloColors = (circumferenceU, tubeV) ->
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(haloColors.at(circumferenceU, 0.25), 0.15);
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(haloColors.at(circumferenceU, 0.25), 0.15);
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.0, 0.3, 0.0572, 28, 6, innerHaloColors);
       context.popTransform();
    }

@@ -64,17 +64,17 @@ public final class FoxEarsRenderer implements need.clarity.modules.visual.cosmet
       earControlPoints[1] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.03, 0.19, -0.02);
       earControlPoints[2] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.085, 0.38, -0.055);
       double[][] earCenterline = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(6, earControlPoints);
-      int shadedSecondaryColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(secondaryColor, 0.55);
+      int shadedSecondaryColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.55);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler outerEarColorSampler = (angularProgress, surfaceProgress) -> {
          double innerPatchBlend = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a((surfaceProgress - 0.58) / 0.22);
-         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(primaryColor, -15331057, innerPatchBlend),
+         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(primaryColor, -15331057, innerPatchBlend),
             0.86 + 0.14 * Math.cos(angularProgress * (Math.PI * 2))
          );
       };
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler innerEarColorSampler = (angularProgress, surfaceProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(shadedSecondaryColor, 0.85),
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(shadedSecondaryColor, 0.4),
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler innerEarColorSampler = (angularProgress, surfaceProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(shadedSecondaryColor, 0.85),
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(shadedSecondaryColor, 0.4),
          Math.min(1.0, surfaceProgress * 1.3)
       );
       DoubleUnaryOperator outerWidthAt = progress -> 0.088 * Math.pow(1.0 - progress, 0.85);
@@ -96,8 +96,8 @@ public final class FoxEarsRenderer implements need.clarity.modules.visual.cosmet
             double[] earRidgePoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(centerlinePoint, sideOffsetX, 0.0, 0.018000000000000002);
             double[] earRidgeEnd = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(earRidgePoint, -sideSign * 0.006, 0.034, 0.008);
             need.clarity.modules.visual.cosmetics.CosmeticColorSampler ridgeColorSampler = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
-               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(shadedSecondaryColor, 0.9),
-               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(shadedSecondaryColor, 0.6)
+               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(shadedSecondaryColor, 0.9),
+               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(shadedSecondaryColor, 0.6)
             );
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, earRidgePoint, earRidgeEnd, 0.009, 3, ridgeColorSampler);
          }

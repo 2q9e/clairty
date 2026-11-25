@@ -66,7 +66,7 @@ public final class LaurelWreathRenderer implements need.clarity.modules.visual.c
       context.setMirrorX(false);
       double ornamentY = 0.028;
       double ornamentZ = -0.272;
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler pendantColor = (unusedPosition, shade) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(secondaryColor, 0.75 + 0.35 * shade);
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler pendantColor = (unusedPosition, shade) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(secondaryColor, 0.75 + 0.35 * shade);
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.0, ornamentY, ornamentZ, 0.022, 5, 3, pendantColor);
 
       for (byte sideSign = -1; sideSign <= 1; sideSign += 2) {
@@ -93,8 +93,8 @@ public final class LaurelWreathRenderer implements need.clarity.modules.visual.c
          ornamentAxis[1] = axisY;
          double axisZ = 0.0;
          ornamentAxis[2] = axisZ;
-         need.clarity.modules.visual.cosmetics.CosmeticColorSampler ornamentColor = (positionAlongOrnament, shade) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(secondaryColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(secondaryColor, 0.35), shade),
+         need.clarity.modules.visual.cosmetics.CosmeticColorSampler ornamentColor = (positionAlongOrnament, shade) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(secondaryColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.35), shade),
             0.82 + 0.3 * (1.0 - Math.abs(2.0 * positionAlongOrnament - 1.0))
          );
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, laurelPoints, 0.046, 0.034, ornamentAxis, ornamentColor);
@@ -121,9 +121,9 @@ public final class LaurelWreathRenderer implements need.clarity.modules.visual.c
          centerlinePoints[pointIndex] = a(pointIndex / 15.0);
       }
 
-      int baseLeafColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(primaryColor, 0.5);
+      int baseLeafColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(primaryColor, 0.5);
       DoubleUnaryOperator leafRadius = radiusProgress -> 0.0105 * (1.0 - 0.35 * radiusProgress);
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler leafColorSampler = (positionAlongLeaf, unusedColorParameter) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler leafColorSampler = (positionAlongLeaf, unusedColorParameter) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(
          baseLeafColor, 0.85 + 0.25 * Math.cos(positionAlongLeaf * (Math.PI * 2))
       );
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, centerlinePoints, leafRadius, 3, leafColorSampler, false, false);
@@ -239,8 +239,8 @@ public final class LaurelWreathRenderer implements need.clarity.modules.visual.c
                int middleColor = HatMeshPrimitives.a(primaryColor, colorProgress, 0.5, phase, 0.1);
                int tipColor = HatMeshPrimitives.a(primaryColor, colorProgress, 0.95, phase, 0.1);
                double[] frontLeafVertex = frontLeafFace;
-               int middleShade = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(middleColor, 0.86);
-               int middleHighlight = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(middleColor, 1.12);
+               int middleShade = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(middleColor, 0.86);
+               int middleHighlight = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(middleColor, 1.12);
                context.drawQuad(leafBase, frontLeafVertex, leafTip, leafRearVertex, baseColor, middleShade, tipColor, middleHighlight);
             }
          }
@@ -257,7 +257,7 @@ public final class LaurelWreathRenderer implements need.clarity.modules.visual.c
             double leafGlowX = leafCenter[0] - leafDirection[0] * 0.016;
             double leafGlowY = leafCenter[1] + 0.01;
             double leafGlowZ = leafCenter[2] - leafDirection[2] * 0.016;
-            need.clarity.modules.visual.cosmetics.CosmeticColorSampler glowColorSampler = (unusedColorParameter, shade) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(secondaryColor, currentGlowIntensity * (0.75 + 0.45 * shade));
+            need.clarity.modules.visual.cosmetics.CosmeticColorSampler glowColorSampler = (unusedColorParameter, shade) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(secondaryColor, currentGlowIntensity * (0.75 + 0.45 * shade));
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, leafGlowX, leafGlowY, leafGlowZ, 0.0125, 5, 3, glowColorSampler);
          }
       }

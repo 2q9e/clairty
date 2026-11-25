@@ -83,8 +83,8 @@ public final class RunicHaloRenderer implements CosmeticRenderer {
          CosmeticGeometry.a(endX + edgeX * endpointExtension, endY + edgeY * endpointExtension, 0.0),
          e,
          e,
-         CosmeticColorUtils.a(topColor, bottomColor, edge[1]),
-         CosmeticColorUtils.a(topColor, bottomColor, edge[3])
+         CosmeticColorUtils.blendArgb(topColor, bottomColor, edge[1]),
+         CosmeticColorUtils.blendArgb(topColor, bottomColor, edge[3])
       );
    }
 
@@ -104,8 +104,8 @@ public final class RunicHaloRenderer implements CosmeticRenderer {
          double ringEndX = ringStartX + 0.012;
          CosmeticColorSampler ringColorSampler = (progress, ignored) -> {
             double pulse = Math.pow(Math.max(0.0, Math.cos((progress - animationTime * 0.24) * TWO_PI)), 8.0);
-            int gradientColor = CosmeticColorUtils.a(firstColor, secondColor, 1.0 - Math.abs(2.0 * progress - 1.0));
-            return CosmeticColorUtils.d(gradientColor, 0.2 + 0.55 * pulse);
+            int gradientColor = CosmeticColorUtils.blendArgb(firstColor, secondColor, 1.0 - Math.abs(2.0 * progress - 1.0));
+            return CosmeticColorUtils.blendTowardWhite(gradientColor, 0.2 + 0.55 * pulse);
          };
          CosmeticGeometry.a(context, ringStartX, ringEndX, 0.31, 0.31, 40, ringColorSampler, false, false);
       }
@@ -115,9 +115,9 @@ public final class RunicHaloRenderer implements CosmeticRenderer {
          double animationPulse = context.animate
             ? Math.pow(Math.max(0.0, Math.cos(motifAngle - animationTime * 1.5)), 2.0)
             : 0.35;
-         int motifBaseColor = CosmeticColorUtils.a(firstColor, secondColor, 1.0 - Math.abs(2.0 * motifIndex / f - 1.0));
-         int motifColor = CosmeticColorUtils.c(motifBaseColor, 0.8 + 0.2 * animationPulse);
-         int darkMotifColor = CosmeticColorUtils.d(motifBaseColor, 0.25 + 0.55 * animationPulse);
+         int motifBaseColor = CosmeticColorUtils.blendArgb(firstColor, secondColor, 1.0 - Math.abs(2.0 * motifIndex / f - 1.0));
+         int motifColor = CosmeticColorUtils.scaleBrightness(motifBaseColor, 0.8 + 0.2 * animationPulse);
+         int darkMotifColor = CosmeticColorUtils.blendTowardWhite(motifBaseColor, 0.25 + 0.55 * animationPulse);
          context.pushTransform();
          context.translate(0.31 * Math.cos(motifAngle), 0.0, 0.31 * Math.sin(motifAngle));
          context.rotateY(-Math.PI / 2 - motifAngle);
@@ -126,7 +126,7 @@ public final class RunicHaloRenderer implements CosmeticRenderer {
             drawRibbonEdge(context, edge, motifColor, darkMotifColor);
          }
 
-         int insetColor = CosmeticColorUtils.d(motifBaseColor, 0.4);
+         int insetColor = CosmeticColorUtils.blendTowardWhite(motifBaseColor, 0.4);
          double insetHalfWidth = 0.052500000000000005;
          double insetHalfHeight = 0.0736;
          context.drawQuad(
@@ -134,21 +134,21 @@ public final class RunicHaloRenderer implements CosmeticRenderer {
             CosmeticGeometry.a(insetHalfWidth, -insetHalfHeight, 0.012),
             CosmeticGeometry.a(insetHalfWidth, insetHalfHeight, 0.012),
             CosmeticGeometry.a(-insetHalfWidth, insetHalfHeight, 0.012),
-            CosmeticColorUtils.b(insetColor, 0.05 + 0.06 * animationPulse),
-            CosmeticColorUtils.b(insetColor, 0.05 + 0.06 * animationPulse),
-            CosmeticColorUtils.b(insetColor, 0.1 + 0.14 * animationPulse),
-            CosmeticColorUtils.b(insetColor, 0.1 + 0.14 * animationPulse)
+            CosmeticColorUtils.withAlpha(insetColor, 0.05 + 0.06 * animationPulse),
+            CosmeticColorUtils.withAlpha(insetColor, 0.05 + 0.06 * animationPulse),
+            CosmeticColorUtils.withAlpha(insetColor, 0.1 + 0.14 * animationPulse),
+            CosmeticColorUtils.withAlpha(insetColor, 0.1 + 0.14 * animationPulse)
          );
          context.popTransform();
 
          double betweenMotifAngle = motifAngle + Math.PI / 12;
          int accentBaseColor = motifIndex % 2 == 0 ? secondColor : firstColor;
-         int accentColor = CosmeticColorUtils.d(accentBaseColor, 0.35);
+         int accentColor = CosmeticColorUtils.blendTowardWhite(accentBaseColor, 0.35);
          context.pushTransform();
          context.translate(0.31 * Math.cos(betweenMotifAngle), 0.0, 0.31 * Math.sin(betweenMotifAngle));
-         CosmeticColorSampler accentSampler = (ignored, progress) -> CosmeticColorUtils.a(
-            CosmeticColorUtils.c(accentColor, 0.7),
-            CosmeticColorUtils.d(accentColor, 0.6),
+         CosmeticColorSampler accentSampler = (ignored, progress) -> CosmeticColorUtils.blendArgb(
+            CosmeticColorUtils.scaleBrightness(accentColor, 0.7),
+            CosmeticColorUtils.blendTowardWhite(accentColor, 0.6),
             CosmeticGeometry.a(progress)
          );
          CosmeticGeometry.a(
@@ -170,8 +170,8 @@ public final class RunicHaloRenderer implements CosmeticRenderer {
          context.popTransform();
       }
 
-      CosmeticColorSampler lowerBandSampler = (progress, heightProgress) -> CosmeticColorUtils.b(
-         CosmeticColorUtils.d(CosmeticColorUtils.a(firstColor, secondColor, 1.0 - Math.abs(2.0 * progress - 1.0)), 0.4),
+      CosmeticColorSampler lowerBandSampler = (progress, heightProgress) -> CosmeticColorUtils.withAlpha(
+         CosmeticColorUtils.blendTowardWhite(CosmeticColorUtils.blendArgb(firstColor, secondColor, 1.0 - Math.abs(2.0 * progress - 1.0)), 0.4),
          0.3 * (1.0 - heightProgress) * (1.0 - heightProgress)
       );
       CosmeticGeometry.a(context, -0.0875, 0.29, 0.43, 36, lowerBandSampler);

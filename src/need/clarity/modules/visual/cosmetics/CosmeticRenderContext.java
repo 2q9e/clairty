@@ -245,7 +245,7 @@ public class CosmeticRenderContext {
          return argbColor;
       }
 
-      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(argbColor, this.opacity);
+      return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleAlpha(argbColor, this.opacity);
    }
 
    public void drawQuad(

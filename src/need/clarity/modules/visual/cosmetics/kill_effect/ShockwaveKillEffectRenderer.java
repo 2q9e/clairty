@@ -33,7 +33,7 @@ public final class ShockwaveKillEffectRenderer implements need.clarity.modules.v
       double shockwaveRadius = effectSize * (1.0 - Math.pow(1.0 - ageProgress, 2.2));
       double fadeProgress = Math.pow(1.0 - ageProgress, 1.15)
          * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(ageProgress / 0.03);
-      int darkColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(context.primaryColor, 0.55);
+      int darkColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.55);
       int primaryColor = context.primaryColor;
       int secondaryColor = context.secondaryColor;
       double shockwaveThickness = (0.07 + 0.1 * (1.0 - ageProgress)) * effectScale;
@@ -49,13 +49,13 @@ public final class ShockwaveKillEffectRenderer implements need.clarity.modules.v
             double innerRingRadius = shockwaveRadius - ringWidth;
             need.clarity.modules.visual.cosmetics.CosmeticColorSampler expandingRingColors = (angleProgress, radialProgress) -> {
                double flicker = 0.88 + 0.12 * Math.sin(angleProgress * (Math.PI * 2) * 9.0 + elapsedTime * 18.0);
-               int ringColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
+               int ringColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
                   secondaryColor,
                   primaryColor,
                   need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(radialProgress)
                );
                double ringOpacity = 0.6 * fadeProgress * Math.pow(radialProgress, 1.6) * flicker;
-               return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(ringColor, ringOpacity);
+               return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(ringColor, ringOpacity);
             };
             KillEffectGeometry.a(
                context,
@@ -73,8 +73,8 @@ public final class ShockwaveKillEffectRenderer implements need.clarity.modules.v
                   * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(ageProgress / 0.14);
                double pulseInnerRadius = Math.max(0.0, innerPulseRadius - pulseHalfWidth);
                double pulseOuterRadius = innerPulseRadius + pulseHalfWidth * 0.5;
-               need.clarity.modules.visual.cosmetics.CosmeticColorSampler pulseColors = (angleProgress, radialProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-                  need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(secondaryColor, 0.25),
+               need.clarity.modules.visual.cosmetics.CosmeticColorSampler pulseColors = (angleProgress, radialProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+                  need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.25),
                   pulseOpacity * Math.max(0.0, 1.0 - Math.abs(2.0 * radialProgress - 1.0))
                );
                KillEffectGeometry.a(
@@ -90,13 +90,13 @@ public final class ShockwaveKillEffectRenderer implements need.clarity.modules.v
 
             need.clarity.modules.visual.cosmetics.CosmeticColorSampler trailingRingColors = (angleProgress, radialProgress) -> {
                double ringFalloff = Math.pow(Math.max(0.0, 1.0 - Math.abs(radialProgress - 0.75) / 0.75), 1.1);
-               int ringColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
+               int ringColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
                   primaryColor,
                   darkColor,
                   Math.min(1.0, radialProgress * 1.2)
                );
                double ringOpacity = 0.95 * fadeProgress * ringFalloff;
-               return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(ringColor, ringOpacity);
+               return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(ringColor, ringOpacity);
             };
             KillEffectGeometry.a(
                context,
@@ -155,8 +155,8 @@ public final class ShockwaveKillEffectRenderer implements need.clarity.modules.v
          double easedProgress = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(ringProgress);
          double opacity = fullOpacity - easedProgress;
          double ringOpacity = fadeStart * opacity;
-         need.clarity.modules.visual.cosmetics.CosmeticColorSampler initialRingColors = (angleProgress, radialProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(darkColor, primaryColor, radialProgress),
+         need.clarity.modules.visual.cosmetics.CosmeticColorSampler initialRingColors = (angleProgress, radialProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(darkColor, primaryColor, radialProgress),
             ringOpacity * Math.pow(1.0 - radialProgress, 1.3)
          );
          KillEffectGeometry.a(context, groundFunction, 0.06, ringRadius, 24, initialRingColors);
@@ -222,16 +222,16 @@ public final class ShockwaveKillEffectRenderer implements need.clarity.modules.v
          for (byte segmentIndex = 0; segmentIndex < segmentCount; segmentIndex += 1) {
             int nextPointIndex = segmentIndex + 1;
             double colorOpacity = 0.5 * fadeProgress;
-            int startColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
+            int startColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
                primaryColor,
                colorOpacity * lowerVisibility[segmentIndex]
             );
-            int endColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
+            int endColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
                primaryColor,
                colorOpacity * lowerVisibility[nextPointIndex]
             );
-            int transparentEndColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(darkColor, 0.0);
-            int transparentStartColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(darkColor, 0.0);
+            int transparentEndColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(darkColor, 0.0);
+            int transparentStartColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(darkColor, 0.0);
             context.drawQuad(
                lowerPoints[segmentIndex],
                lowerPoints[nextPointIndex],
@@ -288,8 +288,8 @@ public final class ShockwaveKillEffectRenderer implements need.clarity.modules.v
             innerRadius * directionZ - directionX * debrisWidth
          );
          double[] tipPoint = KillEffectGeometry.a(groundFunction, 0.045, outerRadius * directionX, outerRadius * directionZ);
-         int transparentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(primaryColor, 0.0);
-         int debrisColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(darkColor, 0.85 * fadeProgress);
+         int transparentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(primaryColor, 0.0);
+         int debrisColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(darkColor, 0.85 * fadeProgress);
          context.drawTriangle(firstPoint, secondPoint, tipPoint, transparentColor, transparentColor, debrisColor);
       }
    }
@@ -323,8 +323,8 @@ public final class ShockwaveKillEffectRenderer implements need.clarity.modules.v
          double[] basePoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(x, sparkTopY, z);
          double[] tipPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(x, sparkTopY + extension, z);
          double sparkRadius = 0.022 * effectScale;
-         need.clarity.modules.visual.cosmetics.CosmeticColorSampler sparkColors = (angleProgress, verticalProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(darkColor, primaryColor, verticalProgress),
+         need.clarity.modules.visual.cosmetics.CosmeticColorSampler sparkColors = (angleProgress, verticalProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(darkColor, primaryColor, verticalProgress),
             0.9 * fadeProgress * (1.0 - 0.7 * verticalProgress)
          );
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, basePoint, tipPoint, sparkRadius, 3, sparkColors);

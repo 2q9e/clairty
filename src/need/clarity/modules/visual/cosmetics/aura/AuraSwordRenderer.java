@@ -79,8 +79,8 @@ public final class AuraSwordRenderer implements need.clarity.modules.visual.cosm
 
       int secondaryColor = context.secondaryColor;
       int primaryColor = context.primaryColor;
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler trailColor = (unusedPosition, shadeProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(secondaryColor, primaryColor, shadeProgress), 0.34 * Math.pow(1.0 - shadeProgress, 1.5)
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler trailColor = (unusedPosition, shadeProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(secondaryColor, primaryColor, shadeProgress), 0.34 * Math.pow(1.0 - shadeProgress, 1.5)
       );
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, trailPoints, 0.08, 0.0, need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 1.0, 0.0), trailColor);
       if (orbitDetailLevel >= 1) {
@@ -93,11 +93,11 @@ public final class AuraSwordRenderer implements need.clarity.modules.visual.cosm
    private static void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double opacity, double animationPhase) {
       int primaryColor = context.primaryColor;
       int secondaryColor = context.secondaryColor;
-      int bladeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(primaryColor, 0.35), need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(secondaryColor, 0.55), 0.45
+      int bladeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(primaryColor, 0.35), need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.55), 0.45
       );
       double handleShade = 0.15;
-      int handleColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(secondaryColor, -1, handleShade);
+      int handleColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(secondaryColor, -1, handleShade);
       double[] bladeHeightValues = new double[3];
       double baseBladeHeight = 0.0;
       bladeHeightValues[0] = baseBladeHeight;
@@ -139,8 +139,8 @@ public final class AuraSwordRenderer implements need.clarity.modules.visual.cosm
          double[] fourthSectionCorner = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, bladeHeights[sectionIndex], -bladeHalfThicknesses[sectionIndex]);
          sectionVertices[3] = fourthSectionCorner;
          double heightFraction = bladeHeights[sectionIndex] / 0.58;
-         int sectionHighlightColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(bladeColor, 0.3), bladeColor, 0.4 + 0.6 * heightFraction);
-         int sectionBaseColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(bladeColor, secondaryColor, 0.5 * heightFraction), 0.55);
+         int sectionHighlightColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(bladeColor, 0.3), bladeColor, 0.4 + 0.6 * heightFraction);
+         int sectionBaseColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(bladeColor, secondaryColor, 0.5 * heightFraction), 0.55);
          int[] frontSectionColors = bladeSectionColors[sectionIndex];
          int baseSectionColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(sectionBaseColor, opacity);
          frontSectionColors[0] = baseSectionColor;
@@ -151,7 +151,7 @@ public final class AuraSwordRenderer implements need.clarity.modules.visual.cosm
          int backSectionColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(sectionBaseColor, opacity);
          innerSectionColors[2] = backSectionColor;
          int[] tipSectionColors = bladeSectionColors[sectionIndex];
-         int bladeTipSectionColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(sectionHighlightColor, 0.86), opacity);
+         int bladeTipSectionColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(sectionHighlightColor, 0.86), opacity);
          tipSectionColors[3] = bladeTipSectionColor;
       }
 
@@ -172,7 +172,7 @@ public final class AuraSwordRenderer implements need.clarity.modules.visual.cosm
       }
 
       double[] pommelCenter = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, 0.58, 0.0);
-      int pommelColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(secondaryColor, 0.85), opacity);
+      int pommelColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.85), opacity);
 
       for (byte pommelCornerIndex = 0; pommelCornerIndex < 4; pommelCornerIndex += 1) {
          int nextPommelCorner = pommelCornerIndex + 1 & 3;
@@ -180,8 +180,8 @@ public final class AuraSwordRenderer implements need.clarity.modules.visual.cosm
       }
 
       double handleHighlight = 0.25 + 0.5 * animationPhase;
-      int handleBandColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(secondaryColor, -1, handleHighlight), opacity);
-      int guardColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(primaryColor, secondaryColor, 0.5 + 0.4 * animationPhase), opacity);
+      int handleBandColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(secondaryColor, -1, handleHighlight), opacity);
+      int guardColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(primaryColor, secondaryColor, 0.5 + 0.4 * animationPhase), opacity);
 
       for (byte guardSide = -1; guardSide <= 1; guardSide += 2) {
          double guardSideOffset = guardSide * 0.0135;
@@ -205,20 +205,20 @@ public final class AuraSwordRenderer implements need.clarity.modules.visual.cosm
          0.095,
          0.005,
          0.014,
-         need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(handleColor, 0.25), opacity),
+         need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(handleColor, 0.25), opacity),
          need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(handleColor, opacity)
       );
-      int hiltAccentBaseColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(primaryColor, 0.55);
+      int hiltAccentBaseColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(primaryColor, 0.55);
       double[] hiltAccentStart = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, -0.018, 0.0);
       double[] hiltAccentEnd = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, -0.11, 0.0);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler hiltAccentSampler = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
-         (unusedPosition, colorProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(hiltAccentBaseColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(hiltAccentBaseColor, 0.4), (int)(colorProgress * 6.0) % 2),
+         (unusedPosition, colorProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(hiltAccentBaseColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(hiltAccentBaseColor, 0.4), (int)(colorProgress * 6.0) % 2),
          opacity
       );
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, hiltAccentStart, hiltAccentEnd, 0.013, 0.013, 4, hiltAccentSampler, false);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler hiltColorSampler = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
-         (unusedPosition, colorProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(handleColor, 0.3), need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(handleColor, 0.4), colorProgress
+         (unusedPosition, colorProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(handleColor, 0.3), need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(handleColor, 0.4), colorProgress
          ),
          opacity
       );

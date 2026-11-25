@@ -1,32 +1,32 @@
 package need.clarity.modules.visual.cosmetics;
 
 public final class CosmeticColorUtils {
-   public static final int a = -1;
+   public static final int OPAQUE_WHITE = -1;
 
    private CosmeticColorUtils() {
    }
 
-   public static int a(int color) {
+   public static int alpha(int color) {
       return color >>> 24 & 0xFF;
    }
 
-   public static int b(int color) {
+   public static int red(int color) {
       return color >>> 16 & 0xFF;
    }
 
-   public static int c(int color) {
+   public static int green(int color) {
       return color >>> 8 & 0xFF;
    }
 
-   public static int d(int color) {
+   public static int blue(int color) {
       return color & 0xFF;
    }
 
-   public static int a(int alpha, int red, int green, int blue) {
-      return e(alpha) << 24 | e(red) << 16 | e(green) << 8 | e(blue);
+   public static int argb(int alpha, int red, int green, int blue) {
+      return clampColorChannel(alpha) << 24 | clampColorChannel(red) << 16 | clampColorChannel(green) << 8 | clampColorChannel(blue);
    }
 
-   public static int e(int channel) {
+   public static int clampColorChannel(int channel) {
       int clampedChannel;
       if (channel < 0) {
          clampedChannel = 0;
@@ -37,7 +37,7 @@ public final class CosmeticColorUtils {
       return clampedChannel;
    }
 
-   public static double a(double value) {
+   public static double clampUnit(double value) {
       double clampedValue;
       if (value < 0.0) {
          clampedValue = 0.0;
@@ -48,33 +48,33 @@ public final class CosmeticColorUtils {
       return clampedValue;
    }
 
-   public static int a(int startColor, int endColor, double blendAmount) {
-      double clampedBlendAmount = a(blendAmount);
-      return a(
-         (int)(a(startColor) + (a(endColor) - a(startColor)) * clampedBlendAmount),
-         (int)(b(startColor) + (b(endColor) - b(startColor)) * clampedBlendAmount),
-         (int)(c(startColor) + (c(endColor) - c(startColor)) * clampedBlendAmount),
-         (int)(d(startColor) + (d(endColor) - d(startColor)) * clampedBlendAmount)
+   public static int blendArgb(int startColor, int endColor, double blendAmount) {
+      double clampedBlendAmount = clampUnit(blendAmount);
+      return argb(
+         (int)(alpha(startColor) + (alpha(endColor) - alpha(startColor)) * clampedBlendAmount),
+         (int)(red(startColor) + (red(endColor) - red(startColor)) * clampedBlendAmount),
+         (int)(green(startColor) + (green(endColor) - green(startColor)) * clampedBlendAmount),
+         (int)(blue(startColor) + (blue(endColor) - blue(startColor)) * clampedBlendAmount)
       );
    }
 
-   public static int a(int color, double alphaScale) {
-      return a((int)(a(color) * alphaScale), b(color), c(color), d(color));
+   public static int scaleAlpha(int color, double alphaScale) {
+      return argb((int)(alpha(color) * alphaScale), red(color), green(color), blue(color));
    }
 
-   public static int b(int color, double alpha) {
-      return a((int)(255.0 * a(alpha)), b(color), c(color), d(color));
+   public static int withAlpha(int color, double alpha) {
+      return argb((int)(255.0 * clampUnit(alpha)), red(color), green(color), blue(color));
    }
 
-   public static int c(int color, double brightnessScale) {
-      return a(a(color), (int)(b(color) * brightnessScale), (int)(c(color) * brightnessScale), (int)(d(color) * brightnessScale));
+   public static int scaleBrightness(int color, double brightnessScale) {
+      return argb(alpha(color), (int)(red(color) * brightnessScale), (int)(green(color) * brightnessScale), (int)(blue(color) * brightnessScale));
    }
 
-   public static int d(int color, double blendAmount) {
-      return a(color, color & 0xFF000000 | 16777215, blendAmount);
+   public static int blendTowardWhite(int color, double blendAmount) {
+      return blendArgb(color, color & 0xFF000000 | 16777215, blendAmount);
    }
 
-   public static int e(int color, double blendAmount) {
-      return a(color, color & 0xFF000000, blendAmount);
+   public static int blendTowardBlack(int color, double blendAmount) {
+      return blendArgb(color, color & 0xFF000000, blendAmount);
    }
 }

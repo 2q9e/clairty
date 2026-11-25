@@ -69,11 +69,11 @@ public final class ReindeerAntlersRenderer implements need.clarity.modules.visua
       meshState.t = (firstCoordinate, secondCoordinate) -> generatedAntlerPoints.add(firstCoordinate);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler3D bodyColorSampler = (firstCoordinate, secondCoordinate, thirdCoordinate) -> {
          double averageCoordinate = (firstCoordinate + thirdCoordinate) / 2.0;
-         int baseShadeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(primaryColor, 0.55);
-         int darkShadeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.15);
+         int baseShadeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(primaryColor, 0.55);
+         int darkShadeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.15);
          double bandGradient = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(averageCoordinate * 1.3);
-         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(baseShadeColor, darkShadeColor, bandGradient), 0.86 + 0.14 * Math.cos(secondCoordinate * (Math.PI * 2))
+         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(baseShadeColor, darkShadeColor, bandGradient), 0.86 + 0.14 * Math.cos(secondCoordinate * (Math.PI * 2))
          );
       };
 
@@ -115,10 +115,10 @@ public final class ReindeerAntlersRenderer implements need.clarity.modules.visua
          tubeNormal[2] = normalZ;
          DoubleUnaryOperator antlerRadiusFunction = curveProgress -> 0.017 + 0.032 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(curveProgress * 1.5);
          DoubleUnaryOperator antlerTipRadiusFunction = curveProgress -> 0.009;
-         need.clarity.modules.visual.cosmetics.CosmeticColorSampler antlerColorSampler = (firstCoordinate, colorProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
-               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(primaryColor, 0.45),
-               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.1),
+         need.clarity.modules.visual.cosmetics.CosmeticColorSampler antlerColorSampler = (firstCoordinate, colorProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
+               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(primaryColor, 0.45),
+               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.1),
                need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(colorProgress * 1.2)
             ),
             0.85 + 0.15 * Math.cos(firstCoordinate * (Math.PI * 2))
@@ -140,8 +140,8 @@ public final class ReindeerAntlersRenderer implements need.clarity.modules.visua
             double branchLength = baseBranchLength + centerBranchExtension;
             double branchRadius = 0.052;
             double[] branchTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(branchBase, branchVerticalOffset, branchLength, branchRadius);
-            need.clarity.modules.visual.cosmetics.CosmeticColorSampler branchColorSampler = (firstCoordinate, colorProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
-               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(primaryColor, 0.45), need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.35), colorProgress
+            need.clarity.modules.visual.cosmetics.CosmeticColorSampler branchColorSampler = (firstCoordinate, colorProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
+               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(primaryColor, 0.45), need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.35), colorProgress
             );
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, branchBase, branchTip, 0.011, 4, branchColorSampler);
          }
@@ -158,10 +158,10 @@ public final class ReindeerAntlersRenderer implements need.clarity.modules.visua
             double pulseIntensity = antlerPulse;
             int pointColor;
             if (antlerPointIndex % 2 == 0) {
-               pointColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(secondaryColor, 0.25);
+               pointColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.25);
             } else {
                double alternatePointOpacity = 0.2;
-               pointColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(-7512, alternatePointOpacity);
+               pointColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(-7512, alternatePointOpacity);
             }
 
             double pointRadius = 0.02 * (0.85 + 0.3 * pulseIntensity);
@@ -169,14 +169,14 @@ public final class ReindeerAntlersRenderer implements need.clarity.modules.visua
             double pointY = antlerPoint[1];
             double pointZ = antlerPoint[2];
             double pointTubeRadius = pointRadius;
-            need.clarity.modules.visual.cosmetics.CosmeticColorSampler pointColorSampler = (colorProgress, radialProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(pointColor, 0.35 * pulseIntensity), 0.65 + 0.35 * pulseIntensity
+            need.clarity.modules.visual.cosmetics.CosmeticColorSampler pointColorSampler = (colorProgress, radialProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(pointColor, 0.35 * pulseIntensity), 0.65 + 0.35 * pulseIntensity
             );
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, pointX, pointY, pointZ, pointTubeRadius, 5, 3, pointColorSampler);
          }
 
-         need.clarity.modules.visual.cosmetics.CosmeticColorSampler earColorSampler = (firstCoordinate, colorProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.e(primaryColor, 0.45), 0.8 + 0.3 * colorProgress
+         need.clarity.modules.visual.cosmetics.CosmeticColorSampler earColorSampler = (firstCoordinate, colorProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(primaryColor, 0.45), 0.8 + 0.3 * colorProgress
          );
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.12, -0.005, -0.03, 0.05, 0.034, 0.05, 6, 3, earColorSampler);
       }

@@ -75,22 +75,22 @@ public final class RotatingDiamondRenderer implements need.clarity.modules.visua
       double[] upperApex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, upperTipHeight, 0.0);
       double[] lowerApex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, -lowerTipDepth, 0.0);
       int upperColor = context.primaryColor;
-      int lowerColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(context.secondaryColor, context.primaryColor, 0.3);
+      int lowerColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(context.secondaryColor, context.primaryColor, 0.3);
 
       for (int faceIndex = 0; faceIndex < 6; faceIndex++) {
          int nextFaceIndex = (faceIndex + 1) % 6;
-         this.a(context, ringVertices[faceIndex], ringVertices[nextFaceIndex], upperApex, upperColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(upperColor, 0.55), faceIndex, opacity, false);
-         this.a(context, ringVertices[nextFaceIndex], ringVertices[faceIndex], lowerApex, lowerColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(lowerColor, 0.5), faceIndex, opacity, true);
+         this.a(context, ringVertices[faceIndex], ringVertices[nextFaceIndex], upperApex, upperColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(upperColor, 0.55), faceIndex, opacity, false);
+         this.a(context, ringVertices[nextFaceIndex], ringVertices[faceIndex], lowerApex, lowerColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(lowerColor, 0.5), faceIndex, opacity, true);
       }
 
-      int upperEdgeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(context.primaryColor, 0.75), 0.92 * opacity);
-      int lowerEdgeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(lowerColor, 0.65), 0.85 * opacity);
+      int upperEdgeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.75), 0.92 * opacity);
+      int lowerEdgeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(lowerColor, 0.65), 0.85 * opacity);
       double edgeThickness = 0.0065 * this.b.f();
 
       for (int edgeIndex = 0; edgeIndex < 6; edgeIndex++) {
          int nextEdgeIndex = (edgeIndex + 1) % 6;
-         TargetEffectMath.a(context, ringVertices[edgeIndex], upperApex, edgeThickness, upperEdgeColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(upperEdgeColor, 0.98 * opacity), false);
-         TargetEffectMath.a(context, ringVertices[edgeIndex], lowerApex, edgeThickness, lowerEdgeColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(lowerEdgeColor, 0.98 * opacity), false);
+         TargetEffectMath.a(context, ringVertices[edgeIndex], upperApex, edgeThickness, upperEdgeColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(upperEdgeColor, 0.98 * opacity), false);
+         TargetEffectMath.a(context, ringVertices[edgeIndex], lowerApex, edgeThickness, lowerEdgeColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(lowerEdgeColor, 0.98 * opacity), false);
          TargetEffectMath.a(context, ringVertices[edgeIndex], ringVertices[nextEdgeIndex], edgeThickness * 1.2, upperEdgeColor, upperEdgeColor, false);
       }
    }
@@ -119,14 +119,14 @@ public final class RotatingDiamondRenderer implements need.clarity.modules.visua
       double paletteSlot = (faceColorIndex + lowerFaceColorOffset) % 6;
       double paletteBrightnessOffset = paletteRange * paletteSlot / 5.0;
       double faceBrightness = baseBrightness + paletteBrightnessOffset;
-      int blendedBaseColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(baseColor, sideColor, 0.15);
+      int blendedBaseColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(baseColor, sideColor, 0.15);
       double colorBrightness = faceBrightness;
-      int shadedFaceColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
-         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(blendedBaseColor, colorBrightness), need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(baseColor, 0.85), 0.55 * faceLighting
+      int shadedFaceColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(blendedBaseColor, colorBrightness), need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(baseColor, 0.85), 0.55 * faceLighting
       );
       double faceOpacity = (0.7 + 0.22 * faceLighting) * opacity;
-      int faceColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(shadedFaceColor, faceOpacity);
-      int faceHighlightColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(shadedFaceColor, sideColor, 0.65), Math.min(1.0, faceOpacity + 0.12));
+      int faceColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(shadedFaceColor, faceOpacity);
+      int faceHighlightColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(shadedFaceColor, sideColor, 0.65), Math.min(1.0, faceOpacity + 0.12));
       context.drawTriangle(pointA, pointB, apex, faceColor, faceColor, faceHighlightColor);
    }
 
@@ -140,8 +140,8 @@ public final class RotatingDiamondRenderer implements need.clarity.modules.visua
 
       double[] upperApex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, upperTipHeight, 0.0);
       double[] lowerApex = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, -lowerTipDepth, 0.0);
-      int upperColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(context.primaryColor, 0.85), 0.95 * opacity);
-      int lowerColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(context.secondaryColor, 0.75), 0.9 * opacity);
+      int upperColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.85), 0.95 * opacity);
+      int lowerColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.secondaryColor, 0.75), 0.9 * opacity);
 
       for (int faceIndex = 0; faceIndex < 4; faceIndex++) {
          int nextFaceIndex = faceIndex + 1 & 3;
@@ -160,17 +160,17 @@ public final class RotatingDiamondRenderer implements need.clarity.modules.visua
             ringVertices[faceIndex],
             ringVertices[nextFaceIndex],
             upperApex,
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(upperColor, faceBrightness),
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(upperColor, faceBrightness),
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(upperColor, 0.4)
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(upperColor, faceBrightness),
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(upperColor, faceBrightness),
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(upperColor, 0.4)
          );
          context.drawTriangle(
             ringVertices[nextFaceIndex],
             ringVertices[faceIndex],
             lowerApex,
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(lowerColor, faceBrightness),
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.c(lowerColor, faceBrightness),
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(lowerColor, 0.4)
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(lowerColor, faceBrightness),
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(lowerColor, faceBrightness),
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(lowerColor, 0.4)
          );
       }
    }
@@ -179,8 +179,8 @@ public final class RotatingDiamondRenderer implements need.clarity.modules.visua
       double shadowUpperY = -upperTipHeight;
       double shadowLowerY = -(diamondRadius - this.b.c()) + 0.02;
       if (!(shadowLowerY > shadowUpperY - 0.05)) {
-         int shadowColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(context.primaryColor, 0.4), 0.3 * lowerTipDepth);
-         int shadowAccentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(context.secondaryColor, 0.0);
+         int shadowColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.4), 0.3 * lowerTipDepth);
+         int shadowAccentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(context.secondaryColor, 0.0);
          double shadowInnerHalfWidth = sizeScale * 0.1;
          double shadowOuterHalfWidth = sizeScale * 0.95;
          context.drawQuad(
@@ -256,8 +256,8 @@ public final class RotatingDiamondRenderer implements need.clarity.modules.visua
          }
 
          double ribbonBrightness = 0.7;
-         int ribbonColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(ribbonBaseColor, ribbonBrightness), (0.55 + 0.4 * TargetEffectMath.a(context, 3.1, ribbonIndex * 1.7)) * ageProgress
+         int ribbonColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(ribbonBaseColor, ribbonBrightness), (0.55 + 0.4 * TargetEffectMath.a(context, 3.1, ribbonIndex * 1.7)) * ageProgress
          );
          context.drawQuad(
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(ribbonX - ribbonHalfWidth, ribbonY, ribbonZ),
