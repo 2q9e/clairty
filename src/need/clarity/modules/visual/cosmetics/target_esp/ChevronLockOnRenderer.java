@@ -1,18 +1,18 @@
 package need.clarity.modules.visual.cosmetics.target_esp;
 
 public final class ChevronLockOnRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
-   private static final int a = 4;
-   private static final int b = 3;
-   private static final double c = 0.62;
-   private static final double d = 0.7;
-   private final TargetEffectSettings e;
+   private static final int ARM_COUNT = 4;
+   private static final int LAYER_COUNT = 3;
+   private static final double CHEVRON_ANGLE_RADIANS = 0.62;
+   private static final double ACTIVATION_PULSE_DURATION = 0.7;
+   private final TargetEffectSettings effectSettings;
 
    public ChevronLockOnRenderer() {
       this(TargetEffectSettings.defaults());
    }
 
    public ChevronLockOnRenderer(TargetEffectSettings effectSettings) {
-      this.e = effectSettings;
+      this.effectSettings = effectSettings;
    }
 
    @Override
@@ -24,10 +24,10 @@ public final class ChevronLockOnRenderer implements need.clarity.modules.visual.
          animationTime = 0.0;
       }
 
-      double ageProgress = this.e.ageProgress();
-      double heightScale = this.e.heightScale();
+      double ageProgress = this.effectSettings.ageProgress();
+      double heightScale = this.effectSettings.heightScale();
       double fadeProgress = 1.0 - ageProgress;
-      double rotationPhase = (Math.PI * 2) * this.e.phase() * 0.25 - fadeProgress * 1.4 * this.e.directionSign();
+      double rotationPhase = (Math.PI * 2) * this.effectSettings.phase() * 0.25 - fadeProgress * 1.4 * this.effectSettings.directionSign();
       double verticalBob;
       if (context.animate) {
          verticalBob = 0.03 * heightScale * Math.sin(animationTime * 1.6);
@@ -36,27 +36,27 @@ public final class ChevronLockOnRenderer implements need.clarity.modules.visual.
       }
 
       double verticalOffset = verticalBob;
-      double chevronRadius = 0.2 * heightScale + 0.17 * Math.min(this.e.width(), 1.0);
-      double chevronThickness = TargetEffectMath.clamp(0.24 * this.e.height(), 0.14, 0.7) * heightScale;
+      double chevronRadius = 0.2 * heightScale + 0.17 * Math.min(this.effectSettings.width(), 1.0);
+      double chevronThickness = TargetEffectMath.clamp(0.24 * this.effectSettings.height(), 0.14, 0.7) * heightScale;
       double layerSpacing = 0.15 * heightScale;
-      double baseRadius = this.e.horizontalExtent() + 0.16 * heightScale;
+      double baseRadius = this.effectSettings.horizontalExtent() + 0.16 * heightScale;
       double outlineWidth = 0.017 * heightScale;
       double highlightWidth = 0.03 * heightScale;
-      double chevronSin = Math.sin(0.62);
-      double chevronCos = Math.cos(0.62);
+      double chevronSin = Math.sin(CHEVRON_ANGLE_RADIANS);
+      double chevronCos = Math.cos(CHEVRON_ANGLE_RADIANS);
       double[] cameraPosition = context.getCameraPositionInLocalSpace();
       double cameraScale = context.getRenderScale();
       double activationProgress;
       if (context.animate) {
-         activationProgress = TargetEffectMath.wrapUnitInterval(animationTime / 0.7);
+         activationProgress = TargetEffectMath.wrapUnitInterval(animationTime / ACTIVATION_PULSE_DURATION);
       } else {
          activationProgress = 0.0;
       }
 
       double activationPulse = activationProgress;
 
-      for (int armIndex = 0; armIndex < 4; armIndex++) {
-         double armAngle = rotationPhase + (Math.PI * 2) * armIndex / 4.0;
+      for (int armIndex = 0; armIndex < ARM_COUNT; armIndex++) {
+         double armAngle = rotationPhase + (Math.PI * 2) * armIndex / ARM_COUNT;
          double[] radialDirection = new double[3];
          double directionX = Math.cos(armAngle);
          radialDirection[0] = directionX;
@@ -74,8 +74,8 @@ public final class ChevronLockOnRenderer implements need.clarity.modules.visual.
          tangentComponents[2] = tangentZ;
          double[] tangent = tangentComponents;
 
-         for (int layerIndex = 0; layerIndex < 3; layerIndex++) {
-            double layerProgress = (2 - layerIndex) / 3.0;
+         for (int layerIndex = 0; layerIndex < LAYER_COUNT; layerIndex++) {
+            double layerProgress = (LAYER_COUNT - 1 - layerIndex) / (double)LAYER_COUNT;
             double layerActivation = TargetEffectMath.wrapUnitInterval(activationPulse - layerProgress);
             double layerIntensity;
             if (context.animate) {
@@ -110,7 +110,7 @@ public final class ChevronLockOnRenderer implements need.clarity.modules.visual.
             secondChevronTip[2] = secondTipZ;
             double cameraFade = ageProgress * TargetEffectMath.cameraVisibility(cameraPosition, layerCenter[0], layerCenter[1], layerCenter[2], cameraScale) * (1.0 - 0.14 * layerIndex);
             if (!(cameraFade < 0.01)) {
-               double colorProgress = layerIndex / 2.0;
+               double colorProgress = layerIndex / (double)(LAYER_COUNT - 1);
                int primaryColor = context.primaryColor;
                int secondaryColor = context.secondaryColor;
                double colorStrength = 0.85;
