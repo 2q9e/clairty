@@ -4,97 +4,97 @@ final class Icons {
    private Icons() {
    }
 
-   static void draw(Canvas var0, String var1, float var2, float var3, float var4, int var5) {
-      float var6 = Math.max(1.2F, var4 * 0.11F);
-      switch (var1) {
+   static void draw(Canvas canvas, String iconName, float centerX, float centerY, float size, int color) {
+      float strokeWidth = Math.max(1.2F, size * 0.11F);
+      switch (iconName) {
          case "Combat":
-            var0.ring(var2, var3, var4 * 0.36F, var6, var5);
-            var0.line(var2 - var4 * 0.5F, var3, var2 - var4 * 0.18F, var3, var6, var5);
-            var0.line(var2 + var4 * 0.18F, var3, var2 + var4 * 0.5F, var3, var6, var5);
-            var0.line(var2, var3 - var4 * 0.5F, var2, var3 - var4 * 0.18F, var6, var5);
-            var0.line(var2, var3 + var4 * 0.18F, var2, var3 + var4 * 0.5F, var6, var5);
-            var0.circle(var2, var3, var4 * 0.07F, var5);
+            canvas.ring(centerX, centerY, size * 0.36F, strokeWidth, color);
+            canvas.line(centerX - size * 0.5F, centerY, centerX - size * 0.18F, centerY, strokeWidth, color);
+            canvas.line(centerX + size * 0.18F, centerY, centerX + size * 0.5F, centerY, strokeWidth, color);
+            canvas.line(centerX, centerY - size * 0.5F, centerX, centerY - size * 0.18F, strokeWidth, color);
+            canvas.line(centerX, centerY + size * 0.18F, centerX, centerY + size * 0.5F, strokeWidth, color);
+            canvas.circle(centerX, centerY, size * 0.07F, color);
             break;
          case "Utility":
-            var0.ring(var2, var3, var4 * 0.22F, var6, var5);
+            canvas.ring(centerX, centerY, size * 0.22F, strokeWidth, color);
 
-            for (int var13 = 0; var13 < 8; var13++) {
-               double var15 = var13 * Math.PI / 4.0;
-               var0.line(
-                  var2 + (float)Math.cos(var15) * var4 * 0.3F,
-                  var3 + (float)Math.sin(var15) * var4 * 0.3F,
-                  var2 + (float)Math.cos(var15) * var4 * 0.44F,
-                  var3 + (float)Math.sin(var15) * var4 * 0.44F,
-                  var6 * 1.3F,
-                  var5
+            for (int utilityTickIndex = 0; utilityTickIndex < 8; utilityTickIndex++) {
+               double tickAngle = utilityTickIndex * Math.PI / 4.0;
+               canvas.line(
+                  centerX + (float)Math.cos(tickAngle) * size * 0.3F,
+                  centerY + (float)Math.sin(tickAngle) * size * 0.3F,
+                  centerX + (float)Math.cos(tickAngle) * size * 0.44F,
+                  centerY + (float)Math.sin(tickAngle) * size * 0.44F,
+                  strokeWidth * 1.3F,
+                  color
                );
             }
             break;
          case "Movement":
-            for (int var12 = 0; var12 < 2; var12++) {
-               float var14 = (var12 - 0.5F) * var4 * 0.28F;
-               var0.line(var2 + var14 - var4 * 0.14F, var3 - var4 * 0.3F, var2 + var14 + var4 * 0.14F, var3, var6, var5);
-               var0.line(var2 + var14 + var4 * 0.14F, var3, var2 + var14 - var4 * 0.14F, var3 + var4 * 0.3F, var6, var5);
+            for (int movementChevronIndex = 0; movementChevronIndex < 2; movementChevronIndex++) {
+               float movementOffsetX = (movementChevronIndex - 0.5F) * size * 0.28F;
+               canvas.line(centerX + movementOffsetX - size * 0.14F, centerY - size * 0.3F, centerX + movementOffsetX + size * 0.14F, centerY, strokeWidth, color);
+               canvas.line(centerX + movementOffsetX + size * 0.14F, centerY, centerX + movementOffsetX - size * 0.14F, centerY + size * 0.3F, strokeWidth, color);
             }
             break;
          case "Visual":
-            var0.arc(var2, var3 + var4 * 0.32F, var4 * 0.48F, -2.576106F, -0.56548667F, var6, var5);
-            var0.arc(var2, var3 - var4 * 0.32F, var4 * 0.48F, 0.56548667F, 2.576106F, var6, var5);
-            var0.circle(var2, var3, var4 * 0.14F, var5);
+            canvas.arc(centerX, centerY + size * 0.32F, size * 0.48F, -2.576106F, -0.56548667F, strokeWidth, color);
+            canvas.arc(centerX, centerY - size * 0.32F, size * 0.48F, 0.56548667F, 2.576106F, strokeWidth, color);
+            canvas.circle(centerX, centerY, size * 0.14F, color);
             break;
          case "Themes":
-            var0.circle(var2 - var4 * 0.18F, var3 - var4 * 0.12F, var4 * 0.13F, var5);
-            var0.circle(var2 + var4 * 0.18F, var3 - var4 * 0.12F, var4 * 0.13F, Theme.a(var5, 0.7F));
-            var0.circle(var2, var3 + var4 * 0.2F, var4 * 0.13F, Theme.a(var5, 0.45F));
+            canvas.circle(centerX - size * 0.18F, centerY - size * 0.12F, size * 0.13F, color);
+            canvas.circle(centerX + size * 0.18F, centerY - size * 0.12F, size * 0.13F, Theme.withAlpha(color, 0.7F));
+            canvas.circle(centerX, centerY + size * 0.2F, size * 0.13F, Theme.withAlpha(color, 0.45F));
             break;
          case "Profiles":
-            var0.stroke(var2 - var4 * 0.32F, var3 - var4 * 0.28F, var4 * 0.64F, var4 * 0.22F, var4 * 0.06F, var6, var5);
-            var0.stroke(var2 - var4 * 0.32F, var3 - var4 * 0.02F, var4 * 0.64F, var4 * 0.22F, var4 * 0.06F, var6, Theme.a(var5, 0.75F));
-            var0.stroke(var2 - var4 * 0.32F, var3 + var4 * 0.24F, var4 * 0.64F, var4 * 0.08F, var4 * 0.04F, var6, Theme.a(var5, 0.5F));
+            canvas.stroke(centerX - size * 0.32F, centerY - size * 0.28F, size * 0.64F, size * 0.22F, size * 0.06F, strokeWidth, color);
+            canvas.stroke(centerX - size * 0.32F, centerY - size * 0.02F, size * 0.64F, size * 0.22F, size * 0.06F, strokeWidth, Theme.withAlpha(color, 0.75F));
+            canvas.stroke(centerX - size * 0.32F, centerY + size * 0.24F, size * 0.64F, size * 0.08F, size * 0.04F, strokeWidth, Theme.withAlpha(color, 0.5F));
             break;
          case "Binds":
-            var0.stroke(var2 - var4 * 0.36F, var3 - var4 * 0.3F, var4 * 0.72F, var4 * 0.6F, var4 * 0.12F, var6, var5);
-            var0.line(var2 - var4 * 0.16F, var3 + var4 * 0.1F, var2 + var4 * 0.16F, var3 + var4 * 0.1F, var6, var5);
+            canvas.stroke(centerX - size * 0.36F, centerY - size * 0.3F, size * 0.72F, size * 0.6F, size * 0.12F, strokeWidth, color);
+            canvas.line(centerX - size * 0.16F, centerY + size * 0.1F, centerX + size * 0.16F, centerY + size * 0.1F, strokeWidth, color);
             break;
          case "Servers":
-            var0.ring(var2, var3, var4 * 0.38F, var6, var5);
-            var0.line(var2 - var4 * 0.38F, var3, var2 + var4 * 0.38F, var3, var6, var5);
-            var0.arc(var2, var3, var4 * 0.38F, (float) (-Math.PI / 2), (float) (Math.PI / 2), var6 * 0.01F, 0);
-            var0.stroke(var2 - var4 * 0.16F, var3 - var4 * 0.38F, var4 * 0.32F, var4 * 0.76F, var4 * 0.16F, var6, var5);
+            canvas.ring(centerX, centerY, size * 0.38F, strokeWidth, color);
+            canvas.line(centerX - size * 0.38F, centerY, centerX + size * 0.38F, centerY, strokeWidth, color);
+            canvas.arc(centerX, centerY, size * 0.38F, (float) (-Math.PI / 2), (float) (Math.PI / 2), strokeWidth * 0.01F, 0);
+            canvas.stroke(centerX - size * 0.16F, centerY - size * 0.38F, size * 0.32F, size * 0.76F, size * 0.16F, strokeWidth, color);
             break;
          case "GUI":
-            for (int var9 = -1; var9 <= 1; var9++) {
-               float var10 = var3 + var9 * var4 * 0.24F;
-               var0.line(var2 - var4 * 0.36F, var10, var2 + var4 * 0.36F, var10, var6, Theme.a(var5, 0.55F));
-               var0.circle(var2 + (var9 == 0 ? var4 * 0.14F : -var4 * 0.16F + var9 * var4 * 0.05F), var10, var4 * 0.1F, var5);
+            for (int guiRowIndex = -1; guiRowIndex <= 1; guiRowIndex++) {
+               float guiRowY = centerY + guiRowIndex * size * 0.24F;
+               canvas.line(centerX - size * 0.36F, guiRowY, centerX + size * 0.36F, guiRowY, strokeWidth, Theme.withAlpha(color, 0.55F));
+               canvas.circle(centerX + (guiRowIndex == 0 ? size * 0.14F : -size * 0.16F + guiRowIndex * size * 0.05F), guiRowY, size * 0.1F, color);
             }
             break;
          case "search":
-            var0.ring(var2 - var4 * 0.08F, var3 - var4 * 0.08F, var4 * 0.26F, var6, var5);
-            var0.line(var2 + var4 * 0.12F, var3 + var4 * 0.12F, var2 + var4 * 0.34F, var3 + var4 * 0.34F, var6 * 1.2F, var5);
+            canvas.ring(centerX - size * 0.08F, centerY - size * 0.08F, size * 0.26F, strokeWidth, color);
+            canvas.line(centerX + size * 0.12F, centerY + size * 0.12F, centerX + size * 0.34F, centerY + size * 0.34F, strokeWidth * 1.2F, color);
             break;
          case "chevron":
-            var0.line(var2 - var4 * 0.12F, var3 - var4 * 0.24F, var2 + var4 * 0.12F, var3, var6, var5);
-            var0.line(var2 + var4 * 0.12F, var3, var2 - var4 * 0.12F, var3 + var4 * 0.24F, var6, var5);
+            canvas.line(centerX - size * 0.12F, centerY - size * 0.24F, centerX + size * 0.12F, centerY, strokeWidth, color);
+            canvas.line(centerX + size * 0.12F, centerY, centerX - size * 0.12F, centerY + size * 0.24F, strokeWidth, color);
             break;
          case "down":
-            var0.line(var2 - var4 * 0.24F, var3 - var4 * 0.1F, var2, var3 + var4 * 0.14F, var6, var5);
-            var0.line(var2, var3 + var4 * 0.14F, var2 + var4 * 0.24F, var3 - var4 * 0.1F, var6, var5);
+            canvas.line(centerX - size * 0.24F, centerY - size * 0.1F, centerX, centerY + size * 0.14F, strokeWidth, color);
+            canvas.line(centerX, centerY + size * 0.14F, centerX + size * 0.24F, centerY - size * 0.1F, strokeWidth, color);
             break;
          case "close":
-            var0.line(var2 - var4 * 0.22F, var3 - var4 * 0.22F, var2 + var4 * 0.22F, var3 + var4 * 0.22F, var6, var5);
-            var0.line(var2 + var4 * 0.22F, var3 - var4 * 0.22F, var2 - var4 * 0.22F, var3 + var4 * 0.22F, var6, var5);
+            canvas.line(centerX - size * 0.22F, centerY - size * 0.22F, centerX + size * 0.22F, centerY + size * 0.22F, strokeWidth, color);
+            canvas.line(centerX + size * 0.22F, centerY - size * 0.22F, centerX - size * 0.22F, centerY + size * 0.22F, strokeWidth, color);
             break;
          case "check":
-            var0.line(var2 - var4 * 0.26F, var3, var2 - var4 * 0.06F, var3 + var4 * 0.2F, var6 * 1.3F, var5);
-            var0.line(var2 - var4 * 0.06F, var3 + var4 * 0.2F, var2 + var4 * 0.28F, var3 - var4 * 0.2F, var6 * 1.3F, var5);
+            canvas.line(centerX - size * 0.26F, centerY, centerX - size * 0.06F, centerY + size * 0.2F, strokeWidth * 1.3F, color);
+            canvas.line(centerX - size * 0.06F, centerY + size * 0.2F, centerX + size * 0.28F, centerY - size * 0.2F, strokeWidth * 1.3F, color);
             break;
          case "reset":
-            var0.arc(var2, var3, var4 * 0.3F, (float) (-Math.PI * 3.0 / 5.0), (float) (Math.PI * 11.0 / 10.0), var6, var5);
-            var0.line(var2 - var4 * 0.3F, var3 - var4 * 0.28F, var2 - var4 * 0.12F, var3 - var4 * 0.26F, var6, var5);
+            canvas.arc(centerX, centerY, size * 0.3F, (float) (-Math.PI * 3.0 / 5.0), (float) (Math.PI * 11.0 / 10.0), strokeWidth, color);
+            canvas.line(centerX - size * 0.3F, centerY - size * 0.28F, centerX - size * 0.12F, centerY - size * 0.26F, strokeWidth, color);
             break;
          default:
-            var0.circle(var2, var3, var4 * 0.16F, var5);
+            canvas.circle(centerX, centerY, size * 0.16F, color);
       }
    }
 }

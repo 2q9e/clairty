@@ -507,7 +507,7 @@ public final class ClickGui {
 
          this.drawWindow(canvas);
          if (isCrtAnimation && crtVerticalScale < 0.999F) {
-            canvas.rect(this.windowX, this.windowY, this.windowWidth, this.windowHeight, this.windowCornerRadius(), Theme.a(-1, (1.0F - crtVerticalScale) * 0.85F));
+            canvas.rect(this.windowX, this.windowY, this.windowWidth, this.windowHeight, this.windowCornerRadius(), Theme.withAlpha(-1, (1.0F - crtVerticalScale) * 0.85F));
          }
 
          canvas.restore();
@@ -557,20 +557,20 @@ public final class ClickGui {
       float borderOpacity = (float)num(this.getSettingValue("Click GUI", "Border Opacity"), 0.55);
       float shadowStrength = (float)num(this.getSettingValue("Click GUI", "Shadow"), 1.0);
       if (shadowStrength > 0.01F) {
-         canvas.shadow(this.windowX, this.windowY + 18.0F * shadowStrength, this.windowWidth, this.windowHeight, cornerRadius, 30.0F + 40.0F * shadowStrength, Theme.a(-16777216, Math.min(0.9F, 0.6F * shadowStrength)));
+         canvas.shadow(this.windowX, this.windowY + 18.0F * shadowStrength, this.windowWidth, this.windowHeight, cornerRadius, 30.0F + 40.0F * shadowStrength, Theme.withAlpha(-16777216, Math.min(0.9F, 0.6F * shadowStrength)));
       }
 
       if (accentGlowEnabled) {
          float glowPulse = 0.18F + 0.06F * (float)Math.sin(this.elapsedTimeSeconds * 1.6F);
-         canvas.shadow(this.windowX, this.windowY, this.windowWidth, this.windowHeight, cornerRadius, 46.0F, Theme.a(this.activeTheme.accent, glowPulse));
+         canvas.shadow(this.windowX, this.windowY, this.windowWidth, this.windowHeight, cornerRadius, 46.0F, Theme.withAlpha(this.activeTheme.accent, glowPulse));
       }
 
       if (this.frosted()) {
          canvas.glass(this.windowX, this.windowY, this.windowWidth, this.windowHeight, cornerRadius, 1.0F);
       }
 
-      canvas.rect(this.windowX, this.windowY, this.windowWidth, this.windowHeight, cornerRadius, Theme.a(this.activeTheme.surface, panelOpacity * 0.88F));
-      canvas.gradient(this.windowX, this.windowY, this.windowWidth, this.windowHeight * 0.5F, cornerRadius, Theme.a(this.activeTheme.accent, 0.07F), Theme.a(this.activeTheme.accent, 0.0F), false);
+      canvas.rect(this.windowX, this.windowY, this.windowWidth, this.windowHeight, cornerRadius, Theme.withAlpha(this.activeTheme.surface, panelOpacity * 0.88F));
+      canvas.gradient(this.windowX, this.windowY, this.windowWidth, this.windowHeight * 0.5F, cornerRadius, Theme.withAlpha(this.activeTheme.accent, 0.07F), Theme.withAlpha(this.activeTheme.accent, 0.0F), false);
       if (borderWidth > 0.01F && borderOpacity > 0.01F) {
          canvas.strokeGradient(
             this.windowX + borderWidth / 2.0F,
@@ -579,8 +579,8 @@ public final class ClickGui {
             this.windowHeight - borderWidth,
             cornerRadius,
             borderWidth,
-            Theme.a(this.activeTheme.accent, borderOpacity),
-            Theme.a(this.activeTheme.border, borderOpacity * 0.9F)
+            Theme.withAlpha(this.activeTheme.accent, borderOpacity),
+            Theme.withAlpha(this.activeTheme.border, borderOpacity * 0.9F)
          );
       }
 
@@ -600,8 +600,8 @@ public final class ClickGui {
       float sidebarX = this.windowX;
       float sidebarY = this.windowY;
       float sidebarWidth = this.sidebarWidth;
-      canvas.rect(sidebarX, sidebarY, sidebarWidth, this.windowHeight, windowCornerRadius, Theme.a(this.activeTheme.bg, 0.35F));
-      canvas.line(sidebarX + sidebarWidth, sidebarY + 18.0F, sidebarX + sidebarWidth, sidebarY + this.windowHeight - 18.0F, 1.0F, Theme.a(this.activeTheme.border, 0.6F));
+      canvas.rect(sidebarX, sidebarY, sidebarWidth, this.windowHeight, windowCornerRadius, Theme.withAlpha(this.activeTheme.bg, 0.35F));
+      canvas.line(sidebarX + sidebarWidth, sidebarY + 18.0F, sidebarX + sidebarWidth, sidebarY + this.windowHeight - 18.0F, 1.0F, Theme.withAlpha(this.activeTheme.border, 0.6F));
       String logoTint = this.getStringSetting("Logo Tint", "Accent");
 
       int logoColor = switch (logoTint) {
@@ -616,7 +616,7 @@ public final class ClickGui {
       float logoY = logoTextY - 0.762F * logoSize;
       if (bool(this.getSettingValue("Click GUI", "Logo Glow"), true)) {
          float logoGlowPulse = 0.5F + 0.5F * (float)Math.sin(this.elapsedTimeSeconds * 1.8F);
-         canvas.glow(logoX + 0.5F * logoSize, logoY + 0.5F * logoSize, 22.0F + 4.0F * logoGlowPulse, Theme.a(useOriginalLogo ? -1 : logoColor, 0.2F + 0.1F * logoGlowPulse));
+         canvas.glow(logoX + 0.5F * logoSize, logoY + 0.5F * logoSize, 22.0F + 4.0F * logoGlowPulse, Theme.withAlpha(useOriginalLogo ? -1 : logoColor, 0.2F + 0.1F * logoGlowPulse));
       }
 
       if (!canvas.logo(logoX, logoY, logoSize, useOriginalLogo ? -1 : logoColor, 1.0F)) {
@@ -631,10 +631,10 @@ public final class ClickGui {
       float searchCornerRadius = this.controlCornerRadius() + 1.0F;
       boolean searchFocused = this.focused == this.search;
       float searchFocusProgress = this.animation.to("searchFocus", searchFocused ? 1.0F : 0.0F, 14.0F);
-      canvas.rect(searchX, searchY, searchWidth, searchHeight, searchCornerRadius, Theme.a(Theme.mix(this.activeTheme.bg, this.activeTheme.text, 0.04F), 0.7F));
-      canvas.stroke(searchX, searchY, searchWidth, searchHeight, searchCornerRadius, 1.0F, Theme.mix(Theme.a(this.activeTheme.border, 0.8F), this.activeTheme.accent, searchFocusProgress));
+      canvas.rect(searchX, searchY, searchWidth, searchHeight, searchCornerRadius, Theme.withAlpha(Theme.mix(this.activeTheme.bg, this.activeTheme.text, 0.04F), 0.7F));
+      canvas.stroke(searchX, searchY, searchWidth, searchHeight, searchCornerRadius, 1.0F, Theme.mix(Theme.withAlpha(this.activeTheme.border, 0.8F), this.activeTheme.accent, searchFocusProgress));
       if (searchFocusProgress > 0.01F) {
-         canvas.shadow(searchX, searchY, searchWidth, searchHeight, searchCornerRadius, 12.0F, Theme.a(this.activeTheme.accent, 0.25F * searchFocusProgress));
+         canvas.shadow(searchX, searchY, searchWidth, searchHeight, searchCornerRadius, 12.0F, Theme.withAlpha(this.activeTheme.accent, 0.25F * searchFocusProgress));
       }
 
       Icons.draw(canvas, "search", searchX + 16.0F, searchY + searchHeight / 2.0F, 14.0F, Theme.mix(this.activeTheme.muted, this.activeTheme.accent, searchFocusProgress));
@@ -654,7 +654,7 @@ public final class ClickGui {
       this.hit(searchX, searchY, searchWidth, searchHeight, () -> this.focus(this.search, null), null);
       float navigationY = searchY + searchHeight + 22.0F;
       ArrayList<String> navigationPages = new ArrayList<>();
-      canvas.text("inter-sb", 9.5F, sidebarX + 22.0F, navigationY, 17, Theme.a(this.activeTheme.muted, 0.8F), "MODULES");
+      canvas.text("inter-sb", 9.5F, sidebarX + 22.0F, navigationY, 17, Theme.withAlpha(this.activeTheme.muted, 0.8F), "MODULES");
       navigationY += 12.0F;
       float navigationRowHeight = 34.0F;
       float selectedPageY = -1.0F;
@@ -668,7 +668,7 @@ public final class ClickGui {
       }
 
       navigationY += 14.0F;
-      canvas.text("inter-sb", 9.5F, sidebarX + 22.0F, navigationY, 17, Theme.a(this.activeTheme.muted, 0.8F), "CLIENT");
+      canvas.text("inter-sb", 9.5F, sidebarX + 22.0F, navigationY, 17, Theme.withAlpha(this.activeTheme.muted, 0.8F), "CLIENT");
       navigationY += 12.0F;
 
       for (String specialPage : SPECIAL_PAGES) {
@@ -687,9 +687,9 @@ public final class ClickGui {
          float pillY = this.animation.spring("pillY", selectedPageY, 260.0F, 22.0F);
          float pillHeight = this.animation.spring("pillH", navigationRowHeight, 300.0F, 20.0F);
          float pillOpacity = this.animation.to("pillA", 1.0F, 10.0F);
-         canvas.shadow(sidebarX + 12.0F, pillY, sidebarWidth - 24.0F, pillHeight, navigationCornerRadius, 18.0F, Theme.a(this.activeTheme.accent, 0.22F * pillOpacity));
-         canvas.gradient(sidebarX + 12.0F, pillY, sidebarWidth - 24.0F, pillHeight, navigationCornerRadius, Theme.a(this.activeTheme.accent, 0.26F * pillOpacity), Theme.a(this.activeTheme.accent2, 0.08F * pillOpacity), true);
-         canvas.stroke(sidebarX + 12.0F, pillY, sidebarWidth - 24.0F, pillHeight, navigationCornerRadius, 1.0F, Theme.a(this.activeTheme.accent, 0.35F * pillOpacity));
+         canvas.shadow(sidebarX + 12.0F, pillY, sidebarWidth - 24.0F, pillHeight, navigationCornerRadius, 18.0F, Theme.withAlpha(this.activeTheme.accent, 0.22F * pillOpacity));
+         canvas.gradient(sidebarX + 12.0F, pillY, sidebarWidth - 24.0F, pillHeight, navigationCornerRadius, Theme.withAlpha(this.activeTheme.accent, 0.26F * pillOpacity), Theme.withAlpha(this.activeTheme.accent2, 0.08F * pillOpacity), true);
+         canvas.stroke(sidebarX + 12.0F, pillY, sidebarWidth - 24.0F, pillHeight, navigationCornerRadius, 1.0F, Theme.withAlpha(this.activeTheme.accent, 0.35F * pillOpacity));
       } else {
          this.animation.to("pillA", 0.0F, 10.0F);
       }
@@ -701,7 +701,7 @@ public final class ClickGui {
          navigationIndex++;
          float pageHoverProgress = this.animation.to("navHover:" + navigationPage, !pageSelected && this.containsPoint(sidebarX + 12.0F, navigationPageYPosition, sidebarWidth - 24.0F, navigationRowHeight) ? 1.0F : 0.0F, 16.0F);
          if (pageHoverProgress > 0.01F) {
-            canvas.rect(sidebarX + 12.0F, navigationPageYPosition, sidebarWidth - 24.0F, navigationRowHeight, navigationCornerRadius, Theme.a(this.activeTheme.text, 0.05F * pageHoverProgress));
+            canvas.rect(sidebarX + 12.0F, navigationPageYPosition, sidebarWidth - 24.0F, navigationRowHeight, navigationCornerRadius, Theme.withAlpha(this.activeTheme.text, 0.05F * pageHoverProgress));
          }
 
          float pageSlideOffset = (1.0F - pageAppearProgress) * -14.0F;
@@ -871,7 +871,7 @@ public final class ClickGui {
          float scrollbarHeight = Math.max(36.0F, viewportHeight * viewportHeight / (viewportHeight + scrollRange));
          float scrollbarY = contentTop + (viewportHeight - scrollbarHeight) * (scrollOffset / scrollRange);
          float scrollbarHoverProgress = this.animation.to("sbHover", this.containsPoint(listX + listWidth - 10.0F, contentTop, 10.0F, viewportHeight) ? 1.0F : 0.0F, 12.0F);
-         canvas.rect(listX + listWidth - 6.0F - scrollbarHoverProgress * 1.5F, scrollbarY, 3.0F + scrollbarHoverProgress * 3.0F, scrollbarHeight, 3.0F, Theme.a(this.activeTheme.text, 0.18F + 0.2F * scrollbarHoverProgress));
+         canvas.rect(listX + listWidth - 6.0F - scrollbarHoverProgress * 1.5F, scrollbarY, 3.0F + scrollbarHoverProgress * 3.0F, scrollbarHeight, 3.0F, Theme.withAlpha(this.activeTheme.text, 0.18F + 0.2F * scrollbarHoverProgress));
       }
    }
 
@@ -916,25 +916,25 @@ public final class ClickGui {
          canvas.save();
          canvas.alpha(cardAnimationProgress);
          if (hoverLiftEnabled && cardHoverProgress > 0.01F && !"Flat".equals(cardStyle)) {
-            canvas.shadow(cardX, renderedCardY + 3.0F, cardWidth, cardHeight, cardCornerRadius, 16.0F, Theme.a(-16777216, 0.22F * cardHoverProgress));
+            canvas.shadow(cardX, renderedCardY + 3.0F, cardWidth, cardHeight, cardCornerRadius, 16.0F, Theme.withAlpha(-16777216, 0.22F * cardHoverProgress));
          }
 
          if ("Glow".equals(enabledStyle) && enabledProgress > 0.01F) {
-            canvas.shadow(cardX, renderedCardY, cardWidth, cardHeight, cardCornerRadius, 18.0F, Theme.a(this.activeTheme.accent, 0.14F * enabledProgress));
+            canvas.shadow(cardX, renderedCardY, cardWidth, cardHeight, cardCornerRadius, 18.0F, Theme.withAlpha(this.activeTheme.accent, 0.14F * enabledProgress));
          }
 
          int cardSurfaceColor = Theme.mix(this.activeTheme.bg, this.activeTheme.text, 0.035F + 0.025F * cardHoverProgress);
          switch (cardStyle) {
             case "Outline":
                if (cardHoverProgress > 0.01F) {
-                  canvas.rect(cardX, renderedCardY, cardWidth, cardHeight, cardCornerRadius, Theme.a(this.activeTheme.text, 0.035F * cardHoverProgress));
+                  canvas.rect(cardX, renderedCardY, cardWidth, cardHeight, cardCornerRadius, Theme.withAlpha(this.activeTheme.text, 0.035F * cardHoverProgress));
                }
                break;
             case "Flat":
-               canvas.rect(cardX, renderedCardY, cardWidth, cardHeight, cardCornerRadius, Theme.a(cardSurfaceColor, cardOpacity * 0.75F));
+               canvas.rect(cardX, renderedCardY, cardWidth, cardHeight, cardCornerRadius, Theme.withAlpha(cardSurfaceColor, cardOpacity * 0.75F));
                break;
             default:
-               canvas.rect(cardX, renderedCardY, cardWidth, cardHeight, cardCornerRadius, Theme.a(cardSurfaceColor, cardOpacity));
+               canvas.rect(cardX, renderedCardY, cardWidth, cardHeight, cardCornerRadius, Theme.withAlpha(cardSurfaceColor, cardOpacity));
          }
 
          if (enabledProgress > 0.01F && ("Glow".equals(enabledStyle) || "Tint".equals(enabledStyle))) {
@@ -944,8 +944,8 @@ public final class ClickGui {
                cardWidth * 0.7F,
                cardHeight,
                cardCornerRadius,
-               Theme.a(this.activeTheme.accent, ("Tint".equals(enabledStyle) ? 0.22F : 0.15F) * enabledProgress),
-               Theme.a(this.activeTheme.accent, 0.0F),
+               Theme.withAlpha(this.activeTheme.accent, ("Tint".equals(enabledStyle) ? 0.22F : 0.15F) * enabledProgress),
+               Theme.withAlpha(this.activeTheme.accent, 0.0F),
                true
             );
          }
@@ -959,7 +959,7 @@ public final class ClickGui {
                cardHeight,
                cardCornerRadius,
                1.0F,
-               Theme.mix(Theme.a(this.activeTheme.border, ("Outline".equals(cardStyle) ? 0.85F : 0.55F) + 0.25F * cardHoverProgress), Theme.a(this.activeTheme.accent, 0.55F), enabledOutlineProgress)
+               Theme.mix(Theme.withAlpha(this.activeTheme.border, ("Outline".equals(cardStyle) ? 0.85F : 0.55F) + 0.25F * cardHoverProgress), Theme.withAlpha(this.activeTheme.accent, 0.55F), enabledOutlineProgress)
             );
          }
 
@@ -972,7 +972,7 @@ public final class ClickGui {
                   float rippleProgress = (this.elapsedTimeSeconds - ripple.at()) / 0.65F;
                   if (!(rippleProgress > 1.0F)) {
                      canvas.circle(
-                        ripple.x(), ripple.y() + (renderedCardY - cardY), 20.0F + Anim.easeOutCubic(rippleProgress) * cardWidth * 0.9F, Theme.a(this.activeTheme.accent, 0.22F * (1.0F - rippleProgress))
+                        ripple.x(), ripple.y() + (renderedCardY - cardY), 20.0F + Anim.easeOutCubic(rippleProgress) * cardWidth * 0.9F, Theme.withAlpha(this.activeTheme.accent, 0.22F * (1.0F - rippleProgress))
                      );
                   }
                }
@@ -988,7 +988,7 @@ public final class ClickGui {
             float titleWidth = canvas.textWidth("inter-sb", 14.5F, moduleName);
             String categoryName = module.category;
             float categoryTagWidth = canvas.textWidth("inter-med", 9.5F, categoryName) + 12.0F;
-            canvas.rect(titleX + titleWidth + 8.0F, renderedCardY + (showDescription ? 22.0F : baseCardHeight / 2.0F) - 8.0F, categoryTagWidth, 16.0F, 8.0F, Theme.a(this.activeTheme.accent, 0.14F));
+            canvas.rect(titleX + titleWidth + 8.0F, renderedCardY + (showDescription ? 22.0F : baseCardHeight / 2.0F) - 8.0F, categoryTagWidth, 16.0F, 8.0F, Theme.withAlpha(this.activeTheme.accent, 0.14F));
             canvas.text("inter-med", 9.5F, titleX + titleWidth + 8.0F + categoryTagWidth / 2.0F, renderedCardY + (showDescription ? 22.0F : baseCardHeight / 2.0F), 18, this.activeTheme.accent, categoryName);
          }
 
@@ -1010,13 +1010,13 @@ public final class ClickGui {
          float bindChipY = renderedCardY + baseCardHeight / 2.0F - 12.0F;
          float listeningPulse = listeningForBind ? 0.5F + 0.5F * (float)Math.sin(this.elapsedTimeSeconds * 8.0F) : 0.0F;
          float bindHoverProgress = this.animation.to("chipHover:" + moduleName, this.containsPoint(bindChipX, bindChipY, bindChipWidth, 24.0F) ? 1.0F : 0.0F, 16.0F);
-         canvas.rect(bindChipX, bindChipY, bindChipWidth, 24.0F, this.controlCornerRadius() - 1.0F, Theme.a(Theme.mix(this.activeTheme.bg, this.activeTheme.accent, listeningForBind ? 0.25F : 0.05F + 0.07F * bindHoverProgress), 0.8F));
-         canvas.stroke(bindChipX, bindChipY, bindChipWidth, 24.0F, this.controlCornerRadius() - 1.0F, 1.0F, listeningForBind ? Theme.a(this.activeTheme.accent, 0.5F + 0.5F * listeningPulse) : Theme.a(this.activeTheme.border, 0.8F));
+         canvas.rect(bindChipX, bindChipY, bindChipWidth, 24.0F, this.controlCornerRadius() - 1.0F, Theme.withAlpha(Theme.mix(this.activeTheme.bg, this.activeTheme.accent, listeningForBind ? 0.25F : 0.05F + 0.07F * bindHoverProgress), 0.8F));
+         canvas.stroke(bindChipX, bindChipY, bindChipWidth, 24.0F, this.controlCornerRadius() - 1.0F, 1.0F, listeningForBind ? Theme.withAlpha(this.activeTheme.accent, 0.5F + 0.5F * listeningPulse) : Theme.withAlpha(this.activeTheme.border, 0.8F));
          boolean bindMissing = currentBind == null || currentBind.isEmpty() || "null".equals(currentBind);
          canvas.text("inter-med", 11.0F, bindChipX + 9.0F, bindChipY + 12.0F, 17, listeningForBind ? this.activeTheme.accent : (bindMissing ? this.activeTheme.muted : this.activeTheme.text), bindLabel);
          if (holdMode && !listeningForBind) {
             float holdBadgeX = bindChipX + bindChipWidth - 38.0F;
-            canvas.rect(holdBadgeX, bindChipY + 5.0F, 30.0F, 14.0F, 7.0F, Theme.a(this.activeTheme.accent, 0.2F));
+            canvas.rect(holdBadgeX, bindChipY + 5.0F, 30.0F, 14.0F, 7.0F, Theme.withAlpha(this.activeTheme.accent, 0.2F));
             canvas.text("inter-sb", 8.0F, holdBadgeX + 15.0F, bindChipY + 12.0F, 18, this.activeTheme.accent, "HOLD");
          }
 
@@ -1058,12 +1058,12 @@ public final class ClickGui {
             float previousClipWidth = this.clipW;
             this.intersectClip(cardX, settingsY, cardWidth, expandedSettingsHeight);
             canvas.alpha(Anim.ease(Math.min(1.0F, expandProgress * 1.4F)));
-            canvas.line(cardX + 16.0F, settingsY, cardX + cardWidth - 16.0F, settingsY, 1.0F, Theme.a(this.activeTheme.border, 0.5F));
+            canvas.line(cardX + 16.0F, settingsY, cardX + cardWidth - 16.0F, settingsY, 1.0F, Theme.withAlpha(this.activeTheme.border, 0.5F));
             float settingsBottom = this.drawSettings(canvas, moduleName, module.settings, cardX + 20.0F, settingsY + 8.0F, cardWidth - 40.0F);
             float resetButtonY = settingsBottom + 2.0F;
             float resetButtonWidth = 76.0F;
             float resetHoverProgress = this.animation.to("resetHover:" + moduleName, this.containsPoint(cardX + cardWidth - 20.0F - resetButtonWidth, resetButtonY, resetButtonWidth, 24.0F) ? 1.0F : 0.0F, 14.0F);
-            canvas.rect(cardX + cardWidth - 20.0F - resetButtonWidth, resetButtonY, resetButtonWidth, 24.0F, this.controlCornerRadius() - 1.0F, Theme.a(this.activeTheme.text, 0.04F + 0.05F * resetHoverProgress));
+            canvas.rect(cardX + cardWidth - 20.0F - resetButtonWidth, resetButtonY, resetButtonWidth, 24.0F, this.controlCornerRadius() - 1.0F, Theme.withAlpha(this.activeTheme.text, 0.04F + 0.05F * resetHoverProgress));
             Icons.draw(canvas, "reset", cardX + cardWidth - 20.0F - resetButtonWidth + 16.0F, resetButtonY + 12.0F, 12.0F, Theme.mix(this.activeTheme.muted, this.activeTheme.text, resetHoverProgress));
             canvas.text("inter-med", 11.0F, cardX + cardWidth - 20.0F - resetButtonWidth + 28.0F, resetButtonY + 12.0F, 17, Theme.mix(this.activeTheme.muted, this.activeTheme.text, resetHoverProgress), "Reset");
             this.hit(cardX + cardWidth - 20.0F - resetButtonWidth, resetButtonY, resetButtonWidth, 24.0F, () -> this.confirm("reset:" + moduleName, () -> {
@@ -1196,7 +1196,7 @@ public final class ClickGui {
       float headerHeight = 26.0F;
       float hoverProgress = this.animation.to("secHover:" + moduleName + "/" + sectionName, this.containsPoint(x - 8.0F, y, width + 16.0F, headerHeight) && this.popup == null ? 1.0F : 0.0F, 16.0F);
       if (hoverProgress > 0.01F) {
-         canvas.rect(x - 8.0F, y + 2.0F, width + 16.0F, headerHeight - 4.0F, 8.0F, Theme.a(this.activeTheme.text, 0.035F * hoverProgress));
+         canvas.rect(x - 8.0F, y + 2.0F, width + 16.0F, headerHeight - 4.0F, 8.0F, Theme.withAlpha(this.activeTheme.text, 0.035F * hoverProgress));
       }
 
       canvas.save();
@@ -1204,7 +1204,7 @@ public final class ClickGui {
       Icons.draw(canvas, collapsed ? "chevron" : "down", 0.0F, 0.0F, 13.0F, Theme.mix(this.activeTheme.muted, this.activeTheme.accent, 0.6F + 0.4F * hoverProgress));
       canvas.restore();
       canvas.text("inter-med", 11.0F, x + 22.0F, y + headerHeight / 2.0F, 17, Theme.mix(this.activeTheme.muted, this.activeTheme.text, 0.65F + 0.35F * hoverProgress), sectionName.toUpperCase());
-      canvas.line(x - 8.0F, y + headerHeight - 1.0F, x + width + 8.0F, y + headerHeight - 1.0F, 1.0F, Theme.a(this.activeTheme.border, 0.5F));
+      canvas.line(x - 8.0F, y + headerHeight - 1.0F, x + width + 8.0F, y + headerHeight - 1.0F, 1.0F, Theme.withAlpha(this.activeTheme.border, 0.5F));
       this.hit(x - 8.0F, y, width + 16.0F, headerHeight, toggleSection, null);
       return y + headerHeight;
    }
@@ -1214,11 +1214,11 @@ public final class ClickGui {
       float controlWidth = Math.min(270.0F, width * 0.5F);
       float hoverProgress = this.animation.to("rowHover:" + moduleName + "/" + settingName, this.containsPoint(x - 8.0F, y, width + 16.0F, rowHeight) && this.popup == null ? 1.0F : 0.0F, 16.0F);
       if (hoverProgress > 0.01F) {
-         canvas.rect(x - 8.0F, y + 2.0F, width + 16.0F, rowHeight - 4.0F, 9.0F, Theme.a(this.activeTheme.text, 0.035F * hoverProgress));
+         canvas.rect(x - 8.0F, y + 2.0F, width + 16.0F, rowHeight - 4.0F, 9.0F, Theme.withAlpha(this.activeTheme.text, 0.035F * hoverProgress));
       }
 
       String visibleLabel = this.ellipsize(canvas, "inter-med", 12.5F, settingName, width - controlWidth - 16.0F);
-      canvas.text("inter-med", 12.5F, x, y + rowHeight / 2.0F, 17, Theme.a(this.activeTheme.text, 0.88F), visibleLabel);
+      canvas.text("inter-med", 12.5F, x, y + rowHeight / 2.0F, 17, Theme.withAlpha(this.activeTheme.text, 0.88F), visibleLabel);
       float controlHeight = drawControl.draw(x + width - controlWidth, y + rowHeight / 2.0F, controlWidth);
       return y + Math.max(rowHeight, controlHeight + 10.0F);
    }
@@ -1279,7 +1279,7 @@ public final class ClickGui {
             float keybindWidth = Math.max(90.0F, canvas.textWidth("inter-med", 11.5F, keybindLabel) + 24.0F);
             float keybindX = x + width - keybindWidth;
             float listeningPulse = listeningForKeybind ? 0.5F + 0.5F * (float)Math.sin(this.elapsedTimeSeconds * 8.0F) : 0.0F;
-            canvas.rect(keybindX, centerY - 13.0F, keybindWidth, 26.0F, this.controlCornerRadius() - 1.0F, Theme.a(Theme.mix(this.activeTheme.bg, this.activeTheme.accent, listeningForKeybind ? 0.25F : 0.06F), 0.85F));
+            canvas.rect(keybindX, centerY - 13.0F, keybindWidth, 26.0F, this.controlCornerRadius() - 1.0F, Theme.withAlpha(Theme.mix(this.activeTheme.bg, this.activeTheme.accent, listeningForKeybind ? 0.25F : 0.06F), 0.85F));
             canvas.stroke(
                keybindX,
                centerY - 13.0F,
@@ -1287,7 +1287,7 @@ public final class ClickGui {
                26.0F,
                this.controlCornerRadius() - 1.0F,
                1.0F,
-               listeningForKeybind ? Theme.a(this.activeTheme.accent, 0.5F + 0.5F * listeningPulse) : Theme.a(this.activeTheme.border, 0.9F)
+               listeningForKeybind ? Theme.withAlpha(this.activeTheme.accent, 0.5F + 0.5F * listeningPulse) : Theme.withAlpha(this.activeTheme.border, 0.9F)
             );
             canvas.text("inter-med", 11.5F, keybindX + keybindWidth / 2.0F, centerY, 18, listeningForKeybind ? this.activeTheme.accent : this.activeTheme.text, keybindLabel);
             this.hit(keybindX, centerY - 13.0F, keybindWidth, 26.0F, () -> {
@@ -1306,48 +1306,48 @@ public final class ClickGui {
       float clampedProgress = Math.max(0.0F, Math.min(1.0F, animatedProgress));
       float hoverProgress = this.containsPoint(x, y, width, height) ? 1.0F : 0.0F;
       String switchStyle = this.getStringSetting("Switch Style", "Pill");
-      int offColor = Theme.a(Theme.mix(this.activeTheme.bg, this.activeTheme.text, 0.12F), 0.9F);
+      int offColor = Theme.withAlpha(Theme.mix(this.activeTheme.bg, this.activeTheme.text, 0.12F), 0.9F);
       String style = switchStyle;
       switch (style) {
          case "Square":
             float squareCornerRadius = 4.0F;
             if (clampedProgress > 0.01F) {
-               canvas.shadow(x, y, width, height, squareCornerRadius, 8.0F, Theme.a(this.activeTheme.accent, 0.3F * clampedProgress));
+               canvas.shadow(x, y, width, height, squareCornerRadius, 8.0F, Theme.withAlpha(this.activeTheme.accent, 0.3F * clampedProgress));
             }
 
             canvas.rect(x, y, width, height, squareCornerRadius, Theme.mix(offColor, this.activeTheme.accent, clampedProgress));
             float squareKnobSize = height - 6.0F;
             float squareKnobX = x + 3.0F + (width - 6.0F - squareKnobSize) * animatedProgress;
-            canvas.shadow(squareKnobX, y + 3.0F, squareKnobSize, squareKnobSize, 3.0F, 5.0F, Theme.a(-16777216, 0.3F));
+            canvas.shadow(squareKnobX, y + 3.0F, squareKnobSize, squareKnobSize, 3.0F, 5.0F, Theme.withAlpha(-16777216, 0.3F));
             canvas.rect(squareKnobX, y + 3.0F, squareKnobSize, squareKnobSize, 3.0F, -1);
             break;
          case "Minimal":
             float minimalTrackHeight = Math.max(4.0F, height * 0.38F);
-            canvas.rect(x + 2.0F, y + (height - minimalTrackHeight) / 2.0F, width - 4.0F, minimalTrackHeight, minimalTrackHeight / 2.0F, Theme.mix(offColor, Theme.a(this.activeTheme.accent, 0.55F), clampedProgress));
+            canvas.rect(x + 2.0F, y + (height - minimalTrackHeight) / 2.0F, width - 4.0F, minimalTrackHeight, minimalTrackHeight / 2.0F, Theme.mix(offColor, Theme.withAlpha(this.activeTheme.accent, 0.55F), clampedProgress));
             float minimalKnobRadius = height / 2.0F - 1.0F;
             float minimalKnobX = x + minimalKnobRadius + (width - 2.0F * minimalKnobRadius) * animatedProgress;
-            canvas.shadow(minimalKnobX - minimalKnobRadius, y + 1.0F, 2.0F * minimalKnobRadius, 2.0F * minimalKnobRadius, minimalKnobRadius, 6.0F, Theme.a(-16777216, 0.3F));
+            canvas.shadow(minimalKnobX - minimalKnobRadius, y + 1.0F, 2.0F * minimalKnobRadius, 2.0F * minimalKnobRadius, minimalKnobRadius, 6.0F, Theme.withAlpha(-16777216, 0.3F));
             canvas.circle(minimalKnobX, y + height / 2.0F, minimalKnobRadius, Theme.mix(-1, this.activeTheme.accent, clampedProgress));
-            canvas.circle(minimalKnobX, y + height / 2.0F, minimalKnobRadius * 0.42F * (1.0F + 0.15F * hoverProgress), Theme.mix(Theme.a(this.activeTheme.bg, 0.6F), -1, clampedProgress));
+            canvas.circle(minimalKnobX, y + height / 2.0F, minimalKnobRadius * 0.42F * (1.0F + 0.15F * hoverProgress), Theme.mix(Theme.withAlpha(this.activeTheme.bg, 0.6F), -1, clampedProgress));
             break;
          default:
             int trackColor = Theme.mix(offColor, this.activeTheme.accent, clampedProgress);
             if (clampedProgress > 0.01F) {
-               canvas.shadow(x, y, width, height, height / 2.0F, 10.0F, Theme.a(this.activeTheme.accent, 0.35F * clampedProgress));
+               canvas.shadow(x, y, width, height, height / 2.0F, 10.0F, Theme.withAlpha(this.activeTheme.accent, 0.35F * clampedProgress));
             }
 
             canvas.rect(x, y, width, height, height / 2.0F, trackColor);
             if (clampedProgress > 0.01F) {
-               canvas.gradient(x, y, width, height, height / 2.0F, Theme.a(this.activeTheme.accent2, 0.0F), Theme.a(this.activeTheme.accent2, 0.55F * clampedProgress), true);
+               canvas.gradient(x, y, width, height, height / 2.0F, Theme.withAlpha(this.activeTheme.accent2, 0.0F), Theme.withAlpha(this.activeTheme.accent2, 0.55F * clampedProgress), true);
             }
 
             float knobRadius = height / 2.0F - 3.0F;
             float knobX = x + 3.0F + knobRadius + (width - 6.0F - 2.0F * knobRadius) * animatedProgress;
             float knobScale = 1.0F + 0.18F * hoverProgress;
-            canvas.shadow(knobX - knobRadius, y + 3.0F, 2.0F * knobRadius, 2.0F * knobRadius, knobRadius, 6.0F, Theme.a(-16777216, 0.35F));
+            canvas.shadow(knobX - knobRadius, y + 3.0F, 2.0F * knobRadius, 2.0F * knobRadius, knobRadius, 6.0F, Theme.withAlpha(-16777216, 0.35F));
             canvas.circle(knobX, y + height / 2.0F, knobRadius * (0.96F + 0.04F * knobScale), -1);
             if (clampedProgress > 0.5F) {
-               Icons.draw(canvas, "check", knobX, y + height / 2.0F, knobRadius * 1.1F, Theme.a(this.activeTheme.accent, (clampedProgress - 0.5F) * 2.0F));
+               Icons.draw(canvas, "check", knobX, y + height / 2.0F, knobRadius * 1.1F, Theme.withAlpha(this.activeTheme.accent, (clampedProgress - 0.5F) * 2.0F));
             }
       }
    }
@@ -1371,7 +1371,7 @@ public final class ClickGui {
       switch (sliderStyle) {
          case "Minimal":
             float minimalTrackHeight = 3.0F + hoverProgress;
-            canvas.rect(x, centerY - minimalTrackHeight / 2.0F, sliderWidth, minimalTrackHeight, minimalTrackHeight / 2.0F, Theme.a(Theme.mix(this.activeTheme.bg, this.activeTheme.text, 0.16F), 0.9F));
+            canvas.rect(x, centerY - minimalTrackHeight / 2.0F, sliderWidth, minimalTrackHeight, minimalTrackHeight / 2.0F, Theme.withAlpha(Theme.mix(this.activeTheme.bg, this.activeTheme.text, 0.16F), 0.9F));
             canvas.rect(x, centerY - minimalTrackHeight / 2.0F, Math.max(minimalTrackHeight, sliderWidth * animatedProgress), minimalTrackHeight, minimalTrackHeight / 2.0F, this.activeTheme.accent);
             float minimalThumbX = x + sliderWidth * animatedProgress;
             float minimalThumbRadius = 5.0F + 1.5F * hoverProgress;
@@ -1379,15 +1379,15 @@ public final class ClickGui {
             canvas.ring(minimalThumbX, centerY, minimalThumbRadius, 2.0F, this.activeTheme.accent);
             break;
          case "Classic":
-            canvas.rect(x, centerY - 3.0F, sliderWidth, 6.0F, 3.0F, Theme.a(Theme.mix(this.activeTheme.bg, this.activeTheme.text, 0.14F), 0.9F));
+            canvas.rect(x, centerY - 3.0F, sliderWidth, 6.0F, 3.0F, Theme.withAlpha(Theme.mix(this.activeTheme.bg, this.activeTheme.text, 0.14F), 0.9F));
             canvas.gradient(x, centerY - 3.0F, Math.max(6.0F, sliderWidth * animatedProgress), 6.0F, 3.0F, this.activeTheme.accent2, this.activeTheme.accent, true);
             if (hoverProgress > 0.01F || dragging) {
-               canvas.shadow(x, centerY - 3.0F, sliderWidth * animatedProgress, 6.0F, 3.0F, 10.0F, Theme.a(this.activeTheme.accent, 0.4F * hoverProgress));
+               canvas.shadow(x, centerY - 3.0F, sliderWidth * animatedProgress, 6.0F, 3.0F, 10.0F, Theme.withAlpha(this.activeTheme.accent, 0.4F * hoverProgress));
             }
 
             float classicThumbX = x + sliderWidth * animatedProgress;
             float classicThumbRadius = 7.0F + 2.0F * hoverProgress;
-            canvas.glow(classicThumbX, centerY, classicThumbRadius * 2.4F, Theme.a(this.activeTheme.accent, 0.35F * hoverProgress));
+            canvas.glow(classicThumbX, centerY, classicThumbRadius * 2.4F, Theme.withAlpha(this.activeTheme.accent, 0.35F * hoverProgress));
             canvas.circle(classicThumbX, centerY, classicThumbRadius, -1);
             canvas.ring(classicThumbX, centerY, classicThumbRadius - 1.0F, 2.0F, this.activeTheme.accent);
             break;
@@ -1395,20 +1395,20 @@ public final class ClickGui {
             float trackHeight = 10.0F + 2.0F * hoverProgress;
             float trackRadius = trackHeight / 2.0F;
             float trackY = centerY - trackHeight / 2.0F;
-            canvas.rect(x, trackY, sliderWidth, trackHeight, trackRadius, Theme.a(Theme.mix(this.activeTheme.bg, this.activeTheme.text, 0.1F), 0.92F));
-            canvas.stroke(x, trackY, sliderWidth, trackHeight, trackRadius, 1.0F, Theme.a(this.activeTheme.border, 0.5F));
+            canvas.rect(x, trackY, sliderWidth, trackHeight, trackRadius, Theme.withAlpha(Theme.mix(this.activeTheme.bg, this.activeTheme.text, 0.1F), 0.92F));
+            canvas.stroke(x, trackY, sliderWidth, trackHeight, trackRadius, 1.0F, Theme.withAlpha(this.activeTheme.border, 0.5F));
             float fillWidth = Math.max(trackHeight, sliderWidth * animatedProgress);
             if (hoverProgress > 0.01F) {
-               canvas.shadow(x, trackY, fillWidth, trackHeight, trackRadius, 10.0F, Theme.a(this.activeTheme.accent, 0.35F * hoverProgress));
+               canvas.shadow(x, trackY, fillWidth, trackHeight, trackRadius, 10.0F, Theme.withAlpha(this.activeTheme.accent, 0.35F * hoverProgress));
             }
 
             canvas.gradient(x, trackY, fillWidth, trackHeight, trackRadius, this.activeTheme.accent2, this.activeTheme.accent, true);
-            canvas.gradient(x, trackY, fillWidth, trackHeight / 2.0F, trackRadius, Theme.a(-1, 0.22F), Theme.a(-1, 0.0F), false);
+            canvas.gradient(x, trackY, fillWidth, trackHeight / 2.0F, trackRadius, Theme.withAlpha(-1, 0.22F), Theme.withAlpha(-1, 0.0F), false);
             if (stepCount > 1 && stepCount <= 12) {
                for (int stepIndex = 1; stepIndex < stepCount; stepIndex++) {
                   float stepX = sliderX + sliderWidth * stepIndex / stepCount;
                   boolean stepFilled = stepX < sliderX + fillWidth - trackRadius;
-                  canvas.circle(stepX, centerY, 1.2F, stepFilled ? Theme.a(-1, 0.45F) : Theme.a(this.activeTheme.text, 0.22F));
+                  canvas.circle(stepX, centerY, 1.2F, stepFilled ? Theme.withAlpha(-1, 0.45F) : Theme.withAlpha(this.activeTheme.text, 0.22F));
                }
             }
 
@@ -1421,7 +1421,7 @@ public final class ClickGui {
                float valueBadgeX = Math.max(sliderX - 4.0F, Math.min(sliderX + sliderWidth - valueBadgeWidth + 4.0F, thumbX - valueBadgeWidth / 2.0F));
                canvas.save();
                canvas.alpha(hoverProgress);
-               canvas.shadow(valueBadgeX, valueBadgeY + 2.0F, valueBadgeWidth, valueBadgeHeight, 9.0F, 8.0F, Theme.a(-16777216, 0.35F));
+               canvas.shadow(valueBadgeX, valueBadgeY + 2.0F, valueBadgeWidth, valueBadgeHeight, 9.0F, 8.0F, Theme.withAlpha(-16777216, 0.35F));
                canvas.rect(valueBadgeX, valueBadgeY, valueBadgeWidth, valueBadgeHeight, 9.0F, this.activeTheme.accent);
                canvas.text("inter-sb", 10.5F, valueBadgeX + valueBadgeWidth / 2.0F, valueBadgeY + valueBadgeHeight / 2.0F, 18, Theme.onColor(this.activeTheme.accent), formattedValue);
                canvas.restore();
@@ -1432,10 +1432,10 @@ public final class ClickGui {
       boolean textFieldFocused = this.focused != null && controlId.equals(this.focusedControlId);
       if (!"Classic".equals(sliderStyle) && !textFieldFocused) {
          float valueHoverProgress = this.animation.to("slv:" + controlId, this.containsPoint(valueBoxX, centerY - 11.0F, valueBoxWidth, 22.0F) ? 1.0F : 0.0F, 16.0F);
-         canvas.text("inter-sb", 11.5F, valueBoxX + valueBoxWidth, centerY, 20, Theme.mix(Theme.a(this.activeTheme.text, 0.85F), this.activeTheme.accent, Math.max(valueHoverProgress, hoverProgress * 0.6F)), formattedValue);
+         canvas.text("inter-sb", 11.5F, valueBoxX + valueBoxWidth, centerY, 20, Theme.mix(Theme.withAlpha(this.activeTheme.text, 0.85F), this.activeTheme.accent, Math.max(valueHoverProgress, hoverProgress * 0.6F)), formattedValue);
       } else {
-         canvas.rect(valueBoxX, centerY - 11.0F, valueBoxWidth, 22.0F, Math.max(0.0F, this.controlCornerRadius() - 2.0F), Theme.a(Theme.mix(this.activeTheme.bg, this.activeTheme.text, 0.06F), 0.85F));
-         canvas.stroke(valueBoxX, centerY - 11.0F, valueBoxWidth, 22.0F, Math.max(0.0F, this.controlCornerRadius() - 2.0F), 1.0F, textFieldFocused ? this.activeTheme.accent : Theme.a(this.activeTheme.border, 0.8F));
+         canvas.rect(valueBoxX, centerY - 11.0F, valueBoxWidth, 22.0F, Math.max(0.0F, this.controlCornerRadius() - 2.0F), Theme.withAlpha(Theme.mix(this.activeTheme.bg, this.activeTheme.text, 0.06F), 0.85F));
+         canvas.stroke(valueBoxX, centerY - 11.0F, valueBoxWidth, 22.0F, Math.max(0.0F, this.controlCornerRadius() - 2.0F), 1.0F, textFieldFocused ? this.activeTheme.accent : Theme.withAlpha(this.activeTheme.border, 0.8F));
          canvas.text("inter-med", 11.0F, valueBoxX + valueBoxWidth / 2.0F, centerY, 18, this.activeTheme.text, textFieldFocused ? this.focused.text : formattedValue);
       }
 
@@ -1477,7 +1477,7 @@ public final class ClickGui {
       float animatedLowerProgress = this.animation.to("mmA:" + controlId, lowerProgress, 22.0F);
       float animatedUpperProgress = this.animation.to("mmB:" + controlId, upperProgress, 22.0F);
       if ("Classic".equals(this.getStringSetting("Slider Style", "Pill"))) {
-         canvas.rect(x, centerY - 3.0F, trackWidth, 6.0F, 3.0F, Theme.a(Theme.mix(this.activeTheme.bg, this.activeTheme.text, 0.14F), 0.9F));
+         canvas.rect(x, centerY - 3.0F, trackWidth, 6.0F, 3.0F, Theme.withAlpha(Theme.mix(this.activeTheme.bg, this.activeTheme.text, 0.14F), 0.9F));
          canvas.gradient(x + trackWidth * animatedLowerProgress, centerY - 3.0F, Math.max(4.0F, trackWidth * (animatedUpperProgress - animatedLowerProgress)), 6.0F, 3.0F, this.activeTheme.accent2, this.activeTheme.accent, true);
 
          for (float endpointProgress : new float[]{animatedLowerProgress, animatedUpperProgress}) {
@@ -1489,14 +1489,14 @@ public final class ClickGui {
          boolean minimalStyle = "Minimal".equals(this.getStringSetting("Slider Style", "Pill"));
          float trackHeight = minimalStyle ? 3.0F : 10.0F;
          float trackRadius = trackHeight / 2.0F;
-         canvas.rect(x, centerY - trackRadius, trackWidth, trackHeight, trackRadius, Theme.a(Theme.mix(this.activeTheme.bg, this.activeTheme.text, minimalStyle ? 0.16F : 0.1F), 0.92F));
+         canvas.rect(x, centerY - trackRadius, trackWidth, trackHeight, trackRadius, Theme.withAlpha(Theme.mix(this.activeTheme.bg, this.activeTheme.text, minimalStyle ? 0.16F : 0.1F), 0.92F));
          float lowerHandleX = x + trackWidth * animatedLowerProgress;
          float upperHandleX = x + trackWidth * animatedUpperProgress;
          if (minimalStyle) {
             canvas.rect(lowerHandleX, centerY - trackRadius, Math.max(trackHeight, upperHandleX - lowerHandleX), trackHeight, trackRadius, this.activeTheme.accent);
          } else {
             canvas.gradient(lowerHandleX - trackRadius, centerY - trackRadius, Math.max(trackHeight, upperHandleX - lowerHandleX + trackHeight), trackHeight, trackRadius, this.activeTheme.accent2, this.activeTheme.accent, true);
-            canvas.gradient(lowerHandleX - trackRadius, centerY - trackRadius, Math.max(trackHeight, upperHandleX - lowerHandleX + trackHeight), trackRadius, trackRadius, Theme.a(-1, 0.22F), Theme.a(-1, 0.0F), false);
+            canvas.gradient(lowerHandleX - trackRadius, centerY - trackRadius, Math.max(trackHeight, upperHandleX - lowerHandleX + trackHeight), trackRadius, trackRadius, Theme.withAlpha(-1, 0.22F), Theme.withAlpha(-1, 0.0F), false);
          }
 
          for (float handleX : new float[]{lowerHandleX, upperHandleX}) {
@@ -1534,9 +1534,9 @@ public final class ClickGui {
       float buttonY = centerY - buttonHeight / 2.0F;
       boolean popupOpen = this.popup != null && !this.popup.color && controlId.equals(this.popup.id);
       float hoverProgress = this.animation.to("ddh:" + controlId, !this.containsPoint(x, buttonY, width, buttonHeight) && !popupOpen ? 0.0F : 1.0F, 16.0F);
-      canvas.rect(x, buttonY, width, buttonHeight, this.controlCornerRadius(), Theme.a(Theme.mix(this.activeTheme.bg, this.activeTheme.text, 0.05F + 0.04F * hoverProgress), 0.85F));
+      canvas.rect(x, buttonY, width, buttonHeight, this.controlCornerRadius(), Theme.withAlpha(Theme.mix(this.activeTheme.bg, this.activeTheme.text, 0.05F + 0.04F * hoverProgress), 0.85F));
       canvas.stroke(
-         x, buttonY, width, buttonHeight, this.controlCornerRadius(), 1.0F, popupOpen ? this.activeTheme.accent : Theme.mix(Theme.a(this.activeTheme.border, 0.9F), Theme.a(this.activeTheme.accent, 0.6F), hoverProgress)
+         x, buttonY, width, buttonHeight, this.controlCornerRadius(), 1.0F, popupOpen ? this.activeTheme.accent : Theme.mix(Theme.withAlpha(this.activeTheme.border, 0.9F), Theme.withAlpha(this.activeTheme.accent, 0.6F), hoverProgress)
       );
       canvas.text("inter-med", 12.0F, x + 12.0F, centerY, 17, this.activeTheme.text, this.ellipsize(canvas, "inter-med", 12.0F, display(selectedValue), width - 36.0F));
       float arrowProgress = this.animation.to("ddr:" + controlId, popupOpen ? 1.0F : 0.0F, 14.0F);
@@ -1578,9 +1578,9 @@ public final class ClickGui {
       float swatchWidth = 44.0F;
       float swatchX = x + width - swatchWidth;
       boolean popupOpen = this.popup != null && this.popup.color && controlId.equals(this.popup.id);
-      canvas.shadow(swatchX, centerY - 11.0F, swatchWidth, 22.0F, 7.0F, 8.0F, Theme.a(color | 0xFF000000, 0.45F));
+      canvas.shadow(swatchX, centerY - 11.0F, swatchWidth, 22.0F, 7.0F, 8.0F, Theme.withAlpha(color | 0xFF000000, 0.45F));
       canvas.rect(swatchX, centerY - 11.0F, swatchWidth, 22.0F, 7.0F, 0xFF000000 | color);
-      canvas.stroke(swatchX, centerY - 11.0F, swatchWidth, 22.0F, 7.0F, 1.2F, popupOpen ? -1 : Theme.a(-1, 0.25F));
+      canvas.stroke(swatchX, centerY - 11.0F, swatchWidth, 22.0F, 7.0F, 1.2F, popupOpen ? -1 : Theme.withAlpha(-1, 0.25F));
       String colorLabel = "theme".equals(colorValue) ? "Theme accent" : ("theme2".equals(colorValue) ? "Theme accent 2" : colorValue.toUpperCase(Locale.ROOT));
       canvas.text("inter-med", 11.0F, swatchX - 10.0F, centerY, 20, this.activeTheme.muted, colorLabel);
       this.hit(swatchX, centerY - 11.0F, swatchWidth, 22.0F, () -> {
@@ -1606,10 +1606,10 @@ public final class ClickGui {
       float fieldY = centerY - fieldHeight / 2.0F;
       boolean focused = this.focused != null && controlId.equals(this.focusedControlId);
       float focusProgress = this.animation.to("tf:" + controlId, focused ? 1.0F : 0.0F, 14.0F);
-      canvas.rect(x, fieldY, width, fieldHeight, this.controlCornerRadius(), Theme.a(Theme.mix(this.activeTheme.bg, this.activeTheme.text, 0.05F), 0.85F));
-      canvas.stroke(x, fieldY, width, fieldHeight, this.controlCornerRadius(), 1.0F, Theme.mix(Theme.a(this.activeTheme.border, 0.9F), this.activeTheme.accent, focusProgress));
+      canvas.rect(x, fieldY, width, fieldHeight, this.controlCornerRadius(), Theme.withAlpha(Theme.mix(this.activeTheme.bg, this.activeTheme.text, 0.05F), 0.85F));
+      canvas.stroke(x, fieldY, width, fieldHeight, this.controlCornerRadius(), 1.0F, Theme.mix(Theme.withAlpha(this.activeTheme.border, 0.9F), this.activeTheme.accent, focusProgress));
       if (focusProgress > 0.01F) {
-         canvas.shadow(x, fieldY, width, fieldHeight, this.controlCornerRadius(), 10.0F, Theme.a(this.activeTheme.accent, 0.25F * focusProgress));
+         canvas.shadow(x, fieldY, width, fieldHeight, this.controlCornerRadius(), 10.0F, Theme.withAlpha(this.activeTheme.accent, 0.25F * focusProgress));
       }
 
       canvas.save();
@@ -1637,7 +1637,7 @@ public final class ClickGui {
    private float drawMulti(Canvas canvas, String moduleName, GuiData$Setting setting, float x, float y, float width, int rowIndex) {
       List<String> options = setting.options();
       List<String> selectedOptions = list(this.getSettingValue(moduleName, setting.name), setting.defaultValue());
-      canvas.text("inter-med", 12.5F, x, y + 18.0F, 17, Theme.a(this.activeTheme.text, 0.88F), setting.name);
+      canvas.text("inter-med", 12.5F, x, y + 18.0F, 17, Theme.withAlpha(this.activeTheme.text, 0.88F), setting.name);
       float chipX = x;
       float chipY = y + 34.0F;
 
@@ -1657,9 +1657,9 @@ public final class ClickGui {
             chipWidth,
             26.0F,
             13.0F,
-            Theme.mix(Theme.a(Theme.mix(this.activeTheme.bg, this.activeTheme.text, 0.06F + 0.04F * hoverProgress), 0.85F), Theme.a(this.activeTheme.accent, 0.25F), selectionProgress)
+            Theme.mix(Theme.withAlpha(Theme.mix(this.activeTheme.bg, this.activeTheme.text, 0.06F + 0.04F * hoverProgress), 0.85F), Theme.withAlpha(this.activeTheme.accent, 0.25F), selectionProgress)
          );
-         canvas.stroke(chipX, chipY, chipWidth, 26.0F, 13.0F, 1.0F, Theme.mix(Theme.a(this.activeTheme.border, 0.9F), this.activeTheme.accent, selectionProgress));
+         canvas.stroke(chipX, chipY, chipWidth, 26.0F, 13.0F, 1.0F, Theme.mix(Theme.withAlpha(this.activeTheme.border, 0.9F), this.activeTheme.accent, selectionProgress));
          canvas.text("inter-med", 11.5F, chipX + chipWidth / 2.0F, chipY + 13.0F, 18, Theme.mix(this.activeTheme.muted, this.activeTheme.text, selectionProgress), option);
          this.hit(chipX, chipY, chipWidth, 26.0F, () -> {
             ArrayList<String> updatedOptions = new ArrayList<>(list(this.getSettingValue(moduleName, setting.name), setting.defaultValue()));
@@ -1677,7 +1677,7 @@ public final class ClickGui {
 
    private float drawIdList(Canvas canvas, String moduleName, GuiData$Setting setting, float x, float y, float width, int rowIndex) {
       List<String> entries = list(this.getSettingValue(moduleName, setting.name), List.of());
-      canvas.text("inter-med", 12.5F, x, y + 18.0F, 17, Theme.a(this.activeTheme.text, 0.88F), setting.name);
+      canvas.text("inter-med", 12.5F, x, y + 18.0F, 17, Theme.withAlpha(this.activeTheme.text, 0.88F), setting.name);
       canvas.text("inter", 10.5F, x + width, y + 18.0F, 20, this.activeTheme.muted, entries.size() + (entries.size() == 1 ? " entry" : " entries"));
       float chipX = x;
       float chipY = y + 34.0F;
@@ -1691,7 +1691,7 @@ public final class ClickGui {
             chipY += 32.0F;
          }
 
-         canvas.rect(chipX, chipY, chipWidth, 26.0F, 8.0F, Theme.a(Theme.mix(this.activeTheme.bg, this.activeTheme.accent, 0.12F), 0.9F));
+         canvas.rect(chipX, chipY, chipWidth, 26.0F, 8.0F, Theme.withAlpha(Theme.mix(this.activeTheme.bg, this.activeTheme.accent, 0.12F), 0.9F));
          canvas.text("inter-med", 11.0F, chipX + 10.0F, chipY + 13.0F, 17, this.activeTheme.text, displayEntry);
          float removeX = chipX + chipWidth - 14.0F;
          boolean removeHovered = this.containsPoint(removeX - 8.0F, chipY, 16.0F, 26.0F);
@@ -1712,8 +1712,8 @@ public final class ClickGui {
          chipY += 32.0F;
       }
 
-      canvas.rect(chipX, chipY, addChipWidth, 26.0F, 8.0F, Theme.a(Theme.mix(this.activeTheme.bg, this.activeTheme.text, 0.05F), 0.85F));
-      canvas.stroke(chipX, chipY, addChipWidth, 26.0F, 8.0F, 1.0F, addingEntry ? this.activeTheme.accent : Theme.a(this.activeTheme.border, 0.9F));
+      canvas.rect(chipX, chipY, addChipWidth, 26.0F, 8.0F, Theme.withAlpha(Theme.mix(this.activeTheme.bg, this.activeTheme.text, 0.05F), 0.85F));
+      canvas.stroke(chipX, chipY, addChipWidth, 26.0F, 8.0F, 1.0F, addingEntry ? this.activeTheme.accent : Theme.withAlpha(this.activeTheme.border, 0.9F));
       canvas.text("inter-med", 11.0F, chipX + 12.0F, chipY + 13.0F, 17, addingEntry ? this.activeTheme.text : this.activeTheme.accent, addLabel.isEmpty() ? "id…" : addLabel);
       if (addingEntry) {
          this.caret(canvas, "inter-med", 11.0F, chipX + 12.0F, chipY + 13.0F, this.addField);
@@ -1754,10 +1754,10 @@ public final class ClickGui {
       canvas.translate(popupCenterX, popupTop);
       canvas.scale(0.92F + 0.08F * openProgress);
       canvas.translate(-popupCenterX, -popupTop + (1.0F - openProgress) * -6.0F);
-      canvas.shadow(popup.x, popup.y + 8.0F, popup.w, popup.h, 12.0F, 30.0F, Theme.a(-16777216, 0.55F));
+      canvas.shadow(popup.x, popup.y + 8.0F, popup.w, popup.h, 12.0F, 30.0F, Theme.withAlpha(-16777216, 0.55F));
       canvas.glass(popup.x, popup.y, popup.w, popup.h, 12.0F, 1.0F);
-      canvas.rect(popup.x, popup.y, popup.w, popup.h, 12.0F, Theme.a(Theme.mix(this.activeTheme.surface, this.activeTheme.bg, 0.3F), 0.94F));
-      canvas.stroke(popup.x, popup.y, popup.w, popup.h, 12.0F, 1.0F, Theme.a(this.activeTheme.accent, 0.45F));
+      canvas.rect(popup.x, popup.y, popup.w, popup.h, 12.0F, Theme.withAlpha(Theme.mix(this.activeTheme.surface, this.activeTheme.bg, 0.3F), 0.94F));
+      canvas.stroke(popup.x, popup.y, popup.w, popup.h, 12.0F, 1.0F, Theme.withAlpha(this.activeTheme.accent, 0.45F));
       this.hit(popup.x, popup.y, popup.w, popup.h, () -> {}, () -> {});
       if (popup.color) {
          this.drawColorPop(canvas, popup);
@@ -1776,7 +1776,7 @@ public final class ClickGui {
          float filterX = popup.x + 8.0F;
          float filterY = popup.y + 8.0F;
          float filterWidth = popup.w - 16.0F;
-         canvas.rect(filterX, filterY, filterWidth, 26.0F, 8.0F, Theme.a(this.activeTheme.bg, 0.6F));
+         canvas.rect(filterX, filterY, filterWidth, 26.0F, 8.0F, Theme.withAlpha(this.activeTheme.bg, 0.6F));
          Icons.draw(canvas, "search", filterX + 13.0F, filterY + 13.0F, 11.0F, this.activeTheme.muted);
          String filterText = popup.filter.text;
          canvas.text("inter", 11.5F, filterX + 24.0F, filterY + 13.0F, 17, filterText.isEmpty() ? this.activeTheme.muted : this.activeTheme.text, filterText.isEmpty() ? "Filter…" : filterText);
@@ -1823,11 +1823,11 @@ public final class ClickGui {
             canvas.alpha(appearProgress);
             canvas.translate(0.0F, (1.0F - appearProgress) * 4.0F);
             if (selected) {
-               canvas.rect(popup.x + 5.0F, optionY + 2.0F, popup.w - 10.0F, 24.0F, 7.0F, Theme.a(this.activeTheme.accent, 0.2F));
+               canvas.rect(popup.x + 5.0F, optionY + 2.0F, popup.w - 10.0F, 24.0F, 7.0F, Theme.withAlpha(this.activeTheme.accent, 0.2F));
             }
 
             if (hoverProgress > 0.01F) {
-               canvas.rect(popup.x + 5.0F, optionY + 2.0F, popup.w - 10.0F, 24.0F, 7.0F, Theme.a(this.activeTheme.text, 0.07F * hoverProgress));
+               canvas.rect(popup.x + 5.0F, optionY + 2.0F, popup.w - 10.0F, 24.0F, 7.0F, Theme.withAlpha(this.activeTheme.text, 0.07F * hoverProgress));
             }
 
             canvas.text(
@@ -1862,7 +1862,7 @@ public final class ClickGui {
       canvas.restore();
       if (scrollRange > 0.0F) {
          float scrollbarHeight = Math.max(20.0F, listHeight * listHeight / (listHeight + scrollRange));
-         canvas.rect(popup.x + popup.w - 5.0F, listTop + (listHeight - scrollbarHeight) * (popup.scrollY / scrollRange), 3.0F, scrollbarHeight, 1.5F, Theme.a(this.activeTheme.text, 0.25F));
+         canvas.rect(popup.x + popup.w - 5.0F, listTop + (listHeight - scrollbarHeight) * (popup.scrollY / scrollRange), 3.0F, scrollbarHeight, 1.5F, Theme.withAlpha(this.activeTheme.text, 0.25F));
       }
 
       if (options.isEmpty()) {
@@ -1924,8 +1924,8 @@ public final class ClickGui {
       int selectedRgb = Theme.hsvToRgb(hsv[0], hsv[1], hsv[2]);
       canvas.rect(pickerX, hexInputY, 30.0F, 26.0F, 7.0F, 0xFF000000 | selectedRgb);
       boolean hexInputFocused = this.focused == popup.filter;
-      canvas.rect(pickerX + 38.0F, hexInputY, 92.0F, 26.0F, 7.0F, Theme.a(this.activeTheme.bg, 0.6F));
-      canvas.stroke(pickerX + 38.0F, hexInputY, 92.0F, 26.0F, 7.0F, 1.0F, hexInputFocused ? this.activeTheme.accent : Theme.a(this.activeTheme.border, 0.9F));
+      canvas.rect(pickerX + 38.0F, hexInputY, 92.0F, 26.0F, 7.0F, Theme.withAlpha(this.activeTheme.bg, 0.6F));
+      canvas.stroke(pickerX + 38.0F, hexInputY, 92.0F, 26.0F, 7.0F, 1.0F, hexInputFocused ? this.activeTheme.accent : Theme.withAlpha(this.activeTheme.border, 0.9F));
       canvas.text("inter-med", 11.5F, pickerX + 48.0F, hexInputY + 13.0F, 17, this.activeTheme.text, hexInputFocused ? popup.filter.text : Theme.toHex(selectedRgb));
       if (hexInputFocused) {
          this.caret(canvas, "inter-med", 11.5F, pickerX + 48.0F, hexInputY + 13.0F, popup.filter);
@@ -1953,8 +1953,8 @@ public final class ClickGui {
          boolean themeColorSelected = themeColorKey.equals(str(this.getSettingValue(popup.module, popup.key), ""));
          int themeColor = themeChoiceIndex == 0 ? this.activeTheme.accent : this.activeTheme.accent2;
          float themeHoverProgress = this.animation.to("cpb:" + themeChoiceIndex, this.containsPoint(pickerX, themeRowY, pickerWidth, 26.0F) ? 1.0F : 0.0F, 16.0F);
-         canvas.rect(pickerX, themeRowY, pickerWidth, 26.0F, 7.0F, Theme.a(themeColor, (themeColorSelected ? 0.32F : 0.12F) + 0.08F * themeHoverProgress));
-         canvas.stroke(pickerX, themeRowY, pickerWidth, 26.0F, 7.0F, 1.0F, Theme.a(themeColor, themeColorSelected ? 0.9F : 0.35F + 0.3F * themeHoverProgress));
+         canvas.rect(pickerX, themeRowY, pickerWidth, 26.0F, 7.0F, Theme.withAlpha(themeColor, (themeColorSelected ? 0.32F : 0.12F) + 0.08F * themeHoverProgress));
+         canvas.stroke(pickerX, themeRowY, pickerWidth, 26.0F, 7.0F, 1.0F, Theme.withAlpha(themeColor, themeColorSelected ? 0.9F : 0.35F + 0.3F * themeHoverProgress));
          canvas.circle(pickerX + 14.0F, themeRowY + 13.0F, 5.0F, themeColor);
          canvas.text("inter-med", 11.0F, pickerX + 26.0F, themeRowY + 13.0F, 17, this.activeTheme.text, themeChoices[themeChoiceIndex][1]);
          if (themeColorSelected) {
@@ -2011,17 +2011,17 @@ public final class ClickGui {
          canvas.save();
          canvas.alpha(appearProgress);
          canvas.translate(0.0F, (1.0F - appearProgress) * 14.0F + hoverLift);
-         canvas.shadow(cardX, cardY + 4.0F, cardWidth, cardHeight, 12.0F, 16.0F + 8.0F * hoverProgress, Theme.a(selected ? accentColor : -16777216, selected ? 0.45F : 0.3F + 0.1F * hoverProgress));
+         canvas.shadow(cardX, cardY + 4.0F, cardWidth, cardHeight, 12.0F, 16.0F + 8.0F * hoverProgress, Theme.withAlpha(selected ? accentColor : -16777216, selected ? 0.45F : 0.3F + 0.1F * hoverProgress));
          canvas.gradient(cardX, cardY, cardWidth, cardHeight, 12.0F, backgroundColor, surfaceColor, false);
-         canvas.glow(cardX + cardWidth - 26.0F, cardY + 24.0F, 42.0F, Theme.a(accentColor, 0.35F + 0.25F * hoverProgress));
-         canvas.stroke(cardX, cardY, cardWidth, cardHeight, 12.0F, selected ? 2.0F : 1.0F, selected ? accentColor : Theme.a(borderColor, 0.9F));
+         canvas.glow(cardX + cardWidth - 26.0F, cardY + 24.0F, 42.0F, Theme.withAlpha(accentColor, 0.35F + 0.25F * hoverProgress));
+         canvas.stroke(cardX, cardY, cardWidth, cardHeight, 12.0F, selected ? 2.0F : 1.0F, selected ? accentColor : Theme.withAlpha(borderColor, 0.9F));
          int themeTextColor = Theme.luma(backgroundColor) > 0.55F ? -15329251 : -1184272;
          canvas.text("inter-sb", 13.0F, cardX + 14.0F, cardY + 22.0F, 17, themeTextColor, themeName);
 
          for (int paletteIndex = 0; paletteIndex < 5; paletteIndex++) {
             int paletteColor = 0xFF000000 | Theme.hex((String)palette.get(paletteIndex), 8947848);
             canvas.circle(cardX + 22.0F + paletteIndex * 22, cardY + cardHeight - 24.0F, 8.0F, paletteColor);
-            canvas.ring(cardX + 22.0F + paletteIndex * 22, cardY + cardHeight - 24.0F, 8.0F, 1.0F, Theme.a(-1, 0.18F));
+            canvas.ring(cardX + 22.0F + paletteIndex * 22, cardY + cardHeight - 24.0F, 8.0F, 1.0F, Theme.withAlpha(-1, 0.18F));
          }
 
          canvas.gradient(cardX + 14.0F, cardY + 38.0F, cardWidth - 28.0F, 5.0F, 2.5F, accentColor, accentSecondaryColor, true);
@@ -2106,7 +2106,7 @@ public final class ClickGui {
       }
 
       y += 8.0F;
-      canvas.text("inter-sb", 10.0F, x + 6.0F, y + 10.0F, 17, Theme.a(this.activeTheme.accent, 0.9F), "FILES IN CLARITY/CONFIGS");
+      canvas.text("inter-sb", 10.0F, x + 6.0F, y + 10.0F, 17, Theme.withAlpha(this.activeTheme.accent, 0.9F), "FILES IN CLARITY/CONFIGS");
       y += 26.0F;
       List<Path> configFiles = this.store.configFiles();
       int fileIndex = 0;
@@ -2211,8 +2211,8 @@ public final class ClickGui {
       String currentServer = this.store.currentServer();
       String activeProfile = this.store.activeProfile();
       float serverCardHeight = 56.0F;
-      canvas.rect(x, y, width, serverCardHeight, 12.0F, Theme.a(Theme.mix(this.activeTheme.bg, this.activeTheme.accent, 0.08F), 0.7F));
-      canvas.stroke(x, y, width, serverCardHeight, 12.0F, 1.0F, Theme.a(this.activeTheme.accent, 0.35F));
+      canvas.rect(x, y, width, serverCardHeight, 12.0F, Theme.withAlpha(Theme.mix(this.activeTheme.bg, this.activeTheme.accent, 0.08F), 0.7F));
+      canvas.stroke(x, y, width, serverCardHeight, 12.0F, 1.0F, Theme.withAlpha(this.activeTheme.accent, 0.35F));
       canvas.text("inter-med", 11.0F, x + 16.0F, y + 19.0F, 17, this.activeTheme.muted, "Current server");
       canvas.text("inter-sb", 14.0F, x + 16.0F, y + 38.0F, 17, this.activeTheme.text, currentServer != null && !currentServer.isEmpty() ? currentServer : "Not connected");
       if (currentServer != null && !currentServer.isEmpty() && activeProfile != null && !activeProfile.isEmpty()) {
@@ -2265,11 +2265,11 @@ public final class ClickGui {
          canvas.save();
          canvas.alpha(sectionProgress);
          canvas.translate(0.0F, this.pageSlideEnabled ? (1.0F - sectionProgress) * 12.0F : 0.0F);
-         canvas.text("inter-sb", 10.0F, x + 6.0F, y + 10.0F, 17, Theme.a(this.activeTheme.accent, 0.9F), sectionName.toUpperCase(Locale.ROOT));
+         canvas.text("inter-sb", 10.0F, x + 6.0F, y + 10.0F, 17, Theme.withAlpha(this.activeTheme.accent, 0.9F), sectionName.toUpperCase(Locale.ROOT));
          y += 22.0F;
          float sectionHeight = this.measured.getOrDefault("§gui:" + sectionName, 120.0F);
-         canvas.rect(x, y, width, sectionHeight, cardCornerRadius, Theme.a(Theme.mix(this.activeTheme.bg, this.activeTheme.text, 0.035F), this.getNumericSetting("Card Opacity", 0.62)));
-         canvas.stroke(x, y, width, sectionHeight, cardCornerRadius, 1.0F, Theme.a(this.activeTheme.border, 0.6F));
+         canvas.rect(x, y, width, sectionHeight, cardCornerRadius, Theme.withAlpha(Theme.mix(this.activeTheme.bg, this.activeTheme.text, 0.035F), this.getNumericSetting("Card Opacity", 0.62)));
+         canvas.stroke(x, y, width, sectionHeight, cardCornerRadius, 1.0F, Theme.withAlpha(this.activeTheme.border, 0.6F));
          float settingsBottom = this.drawSettings(canvas, "Click GUI", (List<GuiData$Setting>)sectionEntry.getValue(), x + 20.0F, y + 6.0F, width - 40.0F);
          if ("General".equals(sectionName)) {
             boolean webGuiAlreadyEnabled = this.store.webMode();
@@ -2329,8 +2329,8 @@ public final class ClickGui {
                   float wipeX = -this.screenHeight * wipeSlope - 40.0F + easedProgress * (this.screenWidth + this.screenHeight * wipeSlope + 80.0F);
                   canvas.snapPiece(new float[]{wipeX, 0.0F, this.screenWidth, 0.0F, this.screenWidth, this.screenHeight, wipeX + this.screenHeight * wipeSlope, this.screenHeight}, this.screenWidth, this.screenHeight, 1.0F);
                   float wipeGlowProgress = (float)Math.sin(Math.PI * transitionProgress);
-                  canvas.line(wipeX, 0.0F, wipeX + this.screenHeight * wipeSlope, this.screenHeight, 22.0F, Theme.a(this.activeTheme.accent, 0.18F * wipeGlowProgress));
-                  canvas.line(wipeX, 0.0F, wipeX + this.screenHeight * wipeSlope, this.screenHeight, 3.0F, Theme.a(Theme.mix(this.activeTheme.accent, -1, 0.4F), 0.9F * wipeGlowProgress));
+                  canvas.line(wipeX, 0.0F, wipeX + this.screenHeight * wipeSlope, this.screenHeight, 22.0F, Theme.withAlpha(this.activeTheme.accent, 0.18F * wipeGlowProgress));
+                  canvas.line(wipeX, 0.0F, wipeX + this.screenHeight * wipeSlope, this.screenHeight, 3.0F, Theme.withAlpha(Theme.mix(this.activeTheme.accent, -1, 0.4F), 0.9F * wipeGlowProgress));
                   break;
                case "Fade":
                   canvas.snapPiece(new float[]{0.0F, 0.0F, this.screenWidth, 0.0F, this.screenWidth, this.screenHeight, 0.0F, this.screenHeight}, this.screenWidth, this.screenHeight, 1.0F - Anim.ease(transitionProgress));
@@ -2347,9 +2347,9 @@ public final class ClickGui {
                   float circleRadius = Math.max(0.5F, easedProgress * maximumOriginRadius);
                   canvas.snapHole(originX, originY, circleRadius, this.screenWidth, this.screenHeight, 1.0F);
                   float ringOpacity = 1.0F - Anim.ease(transitionProgress);
-                  canvas.ring(originX, originY, circleRadius, 26.0F, Theme.a(this.activeTheme.accent, 0.1F * ringOpacity));
-                  canvas.ring(originX, originY, circleRadius, 2.5F, Theme.a(Theme.mix(this.activeTheme.accent, -1, 0.35F), 0.95F * ringOpacity));
-                  canvas.ring(originX, originY, Math.max(0.5F, circleRadius * 0.9F), 1.2F, Theme.a(this.activeTheme.accent2, 0.5F * ringOpacity));
+                  canvas.ring(originX, originY, circleRadius, 26.0F, Theme.withAlpha(this.activeTheme.accent, 0.1F * ringOpacity));
+                  canvas.ring(originX, originY, circleRadius, 2.5F, Theme.withAlpha(Theme.mix(this.activeTheme.accent, -1, 0.35F), 0.95F * ringOpacity));
+                  canvas.ring(originX, originY, Math.max(0.5F, circleRadius * 0.9F), 1.2F, Theme.withAlpha(this.activeTheme.accent2, 0.5F * ringOpacity));
 
                   for (int particleIndex = 0; particleIndex < 36; particleIndex++) {
                      double particleAngle = particleIndex * (Math.PI / 18) + hashf(particleIndex) * 0.3;
@@ -2359,12 +2359,12 @@ public final class ClickGui {
                         originX + (float)Math.cos(particleAngle) * particleRadius,
                         originY + (float)Math.sin(particleAngle) * particleRadius,
                         particleSize,
-                        Theme.a(particleIndex % 2 == 0 ? this.activeTheme.accent : this.activeTheme.accent2, ringOpacity * (0.5F + 0.5F * hashf(particleIndex + 7)))
+                        Theme.withAlpha(particleIndex % 2 == 0 ? this.activeTheme.accent : this.activeTheme.accent2, ringOpacity * (0.5F + 0.5F * hashf(particleIndex + 7)))
                      );
                   }
 
                   if (transitionProgress < 0.25F) {
-                     canvas.glow(originX, originY, 30.0F + 120.0F * transitionProgress, Theme.a(this.activeTheme.accent, 0.6F * (1.0F - transitionProgress / 0.25F)));
+                     canvas.glow(originX, originY, 30.0F + 120.0F * transitionProgress, Theme.withAlpha(this.activeTheme.accent, 0.6F * (1.0F - transitionProgress / 0.25F)));
                   }
             }
          }
@@ -2515,7 +2515,7 @@ public final class ClickGui {
                float originX = this.mouseScreenX > this.windowX && this.mouseScreenX < this.windowX + this.windowWidth && this.mouseScreenY > this.windowY && this.mouseScreenY < this.windowY + this.windowHeight ? this.mouseScreenX : this.windowCenterX;
                float originY = this.mouseScreenX > this.windowX && this.mouseScreenX < this.windowX + this.windowWidth && this.mouseScreenY > this.windowY && this.mouseScreenY < this.windowY + this.windowHeight ? this.mouseScreenY : this.windowCenterY;
                float windowDiagonal = (float)Math.hypot(this.windowWidth, this.windowHeight);
-               canvas.shadow(this.windowX, this.windowY + 18.0F, this.windowWidth, this.windowHeight, this.windowCornerRadius(), 60.0F, Theme.a(-16777216, 0.5F * (1.0F - Anim.ease(closeProgress * 3.0F))));
+               canvas.shadow(this.windowX, this.windowY + 18.0F, this.windowWidth, this.windowHeight, this.windowCornerRadius(), 60.0F, Theme.withAlpha(-16777216, 0.5F * (1.0F - Anim.ease(closeProgress * 3.0F))));
 
                for (float[] shard : this.closeAnimationShards) {
                   int metadataOffset = 1 + 2 * (int)shard[0];
@@ -2549,7 +2549,7 @@ public final class ClickGui {
                   canvas.snapPiece(poly(shard), this.screenWidth, this.screenHeight, 1.0F);
                   if (elapsedAnimationTime < 0.35F) {
                      canvas.strokePoly(
-                        poly(shard), 1.2F, Theme.a(Theme.mix(this.activeTheme.accent, -1, 0.6F), 0.9F * (1.0F - elapsedAnimationTime / 0.35F) * Math.min(1.0F, elapsedAnimationTime * 30.0F))
+                        poly(shard), 1.2F, Theme.withAlpha(Theme.mix(this.activeTheme.accent, -1, 0.6F), 0.9F * (1.0F - elapsedAnimationTime / 0.35F) * Math.min(1.0F, elapsedAnimationTime * 30.0F))
                      );
                   }
 
@@ -2557,7 +2557,7 @@ public final class ClickGui {
                }
 
                if (elapsedAnimationTime < 0.4F) {
-                  canvas.glow(originX, originY, 40.0F + 500.0F * elapsedAnimationTime, Theme.a(Theme.mix(this.activeTheme.accent, -1, 0.5F), 0.55F * (1.0F - elapsedAnimationTime / 0.4F)));
+                  canvas.glow(originX, originY, 40.0F + 500.0F * elapsedAnimationTime, Theme.withAlpha(Theme.mix(this.activeTheme.accent, -1, 0.5F), 0.55F * (1.0F - elapsedAnimationTime / 0.4F)));
                }
                break;
             case "Crumble":
@@ -2602,7 +2602,7 @@ public final class ClickGui {
                if (closeProgress < 0.3F) {
                   for (int sliceLineIndex = 1; sliceLineIndex < 14; sliceLineIndex++) {
                      float sliceLineY = this.windowY + this.windowHeight * sliceLineIndex / 14.0F;
-                     canvas.line(this.windowX, sliceLineY, this.windowX + this.windowWidth, sliceLineY, 1.2F, Theme.a(this.activeTheme.accent, 0.7F * (1.0F - closeProgress / 0.3F)));
+                     canvas.line(this.windowX, sliceLineY, this.windowX + this.windowWidth, sliceLineY, 1.2F, Theme.withAlpha(this.activeTheme.accent, 0.7F * (1.0F - closeProgress / 0.3F)));
                   }
                }
                break;
@@ -2634,10 +2634,10 @@ public final class ClickGui {
                averageProgress /= Math.max(1, this.closeAnimationShards.length);
                float endingProgress = Math.max(0.0F, (closeProgress - 0.82F) / 0.18F);
                canvas.glow(
-                  this.windowCenterX, this.windowCenterY, 20.0F + 70.0F * averageProgress + 260.0F * endingProgress, Theme.a(Theme.mix(this.activeTheme.accent, -1, 0.3F), 0.7F * averageProgress * (1.0F - endingProgress))
+                  this.windowCenterX, this.windowCenterY, 20.0F + 70.0F * averageProgress + 260.0F * endingProgress, Theme.withAlpha(Theme.mix(this.activeTheme.accent, -1, 0.3F), 0.7F * averageProgress * (1.0F - endingProgress))
                );
                if (endingProgress > 0.0F) {
-                  canvas.ring(this.windowCenterX, this.windowCenterY, 10.0F + 300.0F * endingProgress, 2.0F, Theme.a(this.activeTheme.accent, 0.8F * (1.0F - endingProgress)));
+                  canvas.ring(this.windowCenterX, this.windowCenterY, 10.0F + 300.0F * endingProgress, 2.0F, Theme.withAlpha(this.activeTheme.accent, 0.8F * (1.0F - endingProgress)));
                }
                break;
             case "CRT":
@@ -2652,17 +2652,17 @@ public final class ClickGui {
                canvas.translate(-this.windowCenterX, -this.windowCenterY);
                if (closeProgress < 0.82F) {
                   canvas.snapPiece(poly(shard), this.screenWidth, this.screenHeight, 1.0F);
-                  canvas.rect(this.windowX, this.windowY, this.windowWidth, this.windowHeight, this.windowCornerRadius(), Theme.a(-1, 0.9F * verticalProgress));
+                  canvas.rect(this.windowX, this.windowY, this.windowWidth, this.windowHeight, this.windowCornerRadius(), Theme.withAlpha(-1, 0.9F * verticalProgress));
                }
 
                canvas.restore();
                if (closeProgress > 0.4F && closeProgress < 0.85F) {
-                  canvas.line(this.windowCenterX - this.windowWidth / 2.0F * horizontalScale, this.windowCenterY, this.windowCenterX + this.windowWidth / 2.0F * horizontalScale, this.windowCenterY, 3.0F, Theme.a(-1, 0.9F));
+                  canvas.line(this.windowCenterX - this.windowWidth / 2.0F * horizontalScale, this.windowCenterY, this.windowCenterX + this.windowWidth / 2.0F * horizontalScale, this.windowCenterY, 3.0F, Theme.withAlpha(-1, 0.9F));
                }
 
                float glowProgress = Math.max(0.0F, (closeProgress - 0.7F) / 0.3F);
                if (closeProgress > 0.6F) {
-                  canvas.glow(this.windowCenterX, this.windowCenterY, 26.0F * (1.0F - glowProgress) + 6.0F, Theme.a(-1, 0.9F * (1.0F - glowProgress)));
+                  canvas.glow(this.windowCenterX, this.windowCenterY, 26.0F * (1.0F - glowProgress) + 6.0F, Theme.withAlpha(-1, 0.9F * (1.0F - glowProgress)));
                }
                break;
             default:
@@ -2689,8 +2689,8 @@ public final class ClickGui {
       float inputWidth = Math.min(320.0F, width - 200.0F);
       boolean focused = this.focused == this.nameField;
       float focusProgress = this.animation.to("nameField", focused ? 1.0F : 0.0F, 14.0F);
-      canvas.rect(x, y, inputWidth, 34.0F, this.controlCornerRadius() + 1.0F, Theme.a(Theme.mix(this.activeTheme.bg, this.activeTheme.text, 0.05F), 0.85F));
-      canvas.stroke(x, y, inputWidth, 34.0F, this.controlCornerRadius() + 1.0F, 1.0F, Theme.mix(Theme.a(this.activeTheme.border, 0.9F), this.activeTheme.accent, focusProgress));
+      canvas.rect(x, y, inputWidth, 34.0F, this.controlCornerRadius() + 1.0F, Theme.withAlpha(Theme.mix(this.activeTheme.bg, this.activeTheme.text, 0.05F), 0.85F));
+      canvas.stroke(x, y, inputWidth, 34.0F, this.controlCornerRadius() + 1.0F, 1.0F, Theme.mix(Theme.withAlpha(this.activeTheme.border, 0.9F), this.activeTheme.accent, focusProgress));
       String nameText = this.nameField.text;
       canvas.text(
          "inter", 12.5F, x + 13.0F, y + 17.0F, 17, nameText.isEmpty() && !focused ? this.activeTheme.muted : this.activeTheme.text, nameText.isEmpty() && !focused ? placeholder : nameText
@@ -2722,12 +2722,12 @@ public final class ClickGui {
    private void button(Canvas canvas, String buttonId, float x, float y, float width, float height, String label, boolean primary, Runnable onClick) {
       float hoverProgress = this.animation.to("btn:" + buttonId, this.containsPoint(x, y, width, height) ? 1.0F : 0.0F, 16.0F);
       if (primary) {
-         canvas.shadow(x, y + 2.0F, width, height, this.controlCornerRadius() + 1.0F, 12.0F + 6.0F * hoverProgress, Theme.a(this.activeTheme.accent, 0.35F + 0.2F * hoverProgress));
+         canvas.shadow(x, y + 2.0F, width, height, this.controlCornerRadius() + 1.0F, 12.0F + 6.0F * hoverProgress, Theme.withAlpha(this.activeTheme.accent, 0.35F + 0.2F * hoverProgress));
          canvas.gradient(x, y, width, height, this.controlCornerRadius() + 1.0F, Theme.mix(this.activeTheme.accent, -1, 0.08F * hoverProgress), this.activeTheme.accent2, true);
          canvas.text("inter-sb", 12.0F, x + width / 2.0F, y + height / 2.0F, 18, Theme.onColor(this.activeTheme.accent), label);
       } else {
-         canvas.rect(x, y, width, height, this.controlCornerRadius() + 1.0F, Theme.a(Theme.mix(this.activeTheme.bg, this.activeTheme.text, 0.06F + 0.05F * hoverProgress), 0.85F));
-         canvas.stroke(x, y, width, height, this.controlCornerRadius() + 1.0F, 1.0F, Theme.mix(Theme.a(this.activeTheme.border, 0.9F), this.activeTheme.accent, hoverProgress));
+         canvas.rect(x, y, width, height, this.controlCornerRadius() + 1.0F, Theme.withAlpha(Theme.mix(this.activeTheme.bg, this.activeTheme.text, 0.06F + 0.05F * hoverProgress), 0.85F));
+         canvas.stroke(x, y, width, height, this.controlCornerRadius() + 1.0F, 1.0F, Theme.mix(Theme.withAlpha(this.activeTheme.border, 0.9F), this.activeTheme.accent, hoverProgress));
          canvas.text("inter-med", 12.0F, x + width / 2.0F, y + height / 2.0F, 18, this.activeTheme.text, label);
       }
 
@@ -2755,12 +2755,12 @@ public final class ClickGui {
       canvas.alpha(appearProgress);
       canvas.translate((1.0F - appearProgress) * 16.0F, 0.0F);
       if (selected) {
-         canvas.shadow(x, y, width, rowHeight, this.getNumericSetting("Card Rounding", 14.0), 16.0F, Theme.a(this.activeTheme.accent, 0.2F));
+         canvas.shadow(x, y, width, rowHeight, this.getNumericSetting("Card Rounding", 14.0), 16.0F, Theme.withAlpha(this.activeTheme.accent, 0.2F));
       }
 
-      canvas.rect(x, y, width, rowHeight, this.getNumericSetting("Card Rounding", 14.0), Theme.a(Theme.mix(this.activeTheme.bg, this.activeTheme.text, 0.035F + 0.025F * hoverProgress), 0.62F));
+      canvas.rect(x, y, width, rowHeight, this.getNumericSetting("Card Rounding", 14.0), Theme.withAlpha(Theme.mix(this.activeTheme.bg, this.activeTheme.text, 0.035F + 0.025F * hoverProgress), 0.62F));
       if (selected) {
-         canvas.gradient(x, y, width * 0.5F, rowHeight, this.getNumericSetting("Card Rounding", 14.0), Theme.a(this.activeTheme.accent, 0.16F), Theme.a(this.activeTheme.accent, 0.0F), true);
+         canvas.gradient(x, y, width * 0.5F, rowHeight, this.getNumericSetting("Card Rounding", 14.0), Theme.withAlpha(this.activeTheme.accent, 0.16F), Theme.withAlpha(this.activeTheme.accent, 0.0F), true);
       }
 
       canvas.stroke(
@@ -2770,13 +2770,13 @@ public final class ClickGui {
          rowHeight,
          this.getNumericSetting("Card Rounding", 14.0),
          1.0F,
-         selected ? Theme.a(this.activeTheme.accent, 0.55F) : Theme.a(this.activeTheme.border, 0.55F + 0.2F * hoverProgress)
+         selected ? Theme.withAlpha(this.activeTheme.accent, 0.55F) : Theme.withAlpha(this.activeTheme.border, 0.55F + 0.2F * hoverProgress)
       );
       canvas.text("inter-sb", 13.5F, x + 18.0F, y + rowHeight / 2.0F, 17, this.activeTheme.text, title);
       if (badge != null) {
          float badgeWidth = canvas.textWidth("inter-sb", 9.5F, badge) + 14.0F;
          float badgeX = x + 26.0F + canvas.textWidth("inter-sb", 13.5F, title);
-         canvas.rect(badgeX, y + rowHeight / 2.0F - 9.0F, badgeWidth, 18.0F, 9.0F, Theme.a(this.activeTheme.accent, 0.2F));
+         canvas.rect(badgeX, y + rowHeight / 2.0F - 9.0F, badgeWidth, 18.0F, 9.0F, Theme.withAlpha(this.activeTheme.accent, 0.2F));
          canvas.text("inter-sb", 9.5F, badgeX + badgeWidth / 2.0F, y + rowHeight / 2.0F, 18, this.activeTheme.accent, badge);
       }
 
@@ -2799,8 +2799,8 @@ public final class ClickGui {
          actionX -= actionWidth;
          float actionHoverProgress = this.animation.to("lrb:" + rowId + actionLabel, this.containsPoint(actionX, y + rowHeight / 2.0F - 14.0F, actionWidth, 28.0F) ? 1.0F : 0.0F, 16.0F);
          int actionColor = destructive ? -43920 : (actionIndex == 0 ? this.activeTheme.accent : this.activeTheme.text);
-         canvas.rect(actionX, y + rowHeight / 2.0F - 14.0F, actionWidth, 28.0F, this.controlCornerRadius(), Theme.a(actionColor, (confirmationPending ? 0.3F : 0.08F) + 0.12F * actionHoverProgress));
-         canvas.stroke(actionX, y + rowHeight / 2.0F - 14.0F, actionWidth, 28.0F, this.controlCornerRadius(), 1.0F, Theme.a(actionColor, 0.25F + 0.4F * actionHoverProgress));
+         canvas.rect(actionX, y + rowHeight / 2.0F - 14.0F, actionWidth, 28.0F, this.controlCornerRadius(), Theme.withAlpha(actionColor, (confirmationPending ? 0.3F : 0.08F) + 0.12F * actionHoverProgress));
+         canvas.stroke(actionX, y + rowHeight / 2.0F - 14.0F, actionWidth, 28.0F, this.controlCornerRadius(), 1.0F, Theme.withAlpha(actionColor, 0.25F + 0.4F * actionHoverProgress));
          canvas.text(
             "inter-med",
             11.5F,
@@ -2856,11 +2856,11 @@ public final class ClickGui {
          float toastTop = toastY + (1.0F - entryProgress) * 20.0F;
          canvas.save();
          canvas.alpha(Math.max(0.0F, opacity));
-         canvas.shadow(toastX, toastTop, toastWidth, 32.0F, 16.0F, 18.0F, Theme.a(-16777216, 0.5F));
+         canvas.shadow(toastX, toastTop, toastWidth, 32.0F, 16.0F, 18.0F, Theme.withAlpha(-16777216, 0.5F));
          canvas.glass(toastX, toastTop, toastWidth, 32.0F, 16.0F, 1.0F);
-         canvas.rect(toastX, toastTop, toastWidth, 32.0F, 16.0F, Theme.a(this.activeTheme.surface, 0.9F));
-         canvas.stroke(toastX, toastTop, toastWidth, 32.0F, 16.0F, 1.0F, Theme.a(this.activeTheme.accent, 0.5F));
-         canvas.glow(toastX + 18.0F, toastTop + 16.0F, 12.0F, Theme.a(this.activeTheme.accent, 0.6F));
+         canvas.rect(toastX, toastTop, toastWidth, 32.0F, 16.0F, Theme.withAlpha(this.activeTheme.surface, 0.9F));
+         canvas.stroke(toastX, toastTop, toastWidth, 32.0F, 16.0F, 1.0F, Theme.withAlpha(this.activeTheme.accent, 0.5F));
+         canvas.glow(toastX + 18.0F, toastTop + 16.0F, 12.0F, Theme.withAlpha(this.activeTheme.accent, 0.6F));
          canvas.circle(toastX + 18.0F, toastTop + 16.0F, 4.0F, this.activeTheme.accent);
          canvas.text("inter-med", 12.5F, toastX + 30.0F, toastTop + 16.0F, 17, this.activeTheme.text, toast.text());
          canvas.restore();
@@ -2904,9 +2904,9 @@ public final class ClickGui {
             float tooltipY = Math.min(this.mouseScreenY + 18.0F, this.screenHeight - tooltipHeight - 8.0F);
             canvas.save();
             canvas.alpha(opacity);
-            canvas.shadow(tooltipX, tooltipY, textWidth, tooltipHeight, 9.0F, 14.0F, Theme.a(-16777216, 0.5F));
-            canvas.rect(tooltipX, tooltipY, textWidth, tooltipHeight, 9.0F, Theme.a(Theme.mix(this.activeTheme.surface, this.activeTheme.bg, 0.4F), 0.97F));
-            canvas.stroke(tooltipX, tooltipY, textWidth, tooltipHeight, 9.0F, 1.0F, Theme.a(this.activeTheme.border, 0.9F));
+            canvas.shadow(tooltipX, tooltipY, textWidth, tooltipHeight, 9.0F, 14.0F, Theme.withAlpha(-16777216, 0.5F));
+            canvas.rect(tooltipX, tooltipY, textWidth, tooltipHeight, 9.0F, Theme.withAlpha(Theme.mix(this.activeTheme.surface, this.activeTheme.bg, 0.4F), 0.97F));
+            canvas.stroke(tooltipX, tooltipY, textWidth, tooltipHeight, 9.0F, 1.0F, Theme.withAlpha(this.activeTheme.border, 0.9F));
 
             for (int lineIndex = 0; lineIndex < lines.size(); lineIndex++) {
                canvas.text("inter", 11.5F, tooltipX + 11.0F, tooltipY + 15.0F + lineIndex * 16, 17, this.activeTheme.text, lines.get(lineIndex));
@@ -2945,7 +2945,7 @@ public final class ClickGui {
          float caretX = x + canvas.textWidth(font, fontSize, textField.text.substring(0, Math.min(textField.caret, textField.text.length())));
          if (textField.allSelected && !textField.text.isEmpty()) {
             float selectionWidth = canvas.textWidth(font, fontSize, textField.text);
-            canvas.rect(x - 1.0F, y - fontSize * 0.7F, selectionWidth + 2.0F, fontSize * 1.4F, 3.0F, Theme.a(this.activeTheme.accent, 0.3F));
+            canvas.rect(x - 1.0F, y - fontSize * 0.7F, selectionWidth + 2.0F, fontSize * 1.4F, 3.0F, Theme.withAlpha(this.activeTheme.accent, 0.3F));
          } else {
             canvas.rect(caretX, y - fontSize * 0.62F, 1.4F, fontSize * 1.24F, 0.7F, this.activeTheme.accent);
          }
