@@ -87,7 +87,7 @@ public final class HudElements {
    public static boolean enabled() {
       HUD var1 = HUD.instance;
       TargetHud var2 = TargetHud.a;
-      Nametags var3 = Nametags.a;
+      Nametags var3 = Nametags.instance;
       ItemTags var4 = ItemTags.a;
       TNTTimer var5 = TNTTimer.a;
       if (HudLayout.isEditing()) {
@@ -793,15 +793,15 @@ public final class HudElements {
    }
 
    private static void drawNametags(long var0, Minecraft var2, float var3, float var4) {
-      Nametags var15 = Nametags.a;
+      Nametags var15 = Nametags.instance;
       if (var15 != null && var15.isEnabled() && var2.level != null) {
-         float var16 = var15.k();
+         float var16 = var15.getScaleFactor();
          NanoVG.nvgSave(var0);
          NanoVG.nvgScale(var0, var16, var16);
          int var17 = ThemeColors.getAccentRgb();
 
          for (Player var19 : var2.level.players()) {
-            if ((var19 != var2.player || !var15.j()) && !(var2.player.distanceTo(var19) > var15.l())) {
+            if ((var19 != var2.player || !var15.isSelfHidden()) && !(var2.player.distanceTo(var19) > var15.getMaxDistance())) {
                double var201 = var19.getX();
                double var247 = var19.getY() + var19.getBbHeight() + 0.4;
                double var278 = var19.getZ();
@@ -819,29 +819,29 @@ public final class HudElements {
                   float var22 = (float)((var21.x * 0.5 + 0.5) * var3) / var16;
                   float var23 = (float)((1.0 - (var21.y * 0.5 + 0.5)) * var4) / var16;
                   ArrayList var94 = new ArrayList();
-                  if (var15.a()) {
+                  if (var15.isHealthVisible()) {
                      Object[] var225 = new Object[1];
                      Float var261 = var19.getHealth();
                      var225[0] = var261;
                      var94.add(String.format("%.0f HP", var225));
                   }
 
-                  if (var15.b()) {
+                  if (var15.isDistanceVisible()) {
                      var94.add((int)var2.player.distanceTo(var19) + "m");
                   }
 
-                  if (var15.e() && var2.getConnection() != null) {
+                  if (var15.isPingVisible() && var2.getConnection() != null) {
                      PlayerInfo var25 = var2.getConnection().getPlayerInfo(var19.getUUID());
                      if (var25 != null) {
                         var94.add(var25.getLatency() + "ms");
                      }
                   }
 
-                  if (var15.c()) {
+                  if (var15.isArmorVisible()) {
                      var94.add("A" + var19.getArmorValue());
                   }
 
-                  if (var15.d()) {
+                  if (var15.isHeldItemVisible()) {
                      ItemStack var313 = var19.getItemInHand(InteractionHand.MAIN_HAND);
                      if (!var313.isEmpty()) {
                         String var26 = var313.getHoverName().getString();
@@ -875,7 +875,7 @@ public final class HudElements {
 
                   float var30 = Math.round(var22 - var28 / 2.0F);
                   float var31 = Math.round(var23 - 17.0F);
-                  if (var15.i()) {
+                  if (var15.isBackgroundEnabled()) {
                      int var294 = ThemeColors.getSurfaceRgb() & 16777215;
                      ClarityDraw.fillRRect(var0, var30, var31, var28, var166, 3.0F, -1023410176 | var294);
                      int var305 = ThemeColors.getBorderRgb();
@@ -903,15 +903,15 @@ public final class HudElements {
    }
 
    private static void drawMobOwners(long var0, Minecraft var2, float var3, float var4) {
-      Nametags var16 = Nametags.a;
-      if (var16 != null && var16.isEnabled() && var16.h() && var2.level != null) {
-         float var17 = var16.k();
+      Nametags var16 = Nametags.instance;
+      if (var16 != null && var16.isEnabled() && var16.isMobOwnersEnabled() && var2.level != null) {
+         float var17 = var16.getScaleFactor();
          NanoVG.nvgSave(var0);
          NanoVG.nvgScale(var0, var17, var17);
          int var18 = ThemeColors.getAccentRgb();
 
          for (Entity var20 : var2.level.entitiesForRendering()) {
-            if (var20 instanceof TamableAnimal var21 && var21.isTame() && !(var2.player.distanceTo(var21) > var16.l())) {
+            if (var20 instanceof TamableAnimal var21 && var21.isTame() && !(var2.player.distanceTo(var21) > var16.getMaxDistance())) {
                String var22 = "?";
 
                try {

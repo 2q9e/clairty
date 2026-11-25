@@ -4,74 +4,60 @@ import need.clarity.api.Hooks;
 import need.clarity.modules.ModuleBase;
 
 public class Nametags extends ModuleBase {
-   public static Nametags a;
+   public static Nametags instance;
 
    public Nametags() {
       super("Nametags", "Visual");
-      a = this;
-      Hooks.bool0("Nametags.active", Nametags::g);
-      Hooks.bool0("Nametags.hideVanilla", Nametags::f);
+      instance = this;
+      Hooks.bool0("Nametags.active", Nametags::isActive);
+      Hooks.bool0("Nametags.hideVanilla", Nametags::shouldHideVanilla);
    }
 
-   public boolean a() {
+   public boolean isHealthVisible() {
       return this.getSetting("Health", true);
    }
 
-   public boolean b() {
+   public boolean isDistanceVisible() {
       return this.getSetting("Distance", true);
    }
 
-   public boolean c() {
+   public boolean isArmorVisible() {
       return this.getSetting("Armour", true);
    }
 
-   public boolean d() {
+   public boolean isHeldItemVisible() {
       return this.getSetting("Held Item", false);
    }
 
-   public boolean e() {
+   public boolean isPingVisible() {
       return this.getSetting("Ping", false);
    }
 
-   public static boolean f() {
-      boolean var7;
-      if (a != null && a.getSetting("Hide Vanilla", true)) {
-         var7 = true;
-      } else {
-         var7 = false;
-      }
-
-      return var7;
+   public static boolean shouldHideVanilla() {
+      return instance != null && instance.getSetting("Hide Vanilla", true);
    }
 
-   public static boolean g() {
-      boolean var3;
-      if (a != null && a.isEnabled()) {
-         var3 = true;
-      } else {
-         var3 = false;
-      }
-
-      return var3;
+   public static boolean isActive() {
+      return instance != null && instance.isEnabled();
    }
 
-   public boolean h() {
+   public boolean isMobOwnersEnabled() {
       return this.getSetting("Mob Owners", false);
    }
 
-   public boolean i() {
+   public boolean isBackgroundEnabled() {
       return this.getSetting("Background", true);
    }
 
-   public boolean j() {
+   public boolean isSelfHidden() {
       return this.getSetting("Hide Self", true);
    }
 
-   public float k() {
+   public float getScaleFactor() {
       return Math.max(0.5F, Math.min(1.5F, this.getSetting("Scale", 1.0F)));
    }
 
-   public float l() {
+   public float getMaxDistance() {
       return this.getSetting("Max Distance", 64.0F);
    }
 }
