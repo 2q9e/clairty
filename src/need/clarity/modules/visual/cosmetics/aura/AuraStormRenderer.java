@@ -38,7 +38,7 @@ public final class AuraStormRenderer implements need.clarity.modules.visual.cosm
       double outerRadius = bodyRadius * 1.15;
       double[] groundSamples = context.getCameraPositionInLocalSpace();
       AuraParticleSample particleSample = this.a(context, elapsedTime, particleRadius);
-      this.a(context, groundSamples, bodyRadius, particleHeight, particleSample.flash(), elapsedTime);
+      this.a(context, groundSamples, bodyRadius, particleHeight, particleSample.flashOpacity(), elapsedTime);
 
       for (int particleIndex = 0; particleIndex < 30; particleIndex++) {
          this.a(context, groundSamples, outerRadius, particleHeight, particleIndex, particleTime);
@@ -52,7 +52,7 @@ public final class AuraStormRenderer implements need.clarity.modules.visual.cosm
          this.b(context, groundSamples, particleRadius, effectHeight, trailIndex, particleTime);
       }
 
-      if (particleSample.flash() > 0.02) {
+      if (particleSample.flashOpacity() > 0.02) {
          this.a(context, particleSample, bodyRadius, particleHeight);
       }
    }
@@ -299,10 +299,10 @@ public final class AuraStormRenderer implements need.clarity.modules.visual.cosm
    }
 
    private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, AuraParticleSample particleSample, double bodyRadius, double particleHeight) {
-      int cycleIndex = particleSample.c();
-      double flashOpacity = particleSample.d();
-      double[] lightningStart = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleSample.e() * 0.35, particleHeight - 0.12, particleSample.f() * 0.35);
-      double[] lightningEnd = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleSample.e(), 0.03, particleSample.f());
+      int cycleIndex = particleSample.cycleIndex();
+      double flashOpacity = particleSample.flashOpacity();
+      double[] lightningStart = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleSample.xOffset() * 0.35, particleHeight - 0.12, particleSample.zOffset() * 0.35);
+      double[] lightningEnd = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(particleSample.xOffset(), 0.03, particleSample.zOffset());
       double[][] lightningPoints = new double[9][];
 
       for (int pointIndex = 0; pointIndex <= 8; pointIndex++) {
@@ -345,8 +345,8 @@ public final class AuraStormRenderer implements need.clarity.modules.visual.cosm
       }
 
       this.a(context, branchPoints, 0.022, flashOpacity);
-      double sparkX = particleSample.e();
-      double sparkZ = particleSample.f();
+      double sparkX = particleSample.xOffset();
+      double sparkZ = particleSample.zOffset();
       double zeroOffset = 0.0;
       double sparkOpacity = 0.55 * flashOpacity;
       int sparkColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(-1, sparkOpacity);

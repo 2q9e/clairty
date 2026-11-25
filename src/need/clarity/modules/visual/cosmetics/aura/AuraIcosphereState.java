@@ -52,17 +52,17 @@ final class AuraIcosphereState {
       ArrayList<Double> rippleProgressValues = new ArrayList<>();
 
       for (AuraRippleSample rippleSample : settings.ripples()) {
-         double rippleDistance = Math.sqrt(rippleSample.c() * rippleSample.c() + rippleSample.d() * rippleSample.d() + rippleSample.e() * rippleSample.e());
-         if (!(rippleDistance < 1.0E-9) && !(rippleSample.f() < 0.0) && !(rippleSample.f() > 1.3)) {
+         double rippleDistance = Math.sqrt(rippleSample.dx() * rippleSample.dx() + rippleSample.dy() * rippleSample.dy() + rippleSample.dz() * rippleSample.dz());
+         if (!(rippleDistance < 1.0E-9) && !(rippleSample.age() < 0.0) && !(rippleSample.age() > 1.3)) {
             double[] normalizedDirection = new double[3];
-            double normalizedX = rippleSample.c() / rippleDistance;
+            double normalizedX = rippleSample.dx() / rippleDistance;
             normalizedDirection[0] = normalizedX;
-            double normalizedY = rippleSample.d() / rippleDistance;
+            double normalizedY = rippleSample.dy() / rippleDistance;
             normalizedDirection[1] = normalizedY;
-            double normalizedZ = rippleSample.e() / rippleDistance;
+            double normalizedZ = rippleSample.dz() / rippleDistance;
             normalizedDirection[2] = normalizedZ;
             rippleDirections.add(normalizedDirection);
-            rippleProgressValues.add(rippleSample.f());
+            rippleProgressValues.add(rippleSample.age());
          }
       }
 
