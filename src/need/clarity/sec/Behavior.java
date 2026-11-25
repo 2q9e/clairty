@@ -26,103 +26,103 @@ public final class Behavior {
    public static synchronized void start() {
       if (!started) {
          started = true;
-         Runnable var1 = () -> {
+         Runnable behaviorSampler = () -> {
             while (true) {
                try {
                   Thread.sleep(60000L);
                   Telemetry.info("behavior.beat", sample());
-                  Map var3 = Integrity.scan();
-                  Object var4 = var3.get("taint");
-                  if (var4 instanceof Number && ((Number)var4).intValue() > 0) {
-                     Telemetry.alert("integrity.taint", var3);
+                  Map integrityResults = Integrity.scan();
+                  Object taintCount = integrityResults.get("taint");
+                  if (taintCount instanceof Number && ((Number)taintCount).intValue() > 0) {
+                     Telemetry.alert("integrity.taint", integrityResults);
                   }
-               } catch (InterruptedException var5x) {
+               } catch (InterruptedException samplerInterrupted) {
                   return;
-               } catch (Throwable var6) {
+               } catch (Throwable samplingFailure) {
                }
             }
          };
-         String var2 = "clarity-behavior";
-         Thread var5 = new Thread(var1, var2);
-         var5.setDaemon(true);
-         var5.start();
+         String threadName = "clarity-behavior";
+         Thread samplerThread = new Thread(behaviorSampler, threadName);
+         samplerThread.setDaemon(true);
+         samplerThread.start();
       }
    }
 
    public static Map<String, Object> sample() {
-      LinkedHashMap var0 = new LinkedHashMap();
-      LinkedHashMap var4 = var0;
+      LinkedHashMap sample = new LinkedHashMap();
+      LinkedHashMap sampleData = sample;
 
       try {
-         var4.put("hwid", HWIDUtil.getHWID());
-         MemoryMXBean var10000 = ManagementFactory.getMemoryMXBean();
-         ThreadMXBean var6 = ManagementFactory.getThreadMXBean();
-         ClassLoadingMXBean var7 = ManagementFactory.getClassLoadingMXBean();
-         long var8 = var10000.getHeapMemoryUsage().getUsed();
-         long var10 = var7.getLoadedClassCount();
-         long var12 = System.nanoTime();
-         var4.put("uptimeMs", (var12 - START_NS) / 1000000L);
-         var4.put("heapUsedMB", var8 / 1048576L);
-         var4.put("classes", var10);
-         var4.put("threads", var6.getThreadCount());
-         var4.put("peakThreads", var6.getPeakThreadCount());
-         var4.put("moduleToggles", MODULE_TOGGLES.get());
-         var4.put("guiOpens", GUI_OPENS.get());
+         sampleData.put("hwid", HWIDUtil.getHWID());
+         MemoryMXBean memoryBean = ManagementFactory.getMemoryMXBean();
+         ThreadMXBean threadBean = ManagementFactory.getThreadMXBean();
+         ClassLoadingMXBean classLoadingBean = ManagementFactory.getClassLoadingMXBean();
+         long heapUsedBytes = memoryBean.getHeapMemoryUsage().getUsed();
+         long loadedClassCount = classLoadingBean.getLoadedClassCount();
+         long sampledAtNanos = System.nanoTime();
+         sampleData.put("uptimeMs", (sampledAtNanos - START_NS) / 1000000L);
+         sampleData.put("heapUsedMB", heapUsedBytes / 1048576L);
+         sampleData.put("classes", loadedClassCount);
+         sampleData.put("threads", threadBean.getThreadCount());
+         sampleData.put("peakThreads", threadBean.getPeakThreadCount());
+         sampleData.put("moduleToggles", MODULE_TOGGLES.get());
+         sampleData.put("guiOpens", GUI_OPENS.get());
          if (lastSampleNs != 0L) {
-            long var191 = (var12 - lastSampleNs) / 1000000L;
-            String var100 = "sinceLastMs";
-            Long var147 = var191;
-            var4.put(var100, var147);
-            var4.put("heapDeltaMB", (var8 - lastHeapUsed) / 1048576L);
-            var4.put("classDelta", var10 - lastClassCount);
+            long elapsedSinceLastSampleMs = (sampledAtNanos - lastSampleNs) / 1000000L;
+            String elapsedTimeKey = "sinceLastMs";
+            Long elapsedTimeValue = elapsedSinceLastSampleMs;
+            sampleData.put(elapsedTimeKey, elapsedTimeValue);
+            sampleData.put("heapDeltaMB", (heapUsedBytes - lastHeapUsed) / 1048576L);
+            sampleData.put("classDelta", loadedClassCount - lastClassCount);
          }
 
-         lastHeapUsed = var8;
-         lastClassCount = var10;
-         lastSampleNs = var12;
-         boolean var91;
+         lastHeapUsed = heapUsedBytes;
+         lastClassCount = loadedClassCount;
+         lastSampleNs = sampledAtNanos;
+         boolean headless;
          if (isHeadless() && nz(System.getenv("DISPLAY")).isEmpty() && nz(System.getenv("WAYLAND_DISPLAY")).isEmpty()) {
-            var91 = true;
+            headless = true;
          } else {
-            var91 = false;
+            headless = false;
          }
 
-         var4.put("display", nz(System.getenv("DISPLAY")));
-         var4.put("wayland", nz(System.getenv("WAYLAND_DISPLAY")));
-         var4.put("headless", var91);
-         var4.put("graphics", nz(System.getenv("LIBGL_ALWAYS_SOFTWARE")));
-         var4.put("ctime", ManagementFactory.getRuntimeMXBean().getStartTime());
-         var4.put("clientFlags", "");
-      } catch (Throwable var190) {
-         var0.put("error", String.valueOf(var190));
+         sampleData.put("display", nz(System.getenv("DISPLAY")));
+         sampleData.put("wayland", nz(System.getenv("WAYLAND_DISPLAY")));
+         sampleData.put("headless", headless);
+         sampleData.put("graphics", nz(System.getenv("LIBGL_ALWAYS_SOFTWARE")));
+         sampleData.put("ctime", ManagementFactory.getRuntimeMXBean().getStartTime());
+         sampleData.put("clientFlags", "");
+      } catch (Throwable samplingFailure) {
+         sample.put("error", String.valueOf(samplingFailure));
       }
 
-      return var0;
+      return sample;
    }
 
    private static boolean isHeadless() {
       try {
          return GraphicsEnvironment.isHeadless();
-      } catch (Throwable var1) {
+      } catch (Throwable headlessCheckFailure) {
          return false;
       }
    }
 
-   private static String nz(String var0) {
-      String var2;
-      if (var0 == null) {
-         var2 = "";
+   private static String nz(String environmentValue) {
+      String normalizedValue;
+      if (environmentValue == null) {
+         normalizedValue = "";
       } else {
-         var2 = var0;
+         normalizedValue = environmentValue;
       }
 
-      return var2;
+      return normalizedValue;
    }
 
    static {
-      AtomicLong var0 = new AtomicLong();
-      MODULE_TOGGLES = var0;
-      AtomicLong var1 = new AtomicLong();
-      GUI_OPENS = var1;
+      AtomicLong moduleToggleCounter = new AtomicLong();
+      MODULE_TOGGLES = moduleToggleCounter;
+      AtomicLong guiOpenCounter = new AtomicLong();
+      GUI_OPENS = guiOpenCounter;
    }
 }
