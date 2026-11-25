@@ -42,28 +42,28 @@ public final class PlayerESPRenderer {
 
    public static void render(PoseStack var0, List<ClarityRenderUtils$ESPEntry> var1, float var2) {
       if (!var1.isEmpty()) {
-         boolean var11 = PlayerESP.p();
-         boolean var12 = "Corners".equals(PlayerESP.h());
+         boolean var11 = PlayerESP.throughWalls();
+         boolean var12 = "Corners".equals(PlayerESP.boxStyle());
          boolean var35;
-         if (!"3D".equals(PlayerESP.a()) && !PlayerESP.e()) {
+         if (!"3D".equals(PlayerESP.mode()) && !PlayerESP.fillEnabled()) {
             var35 = false;
          } else {
             var35 = true;
          }
 
-         boolean var14 = PlayerESP.b();
-         int var10001 = PlayerESP.f();
-         int var32 = Math.round(clamp01(PlayerESP.g()) * 255.0F) << 24;
+         boolean var14 = PlayerESP.outlineEnabled();
+         int var10001 = PlayerESP.fillColorArgb();
+         int var32 = Math.round(clamp01(PlayerESP.fillOpacity()) * 255.0F) << 24;
          int var40 = var10001 & 16777215;
          int var17 = var32 | var40;
-         float var10 = PlayerESP.d();
+         float var10 = PlayerESP.outlineThickness();
          ClarityRenderUtils.drawEspBoxes(var0, var1, var35, var17, var14, var11, var12, var10);
       }
    }
 
    private static void renderScreenOutline(PoseStack poseStack, List<ClarityRenderUtils$ESPEntry> entries, boolean fill) {
-      boolean outlineEnabled = PlayerESP.b();
-      boolean fillEnabled = PlayerESP.e();
+      boolean outlineEnabled = PlayerESP.outlineEnabled();
+      boolean fillEnabled = PlayerESP.fillEnabled();
       if (!outlineEnabled && !fillEnabled) {
          return;
       }
@@ -106,14 +106,14 @@ public final class PlayerESPRenderer {
             GLCompat.disableDepthTest();
             GLCompat.activeTexture(33984);
             GLCompat.bindTexture(var7.getColorTexture());
-            int var8 = PlayerESP.f();
+            int var8 = PlayerESP.fillColorArgb();
             espOutlineShader.bind();
             espOutlineShader.setUniform1i("PlayerMask", 0);
-            espOutlineShader.setUniform1f("outlineThickness", PlayerESP.d());
-            espOutlineShader.setUniformBool("outlineEnabled", PlayerESP.b());
-            espOutlineShader.setUniformBool("fillEnabled", PlayerESP.e());
+            espOutlineShader.setUniform1f("outlineThickness", PlayerESP.outlineThickness());
+            espOutlineShader.setUniformBool("outlineEnabled", PlayerESP.outlineEnabled());
+            espOutlineShader.setUniformBool("fillEnabled", PlayerESP.fillEnabled());
             espOutlineShader.setUniform3f("fillColor", red(var8), green(var8), blue(var8));
-            espOutlineShader.setUniform1f("fillOpacity", PlayerESP.g());
+            espOutlineShader.setUniform1f("fillOpacity", PlayerESP.fillOpacity());
             drawFullScreenQuad();
             espOutlineShader.unbind();
          }

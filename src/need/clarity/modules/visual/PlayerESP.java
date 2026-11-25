@@ -1,6 +1,8 @@
 package need.clarity.modules.visual;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.ArrayList;
+import java.util.List;
 import need.clarity.WorldRenderEvent;
 import need.clarity.WorldRenderEvent$Listener;
 import need.clarity.api.Hooks;
@@ -15,314 +17,294 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.PlayerTeam;
-import need.clarity.util.OpaqueControlFlow;
 
 public class PlayerESP extends ModuleBase {
-   public static PlayerESP a;
-   private final WorldRenderEvent$Listener b = this::a;
-   private boolean c = false;
+   public static PlayerESP instance;
+   private final WorldRenderEvent$Listener renderListener = this::renderPlayers;
+   private boolean renderListenerRegistered;
 
    public PlayerESP() {
       super("Player ESP", "Visual");
-      a = this;
+      instance = this;
       if (this.isEnabled()) {
-         this.u();
+         this.registerWorldRenderListener();
       }
 
-      Hooks.obj0("PlayerESP.mode", PlayerESP::a);
-      Hooks.obj0("PlayerESP.boxStyle", PlayerESP::h);
-      Hooks.bool0("PlayerESP.outlineEnabled", PlayerESP::b);
-      Hooks.dbl0("PlayerESP.outlineThickness", PlayerESP::d);
-      Hooks.bool0("PlayerESP.fillEnabled", PlayerESP::e);
-      Hooks.dbl0("PlayerESP.fillColor", () -> f());
-      Hooks.dbl0("PlayerESP.fillOpacity", PlayerESP::g);
-      Hooks.bool0("PlayerESP.throughWalls", PlayerESP::p);
+      Hooks.obj0("PlayerESP.mode", PlayerESP::mode);
+      Hooks.obj0("PlayerESP.boxStyle", PlayerESP::boxStyle);
+      Hooks.bool0("PlayerESP.outlineEnabled", PlayerESP::outlineEnabled);
+      Hooks.dbl0("PlayerESP.outlineThickness", PlayerESP::outlineThickness);
+      Hooks.bool0("PlayerESP.fillEnabled", PlayerESP::fillEnabled);
+      Hooks.dbl0("PlayerESP.fillColor", PlayerESP::fillColorArgb);
+      Hooks.dbl0("PlayerESP.fillOpacity", PlayerESP::fillOpacity);
+      Hooks.bool0("PlayerESP.throughWalls", PlayerESP::throughWalls);
    }
 
    @Override
    public void onEnable() {
-      this.u();
+      this.registerWorldRenderListener();
    }
 
    @Override
    public void onDisable() {
-      this.v();
+      this.unregisterWorldRenderListener();
    }
 
-   private void u() {
-      if (!this.c) {
-         this.c = true;
-         WorldRenderEvent.register(this.b);
+   private void registerWorldRenderListener() {
+      if (!this.renderListenerRegistered) {
+         this.renderListenerRegistered = true;
+         WorldRenderEvent.register(this.renderListener);
       }
    }
 
-   private void v() {
-      if (this.c) {
-         this.c = false;
-         WorldRenderEvent.unregister(this.b);
+   private void unregisterWorldRenderListener() {
+      if (this.renderListenerRegistered) {
+         this.renderListenerRegistered = false;
+         WorldRenderEvent.unregister(this.renderListener);
       }
    }
 
-   private void a(PoseStack var1, float var2) {
-      if (this.isEnabled()) {
-         Minecraft var11 = Minecraft.getInstance();
-         if (var11 != null && var11.level != null && var11.player != null) {
-            boolean var12 = s();
-            boolean var13 = q();
-            boolean var14 = r();
-            boolean var15 = t();
-            boolean var16 = k();
-            boolean var17 = i();
-            float var18 = j();
-            float var19 = n();
-            boolean var20 = o();
-            float var57;
-            if (var19 > 0.5F) {
-               var57 = var19;
-            } else {
-               var57 = 32.0F;
-            }
+   private void renderPlayers(PoseStack poseStack, float partialTick) {
+      if (!this.isEnabled()) {
+         return;
+      }
 
-            float var21 = var57;
-            int var22 = c();
-            int var23 = l();
-            int var24 = m();
-            double var25 = System.nanoTime() / 1.0E9;
-            Vec3 var27 = ClarityRenderUtils.getCameraPos();
-            LocalPlayer var28 = var11.player;
-            java.util.ArrayList var70 = new java.util.ArrayList();
-            java.util.ArrayList var29 = var70;
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft == null || minecraft.level == null || minecraft.player == null) {
+         return;
+      }
 
-            for (Player var31 : var11.level.players()) {
-               if ((var31 != var28 || !var12) && var31.isAlive() && !var31.isSpectator() && (!var13 || !var31.isInvisible()) && (!var14 || !a(var31, var28))) {
-                  Vec3 var97;
-                  if (var15) {
-                     var97 = var31.getPosition(var2);
-                  } else {
-                     var97 = var31.position();
-                  }
+      boolean hideSelf = hideSelf();
+      boolean hideInvisible = hideInvisible();
+      boolean hideTeammates = hideTeammates();
+      boolean smoothPosition = smoothPosition();
+      boolean useHealthColors = healthColorEnabled();
+      boolean useChroma = chromaEnabled();
+      float chromaSpeed = chromaSpeed();
+      float maxDistance = maxDistance();
+      float fadeDistance = maxDistance > 0.5F ? maxDistance : 32.0F;
+      int outlineColor = outlineColorArgb();
+      int healthLowColor = healthLowColorArgb();
+      int healthHighColor = healthHighColorArgb();
+      double currentTimeSeconds = System.nanoTime() / 1.0E9;
+      Vec3 cameraPosition = ClarityRenderUtils.getCameraPos();
+      LocalPlayer localPlayer = minecraft.player;
+      List<ClarityRenderUtils$ESPEntry> entries = new ArrayList<>();
 
-                  AABB var33 = var31.getBoundingBox().move(var97.x - var31.getX(), var97.y - var31.getY(), var97.z - var31.getZ());
-                  double var34 = var27.distanceTo(var97);
-                  if (!(var19 > 0.5F) || !(var34 > var19)) {
-                     float var36 = 1.0F;
-                     if (var20) {
-                        var36 = (float)(1.0 - var34 / var21);
-                        if (var36 < 0.0F) {
-                           var36 = 0.0F;
-                        }
-
-                        if (var36 > 1.0F) {
-                           var36 = 1.0F;
-                        }
-                     }
-
-                     int var234;
-                     if (var17) {
-                        var234 = a((float)(var25 * var18 + var97.x * 0.03 + var97.y * 0.02 + var97.z * 0.03), 1.0F, 1.0F);
-                     } else if (var16) {
-                        float var236 = var31.getHealth() / Math.max(1.0F, var31.getMaxHealth());
-                        var234 = a(var23, var24, a(var236));
-                     } else {
-                        var234 = var22 & 16777215;
-                     }
-
-                     int var224 = Math.round(255.0F * var36) << 24 | var234 & 16777215;
-                     ClarityRenderUtils$ESPEntry var171 = new ClarityRenderUtils$ESPEntry(var33, var224);
-                     var29.add(var171);
-                  }
-               }
-            }
-
-            if (!var29.isEmpty()) {
-               PlayerESPRenderer.render(var1, var29, var2);
-            }
+      for (Player player : minecraft.level.players()) {
+         if ((player == localPlayer && hideSelf)
+            || !player.isAlive()
+            || player.isSpectator()
+            || (hideInvisible && player.isInvisible())
+            || (hideTeammates && areTeammates(player, localPlayer))) {
+            continue;
          }
-      }
-   }
 
-   private static boolean a(Player var0, Player var1) {
-      PlayerTeam var4 = var0.getTeam();
-      PlayerTeam var5 = var1.getTeam();
-      if (var4 != null && var5 != null) {
-         String var6 = var4.getName();
-         String var7 = var5.getName();
-         boolean var21;
-         if (var6 != null && var6.equals(var7)) {
-            var21 = true;
+         Vec3 renderPosition = smoothPosition ? player.getPosition(partialTick) : player.position();
+         AABB renderBounds = player.getBoundingBox().move(
+            renderPosition.x - player.getX(),
+            renderPosition.y - player.getY(),
+            renderPosition.z - player.getZ()
+         );
+         double distance = cameraPosition.distanceTo(renderPosition);
+         if (maxDistance > 0.5F && distance > maxDistance) {
+            continue;
+         }
+
+         float entryOpacity = 1.0F;
+         if (distanceFadeEnabled()) {
+            entryOpacity = clamp01((float)(1.0 - distance / fadeDistance));
+         }
+
+         int rgb;
+         if (useChroma) {
+            float hue = (float)(currentTimeSeconds * chromaSpeed + renderPosition.x * 0.03 + renderPosition.y * 0.02 + renderPosition.z * 0.03);
+            rgb = hsbToRgb(hue, 1.0F, 1.0F);
+         } else if (useHealthColors) {
+            float healthFraction = player.getHealth() / Math.max(1.0F, player.getMaxHealth());
+            rgb = interpolateRgb(healthLowColor, healthHighColor, clamp01(healthFraction));
          } else {
-            var21 = false;
+            rgb = outlineColor & 0xFFFFFF;
          }
 
-         return var21;
-      } else {
+         int argb = Math.round(255.0F * entryOpacity) << 24 | rgb & 0xFFFFFF;
+         entries.add(new ClarityRenderUtils$ESPEntry(renderBounds, argb));
+      }
+
+      if (!entries.isEmpty()) {
+         PlayerESPRenderer.render(poseStack, entries, partialTick);
+      }
+   }
+
+   private static boolean areTeammates(Player firstPlayer, Player secondPlayer) {
+      PlayerTeam firstTeam = firstPlayer.getTeam();
+      PlayerTeam secondTeam = secondPlayer.getTeam();
+      if (firstTeam == null || secondTeam == null) {
          return false;
       }
+
+      String firstTeamName = firstTeam.getName();
+      String secondTeamName = secondTeam.getName();
+      return firstTeamName != null && firstTeamName.equals(secondTeamName);
    }
 
-   private static float a(float var0) {
-      float var6;
-      if (var0 < 0.0F) {
-         var6 = 0.0F;
-      } else if (var0 > 1.0F) {
-         var6 = 1.0F;
-      } else {
-         var6 = var0;
+   private static float clamp01(float value) {
+      if (value < 0.0F) {
+         return 0.0F;
+      }
+      if (value > 1.0F) {
+         return 1.0F;
+      }
+      return value;
+   }
+
+   private static int interpolateRgb(int startRgb, int endRgb, float fraction) {
+      float startRed = (startRgb >> 16 & 0xFF) / 255.0F;
+      float startGreen = (startRgb >> 8 & 0xFF) / 255.0F;
+      float startBlue = (startRgb & 0xFF) / 255.0F;
+      float endRed = (endRgb >> 16 & 0xFF) / 255.0F;
+      float endGreen = (endRgb >> 8 & 0xFF) / 255.0F;
+      float endBlue = (endRgb & 0xFF) / 255.0F;
+      int red = Math.round((startRed + (endRed - startRed) * fraction) * 255.0F);
+      int green = Math.round((startGreen + (endGreen - startGreen) * fraction) * 255.0F);
+      int blue = Math.round((startBlue + (endBlue - startBlue) * fraction) * 255.0F);
+      return red << 16 | green << 8 | blue;
+   }
+
+   private static int hsbToRgb(float hue, float saturation, float brightness) {
+      float huePosition = (hue - (float)Math.floor(hue)) * 6.0F;
+      int hueSector = (int)huePosition;
+      float sectorFraction = huePosition - hueSector;
+      float minimum = brightness * (1.0F - saturation);
+      float descending = brightness * (1.0F - saturation * sectorFraction);
+      float ascending = brightness * (1.0F - saturation * (1.0F - sectorFraction));
+      float red;
+      float green;
+      float blue;
+
+      switch (hueSector % 6) {
+         case 0 -> {
+            red = brightness;
+            green = ascending;
+            blue = minimum;
+         }
+         case 1 -> {
+            red = descending;
+            green = brightness;
+            blue = minimum;
+         }
+         case 2 -> {
+            red = minimum;
+            green = brightness;
+            blue = ascending;
+         }
+         case 3 -> {
+            red = minimum;
+            green = descending;
+            blue = brightness;
+         }
+         case 4 -> {
+            red = ascending;
+            green = minimum;
+            blue = brightness;
+         }
+         default -> {
+            red = brightness;
+            green = minimum;
+            blue = descending;
+         }
       }
 
-      return var6;
+      int redByte = Math.round(red * 255.0F);
+      int greenByte = Math.round(green * 255.0F);
+      int blueByte = Math.round(blue * 255.0F);
+      return redByte << 16 | greenByte << 8 | blueByte;
    }
 
-   private static int a(int var0, int var1, float var2) {
-      float var6 = (var0 >> 16 & 0xFF) / 255.0F;
-      float var7 = (var0 >> 8 & 0xFF) / 255.0F;
-      float var8 = (var0 & 0xFF) / 255.0F;
-      float var10000 = (var1 >> 16 & 0xFF) / 255.0F;
-      float var10 = (var1 >> 8 & 0xFF) / 255.0F;
-      float var11 = (var1 & 0xFF) / 255.0F;
-      float var75 = (var10000 - var6) * var2;
-      int var76 = Math.round((var6 + var75) * 255.0F);
-      int var13 = Math.round((var7 + (var10 - var7) * var2) * 255.0F);
-      int var14 = Math.round((var8 + (var11 - var8) * var2) * 255.0F);
-      return var76 << 16 | var13 << 8 | var14;
+   public static String mode() {
+      String selectedMode = instance != null ? instance.getSetting("Mode", "Outline") : "Outline";
+      return "Box".equals(selectedMode) || "3D".equals(selectedMode) || "Outline".equals(selectedMode)
+         ? selectedMode
+         : "Outline";
    }
 
-   private static int a(float var0, float var1, float var2) {
-      float var8 = (var0 - (float)Math.floor(var0)) * 6.0F;
-      int var9 = (int)var8;
-      float var10 = var8 - var9;
-      float var11 = var2 * (1.0F - var1);
-      float var12 = var2 * (1.0F - var1 * var10);
-      float var13 = var2 * (1.0F - var1 * (1.0F - var10));
-      float var91;
-      float var92;
-      float var93;
-      switch (OpaqueControlFlow.transformSwitchKey(var9 % 6 ^ 559219085)) {
-         case 9736784:
-            var91 = var11;
-            var92 = var2;
-            var93 = var13;
-            break;
-         case 9736788:
-            var91 = var2;
-            var92 = var13;
-            var93 = var11;
-            break;
-         case 9736790:
-            var91 = var11;
-            var92 = var12;
-            var93 = var2;
-            break;
-         case 9737130:
-            var91 = var12;
-            var92 = var2;
-            var93 = var11;
-            break;
-         case 9737132:
-            var91 = var13;
-            var92 = var11;
-            var93 = var2;
-            break;
-         default:
-            var91 = var2;
-            var92 = var11;
-            var93 = var12;
-      }
-
-      int var10000 = Math.round(var91 * 255.0F);
-      int var15 = Math.round(var92 * 255.0F);
-      int var16 = Math.round(var93 * 255.0F);
-      return var10000 << 16 | var15 << 8 | var16;
+   public static boolean outlineEnabled() {
+      return instance.getSetting("Outline", true);
    }
 
-   public static String a() {
-      String var14;
-      if (a != null) {
-         var14 = a.getSetting("Mode", "Outline");
-      } else {
-         var14 = "Outline";
-      }
-
-      return !"Box".equals(var14) && !"3D".equals(var14) && !"Outline".equals(var14) ? "Outline" : var14;
+   public static int outlineColorArgb() {
+      return resolveColorArgb(instance.getSetting("Outline Color", ""), -16733441, false);
    }
 
-   public static boolean b() {
-      return a.getSetting("Outline", true);
+   public static float outlineThickness() {
+      return instance.getSetting("Outline Thickness", 2.0F);
    }
 
-   public static int c() {
-      return a(a.getSetting("Outline Color", ""), -16733441, false);
+   public static boolean fillEnabled() {
+      return instance.getSetting("Fill", false);
    }
 
-   public static float d() {
-      return a.getSetting("Outline Thickness", 2.0F);
+   public static int fillColorArgb() {
+      return resolveColorArgb(instance.getSetting("Fill Color", ""), -16733441, true);
    }
 
-   public static boolean e() {
-      return a.getSetting("Fill", false);
+   public static float fillOpacity() {
+      return instance.getSetting("Fill Opacity", 0.25F);
    }
 
-   public static int f() {
-      return a(a.getSetting("Fill Color", ""), -16733441, true);
+   public static String boxStyle() {
+      return instance.getSetting("Box Style", "Full");
    }
 
-   public static float g() {
-      return a.getSetting("Fill Opacity", 0.25F);
+   public static boolean chromaEnabled() {
+      return instance.getSetting("Chroma", false);
    }
 
-   public static String h() {
-      return a.getSetting("Box Style", "Full");
+   public static float chromaSpeed() {
+      return instance.getSetting("Chroma Speed", 0.3F);
    }
 
-   public static boolean i() {
-      return a.getSetting("Chroma", false);
+   public static boolean healthColorEnabled() {
+      return instance.getSetting("Health Color", false);
    }
 
-   public static float j() {
-      return a.getSetting("Chroma Speed", 0.3F);
+   public static int healthLowColorArgb() {
+      return resolveColorArgb(instance.getSetting("Health Low", ""), -50373, true);
    }
 
-   public static boolean k() {
-      return a.getSetting("Health Color", false);
+   public static int healthHighColorArgb() {
+      return resolveColorArgb(instance.getSetting("Health High", ""), -12845218, false);
    }
 
-   public static int l() {
-      return a(a.getSetting("Health Low", ""), -50373, true);
+   public static float maxDistance() {
+      return instance.getSetting("Max Distance", 0.0F);
    }
 
-   public static int m() {
-      return a(a.getSetting("Health High", ""), -12845218, false);
+   public static boolean distanceFadeEnabled() {
+      return instance.getSetting("Distance Fade", false);
    }
 
-   public static float n() {
-      return a.getSetting("Max Distance", 0.0F);
+   public static boolean throughWalls() {
+      return instance.getSetting("Through Walls", true);
    }
 
-   public static boolean o() {
-      return a.getSetting("Distance Fade", false);
+   public static boolean hideInvisible() {
+      return instance.getSetting("Hide Invisible", true);
    }
 
-   public static boolean p() {
-      return a.getSetting("Through Walls", true);
+   public static boolean hideTeammates() {
+      return instance.getSetting("Hide Teammates", false);
    }
 
-   public static boolean q() {
-      return a.getSetting("Hide Invisible", true);
+   public static boolean hideSelf() {
+      return instance.getSetting("Hide Self", true);
    }
 
-   public static boolean r() {
-      return a.getSetting("Hide Teammates", false);
+   public static boolean smoothPosition() {
+      return instance.getSetting("Smooth", true);
    }
 
-   public static boolean s() {
-      return a.getSetting("Hide Self", true);
-   }
-
-   public static boolean t() {
-      return a.getSetting("Smooth", true);
-   }
-
-   private static int a(String var0, int var1, boolean var2) {
-      return ThemeColors.resolveArgb(var0, var1, var2);
+   private static int resolveColorArgb(String color, int fallbackArgb, boolean allowTheme) {
+      return ThemeColors.resolveArgb(color, fallbackArgb, allowTheme);
    }
 }
