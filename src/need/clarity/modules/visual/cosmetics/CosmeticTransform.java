@@ -15,78 +15,78 @@ public final class CosmeticTransform {
    public final double l;
 
    public CosmeticTransform(
-      double var1,
-      double var3,
-      double var5,
-      double var7,
-      double var9,
-      double var11,
-      double var13,
-      double var15,
-      double var17,
-      double var19,
-      double var21,
-      double var23
+      double translationX,
+      double translationY,
+      double translationZ,
+      double xAxisX,
+      double xAxisY,
+      double xAxisZ,
+      double yAxisX,
+      double yAxisY,
+      double yAxisZ,
+      double zAxisX,
+      double zAxisY,
+      double zAxisZ
    ) {
-      this.a = var1;
-      this.b = var3;
-      this.c = var5;
-      this.d = var7;
-      this.e = var9;
-      this.f = var11;
-      this.g = var13;
-      this.h = var15;
-      this.i = var17;
-      this.j = var19;
-      this.k = var21;
-      this.l = var23;
+      this.a = translationX;
+      this.b = translationY;
+      this.c = translationZ;
+      this.d = xAxisX;
+      this.e = xAxisY;
+      this.f = xAxisZ;
+      this.g = yAxisX;
+      this.h = yAxisY;
+      this.i = yAxisZ;
+      this.j = zAxisX;
+      this.k = zAxisY;
+      this.l = zAxisZ;
    }
 
    public static CosmeticTransform a() {
-      double var1 = 0.0;
-      double var3 = 0.0;
-      double var5 = 0.0;
-      double var7 = 1.0;
-      double var9 = 0.0;
-      double var11 = 0.0;
-      double var13 = 0.0;
-      double var15 = 1.0;
-      double var17 = 0.0;
-      double var19 = 0.0;
-      double var21 = 0.0;
-      double var23 = 1.0;
-      return new CosmeticTransform(var1, var3, var5, var7, var9, var11, var13, var15, var17, var19, var21, var23);
+      double translationX = 0.0;
+      double translationY = 0.0;
+      double translationZ = 0.0;
+      double xAxisX = 1.0;
+      double xAxisY = 0.0;
+      double xAxisZ = 0.0;
+      double yAxisX = 0.0;
+      double yAxisY = 1.0;
+      double yAxisZ = 0.0;
+      double zAxisX = 0.0;
+      double zAxisY = 0.0;
+      double zAxisZ = 1.0;
+      return new CosmeticTransform(translationX, translationY, translationZ, xAxisX, xAxisY, xAxisZ, yAxisX, yAxisY, yAxisZ, zAxisX, zAxisY, zAxisZ);
    }
 
-   public double[] a(double var1, double var3, double var5) {
-      double[] var13 = new double[3];
-      double var22 = this.a + this.d * var1 + this.g * var3 + this.j * var5;
-      var13[0] = var22;
-      double var31 = this.b + this.e * var1 + this.h * var3 + this.k * var5;
-      var13[1] = var31;
-      double var40 = this.c + this.f * var1 + this.i * var3 + this.l * var5;
-      var13[2] = var40;
-      return var13;
+   public double[] a(double x, double y, double z) {
+      double[] transformedPosition = new double[3];
+      double transformedX = this.a + this.d * x + this.g * y + this.j * z;
+      transformedPosition[0] = transformedX;
+      double transformedY = this.b + this.e * x + this.h * y + this.k * z;
+      transformedPosition[1] = transformedY;
+      double transformedZ = this.c + this.f * x + this.i * y + this.l * z;
+      transformedPosition[2] = transformedZ;
+      return transformedPosition;
    }
 
-   public double[] a(double[] var1) {
-      return this.a(var1[0], var1[1], var1[2]);
+   public double[] a(double[] position) {
+      return this.a(position[0], position[1], position[2]);
    }
 
-   public CosmeticTransform b(double var1, double var3, double var5) {
-      double[] var27 = this.a(var1, var3, var5);
-      double var30 = var27[0];
-      double var33 = var27[1];
-      double var36 = var27[2];
-      double var38 = this.d;
-      double var40 = this.e;
-      double var42 = this.f;
-      double var44 = this.g;
-      double var46 = this.h;
-      double var48 = this.i;
-      double var50 = this.j;
-      double var52 = this.k;
-      double var54 = this.l;
-      return new CosmeticTransform(var30, var33, var36, var38, var40, var42, var44, var46, var48, var50, var52, var54);
+   public CosmeticTransform b(double x, double y, double z) {
+      double[] transformedPosition = this.a(x, y, z);
+      double translationX = transformedPosition[0];
+      double translationY = transformedPosition[1];
+      double translationZ = transformedPosition[2];
+      double xAxisX = this.d;
+      double xAxisY = this.e;
+      double xAxisZ = this.f;
+      double yAxisX = this.g;
+      double yAxisY = this.h;
+      double yAxisZ = this.i;
+      double zAxisX = this.j;
+      double zAxisY = this.k;
+      double zAxisZ = this.l;
+      return new CosmeticTransform(translationX, translationY, translationZ, xAxisX, xAxisY, xAxisZ, yAxisX, yAxisY, yAxisZ, zAxisX, zAxisY, zAxisZ);
    }
 }
