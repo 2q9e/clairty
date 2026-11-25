@@ -25,29 +25,29 @@ public final class ChamsRenderer {
       return DepthTestFunction.NO_DEPTH_TEST;
    }
 
-   private static RenderPipeline buildFlat(String var0, boolean var1) {
-      Builder var2 = RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)
-         .withLocation(var0)
+   private static RenderPipeline buildFlat(String pipelineLocation, boolean throughWalls) {
+      Builder pipelineBuilder = RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)
+         .withLocation(pipelineLocation)
          .withBlend(BlendFunction.TRANSLUCENT)
          .withCull(false)
-         .withDepthTestFunction(var1 ? DepthTestFunction.NO_DEPTH_TEST : DepthTestFunction.LEQUAL_DEPTH_TEST)
-         .withDepthWrite(!var1);
-      if (var1) {
-         var2.withDepthBias(0.0F, -1100000.0F);
+         .withDepthTestFunction(throughWalls ? DepthTestFunction.NO_DEPTH_TEST : DepthTestFunction.LEQUAL_DEPTH_TEST)
+         .withDepthWrite(!throughWalls);
+      if (throughWalls) {
+         pipelineBuilder.withDepthBias(0.0F, -1100000.0F);
       }
 
-      return var2.build();
+      return pipelineBuilder.build();
    }
 
    private ChamsRenderer() {
    }
 
-   public static RenderType modelRenderType(boolean var0) {
-      return var0 ? CHAMS_WALLS : CHAMS_DEPTH;
+   public static RenderType modelRenderType(boolean throughWalls) {
+      return throughWalls ? CHAMS_WALLS : CHAMS_DEPTH;
    }
 
-   public static boolean isOwnType(RenderType var0) {
-      return var0 == CHAMS_WALLS || var0 == CHAMS_DEPTH;
+   public static boolean isOwnType(RenderType renderType) {
+      return renderType == CHAMS_WALLS || renderType == CHAMS_DEPTH;
    }
 
    public static void dispose() {
