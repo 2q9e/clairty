@@ -1,0 +1,234 @@
+package need.clarity.modules.visual.cosmetics.target_esp;
+
+public final class LightPillarRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
+   private static final int a = 28;
+   private static final int b = 18;
+   private static final int c = 28;
+   private static final int d = 24;
+   private static final int e = 6;
+   private static final int f = 18;
+   private static final double g = 1.7;
+   private final TargetEffectSettings h;
+
+   public LightPillarRenderer() {
+      this(TargetEffectSettings.a());
+   }
+
+   public LightPillarRenderer(TargetEffectSettings settings) {
+      this.h = settings;
+   }
+
+   @Override
+   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
+      double rawAnimationTime;
+      if (context.d) {
+         rawAnimationTime = context.c;
+      } else {
+         rawAnimationTime = 0.0;
+      }
+
+      double animationTime = rawAnimationTime;
+      double effectAge = this.h.e();
+      double heightScale = this.h.f();
+      double safeScale;
+      if (context.a() > 1.0E-6) {
+         safeScale = context.a();
+      } else {
+         safeScale = 1.0;
+      }
+
+      double contextScale = safeScale;
+      double phaseOffset = (Math.PI * 2) * this.h.k();
+      double pillarRadius = this.h.b() + 0.16 * heightScale;
+      double bottomY = -0.5 * this.h.j() / safeScale;
+      double calculatedEffectValue = this.h.j() / safeScale + 2.6 * heightScale;
+      double effectCurveValue = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(effectAge);
+      double ageBaseline = 0.12;
+      double agePulseBlend = 0.88;
+      double scaledAgePulse = effectCurveValue;
+      double agePulseContribution = agePulseBlend * scaledAgePulse;
+      double pillarRise = calculatedEffectValue * (ageBaseline + agePulseContribution);
+      double topY = bottomY + pillarRise;
+      double effectIntensity = 0.35 + 0.65 * effectAge;
+      double[] cameraPosition = context.d();
+      boolean cameraInsidePillar;
+      if (cameraPosition != null && Math.hypot(cameraPosition[0], cameraPosition[2]) < pillarRadius * 1.05 && cameraPosition[1] > bottomY - 0.2 && cameraPosition[1] < topY) {
+         cameraInsidePillar = true;
+      } else {
+         cameraInsidePillar = false;
+      }
+
+      double cameraInsideVisibility;
+      if (cameraInsidePillar) {
+         cameraInsideVisibility = 0.3;
+      } else {
+         cameraInsideVisibility = 1.0;
+      }
+
+      double visibilityFactor = cameraInsideVisibility;
+      int primaryColor = context.a;
+      int secondaryColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(context.b, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(context.b, 0.4), 0.5);
+      double currentPillarRadius = pillarRadius * 0.86;
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler outerPillarColorSampler = (angularProgress, verticalProgress) -> {
+         double angularPulse = 0.68 + 0.32 * Math.sin((angularProgress * 7.0 + phaseOffset * 0.6) * (Math.PI * 2));
+         double heightPulse = 0.86 + 0.14 * Math.sin(verticalProgress * 16.0 - animationTime * 3.0);
+         double heightFade = 0.36 * Math.pow(1.0 - verticalProgress, 1.5);
+         double angularPulseCopy = angularPulse;
+         angularPulse = heightFade * angularPulseCopy * heightPulse + 0.04 * (1.0 - verticalProgress);
+         int effectColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(primaryColor, secondaryColor, Math.pow(verticalProgress, 0.8));
+         double sampleAlpha = angularPulse * effectIntensity * visibilityFactor;
+         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(effectColor, sampleAlpha);
+      };
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, bottomY, topY, pillarRadius, currentPillarRadius, 28, outerPillarColorSampler, false, false);
+      double coreTopY = topY * 0.94 + bottomY * 0.06;
+      double innerRadius = pillarRadius * 0.52;
+      currentPillarRadius = pillarRadius * 0.4;
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler innerPillarColorSampler = (angularProgress, verticalProgress) -> {
+         double angularPulse = 0.72 + 0.28 * Math.sin((angularProgress * 5.0 - phaseOffset * 0.9) * (Math.PI * 2));
+         double heightFade = 0.5 * Math.pow(1.0 - verticalProgress, 1.2);
+         double angularPulseCopy = angularPulse;
+         angularPulse = heightFade * angularPulseCopy;
+         int shadeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(primaryColor, secondaryColor, verticalProgress), 0.25);
+         double pillarAlpha = angularPulse * effectIntensity * visibilityFactor;
+         return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(shadeColor, pillarAlpha);
+      };
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, bottomY, coreTopY, innerRadius, currentPillarRadius, 18, innerPillarColorSampler, false, false);
+      calculatedEffectValue = 0.028 * heightScale;
+      double[] pillarBase = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, bottomY, 0.0);
+      double[] pillarTop = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, topY * 0.93 + bottomY * 0.07, 0.0);
+      double centerCoreRadius = calculatedEffectValue;
+      int coreBaseColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.7);
+      double coreIntensity = 0.85 * effectIntensity;
+      double coreCameraVisibility;
+      if (cameraInsidePillar) {
+         coreCameraVisibility = 0.4;
+      } else {
+         coreCameraVisibility = 1.0;
+      }
+
+      double coreAlpha = coreIntensity * coreCameraVisibility;
+      int coreColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(coreBaseColor, coreAlpha);
+      int outlineColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(secondaryColor, 0.5), 0.0);
+      TargetEffectMath.a(context, pillarBase, pillarTop, centerCoreRadius, coreColor, outlineColor, false);
+      double rotationSpeed = 0.9 * this.h.d();
+
+      for (int rotationIndex = 0; rotationIndex < 6; rotationIndex++) {
+         double baseAngle = phaseOffset * 0.45 + (Math.PI * 2) * rotationIndex / 6.0;
+         double twistedAngle = baseAngle + rotationSpeed;
+         double ribbonHalfWidth = 0.05 * heightScale / Math.max(pillarRadius, 0.2);
+         double upperRadius = pillarRadius * 0.8;
+         double upperY = bottomY + pillarRise * 0.82;
+         int ribbonColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.35), 0.3 * effectIntensity * visibilityFactor);
+         int secondaryColorShade = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(secondaryColor, 0.0);
+         context.a(
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(pillarRadius * 0.98 * Math.cos(baseAngle - ribbonHalfWidth), bottomY, pillarRadius * 0.98 * Math.sin(baseAngle - ribbonHalfWidth)),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(pillarRadius * 0.98 * Math.cos(baseAngle + ribbonHalfWidth), bottomY, pillarRadius * 0.98 * Math.sin(baseAngle + ribbonHalfWidth)),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(upperRadius * Math.cos(twistedAngle + ribbonHalfWidth), upperY, upperRadius * Math.sin(twistedAngle + ribbonHalfWidth)),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(upperRadius * Math.cos(twistedAngle - ribbonHalfWidth), upperY, upperRadius * Math.sin(twistedAngle - ribbonHalfWidth)),
+            ribbonColor,
+            ribbonColor,
+            secondaryColorShade,
+            secondaryColorShade
+         );
+      }
+
+      double verticalOffset = 0.02 / safeScale;
+      double animationIntensity;
+      if (context.d) {
+         animationIntensity = 0.85 + 0.15 * Math.sin(animationTime * 2.6);
+      } else {
+         animationIntensity = 1.0;
+      }
+
+      double coreBottomY = bottomY + verticalOffset;
+      double outerCoreRadius = pillarRadius * 1.05;
+      double coreAnimationIntensity = animationIntensity;
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler coreColorSampler = (angularProgress, verticalProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
+         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.25 * (1.0 - verticalProgress)), 0.62 * Math.pow(1.0 - verticalProgress, 1.1) * coreAnimationIntensity * effectIntensity
+      );
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, coreBottomY, outerCoreRadius, 24, coreColorSampler);
+
+      for (int beamIndex = 0; beamIndex < 2; beamIndex++) {
+         double beamProgress;
+         if (context.d) {
+            beamProgress = TargetEffectMath.a(animationTime / 1.7 + 0.5 * beamIndex);
+         } else {
+            beamProgress = 0.25 + 0.5 * beamIndex;
+         }
+
+         double beamRadius = pillarRadius * (0.7 + 1.5 * beamProgress);
+         double beamWidth = 0.07 * heightScale * (1.0 - 0.5 * beamProgress);
+         calculatedEffectValue = 0.6 * Math.pow(1.0 - beamProgress, 1.6) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(beamProgress * 8.0) * effectIntensity;
+         int beamBaseColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(primaryColor, 0.3);
+         double beamIntensity = calculatedEffectValue;
+         int beamColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(beamBaseColor, beamIntensity);
+         double beamBottomY = bottomY + verticalOffset * 1.5;
+         double beamLowerRadius = beamRadius - beamWidth;
+         double beamUpperRadius = beamRadius + beamWidth;
+         need.clarity.modules.visual.cosmetics.CosmeticColorSampler beamColorSampler = (angularProgress, verticalProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
+            beamColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(beamColor) / 255.0 * (1.0 - Math.abs(2.0 * verticalProgress - 1.0) * 0.7)
+         );
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, beamBottomY, beamLowerRadius, beamUpperRadius, 28, beamColorSampler);
+      }
+
+      for (byte beamIndex = 0; beamIndex < 2; beamIndex += 1) {
+         double beamProgress;
+         if (context.d) {
+            beamProgress = TargetEffectMath.a(animationTime / 3.4 + 0.5 * beamIndex);
+         } else {
+            beamProgress = 0.3 + 0.4 * beamIndex;
+         }
+
+         calculatedEffectValue = bottomY + pillarRise * beamProgress;
+         effectCurveValue = 0.55 * Math.sin(beamProgress * Math.PI) * (1.0 - beamProgress) * effectIntensity * visibilityFactor;
+         int sparkBaseColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(primaryColor, secondaryColor, beamProgress), 0.45);
+         double beamAlpha = effectCurveValue;
+         int sparkColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(sparkBaseColor, beamAlpha);
+         double beamY = calculatedEffectValue;
+         double beamLowerRadius = pillarRadius * 1.01 - 0.04 * heightScale;
+         double beamUpperRadius = pillarRadius * 1.01;
+         need.clarity.modules.visual.cosmetics.CosmeticColorSampler pillarColorSampler = (angularProgress, verticalProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
+            sparkColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(sparkColor) / 255.0 * (0.25 + 0.75 * verticalProgress)
+         );
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, beamY, beamLowerRadius, beamUpperRadius, 28, pillarColorSampler);
+      }
+
+      for (byte sparkIndex = 0; sparkIndex < 18; sparkIndex += 1) {
+         double sparkProgress;
+         if (context.d) {
+            sparkProgress = TargetEffectMath.a(
+               animationTime * (0.2 + 0.28 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(sparkIndex + 40)) + need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(sparkIndex + 80)
+            );
+         } else {
+            sparkProgress = need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(sparkIndex + 80);
+         }
+
+         double sparkAngle = (Math.PI * 2) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(sparkIndex) + phaseOffset * 0.3 + sparkProgress * 1.5;
+         double sparkOrbitRadius = pillarRadius * (0.2 + 0.7 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(sparkIndex + 20));
+         double sparkX = sparkOrbitRadius * Math.cos(sparkAngle);
+         double sparkZ = sparkOrbitRadius * Math.sin(sparkAngle);
+         double sparkY = bottomY + 0.05 + sparkProgress * pillarRise * 0.92;
+         double sparkSize = 0.028 * heightScale * (1.0 - 0.45 * sparkProgress) * (0.7 + 0.6 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.b(sparkIndex + 60));
+         double sparkIntensity = Math.sin(sparkProgress * Math.PI) * 0.85 * effectIntensity * TargetEffectMath.a(cameraPosition, sparkX, sparkY, sparkZ, contextScale);
+         if (!(sparkIntensity < 0.02)) {
+            int sparkColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
+               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(primaryColor, secondaryColor, sparkProgress), 0.55), sparkIntensity
+            );
+            context.a(
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(sparkX - sparkSize, sparkY, sparkZ),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(sparkX, sparkY + sparkSize * 1.6, sparkZ),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(sparkX + sparkSize, sparkY, sparkZ),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(sparkX, sparkY - sparkSize * 1.6, sparkZ),
+               sparkColor
+            );
+            context.a(
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(sparkX, sparkY, sparkZ - sparkSize),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(sparkX, sparkY + sparkSize * 1.6, sparkZ),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(sparkX, sparkY, sparkZ + sparkSize),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(sparkX, sparkY - sparkSize * 1.6, sparkZ),
+               sparkColor
+            );
+         }
+      }
+   }
+}

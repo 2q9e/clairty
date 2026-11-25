@@ -1,0 +1,236 @@
+package need.clarity.modules.visual.cosmetics.target_esp;
+
+public final class HologramScanRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
+   private static final double a = 0.6;
+   private final TargetEffectSettings b;
+
+   public HologramScanRenderer() {
+      this(TargetEffectSettings.a());
+   }
+
+   public HologramScanRenderer(TargetEffectSettings effectSettings) {
+      this.b = effectSettings;
+   }
+
+   static double a(double progress) {
+      double scanProgress = TargetEffectMath.a(progress * 0.6);
+      double unitValue = 1.0;
+      double doubleCycle = 2.0;
+      double wavePhase = scanProgress;
+      double triangleWave = Math.abs(doubleCycle * wavePhase - 1.0);
+      double easedWave = unitValue - triangleWave;
+      return 0.5 - 0.5 * Math.cos(Math.PI * easedWave);
+   }
+
+   @Override
+   public void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
+      double animationTime;
+      if (context.d) {
+         animationTime = context.c;
+      } else {
+         animationTime = 0.0;
+      }
+
+      double ageProgress = this.b.e();
+      double heightScale = this.b.f();
+      double cameraScale;
+      if (context.a() > 1.0E-6) {
+         cameraScale = context.a();
+      } else {
+         cameraScale = 1.0;
+      }
+
+      double halfHeight = this.b.c();
+      double effectHeight = 2.0 * halfHeight;
+      double horizontalRadius = this.b.b() * (0.55 + 0.45 * ageProgress);
+      double opacity = 0.3 + 0.7 * ageProgress;
+      if (context.d) {
+         opacity *= 0.94 + 0.06 * Math.sin(animationTime * 31.0);
+         if (TargetEffectMath.a(animationTime * 0.29 + 0.13) < 0.025) {
+            opacity *= 0.55;
+         }
+      }
+
+      double scanProgress = a(this.b.k());
+      double directionSign = -halfHeight;
+      double scanOffset = effectHeight * scanProgress;
+      double scanHeight = directionSign + scanOffset;
+      double phaseDirection;
+      if (TargetEffectMath.a(this.b.k() * 0.6) < 0.5) {
+         phaseDirection = 1.0;
+      } else {
+         phaseDirection = -1.0;
+      }
+
+      double speed = this.b.d();
+      double directedSpeed = phaseDirection * speed;
+      int accentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(context.b, 0.55);
+      double[] cameraPosition = context.d();
+      double footprintMargin = 0.006;
+      double footprintRadius = horizontalRadius + footprintMargin;
+      double[][] cornerDefinitions = new double[4][];
+      double[] firstCorner = new double[]{footprintRadius, footprintRadius};
+      cornerDefinitions[0] = firstCorner;
+      double[] secondCorner = new double[2];
+      double secondCornerX = -footprintRadius;
+      secondCorner[0] = secondCornerX;
+      secondCorner[1] = footprintRadius;
+      cornerDefinitions[1] = secondCorner;
+      double[] thirdCorner = new double[2];
+      double thirdCornerX = -footprintRadius;
+      thirdCorner[0] = thirdCornerX;
+      double thirdCornerZ = -footprintRadius;
+      thirdCorner[1] = thirdCornerZ;
+      cornerDefinitions[2] = thirdCorner;
+      double[] fourthCorner = new double[]{footprintRadius, 0.0};
+      double fourthCornerZ = -footprintRadius;
+      fourthCorner[1] = fourthCornerZ;
+      cornerDefinitions[3] = fourthCorner;
+      double[][] footprintCorners = cornerDefinitions;
+      double wallHalfHeight = 0.02 * heightScale;
+      double wallTopOffset = 0.085 * heightScale;
+      double scanTravel = 0.3 * effectHeight;
+      double scanDirection = -directedSpeed;
+
+      for (int cornerIndex = 0; cornerIndex < 4; cornerIndex++) {
+         double[] currentCorner = footprintCorners[cornerIndex];
+         double[] nextCorner = footprintCorners[cornerIndex + 1 & 3];
+         double cameraFade = TargetEffectMath.a(cameraPosition, (currentCorner[0] + nextCorner[0]) * 0.5, scanHeight, (currentCorner[1] + nextCorner[1]) * 0.5, cameraScale);
+         int faceColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.a(
+               need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(context.a, 0.5), need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(accentColor, 0.35), 0.8
+            ),
+            0.95 * opacity * cameraFade
+         );
+         double[] lowerCurrentCorner = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(currentCorner[0], scanHeight - wallHalfHeight, currentCorner[1]);
+         double[] lowerNextCorner = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(nextCorner[0], scanHeight - wallHalfHeight, nextCorner[1]);
+         double[] upperNextCorner = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(nextCorner[0], scanHeight + wallHalfHeight, nextCorner[1]);
+         double[] upperCurrentCorner = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(currentCorner[0], scanHeight + wallHalfHeight, currentCorner[1]);
+         context.a(lowerCurrentCorner, lowerNextCorner, upperNextCorner, upperCurrentCorner, faceColor);
+         int transparentAccent = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(accentColor, 0.0);
+         int bandColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(accentColor, 0.45 * opacity * cameraFade);
+         context.a(
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(currentCorner[0], scanHeight + wallHalfHeight, currentCorner[1]),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(nextCorner[0], scanHeight + wallHalfHeight, nextCorner[1]),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(nextCorner[0], scanHeight + wallTopOffset, nextCorner[1]),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(currentCorner[0], scanHeight + wallTopOffset, currentCorner[1]),
+            bandColor,
+            bandColor,
+            transparentAccent,
+            transparentAccent
+         );
+         context.a(
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(currentCorner[0], scanHeight - wallHalfHeight, currentCorner[1]),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(nextCorner[0], scanHeight - wallHalfHeight, nextCorner[1]),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(nextCorner[0], scanHeight - wallTopOffset, nextCorner[1]),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(currentCorner[0], scanHeight - wallTopOffset, currentCorner[1]),
+            bandColor,
+            bandColor,
+            transparentAccent,
+            transparentAccent
+         );
+         double scanPlaneHeight = a(scanHeight + scanDirection * scanTravel, halfHeight);
+         double innerBandHeight = scanHeight + scanDirection * wallHalfHeight;
+         if (Math.abs(scanPlaneHeight - innerBandHeight) > 1.0E-4) {
+            double scanCoverageRatio = Math.min(1.0, Math.abs(scanPlaneHeight - innerBandHeight) / scanTravel);
+            int outerBandColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(accentColor, 0.26 * opacity * cameraFade);
+            double bandOpacity = 0.26;
+            double fullOpacity = 1.0;
+            double remainingOpacity = fullOpacity - scanCoverageRatio;
+            double innerBandOpacity = bandOpacity * remainingOpacity * opacity * cameraFade;
+            int innerBandColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(accentColor, innerBandOpacity);
+            context.a(
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(currentCorner[0], innerBandHeight, currentCorner[1]),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(nextCorner[0], innerBandHeight, nextCorner[1]),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(nextCorner[0], scanPlaneHeight, nextCorner[1]),
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(currentCorner[0], scanPlaneHeight, currentCorner[1]),
+               outerBandColor,
+               outerBandColor,
+               innerBandColor,
+               innerBandColor
+            );
+         }
+      }
+
+      int centerFillColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(accentColor, 0.05 * opacity);
+      int centerHighlightColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(accentColor, 0.17 * opacity);
+      double[] scanCenter = need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(0.0, scanHeight, 0.0);
+
+      for (byte cornerIndex = 0; cornerIndex < 4; cornerIndex += 1) {
+         double[] currentCorner = footprintCorners[cornerIndex];
+         double[] nextCorner = footprintCorners[cornerIndex + 1 & 3];
+         context.a(
+            scanCenter,
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(currentCorner[0], scanHeight, currentCorner[1]),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(nextCorner[0], scanHeight, nextCorner[1]),
+            centerFillColor,
+            centerHighlightColor,
+            centerHighlightColor
+         );
+      }
+
+      int gridLineColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(accentColor, 0.2), 0.34 * opacity);
+      double gridLineHalfWidth = 0.006 * heightScale;
+
+      for (byte gridLineIndex = 0; gridLineIndex < 5; gridLineIndex += 1) {
+         double gridLinePosition = -horizontalRadius + 2.0 * horizontalRadius * gridLineIndex / 4.0;
+         context.a(
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(gridLinePosition - gridLineHalfWidth, scanHeight, -horizontalRadius),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(gridLinePosition + gridLineHalfWidth, scanHeight, -horizontalRadius),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(gridLinePosition + gridLineHalfWidth, scanHeight, horizontalRadius),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(gridLinePosition - gridLineHalfWidth, scanHeight, horizontalRadius),
+            gridLineColor
+         );
+         context.a(
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(-horizontalRadius, scanHeight, gridLinePosition - gridLineHalfWidth),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(horizontalRadius, scanHeight, gridLinePosition - gridLineHalfWidth),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(horizontalRadius, scanHeight, gridLinePosition + gridLineHalfWidth),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(-horizontalRadius, scanHeight, gridLinePosition + gridLineHalfWidth),
+            gridLineColor
+         );
+      }
+
+      double gridCellSize = 0.1 * heightScale;
+      int cornerHighlightColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.b(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.d(accentColor, 0.3), 0.9 * opacity);
+
+      for (int cornerIndex = 0; cornerIndex < 4; cornerIndex++) {
+         double cornerXSign;
+         if (footprintCorners[cornerIndex][0] > 0.0) {
+            cornerXSign = 1.0;
+         } else {
+            cornerXSign = -1.0;
+         }
+
+         double cornerZSign;
+         if (footprintCorners[cornerIndex][1] > 0.0) {
+            cornerZSign = 1.0;
+         } else {
+            cornerZSign = -1.0;
+         }
+
+         double cornerX = cornerXSign * footprintRadius;
+         double cornerZ = cornerZSign * footprintRadius;
+         double cornerDepth = 0.012 * heightScale;
+         context.a(
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(cornerX, scanHeight, cornerZ),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(cornerX + cornerXSign * gridCellSize, scanHeight, cornerZ),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(cornerX + cornerXSign * gridCellSize, scanHeight, cornerZ + cornerZSign * cornerDepth * 2.0),
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(cornerX, scanHeight, cornerZ + cornerZSign * cornerDepth * 2.0),
+            cornerHighlightColor
+         );
+      }
+   }
+
+   private static double a(double height, double heightLimit) {
+      double clampedHeight;
+      if (height < -heightLimit) {
+         clampedHeight = -heightLimit;
+      } else if (height > heightLimit) {
+         clampedHeight = heightLimit;
+      } else {
+         clampedHeight = height;
+      }
+
+      return clampedHeight;
+   }
+}
