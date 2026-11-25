@@ -29,48 +29,48 @@ public final class ConfigStore implements GuiStore {
    private List<Path> filesCache = List.of();
    private long filesAt = 0L;
 
-   public ConfigStore(GuiData var1) {
-      this.data = var1;
+   public ConfigStore(GuiData guiData) {
+      this.data = guiData;
    }
 
    private static JsonObject root() {
       return ClarityConfig.getCurrent();
    }
 
-   private static JsonObject obj(JsonObject var0, String var1) {
-      JsonElement var2 = var0.get(var1);
-      if (var2 != null && var2.isJsonObject()) {
-         return var2.getAsJsonObject();
+   private static JsonObject obj(JsonObject object, String key) {
+      JsonElement existingElement = object.get(key);
+      if (existingElement != null && existingElement.isJsonObject()) {
+         return existingElement.getAsJsonObject();
       } else {
-         JsonObject var3 = new JsonObject();
-         var0.add(var1, var3);
-         return var3;
+         JsonObject nestedObject = new JsonObject();
+         object.add(key, nestedObject);
+         return nestedObject;
       }
    }
 
-   private static JsonObject peek(JsonObject var0, String var1) {
-      JsonElement var2 = var0 == null ? null : var0.get(var1);
-      return var2 != null && var2.isJsonObject() ? var2.getAsJsonObject() : null;
+   private static JsonObject peek(JsonObject object, String key) {
+      JsonElement element = object == null ? null : object.get(key);
+      return element != null && element.isJsonObject() ? element.getAsJsonObject() : null;
    }
 
-   private static Object fromJson(JsonElement var0) {
-      if (var0 != null && !var0.isJsonNull()) {
-         if (var0.isJsonArray()) {
-            ArrayList var4 = new ArrayList();
+   private static Object fromJson(JsonElement element) {
+      if (element != null && !element.isJsonNull()) {
+         if (element.isJsonArray()) {
+            ArrayList primitiveValues = new ArrayList();
 
-            for (JsonElement var3 : var0.getAsJsonArray()) {
-               if (var3.isJsonPrimitive()) {
-                  var4.add(var3.getAsString());
+            for (JsonElement arrayItem : element.getAsJsonArray()) {
+               if (arrayItem.isJsonPrimitive()) {
+                  primitiveValues.add(arrayItem.getAsString());
                }
             }
 
-            return var4;
-         } else if (var0.isJsonPrimitive()) {
-            JsonPrimitive var1 = var0.getAsJsonPrimitive();
-            if (var1.isBoolean()) {
-               return var1.getAsBoolean();
+            return primitiveValues;
+         } else if (element.isJsonPrimitive()) {
+            JsonPrimitive primitive = element.getAsJsonPrimitive();
+            if (primitive.isBoolean()) {
+               return primitive.getAsBoolean();
             } else {
-               return var1.isNumber() ? var1.getAsDouble() : var1.getAsString();
+               return primitive.isNumber() ? primitive.getAsDouble() : primitive.getAsString();
             }
          } else {
             return null;
@@ -80,147 +80,147 @@ public final class ConfigStore implements GuiStore {
       }
    }
 
-   private static JsonElement toJson(Object var0) {
-      if (var0 == null) {
+   private static JsonElement toJson(Object value) {
+      if (value == null) {
          return JsonNull.INSTANCE;
-      } else if (var0 instanceof Boolean var6) {
-         return new JsonPrimitive(var6);
-      } else if (var0 instanceof Number var5) {
-         return new JsonPrimitive(var5);
-      } else if (!(var0 instanceof List var1)) {
-         return new JsonPrimitive(String.valueOf(var0));
+      } else if (value instanceof Boolean booleanValue) {
+         return new JsonPrimitive(booleanValue);
+      } else if (value instanceof Number numberValue) {
+         return new JsonPrimitive(numberValue);
+      } else if (!(value instanceof List listValue)) {
+         return new JsonPrimitive(String.valueOf(value));
       } else {
-         JsonArray var2 = new JsonArray();
+         JsonArray jsonArray = new JsonArray();
 
-         for (Object var4 : var1) {
-            var2.add(String.valueOf(var4));
+         for (Object listItem : listValue) {
+            jsonArray.add(String.valueOf(listItem));
          }
 
-         return var2;
+         return jsonArray;
       }
    }
 
    @Override
-   public boolean isEnabled(String var1) {
-      ModuleBase var2 = ModuleRegistry.get(var1);
-      return var2 != null ? var2.isEnabled() : ClarityConfig.isEnabled(var1);
+   public boolean isEnabled(String moduleName) {
+      ModuleBase module = ModuleRegistry.get(moduleName);
+      return module != null ? module.isEnabled() : ClarityConfig.isEnabled(moduleName);
    }
 
    @Override
-   public void setEnabled(String var1, boolean var2) {
-      ModuleBase var3 = ModuleRegistry.get(var1);
-      if (var3 != null) {
-         var3.setEnabled(var2);
+   public void setEnabled(String moduleName, boolean enabled) {
+      ModuleBase module = ModuleRegistry.get(moduleName);
+      if (module != null) {
+         module.setEnabled(enabled);
       } else {
-         ClarityConfig.setModuleEnabled(var1, var2);
+         ClarityConfig.setModuleEnabled(moduleName, enabled);
       }
 
-      ClarityConfig.mutate(var0 -> {});
+      ClarityConfig.mutate(config -> {});
    }
 
    @Override
-   public Object value(String var1, String var2) {
-      JsonObject var3 = peek(peek(root(), var1), "values");
-      return var3 == null ? null : fromJson(var3.get(var2));
+   public Object value(String moduleName, String settingName) {
+      JsonObject values = peek(peek(root(), moduleName), "values");
+      return values == null ? null : fromJson(values.get(settingName));
    }
 
    @Override
-   public void setValue(String var1, String var2, Object var3) {
-      ClarityConfig.mutate(var3x -> obj(obj(var3x, var1), "values").add(var2, toJson(var3)));
+   public void setValue(String moduleName, String settingName, Object value) {
+      ClarityConfig.mutate(config -> obj(obj(config, moduleName), "values").add(settingName, toJson(value)));
    }
 
    @Override
-   public void resetModule(String var1) {
-      ClarityConfig.mutate(var1x -> obj(var1x, var1).add("values", new JsonObject()));
+   public void resetModule(String moduleName) {
+      ClarityConfig.mutate(config -> obj(config, moduleName).add("values", new JsonObject()));
    }
 
    @Override
-   public String bind(String var1) {
-      JsonObject var2 = peek(root(), var1);
-      JsonElement var3 = var2 == null ? null : var2.get("bind");
-      return var3 != null && !var3.isJsonNull() ? var3.getAsString() : null;
+   public String bind(String moduleName) {
+      JsonObject moduleConfig = peek(root(), moduleName);
+      JsonElement binding = moduleConfig == null ? null : moduleConfig.get("bind");
+      return binding != null && !binding.isJsonNull() ? binding.getAsString() : null;
    }
 
    @Override
-   public String bindMode(String var1) {
-      JsonObject var2 = peek(root(), var1);
-      JsonElement var3 = var2 == null ? null : var2.get("bindMode");
-      return var3 != null && !var3.isJsonNull() ? var3.getAsString() : "toggle";
+   public String bindMode(String moduleName) {
+      JsonObject moduleConfig = peek(root(), moduleName);
+      JsonElement bindMode = moduleConfig == null ? null : moduleConfig.get("bindMode");
+      return bindMode != null && !bindMode.isJsonNull() ? bindMode.getAsString() : "toggle";
    }
 
    @Override
-   public void setBind(String var1, String var2, String var3) {
-      ClarityConfig.mutate(var3x -> {
-         JsonObject var4 = obj(var3x, var1);
-         if (var2 == null) {
-            var4.add("bind", JsonNull.INSTANCE);
+   public void setBind(String moduleName, String keyBinding, String bindMode) {
+      ClarityConfig.mutate(config -> {
+         JsonObject moduleConfig = obj(config, moduleName);
+         if (keyBinding == null) {
+            moduleConfig.add("bind", JsonNull.INSTANCE);
          } else {
-            var4.addProperty("bind", var2);
+            moduleConfig.addProperty("bind", keyBinding);
          }
 
-         var4.addProperty("bindMode", var3 == null ? "toggle" : var3);
+         moduleConfig.addProperty("bindMode", bindMode == null ? "toggle" : bindMode);
       });
    }
 
    @Override
-   public Object gui(String var1) {
-      return this.value("Click GUI", var1);
+   public Object gui(String settingName) {
+      return this.value("Click GUI", settingName);
    }
 
    @Override
-   public void setGui(String var1, Object var2) {
-      ClarityConfig.mutate(var2x -> {
-         JsonObject var3 = obj(var2x, "Click GUI");
-         if (!var3.has("enabled")) {
-            var3.addProperty("enabled", true);
+   public void setGui(String settingName, Object value) {
+      ClarityConfig.mutate(config -> {
+         JsonObject guiConfig = obj(config, "Click GUI");
+         if (!guiConfig.has("enabled")) {
+            guiConfig.addProperty("enabled", true);
          }
 
-         obj(var3, "values").add(var1, toJson(var2));
+         obj(guiConfig, "values").add(settingName, toJson(value));
       });
    }
 
    @Override
    public Map<String, String> theme() {
-      HashMap var1 = new HashMap();
-      JsonObject var2 = peek(root(), "__theme");
-      if (var2 != null && var2.has("accent")) {
-         for (String var6 : new String[]{"accent", "accent2", "background", "surface", "border", "text", "muted"}) {
-            JsonElement var7 = var2.get(var6);
-            if (var7 != null && var7.isJsonPrimitive()) {
-               var1.put(var6, var7.getAsString());
+      HashMap themeColors = new HashMap();
+      JsonObject themeConfig = peek(root(), "__theme");
+      if (themeConfig != null && themeConfig.has("accent")) {
+         for (String colorName : new String[]{"accent", "accent2", "background", "surface", "border", "text", "muted"}) {
+            JsonElement colorValue = themeConfig.get(colorName);
+            if (colorValue != null && colorValue.isJsonPrimitive()) {
+               themeColors.put(colorName, colorValue.getAsString());
             }
          }
 
-         if (!var1.containsKey("background") && var1.containsKey("surface")) {
-            int var9 = Theme.hex((String)var1.get("surface"), 1448742);
-            var1.put("background", Theme.toHex(Theme.mix(0xFF000000 | var9, -16777216, 0.45F)));
+         if (!themeColors.containsKey("background") && themeColors.containsKey("surface")) {
+            int surfaceRgb = Theme.hex((String)themeColors.get("surface"), 1448742);
+            themeColors.put("background", Theme.toHex(Theme.mix(0xFF000000 | surfaceRgb, -16777216, 0.45F)));
          }
 
-         return var1;
+         return themeColors;
       } else {
-         List var3 = this.data.themes.getOrDefault("TokyoNight", this.data.themes.isEmpty() ? null : this.data.themes.values().iterator().next());
-         if (var3 != null) {
-            var1.put("accent", (String)var3.get(0));
-            var1.put("accent2", (String)var3.get(1));
-            var1.put("background", (String)var3.get(2));
-            var1.put("surface", (String)var3.get(3));
-            var1.put("border", (String)var3.get(4));
+         List defaultThemeColors = this.data.themes.getOrDefault("TokyoNight", this.data.themes.isEmpty() ? null : this.data.themes.values().iterator().next());
+         if (defaultThemeColors != null) {
+            themeColors.put("accent", (String)defaultThemeColors.get(0));
+            themeColors.put("accent2", (String)defaultThemeColors.get(1));
+            themeColors.put("background", (String)defaultThemeColors.get(2));
+            themeColors.put("surface", (String)defaultThemeColors.get(3));
+            themeColors.put("border", (String)defaultThemeColors.get(4));
          }
 
-         return var1;
+         return themeColors;
       }
    }
 
    @Override
    public String themeName() {
-      if (this.gui("Theme") instanceof String var2 && this.data.themes.containsKey(var2)) {
-         return var2;
+      if (this.gui("Theme") instanceof String selectedThemeName && this.data.themes.containsKey(selectedThemeName)) {
+         return selectedThemeName;
       } else {
-         String var5 = this.theme().get("accent");
-         if (var5 != null) {
-            for (Entry var4 : this.data.themes.entrySet()) {
-               if (((String)((List)var4.getValue()).get(0)).equalsIgnoreCase(var5)) {
-                  return (String)var4.getKey();
+         String accentColor = this.theme().get("accent");
+         if (accentColor != null) {
+            for (Entry themeEntry : this.data.themes.entrySet()) {
+               if (((String)((List)themeEntry.getValue()).get(0)).equalsIgnoreCase(accentColor)) {
+                  return (String)themeEntry.getKey();
                }
             }
          }
@@ -230,131 +230,131 @@ public final class ConfigStore implements GuiStore {
    }
 
    @Override
-   public void applyTheme(String var1, List<String> var2) {
-      ClarityConfig.mutate(var2x -> {
-         JsonObject var3 = obj(var2x, "__theme");
-         if (!var3.has("enabled")) {
-            var3.addProperty("enabled", true);
+   public void applyTheme(String themeName, List<String> themeColors) {
+      ClarityConfig.mutate(config -> {
+         JsonObject themeConfig = obj(config, "__theme");
+         if (!themeConfig.has("enabled")) {
+            themeConfig.addProperty("enabled", true);
          }
 
-         var3.addProperty("accent", (String)var2.get(0));
-         var3.addProperty("accent2", (String)var2.get(1));
-         var3.addProperty("background", (String)var2.get(2));
-         var3.addProperty("surface", (String)var2.get(3));
-         var3.addProperty("border", (String)var2.get(4));
-         boolean var4 = Theme.luma(0xFF000000 | Theme.hex((String)var2.get(3), 0)) > 0.55F;
-         var3.addProperty("text", var4 ? "#16181d" : "#ededf0");
-         var3.addProperty("muted", var4 ? "#5d6270" : "#8b8b93");
-         obj(obj(var2x, "Click GUI"), "values").addProperty("Theme", var1);
+         themeConfig.addProperty("accent", (String)themeColors.get(0));
+         themeConfig.addProperty("accent2", (String)themeColors.get(1));
+         themeConfig.addProperty("background", (String)themeColors.get(2));
+         themeConfig.addProperty("surface", (String)themeColors.get(3));
+         themeConfig.addProperty("border", (String)themeColors.get(4));
+         boolean lightText = Theme.luma(0xFF000000 | Theme.hex((String)themeColors.get(3), 0)) > 0.55F;
+         themeConfig.addProperty("text", lightText ? "#16181d" : "#ededf0");
+         themeConfig.addProperty("muted", lightText ? "#5d6270" : "#8b8b93");
+         obj(obj(config, "Click GUI"), "values").addProperty("Theme", themeName);
       });
    }
 
    @Override
    public boolean themeColorsEnabled() {
-      JsonObject var1 = peek(root(), "__theme");
-      JsonElement var2 = var1 == null ? null : var1.get("enabled");
-      return var2 == null || !var2.isJsonPrimitive() || var2.getAsBoolean();
+      JsonObject themeConfig = peek(root(), "__theme");
+      JsonElement enabledValue = themeConfig == null ? null : themeConfig.get("enabled");
+      return enabledValue == null || !enabledValue.isJsonPrimitive() || enabledValue.getAsBoolean();
    }
 
    @Override
-   public void setThemeColorsEnabled(boolean var1) {
-      ClarityConfig.mutate(var1x -> obj(var1x, "__theme").addProperty("enabled", var1));
+   public void setThemeColorsEnabled(boolean enabled) {
+      ClarityConfig.mutate(config -> obj(config, "__theme").addProperty("enabled", enabled));
    }
 
    @Override
    public List<String> profiles() {
-      JsonObject var1 = peek(root(), "__profiles");
-      return var1 == null ? new ArrayList<>() : new ArrayList<>(var1.keySet());
+      JsonObject profiles = peek(root(), "__profiles");
+      return profiles == null ? new ArrayList<>() : new ArrayList<>(profiles.keySet());
    }
 
    @Override
    public String activeProfile() {
-      JsonElement var1 = root().get("__activeProfile");
-      return var1 != null && var1.isJsonPrimitive() ? var1.getAsString() : "";
+      JsonElement activeProfileValue = root().get("__activeProfile");
+      return activeProfileValue != null && activeProfileValue.isJsonPrimitive() ? activeProfileValue.getAsString() : "";
    }
 
    @Override
-   public void loadProfile(String var1) {
-      JsonObject var2 = peek(root(), "__profiles");
-      JsonObject var3 = var2 == null ? null : peek(var2, var1);
-      if (var3 != null) {
-         ClarityConfig.applyProfileSnapshot(var3);
-         ClarityConfig.setActiveProfile(var1);
-         ClarityConfig.mutate(var0 -> {});
+   public void loadProfile(String profileName) {
+      JsonObject profiles = peek(root(), "__profiles");
+      JsonObject profileSnapshot = profiles == null ? null : peek(profiles, profileName);
+      if (profileSnapshot != null) {
+         ClarityConfig.applyProfileSnapshot(profileSnapshot);
+         ClarityConfig.setActiveProfile(profileName);
+         ClarityConfig.mutate(config -> {});
 
          try {
             ModuleRegistry.syncFromConfig();
-         } catch (Throwable var4) {
+         } catch (Throwable ignoredSyncFailure) {
          }
       }
    }
 
    @Override
-   public void saveProfile(String var1) {
-      ClarityConfig.mutate(var2 -> {
-         JsonObject var3 = ConfigSchema.snapshot(var2, this.data.modules.keySet());
-         obj(var2, "__profiles").add(var1, var3);
-         var2.addProperty("__activeProfile", var1);
+   public void saveProfile(String profileName) {
+      ClarityConfig.mutate(config -> {
+         JsonObject profileSnapshot = ConfigSchema.snapshot(config, this.data.modules.keySet());
+         obj(config, "__profiles").add(profileName, profileSnapshot);
+         config.addProperty("__activeProfile", profileName);
       });
    }
 
    @Override
-   public void deleteProfile(String var1) {
-      ClarityConfig.mutate(var2 -> {
-         obj(var2, "__profiles").remove(var1);
-         if (var1.equals(this.activeProfile())) {
-            var2.addProperty("__activeProfile", "");
+   public void deleteProfile(String profileName) {
+      ClarityConfig.mutate(config -> {
+         obj(config, "__profiles").remove(profileName);
+         if (profileName.equals(this.activeProfile())) {
+            config.addProperty("__activeProfile", "");
          }
       });
    }
 
-   private static JsonArray bindArr(JsonObject var0) {
-      JsonElement var1 = var0.get("__binds");
-      if (var1 != null && var1.isJsonArray()) {
-         return var1.getAsJsonArray();
+   private static JsonArray bindArr(JsonObject config) {
+      JsonElement bindsElement = config.get("__binds");
+      if (bindsElement != null && bindsElement.isJsonArray()) {
+         return bindsElement.getAsJsonArray();
       } else {
-         JsonArray var2 = new JsonArray();
-         var0.add("__binds", var2);
-         return var2;
+         JsonArray binds = new JsonArray();
+         config.add("__binds", binds);
+         return binds;
       }
    }
 
-   static String nameOf(JsonElement var0) {
-      JsonElement var1 = var0.isJsonObject() ? var0.getAsJsonObject().get("name") : null;
-      return var1 != null && var1.isJsonPrimitive() ? var1.getAsString() : null;
+   static String nameOf(JsonElement element) {
+      JsonElement nameElement = element.isJsonObject() ? element.getAsJsonObject().get("name") : null;
+      return nameElement != null && nameElement.isJsonPrimitive() ? nameElement.getAsString() : null;
    }
 
    @Override
    public List<String> bindSets() {
-      ArrayList var1 = new ArrayList();
-      JsonElement var2 = root().get("__binds");
-      if (var2 != null && var2.isJsonArray()) {
-         for (JsonElement var4 : var2.getAsJsonArray()) {
-            if (var4.isJsonObject() && var4.getAsJsonObject().has("name")) {
-               var1.add(var4.getAsJsonObject().get("name").getAsString());
+      ArrayList bindSetNames = new ArrayList();
+      JsonElement bindEntries = root().get("__binds");
+      if (bindEntries != null && bindEntries.isJsonArray()) {
+         for (JsonElement bindEntry : bindEntries.getAsJsonArray()) {
+            if (bindEntry.isJsonObject() && bindEntry.getAsJsonObject().has("name")) {
+               bindSetNames.add(bindEntry.getAsJsonObject().get("name").getAsString());
             }
          }
       }
 
-      return var1;
+      return bindSetNames;
    }
 
    @Override
-   public void loadBindSet(String var1) {
-      ClarityConfig.mutate(var1x -> {
-         for (JsonElement var3 : bindArr(var1x)) {
-            if (var3.isJsonObject() && var1.equals(nameOf(var3))) {
-               JsonObject var4 = peek(var3.getAsJsonObject(), "binds");
-               if (var4 == null) {
+   public void loadBindSet(String bindSetName) {
+      ClarityConfig.mutate(config -> {
+         for (JsonElement bindSetEntry : bindArr(config)) {
+            if (bindSetEntry.isJsonObject() && bindSetName.equals(nameOf(bindSetEntry))) {
+               JsonObject savedBinds = peek(bindSetEntry.getAsJsonObject(), "binds");
+               if (savedBinds == null) {
                   return;
                }
 
-               for (Entry var6 : var4.entrySet()) {
-                  if (((JsonElement)var6.getValue()).isJsonObject()) {
-                     JsonObject var7 = obj(var1x, (String)var6.getKey());
-                     JsonObject var8 = ((JsonElement)var6.getValue()).getAsJsonObject();
-                     var7.add("bind", (JsonElement)(var8.has("bind") ? var8.get("bind").deepCopy() : JsonNull.INSTANCE));
-                     var7.add("bindMode", (JsonElement)(var8.has("bindMode") ? var8.get("bindMode").deepCopy() : new JsonPrimitive("toggle")));
+               for (Entry moduleBindingEntry : savedBinds.entrySet()) {
+                  if (((JsonElement)moduleBindingEntry.getValue()).isJsonObject()) {
+                     JsonObject moduleConfig = obj(config, (String)moduleBindingEntry.getKey());
+                     JsonObject savedBinding = ((JsonElement)moduleBindingEntry.getValue()).getAsJsonObject();
+                     moduleConfig.add("bind", (JsonElement)(savedBinding.has("bind") ? savedBinding.get("bind").deepCopy() : JsonNull.INSTANCE));
+                     moduleConfig.add("bindMode", (JsonElement)(savedBinding.has("bindMode") ? savedBinding.get("bindMode").deepCopy() : new JsonPrimitive("toggle")));
                   }
                }
             }
@@ -363,104 +363,104 @@ public final class ConfigStore implements GuiStore {
    }
 
    @Override
-   public void saveBindSet(String var1) {
-      ClarityConfig.mutate(var2 -> {
-         JsonObject var3 = new JsonObject();
+   public void saveBindSet(String bindSetName) {
+      ClarityConfig.mutate(config -> {
+         JsonObject savedBinds = new JsonObject();
 
-         for (String var5 : this.data.modules.keySet()) {
-            JsonObject var6 = peek(var2, var5);
-            if (var6 != null) {
-               JsonObject var7 = new JsonObject();
-               var7.add("bind", (JsonElement)(var6.has("bind") ? var6.get("bind").deepCopy() : JsonNull.INSTANCE));
-               var7.add("bindMode", (JsonElement)(var6.has("bindMode") ? var6.get("bindMode").deepCopy() : new JsonPrimitive("toggle")));
-               var3.add(var5, var7);
+         for (String moduleName : this.data.modules.keySet()) {
+            JsonObject moduleConfig = peek(config, moduleName);
+            if (moduleConfig != null) {
+               JsonObject savedBinding = new JsonObject();
+               savedBinding.add("bind", (JsonElement)(moduleConfig.has("bind") ? moduleConfig.get("bind").deepCopy() : JsonNull.INSTANCE));
+               savedBinding.add("bindMode", (JsonElement)(moduleConfig.has("bindMode") ? moduleConfig.get("bindMode").deepCopy() : new JsonPrimitive("toggle")));
+               savedBinds.add(moduleName, savedBinding);
             }
          }
 
-         JsonArray var8 = bindArr(var2);
+         JsonArray bindEntries = bindArr(config);
 
-         for (JsonElement var11 : var8) {
-            if (var11.isJsonObject() && var1.equals(nameOf(var11))) {
-               var11.getAsJsonObject().add("binds", var3);
+         for (JsonElement bindSetEntry : bindEntries) {
+            if (bindSetEntry.isJsonObject() && bindSetName.equals(nameOf(bindSetEntry))) {
+               bindSetEntry.getAsJsonObject().add("binds", savedBinds);
                return;
             }
          }
 
-         JsonObject var10 = new JsonObject();
-         var10.addProperty("id", "b_" + System.currentTimeMillis());
-         var10.addProperty("name", var1);
-         var10.addProperty("locked", false);
-         var10.add("binds", var3);
-         var8.add(var10);
+         JsonObject newBindSet = new JsonObject();
+         newBindSet.addProperty("id", "b_" + System.currentTimeMillis());
+         newBindSet.addProperty("name", bindSetName);
+         newBindSet.addProperty("locked", false);
+         newBindSet.add("binds", savedBinds);
+         bindEntries.add(newBindSet);
       });
    }
 
    @Override
-   public void deleteBindSet(String var1) {
-      ClarityConfig.mutate(var1x -> {
-         JsonArray var10000 = bindArr(var1x);
-         JsonArray var3 = new JsonArray();
+   public void deleteBindSet(String bindSetName) {
+      ClarityConfig.mutate(config -> {
+         JsonArray existingBinds = bindArr(config);
+         JsonArray remainingBinds = new JsonArray();
 
-         for (JsonElement var5 : var10000) {
-            if (!var5.isJsonObject() || !var1.equals(nameOf(var5))) {
-               var3.add(var5);
+         for (JsonElement bindSetEntry : existingBinds) {
+            if (!bindSetEntry.isJsonObject() || !bindSetName.equals(nameOf(bindSetEntry))) {
+               remainingBinds.add(bindSetEntry);
             }
          }
 
-         var1x.add("__binds", var3);
+         config.add("__binds", remainingBinds);
       });
    }
 
    @Override
    public Map<String, String> serverProfiles() {
-      LinkedHashMap var1 = new LinkedHashMap();
-      JsonObject var2 = peek(root(), "__serverProfiles");
-      if (var2 != null) {
-         for (Entry var4 : var2.entrySet()) {
-            if (((JsonElement)var4.getValue()).isJsonPrimitive()) {
-               var1.put((String)var4.getKey(), ((JsonElement)var4.getValue()).getAsString());
+      LinkedHashMap serverProfiles = new LinkedHashMap();
+      JsonObject profilesObject = peek(root(), "__serverProfiles");
+      if (profilesObject != null) {
+         for (Entry profileEntry : profilesObject.entrySet()) {
+            if (((JsonElement)profileEntry.getValue()).isJsonPrimitive()) {
+               serverProfiles.put((String)profileEntry.getKey(), ((JsonElement)profileEntry.getValue()).getAsString());
             }
          }
       }
 
-      return var1;
+      return serverProfiles;
    }
 
    @Override
-   public void mapServer(String var1, String var2) {
-      ClarityConfig.mutate(var2x -> obj(var2x, "__serverProfiles").addProperty(var1, var2));
+   public void mapServer(String serverAddress, String profileName) {
+      ClarityConfig.mutate(config -> obj(config, "__serverProfiles").addProperty(serverAddress, profileName));
    }
 
    @Override
-   public void unmapServer(String var1) {
-      ClarityConfig.mutate(var1x -> obj(var1x, "__serverProfiles").remove(var1));
+   public void unmapServer(String serverAddress) {
+      ClarityConfig.mutate(config -> obj(config, "__serverProfiles").remove(serverAddress));
    }
 
    @Override
    public String currentServer() {
       try {
-         ServerData var1 = Minecraft.getInstance().getCurrentServer();
-         if (var1 != null && var1.ip != null) {
-            return var1.ip;
+         ServerData serverData = Minecraft.getInstance().getCurrentServer();
+         if (serverData != null && serverData.ip != null) {
+            return serverData.ip;
          }
-      } catch (Throwable var2) {
+      } catch (Throwable ignoredServerLookupFailure) {
       }
 
       return "";
    }
 
-   private static List<String> assetIds(String var0) {
-      ArrayList var1 = new ArrayList();
-      JsonElement var2 = root().get(var0);
-      if (var2 != null && var2.isJsonArray()) {
-         for (JsonElement var4 : var2.getAsJsonArray()) {
-            if (var4.isJsonObject() && var4.getAsJsonObject().has("id")) {
-               var1.add(var4.getAsJsonObject().get("id").getAsString());
+   private static List<String> assetIds(String configKey) {
+      ArrayList assetIds = new ArrayList();
+      JsonElement assetsElement = root().get(configKey);
+      if (assetsElement != null && assetsElement.isJsonArray()) {
+         for (JsonElement assetEntry : assetsElement.getAsJsonArray()) {
+            if (assetEntry.isJsonObject() && assetEntry.getAsJsonObject().has("id")) {
+               assetIds.add(assetEntry.getAsJsonObject().get("id").getAsString());
             }
          }
       }
 
-      return var1;
+      return assetIds;
    }
 
    @Override
@@ -474,53 +474,53 @@ public final class ConfigStore implements GuiStore {
    }
 
    @Override
-   public String exportProfile(String var1) {
-      JsonObject var2 = peek(root(), "__profiles");
-      JsonObject var3 = var2 == null ? null : peek(var2, var1);
-      if (var3 == null) {
-         throw new IllegalArgumentException("No profile called " + var1);
+   public String exportProfile(String profileName) {
+      JsonObject profiles = peek(root(), "__profiles");
+      JsonObject profileSnapshot = profiles == null ? null : peek(profiles, profileName);
+      if (profileSnapshot == null) {
+         throw new IllegalArgumentException("No profile called " + profileName);
       } else {
-         return ConfigFiles.export(var1, var3).getFileName().toString();
+         return ConfigFiles.export(profileName, profileSnapshot).getFileName().toString();
       }
    }
 
    @Override
-   public String importProfile(Path var1, boolean var2) {
-      ConfigFiles$Imported var3 = ConfigFiles.read(var1);
-      JsonObject var4 = peek(root(), "__profiles");
-      String var5 = var3.name();
-      boolean var6 = var4 != null && var4.get(var5) != null && var4.get(var5).equals(var3.snapshot());
-      if (!var6) {
-         var5 = ConfigFiles.uniqueName(var4 == null ? Set.of() : var4.keySet(), var5);
+   public String importProfile(Path filePath, boolean loadAfterImport) {
+      ConfigFiles$Imported importedConfig = ConfigFiles.read(filePath);
+      JsonObject profiles = peek(root(), "__profiles");
+      String importedName = importedConfig.name();
+      boolean alreadyExists = profiles != null && profiles.get(importedName) != null && profiles.get(importedName).equals(importedConfig.snapshot());
+      if (!alreadyExists) {
+         importedName = ConfigFiles.uniqueName(profiles == null ? Set.of() : profiles.keySet(), importedName);
       }
 
-      String var7 = var5;
-      if (!var6) {
-         ClarityConfig.mutate(var2x -> obj(var2x, "__profiles").add(var7, var3.snapshot()));
+      String uniqueName = importedName;
+      if (!alreadyExists) {
+         ClarityConfig.mutate(config -> obj(config, "__profiles").add(uniqueName, importedConfig.snapshot()));
       }
 
-      if (var2) {
-         this.loadProfile(var7);
+      if (loadAfterImport) {
+         this.loadProfile(uniqueName);
       }
 
       this.filesAt = 0L;
-      return var7;
+      return uniqueName;
    }
 
    @Override
    public List<Path> configFiles() {
-      long var1 = System.currentTimeMillis();
-      if (var1 - this.filesAt > 1500L) {
+      long currentTimeMillis = System.currentTimeMillis();
+      if (currentTimeMillis - this.filesAt > 1500L) {
          this.filesCache = ConfigFiles.list();
-         this.filesAt = var1;
+         this.filesAt = currentTimeMillis;
       }
 
       return this.filesCache;
    }
 
    @Override
-   public void openConfigFolder(Consumer<Boolean> var1) {
-      ConfigFiles.openFolder(var1);
+   public void openConfigFolder(Consumer<Boolean> callback) {
+      ConfigFiles.openFolder(callback);
    }
 
    @Override
@@ -529,16 +529,16 @@ public final class ConfigStore implements GuiStore {
    }
 
    @Override
-   public void setClipboard(String var1) {
+   public void setClipboard(String clipboardText) {
       try {
-         Minecraft.getInstance().keyboardHandler.setClipboard(var1);
-      } catch (Throwable var2) {
+         Minecraft.getInstance().keyboardHandler.setClipboard(clipboardText);
+      } catch (Throwable ignoredClipboardFailure) {
       }
    }
 
    @Override
-   public boolean pickConfigFile(Consumer<Path> var1) {
-      return ConfigFiles.pickFile(var1);
+   public boolean pickConfigFile(Consumer<Path> fileConsumer) {
+      return ConfigFiles.pickFile(fileConsumer);
    }
 
    @Override
@@ -557,8 +557,8 @@ public final class ConfigStore implements GuiStore {
    public void openWebGui() {
       if (this.webMode()) {
          try {
-            ClarityServer.b();
-         } catch (Throwable var1) {
+            ClarityServer.syncWithConfig();
+         } catch (Throwable ignoredServerStartFailure) {
          }
 
          ConfigFiles.openUrl("http://localhost:7420/");
@@ -569,7 +569,7 @@ public final class ConfigStore implements GuiStore {
    public String clipboard() {
       try {
          return Minecraft.getInstance().keyboardHandler.getClipboard();
-      } catch (Throwable var1) {
+      } catch (Throwable ignoredClipboardFailure) {
          return "";
       }
    }

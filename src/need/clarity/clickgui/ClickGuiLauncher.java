@@ -14,7 +14,7 @@ public final class ClickGuiLauncher {
       if (minecraft != null && minecraft.screen == null) {
          Object guiMode = ClarityConfig.getSetting("Click GUI", "GUI");
          if ("Web".equals(guiMode)) {
-            ClarityServer.b();
+            ClarityServer.syncWithConfig();
             ConfigFiles.openUrl("http://localhost:7420/");
          } else {
             minecraft.setScreen(new ClickGuiScreen());

@@ -22,7 +22,7 @@ public class Clarity implements ModInitializer {
       ClarityConfig.load();
       boolean isClient = FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT;
       if (isClient) {
-         ClarityServer.a();
+         ClarityServer.initialize();
       }
 
       ModuleBootstrap.loadLocalModules();

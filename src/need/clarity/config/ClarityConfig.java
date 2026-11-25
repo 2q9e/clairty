@@ -150,7 +150,7 @@ public class ClarityConfig {
 
    private static void guiModeMayHaveChanged() {
       try {
-         ClarityServer.b();
+         ClarityServer.syncWithConfig();
       } catch (Throwable ignored) {
       }
    }
