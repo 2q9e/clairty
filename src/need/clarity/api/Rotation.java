@@ -12,108 +12,108 @@ public final class Rotation {
    }
 
    public static boolean isActive() {
-      IRotation var1 = r();
-      boolean var5;
-      if (var1 != null && var1.isActive()) {
-         var5 = true;
+      IRotation rotationService = r();
+      boolean active;
+      if (rotationService != null && rotationService.isActive()) {
+         active = true;
       } else {
-         var5 = false;
+         active = false;
       }
 
-      return var5;
+      return active;
    }
 
    public static boolean hasSilentRotation() {
-      IRotation var1 = r();
-      boolean var5;
-      if (var1 != null && var1.hasSilentRotation()) {
-         var5 = true;
+      IRotation rotationService = r();
+      boolean hasSilentRotation;
+      if (rotationService != null && rotationService.hasSilentRotation()) {
+         hasSilentRotation = true;
       } else {
-         var5 = false;
+         hasSilentRotation = false;
       }
 
-      return var5;
+      return hasSilentRotation;
    }
 
    public static boolean isActivelyTracking() {
-      IRotation var1 = r();
-      boolean var5;
-      if (var1 != null && var1.isActivelyTracking()) {
-         var5 = true;
+      IRotation rotationService = r();
+      boolean activelyTracking;
+      if (rotationService != null && rotationService.isActivelyTracking()) {
+         activelyTracking = true;
       } else {
-         var5 = false;
+         activelyTracking = false;
       }
 
-      return var5;
+      return activelyTracking;
    }
 
    public static float getSilentServerYaw() {
-      IRotation var1 = r();
-      float var4;
-      if (var1 != null) {
-         var4 = var1.getSilentServerYaw();
+      IRotation rotationService = r();
+      float serverYaw;
+      if (rotationService != null) {
+         serverYaw = rotationService.getSilentServerYaw();
       } else {
-         var4 = 0.0F;
+         serverYaw = 0.0F;
       }
 
-      return var4;
+      return serverYaw;
    }
 
    public static float getSilentServerPitch() {
-      IRotation var1 = r();
-      float var4;
-      if (var1 != null) {
-         var4 = var1.getSilentServerPitch();
+      IRotation rotationService = r();
+      float serverPitch;
+      if (rotationService != null) {
+         serverPitch = rotationService.getSilentServerPitch();
       } else {
-         var4 = 0.0F;
+         serverPitch = 0.0F;
       }
 
-      return var4;
+      return serverPitch;
    }
 
-   public static void setSilentRotation(float var0, float var1) {
-      IRotation var5 = r();
-      if (var5 != null) {
-         var5.setSilentRotation(var0, var1);
+   public static void setSilentRotation(float yaw, float pitch) {
+      IRotation rotationService = r();
+      if (rotationService != null) {
+         rotationService.setSilentRotation(yaw, pitch);
       }
    }
 
    public static void clearSilentRotation() {
-      IRotation var1 = r();
-      if (var1 != null) {
-         var1.clearSilentRotation();
+      IRotation rotationService = r();
+      if (rotationService != null) {
+         rotationService.clearSilentRotation();
       }
    }
 
-   public static void commitSnappedRotation(float var0, float var1) {
-      IRotation var5 = r();
-      if (var5 != null) {
-         var5.commitSnappedRotation(var0, var1);
+   public static void commitSnappedRotation(float yaw, float pitch) {
+      IRotation rotationService = r();
+      if (rotationService != null) {
+         rotationService.commitSnappedRotation(yaw, pitch);
       }
    }
 
-   public static void commitUseItemRotation(float var0, float var1) {
-      IRotation var5 = r();
-      if (var5 != null) {
-         var5.commitUseItemRotation(var0, var1);
+   public static void commitUseItemRotation(float yaw, float pitch) {
+      IRotation rotationService = r();
+      if (rotationService != null) {
+         rotationService.commitUseItemRotation(yaw, pitch);
       }
    }
 
-   public static Vec3 getRotationVector(float var0, float var1) {
-      IRotation var9 = r();
-      if (var9 != null) {
-         return var9.getRotationVector(var0, var1);
+   public static Vec3 getRotationVector(float yaw, float pitch) {
+      IRotation rotationService = r();
+      if (rotationService != null) {
+         return rotationService.getRotationVector(yaw, pitch);
       } else {
-         float var10 = var0 * (float) (Math.PI / 180.0);
-         float var11 = var1 * (float) (Math.PI / 180.0);
-         float var10000 = Mth.cos(var11);
-         float var10001 = Mth.sin(var11);
-         float var14 = Mth.cos(var10);
-         float var15 = Mth.sin(var10);
-         double var44 = var10001 * var14;
-         double var46 = var15;
-         double var49 = var10000 * var14;
-         return new Vec3(var44, var46, var49);
+         float yawRadians = yaw * (float) (Math.PI / 180.0);
+         float pitchRadians = pitch * (float) (Math.PI / 180.0);
+         float cosPitch = Mth.cos(pitchRadians);
+         float sinPitch = Mth.sin(pitchRadians);
+         float cosYaw = Mth.cos(yawRadians);
+         float sinYaw = Mth.sin(yawRadians);
+         double directionX = sinPitch * cosYaw;
+         double directionY = sinYaw;
+         double directionZ = cosPitch * cosYaw;
+         return new Vec3(directionX, directionY, directionZ);
       }
    }
 }
