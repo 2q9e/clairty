@@ -15,54 +15,54 @@ public final class MediaBridge$Snapshot {
    public final String error;
 
    MediaBridge$Snapshot(
-      boolean var1,
-      boolean var2,
-      String var3,
-      String var4,
-      String var5,
-      String var6,
-      double var7,
-      double var9,
-      long var11,
-      byte[] var13,
-      int var14,
-      String var15
+      boolean active,
+      boolean playing,
+      String title,
+      String artist,
+      String album,
+      String app,
+      double positionSeconds,
+      double durationSeconds,
+      long updatedAtNanos,
+      byte[] artwork,
+      int artworkVersion,
+      String error
    ) {
-      this.active = var1;
-      this.playing = var2;
-      this.title = var3;
-      this.artist = var4;
-      this.album = var5;
-      this.app = var6;
-      this.posSec = var7;
-      this.durSec = var9;
-      this.stampNanos = var11;
-      this.art = var13;
-      this.artVersion = var14;
-      this.error = var15;
+      this.active = active;
+      this.playing = playing;
+      this.title = title;
+      this.artist = artist;
+      this.album = album;
+      this.app = app;
+      this.posSec = positionSeconds;
+      this.durSec = durationSeconds;
+      this.stampNanos = updatedAtNanos;
+      this.art = artwork;
+      this.artVersion = artworkVersion;
+      this.error = error;
    }
 
    public double position() {
-      double var5 = this.posSec;
+      double positionSeconds = this.posSec;
       if (this.playing) {
-         var5 += (System.nanoTime() - this.stampNanos) / 1.0E9;
+         positionSeconds += (System.nanoTime() - this.stampNanos) / 1.0E9;
       }
 
       if (this.durSec > 0.0) {
-         var5 = Math.min(var5, this.durSec);
+         positionSeconds = Math.min(positionSeconds, this.durSec);
       }
 
-      return Math.max(0.0, var5);
+      return Math.max(0.0, positionSeconds);
    }
 
    public double remaining() {
-      double var10;
+      double remainingSeconds;
       if (this.durSec > 0.0) {
-         var10 = Math.max(0.0, this.durSec - this.position());
+         remainingSeconds = Math.max(0.0, this.durSec - this.position());
       } else {
-         var10 = -1.0;
+         remainingSeconds = -1.0;
       }
 
-      return var10;
+      return remainingSeconds;
    }
 }
