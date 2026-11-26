@@ -22,23 +22,33 @@ public class AntiHungerMixin {
          target = "Lnet/minecraft/network/Connection;send(Lnet/minecraft/network/protocol/Packet;)V"
       )
    )
-   private void cl$antiHungerSend(Connection var1, Packet<?> var2) {
-      if (var2 instanceof ServerboundMovePlayerPacket var3 && Modules.antiHungerSpoof()) {
-         var2 = modifyOnGround(var3, false);
+   private void cl$antiHungerSend(Connection connection, Packet<?> packet) {
+      if (packet instanceof ServerboundMovePlayerPacket movementPacket && Modules.antiHungerSpoof()) {
+         packet = modifyOnGround(movementPacket, false);
       }
 
-      var1.send((Packet)var2);
+      connection.send(packet);
    }
 
-   private static ServerboundMovePlayerPacket modifyOnGround(ServerboundMovePlayerPacket var0, boolean var1) {
-      if (var0 instanceof PosRot var4) {
-         return new PosRot(var4.getX(0.0), var4.getY(0.0), var4.getZ(0.0), var4.getYRot(0.0F), var4.getXRot(0.0F), var1, var4.horizontalCollision());
-      } else if (var0 instanceof Pos var3) {
-         return new Pos(var3.getX(0.0), var3.getY(0.0), var3.getZ(0.0), var1, var3.horizontalCollision());
+   private static ServerboundMovePlayerPacket modifyOnGround(ServerboundMovePlayerPacket packet, boolean onGround) {
+      if (packet instanceof PosRot positionRotationPacket) {
+         return new PosRot(
+            positionRotationPacket.getX(0.0),
+            positionRotationPacket.getY(0.0),
+            positionRotationPacket.getZ(0.0),
+            positionRotationPacket.getYRot(0.0F),
+            positionRotationPacket.getXRot(0.0F),
+            onGround,
+            positionRotationPacket.horizontalCollision()
+         );
+      } else if (packet instanceof Pos positionPacket) {
+         return new Pos(
+            positionPacket.getX(0.0), positionPacket.getY(0.0), positionPacket.getZ(0.0), onGround, positionPacket.horizontalCollision()
+         );
       } else {
-         return (ServerboundMovePlayerPacket)(var0 instanceof Rot var2
-            ? new Rot(var2.getYRot(0.0F), var2.getXRot(0.0F), var1, var2.horizontalCollision())
-            : new StatusOnly(var1, var0.horizontalCollision()));
+         return packet instanceof Rot rotationPacket
+            ? new Rot(rotationPacket.getYRot(0.0F), rotationPacket.getXRot(0.0F), onGround, rotationPacket.horizontalCollision())
+            : new StatusOnly(onGround, packet.horizontalCollision());
       }
    }
 }
