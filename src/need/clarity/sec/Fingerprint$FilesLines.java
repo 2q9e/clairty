@@ -20,8 +20,6 @@ final class Fingerprint$FilesLines {
       return matchingLineCount;
    }
 
-   // $VF: Handled exception range with multiple entry points by splitting it
-   // $VF: Duplicated exception handlers to handle obfuscated exceptions
    static List<String> read(String filePath) {
       ArrayList lines = new ArrayList();
       ArrayList resultLines = lines;

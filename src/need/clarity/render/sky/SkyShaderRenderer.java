@@ -205,7 +205,6 @@ public final class SkyShaderRenderer {
                   }
 
                   GL33.glBindSampler(0, previousSampler);
-                  boolean renderSucceeded = true;
                   return true;
                }
             }

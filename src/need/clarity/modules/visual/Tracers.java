@@ -160,8 +160,6 @@ public class Tracers extends ModuleBase {
       }
    }
 
-   // $VF: Handled exception range with multiple entry points by splitting it
-   // $VF: Duplicated exception handlers to handle obfuscated exceptions
    private boolean isCategoryEnabled(String category) {
       try {
          JsonObject tracersConfig = ClarityConfig.getCurrent().getAsJsonObject("Tracers");
