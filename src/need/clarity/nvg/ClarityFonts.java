@@ -19,19 +19,19 @@ public final class ClarityFonts {
    private ClarityFonts() {
    }
 
-   public static void loadAll(long var0) {
+   public static void loadAll(long nanovgContext) {
       if (!loaded) {
-         tryLoad(var0, "inter", "Inter-Regular");
-         tryLoad(var0, "inter-med", "Inter-Medium");
-         tryLoad(var0, "inter-sb", "Inter-SemiBold");
+         tryLoad(nanovgContext, "inter", "Inter-Regular");
+         tryLoad(nanovgContext, "inter-med", "Inter-Medium");
+         tryLoad(nanovgContext, "inter-sb", "Inter-SemiBold");
          loaded = true;
       }
    }
 
-   public static void loadInto(long var0) {
-      tryLoad(var0, "inter", "Inter-Regular");
-      tryLoad(var0, "inter-med", "Inter-Medium");
-      tryLoad(var0, "inter-sb", "Inter-SemiBold");
+   public static void loadInto(long nanovgContext) {
+      tryLoad(nanovgContext, "inter", "Inter-Regular");
+      tryLoad(nanovgContext, "inter-med", "Inter-Medium");
+      tryLoad(nanovgContext, "inter-sb", "Inter-SemiBold");
    }
 
    public static boolean isLoaded() {
@@ -39,25 +39,25 @@ public final class ClarityFonts {
    }
 
    public static void free() {
-      Iterator var1 = RETAINED.iterator();
+      Iterator<ByteBuffer> retainedFonts = RETAINED.iterator();
 
-      while (var1.hasNext()) {
-         MemoryUtil.memFree((ByteBuffer)var1.next());
+      while (retainedFonts.hasNext()) {
+         MemoryUtil.memFree(retainedFonts.next());
       }
 
       RETAINED.clear();
       loaded = false;
    }
 
-   private static void tryLoad(long var0, String var2, String var3) {
-      ByteBuffer var9 = readQuietly("/fonts/" + var3 + ".ttf");
-      if (var9 == null) {
-         var9 = readQuietly("/assets/clarity/fonts/" + var3 + ".ttf");
+   private static void tryLoad(long nanovgContext, String fontName, String resourceName) {
+      ByteBuffer fontData = readQuietly("/fonts/" + resourceName + ".ttf");
+      if (fontData == null) {
+         fontData = readQuietly("/assets/clarity/fonts/" + resourceName + ".ttf");
       }
 
-      if (var9 != null) {
-         RETAINED.add(var9);
-         NanoVG.nvgCreateFontMem(var0, var2, var9, false);
+      if (fontData != null) {
+         RETAINED.add(fontData);
+         NanoVG.nvgCreateFontMem(nanovgContext, fontName, fontData, false);
       }
    }
 
@@ -78,7 +78,6 @@ public final class ClarityFonts {
    }
 
    static {
-      ArrayList var0 = new ArrayList();
-      RETAINED = var0;
+      RETAINED = new ArrayList<>();
    }
 }
