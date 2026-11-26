@@ -9,8 +9,8 @@ import net.minecraft.client.Minecraft;
 
 public final class SmokeTest {
    private static boolean started = false;
-   private static int idx = 0;
-   private static int wait = 0;
+   private static int moduleIndex = 0;
+   private static int waitTicks = 0;
    private static int phase = 0;
    private static boolean done = false;
    private static ModuleBase current;
@@ -27,33 +27,33 @@ public final class SmokeTest {
 
    private static void tick(Minecraft minecraft) {
       if (!done && minecraft != null && minecraft.level != null && minecraft.player != null) {
-         if (wait > 0) {
-            wait--;
+         if (waitTicks > 0) {
+            waitTicks--;
          } else {
             List modules = ModuleRegistry.all();
-            if (idx >= modules.size()) {
+            if (moduleIndex >= modules.size()) {
                done = true;
                Telemetry.info("smoke.done", Map.of("modules", modules.size()));
             } else {
                try {
                   if (phase == 0) {
-                     current = (ModuleBase)modules.get(idx);
+                     current = (ModuleBase)modules.get(moduleIndex);
                      if (current.isEnabled()) {
-                        idx++;
-                        wait = 1;
+                        moduleIndex++;
+                        waitTicks = 1;
                         return;
                      }
 
                      current.setEnabled(true);
                      phase = 1;
-                     wait = 12;
+                     waitTicks = 12;
                   } else {
                      current.setEnabled(false);
                      Telemetry.info("smoke.ok", Map.of("module", current.getName()));
                      current = null;
-                     idx++;
+                     moduleIndex++;
                      phase = 0;
-                     wait = 2;
+                     waitTicks = 2;
                   }
                } catch (Throwable smokeFailure) {
                   String failureEvent = "smoke.fail";
@@ -80,9 +80,9 @@ public final class SmokeTest {
                   }
 
                   current = null;
-                  idx++;
+                  moduleIndex++;
                   phase = 0;
-                  wait = 2;
+                  waitTicks = 2;
                }
             }
          }

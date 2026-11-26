@@ -7,7 +7,7 @@ import need.clarity.util.OpaqueControlFlow;
 
 public final class RotDebug {
    public static final float LIMIT = 80.0F;
-   private static long last = 0L;
+   private static long lastReportTimeMillis = 0L;
 
    private RotDebug() {
    }
@@ -137,11 +137,11 @@ public final class RotDebug {
    public static void report(String message) {
       try {
          long currentTimeMillis = System.currentTimeMillis();
-         if (currentTimeMillis - last < 1000L) {
+         if (currentTimeMillis - lastReportTimeMillis < 1000L) {
             return;
          }
 
-         last = currentTimeMillis;
+         lastReportTimeMillis = currentTimeMillis;
          String prefixedMessage = "[Clarity rot] " + message;
          Minecraft minecraft = Minecraft.getInstance();
          if (minecraft != null && minecraft.player != null) {

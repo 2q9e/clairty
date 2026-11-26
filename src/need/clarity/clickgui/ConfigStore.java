@@ -25,12 +25,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ServerData;
 
 public final class ConfigStore implements GuiStore {
-   private final GuiData data;
+   private final GuiData guiData;
    private List<Path> filesCache = List.of();
    private long filesAt = 0L;
 
    public ConfigStore(GuiData guiData) {
-      this.data = guiData;
+      this.guiData = guiData;
    }
 
    private static JsonObject root() {
@@ -198,7 +198,7 @@ public final class ConfigStore implements GuiStore {
 
          return themeColors;
       } else {
-         List defaultThemeColors = this.data.themes.getOrDefault("TokyoNight", this.data.themes.isEmpty() ? null : this.data.themes.values().iterator().next());
+         List defaultThemeColors = this.guiData.themes.getOrDefault("TokyoNight", this.guiData.themes.isEmpty() ? null : this.guiData.themes.values().iterator().next());
          if (defaultThemeColors != null) {
             themeColors.put("accent", (String)defaultThemeColors.get(0));
             themeColors.put("accent2", (String)defaultThemeColors.get(1));
@@ -213,12 +213,12 @@ public final class ConfigStore implements GuiStore {
 
    @Override
    public String themeName() {
-      if (this.gui("Theme") instanceof String selectedThemeName && this.data.themes.containsKey(selectedThemeName)) {
+      if (this.gui("Theme") instanceof String selectedThemeName && this.guiData.themes.containsKey(selectedThemeName)) {
          return selectedThemeName;
       } else {
          String accentColor = this.theme().get("accent");
          if (accentColor != null) {
-            for (Entry themeEntry : this.data.themes.entrySet()) {
+            for (Entry themeEntry : this.guiData.themes.entrySet()) {
                if (((String)((List)themeEntry.getValue()).get(0)).equalsIgnoreCase(accentColor)) {
                   return (String)themeEntry.getKey();
                }
@@ -292,7 +292,7 @@ public final class ConfigStore implements GuiStore {
    @Override
    public void saveProfile(String profileName) {
       ClarityConfig.mutate(config -> {
-         JsonObject profileSnapshot = ConfigSchema.snapshot(config, this.data.modules.keySet());
+         JsonObject profileSnapshot = ConfigSchema.snapshot(config, this.guiData.modules.keySet());
          obj(config, "__profiles").add(profileName, profileSnapshot);
          config.addProperty("__activeProfile", profileName);
       });
@@ -367,7 +367,7 @@ public final class ConfigStore implements GuiStore {
       ClarityConfig.mutate(config -> {
          JsonObject savedBinds = new JsonObject();
 
-         for (String moduleName : this.data.modules.keySet()) {
+         for (String moduleName : this.guiData.modules.keySet()) {
             JsonObject moduleConfig = peek(config, moduleName);
             if (moduleConfig != null) {
                JsonObject savedBinding = new JsonObject();

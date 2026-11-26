@@ -20,7 +20,7 @@ public final class Kx25519 {
    private static final byte[] SPKI_PREFIX = HexFormat.of().parseHex("302a300506032b656e032100");
    private static final byte[] PIN = HexFormat.of().parseHex("53a74d4926fc99513177e45a4c3c22c777b5b0a6ec445648630f10827f11f550");
    private static final Kx25519 INSTANCE;
-   private volatile PrivateKey priv;
+   private volatile PrivateKey privateKey;
    private volatile byte[] wrapKey;
 
    private Kx25519() {
@@ -48,7 +48,7 @@ public final class Kx25519 {
          KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance("XDH");
          keyPairGenerator.initialize(NamedParameterSpec.X25519);
          KeyPair keyPair = keyPairGenerator.generateKeyPair();
-         this.priv = keyPair.getPrivate();
+         this.privateKey = keyPair.getPrivate();
          this.wrapKey = null;
          return tail(keyPair.getPublic().getEncoded());
       } catch (Throwable keyInitializationFailure) {
@@ -60,7 +60,7 @@ public final class Kx25519 {
    // $VF: Duplicated exception handlers to handle obfuscated exceptions
    public synchronized boolean finish(byte[] salt) {
       try {
-         if (this.priv == null) {
+         if (this.privateKey == null) {
             return false;
          }
       } catch (Throwable privateKeyCheckFailure) {
@@ -71,7 +71,7 @@ public final class Kx25519 {
       label33: {
          try {
             KeyAgreement keyAgreement = KeyAgreement.getInstance("XDH");
-            keyAgreement.init(this.priv);
+            keyAgreement.init(this.privateKey);
             keyAgreement.doPhase(parsePublic(PIN), true);
             byte[] derivedWrapKey = hkdf32(keyAgreement.generateSecret(), salt, "clarity/v1/kx");
             this.wrapKey = derivedWrapKey;

@@ -13,7 +13,7 @@ final class ClickGui$Pop {
    float height;
    List<String> options;
    String current;
-   Consumer<String> pick;
+   Consumer<String> selectionCallback;
    String module;
    String settingName;
    float scrollY;

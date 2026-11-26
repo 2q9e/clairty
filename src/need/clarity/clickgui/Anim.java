@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 public final class Anim {
-   private final Map<String, Anim$Val> vals = new HashMap<>();
+   private final Map<String, Anim$Val> animationValues = new HashMap<>();
    private float deltaTimeSeconds = 0.016666668F;
    private float speed = 1.0F;
    private boolean active;
@@ -20,7 +20,7 @@ public final class Anim {
    }
 
    public float to(String key, float targetValue, float responseRate) {
-      Anim$Val value = this.vals.computeIfAbsent(key, animationKey -> new Anim$Val());
+      Anim$Val value = this.animationValues.computeIfAbsent(key, animationKey -> new Anim$Val());
       if (!value.initialized) {
          value.currentValue = targetValue;
          value.initialized = true;
@@ -39,19 +39,19 @@ public final class Anim {
    }
 
    public float from(String key, float startValue, float targetValue, float responseRate) {
-      Anim$Val value = this.vals.get(key);
+      Anim$Val value = this.animationValues.get(key);
       if (value == null) {
          value = new Anim$Val();
          value.currentValue = startValue;
          value.initialized = true;
-         this.vals.put(key, value);
+         this.animationValues.put(key, value);
       }
 
       return this.to(key, targetValue, responseRate);
    }
 
    public float spring(String key, float targetValue, float springStrength, float damping) {
-      Anim$Val value = this.vals.computeIfAbsent(key, animationKey -> new Anim$Val());
+      Anim$Val value = this.animationValues.computeIfAbsent(key, animationKey -> new Anim$Val());
       if (!value.initialized) {
          value.currentValue = targetValue;
          value.initialized = true;
@@ -79,18 +79,18 @@ public final class Anim {
    }
 
    public void set(String key, float value) {
-      Anim$Val animationValue = this.vals.computeIfAbsent(key, animationKey -> new Anim$Val());
+      Anim$Val animationValue = this.animationValues.computeIfAbsent(key, animationKey -> new Anim$Val());
       animationValue.currentValue = value;
       animationValue.velocity = 0.0F;
       animationValue.initialized = true;
    }
 
    public void reset(String key) {
-      this.vals.remove(key);
+      this.animationValues.remove(key);
    }
 
    public void resetPrefix(String keyPrefix) {
-      this.vals.keySet().removeIf(key -> key.startsWith(keyPrefix));
+      this.animationValues.keySet().removeIf(key -> key.startsWith(keyPrefix));
    }
 
    public static float ease(float progress) {

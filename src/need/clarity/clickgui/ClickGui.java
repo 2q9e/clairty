@@ -23,7 +23,7 @@ public final class ClickGui {
    static final List<GuiData$Setting> ALL_GUI_SETTINGS = new ArrayList<>();
    static final String[] BACKGROUND_OPTIONS = new String[]{"Aurora", "Nebula", "Waves", "Solid"};
    private static String lastSelectedPage;
-   final GuiData data;
+   final GuiData guiData;
    final GuiStore store;
    final Anim animation = new Anim();
    Theme activeTheme = Theme.from(Map.of());
@@ -55,11 +55,11 @@ public final class ClickGui {
    final Set<String> expanded = new HashSet<>();
    final Set<String> collapsedSections = new HashSet<>();
    final Map<String, Float> measured = new HashMap<>();
-   final Map<String, float[]> scroll = new HashMap<>();
+   final Map<String, float[]> scrollStates = new HashMap<>();
    Consumer<Float> valueDrag;
    Consumer<float[]> vectorDrag;
    ClickGui$Pop popup;
-   final List<ClickGui$Hit> hits = new ArrayList<>();
+   final List<ClickGui$Hit> hitRegions = new ArrayList<>();
    final List<ClickGui$Toast> toasts = new ArrayList<>();
    final List<ClickGui$Ripple> ripples = new ArrayList<>();
    String hoveredModule;
@@ -127,7 +127,7 @@ public final class ClickGui {
    }
 
    public ClickGui(GuiData guiData, GuiStore guiStore) {
-      this.data = guiData;
+      this.guiData = guiData;
       this.store = guiStore;
       String requestedPage = lastSelectedPage;
       if (requestedPage == null) {
@@ -238,7 +238,7 @@ public final class ClickGui {
       this.screenHeight = screenHeight;
       this.animation.frame(0.0F, this.animationSpeed());
       this.layoutWindow(1.0F);
-      this.hits.clear();
+      this.hitRegions.clear();
       this.layer = 0;
       this.noClip();
       this.snapshotPass = true;
@@ -353,7 +353,7 @@ public final class ClickGui {
          if (hit != null && hit.scrollAction() != null) {
             hit.scrollAction().accept(scrollAmount);
          } else {
-            float[] pageScroll = this.scroll.computeIfAbsent(this.currentPageScrollKey(), ignored -> new float[3]);
+            float[] pageScroll = this.scrollStates.computeIfAbsent(this.currentPageScrollKey(), ignored -> new float[3]);
             pageScroll[0] = Math.max(0.0F, Math.min(pageScroll[2], pageScroll[0] - scrollAmount * 52.0F));
          }
       }
@@ -474,7 +474,7 @@ public final class ClickGui {
          if (closeProgress >= 1.0F) {
             this.closed = true;
          } else {
-            this.hits.clear();
+            this.hitRegions.clear();
             this.layer = 0;
             this.noClip();
             this.drawClose(canvas, closeProgress);
@@ -484,7 +484,7 @@ public final class ClickGui {
          this.openProgressValue = this.animation.to("open", 1.0F, 7.5F);
          this.layoutWindow(this.openProgressValue);
          this.toWindow();
-         this.hits.clear();
+         this.hitRegions.clear();
          this.layer = 0;
          this.noClip();
          String openAnimation = this.getStringSetting("Open Animation", "Fade");
@@ -661,7 +661,7 @@ public final class ClickGui {
       int navigationIndex = 0;
       LinkedHashMap<String, Float> navigationPageY = new LinkedHashMap<>();
 
-      for (String categoryName : this.data.categories.keySet()) {
+      for (String categoryName : this.guiData.categories.keySet()) {
          navigationPageY.put(categoryName, navigationY);
          navigationY += navigationRowHeight + 2.0F;
          navigationPages.add(categoryName);
@@ -753,7 +753,7 @@ public final class ClickGui {
    }
 
    private void resetScroll() {
-      this.scroll.computeIfAbsent(this.currentPageScrollKey(), ignoredScrollKey -> new float[3])[0] = 0.0F;
+      this.scrollStates.computeIfAbsent(this.currentPageScrollKey(), ignoredScrollKey -> new float[3])[0] = 0.0F;
       this.pageSwitchTime = this.elapsedTimeSeconds - 1.0F;
    }
 
@@ -779,7 +779,7 @@ public final class ClickGui {
          String searchQuery = this.search.text.toLowerCase(Locale.ROOT);
          visibleModules = new ArrayList<>();
 
-         for (GuiData$Module module : this.data.modules.values()) {
+         for (GuiData$Module module : this.guiData.modules.values()) {
             if (!module.name.toLowerCase(Locale.ROOT).contains(searchQuery) && !module.description.toLowerCase(Locale.ROOT).contains(searchQuery)) {
                for (GuiData$Setting setting : module.settings) {
                   if (setting.name.toLowerCase(Locale.ROOT).contains(searchQuery)) {
@@ -794,8 +794,8 @@ public final class ClickGui {
 
          pageTitle = "Search";
          pageDescription = visibleModules.size() + " result" + (visibleModules.size() == 1 ? "" : "s") + " for “" + this.search.text + "”";
-      } else if (this.data.categories.containsKey(this.currentPage)) {
-         visibleModules = this.data.categories.get(this.currentPage);
+      } else if (this.guiData.categories.containsKey(this.currentPage)) {
+         visibleModules = this.guiData.categories.get(this.currentPage);
          pageTitle = this.currentPage;
          pageDescription = null;
       } else {
@@ -837,7 +837,7 @@ public final class ClickGui {
       float listX = contentX + 14.0F;
       float listWidth = contentWidth - 28.0F;
       float viewportHeight = contentHeight - (contentTop - contentY) - 12.0F;
-      float[] scrollState = this.scroll.computeIfAbsent(this.currentPageScrollKey(), ignoredScrollKey -> new float[3]);
+      float[] scrollState = this.scrollStates.computeIfAbsent(this.currentPageScrollKey(), ignoredScrollKey -> new float[3]);
       scrollState[1] = this.animation.to("scroll:" + this.currentPageScrollKey(), scrollState[0], 16.0F);
       float scrollOffset = scrollState[1];
       canvas.save();
@@ -1250,7 +1250,7 @@ public final class ClickGui {
                options.add("default");
                options.addAll(this.store.customSkins());
             } else {
-               options.addAll(this.data.capes);
+               options.addAll(this.guiData.capes);
                options.addAll(this.store.customCapes());
             }
 
@@ -1551,7 +1551,7 @@ public final class ClickGui {
             ClickGui$Pop popup = new ClickGui$Pop(this, controlId, false);
             popup.options = options;
             popup.current = selectedValue;
-            popup.pick = onSelect;
+            popup.selectionCallback = onSelect;
             popup.width = Math.max(width, 170.0F);
             popup.x = x + width - popup.width;
             float popupHeight = Math.min(options.size(), 9) * 28 + 10 + (options.size() > 9 ? 36 : 0);
@@ -1845,7 +1845,7 @@ public final class ClickGui {
 
             canvas.restore();
             this.hit(popup.x + 5.0F, optionY, popup.width - 10.0F, 28.0F, () -> {
-               popup.pick.accept(optionValue);
+               popup.selectionCallback.accept(optionValue);
                this.popup = null;
                this.focused = null;
             }, null);
@@ -1992,7 +1992,7 @@ public final class ClickGui {
       String selectedThemeName = this.store.themeName();
       int themeIndex = 0;
 
-      for (Entry themeEntry : this.data.themes.entrySet()) {
+      for (Entry themeEntry : this.guiData.themes.entrySet()) {
          String themeName = (String)themeEntry.getKey();
          List palette = (List)themeEntry.getValue();
          int column = themeIndex % columnCount;
@@ -2035,7 +2035,7 @@ public final class ClickGui {
          themeIndex++;
       }
 
-      int rowCount = (this.data.themes.size() + columnCount - 1) / columnCount;
+      int rowCount = (this.guiData.themes.size() + columnCount - 1) / columnCount;
       return y + rowCount * (cardHeight + cardSpacing) + 10.0F;
    }
 
@@ -2957,13 +2957,13 @@ public final class ClickGui {
    }
 
    private void hit(float x, float y, float width, float height, Runnable clickAction, Runnable rightClickAction, Consumer<Float> scrollAction) {
-      this.hits.add(new ClickGui$Hit(x, y, width, height, this.clipX, this.clipY, this.clipWidth, this.clipHeight, this.layer, clickAction, rightClickAction, scrollAction));
+      this.hitRegions.add(new ClickGui$Hit(x, y, width, height, this.clipX, this.clipY, this.clipWidth, this.clipHeight, this.layer, clickAction, rightClickAction, scrollAction));
    }
 
    private ClickGui$Hit hitAt(float mouseX, float mouseY) {
       ClickGui$Hit topmostHit = null;
 
-      for (ClickGui$Hit hit : this.hits) {
+      for (ClickGui$Hit hit : this.hitRegions) {
          if (hit.contains(mouseX, mouseY) && (topmostHit == null || hit.layer() >= topmostHit.layer())) {
             topmostHit = hit;
          }
@@ -3066,7 +3066,7 @@ public final class ClickGui {
       if (currentValue != null) {
          return currentValue;
       } else {
-         GuiData$Module module = this.data.modules.get(moduleName);
+         GuiData$Module module = this.guiData.modules.get(moduleName);
 
          for (GuiData$Setting setting : module != null ? module.settings : ("Click GUI".equals(moduleName) ? ALL_GUI_SETTINGS : List.<GuiData$Setting>of())) {
             if (setting.name.equals(settingName)) {

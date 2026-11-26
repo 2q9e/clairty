@@ -29,7 +29,7 @@ public final class MediaBridge {
    private static volatile MediaBridge$Snapshot current;
    private static volatile boolean wanted;
    private static Thread worker;
-   private static Process proc;
+   private static Process mediaProcess;
    private static Path cmdFile;
    private static long nextRestartAtMs;
    private static final String WIN_SCRIPT;
@@ -68,12 +68,12 @@ public final class MediaBridge {
 
    public static synchronized void stop() {
       wanted = false;
-      Process activeProcess = proc;
+      Process activeProcess = mediaProcess;
       if (activeProcess != null) {
          activeProcess.destroyForcibly();
       }
 
-      proc = null;
+      mediaProcess = null;
       Thread mediaWorker = worker;
       if (mediaWorker != null) {
          mediaWorker.interrupt();
@@ -236,7 +236,7 @@ public final class MediaBridge {
          ProcessBuilder builder = new ProcessBuilder(command);
          builder.redirectErrorStream(false).redirectError(Redirect.DISCARD);
          windowsProcess = builder.start();
-         proc = windowsProcess;
+         mediaProcess = windowsProcess;
 
          int previousId = -1;
          try (BufferedReader reader = new BufferedReader(new InputStreamReader(windowsProcess.getInputStream(), StandardCharsets.UTF_8))) {
@@ -293,8 +293,8 @@ public final class MediaBridge {
             } catch (SecurityException ignored) {
             }
          }
-         if (windowsProcess != null && proc == windowsProcess) {
-            proc = null;
+         if (windowsProcess != null && mediaProcess == windowsProcess) {
+            mediaProcess = null;
          }
          if (commandPath != null && commandPath.equals(cmdFile)) {
             cmdFile = null;
@@ -732,7 +732,7 @@ public final class MediaBridge {
 
       Runtime runtime = Runtime.getRuntime();
       Runnable shutdownTask = () -> {
-         Process activeProcess = proc;
+         Process activeProcess = mediaProcess;
          if (activeProcess != null) {
             activeProcess.destroyForcibly();
          }

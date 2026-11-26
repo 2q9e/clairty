@@ -25,18 +25,18 @@ import need.clarity.util.OpaqueControlFlow;
 
 public final class PayloadClient {
    private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(8L)).build();
-   private final String base;
+   private final String baseUrl;
    private volatile String token = "";
-   private volatile byte[] kxSalt = null;
+   private volatile byte[] keyExchangeSalt = null;
    private final ConcurrentHashMap<String, PayloadClient$Blob> CACHE;
-   private volatile byte[] clientPub;
+   private volatile byte[] clientPublicKey;
    private volatile boolean requireWrapped;
    private volatile boolean debug;
 
    public PayloadClient(String baseUrl) {
       ConcurrentHashMap payloadCache = new ConcurrentHashMap();
       this.CACHE = payloadCache;
-      this.clientPub = null;
+      this.clientPublicKey = null;
       this.requireWrapped = false;
       this.debug = false;
       String normalizedBaseUrl;
@@ -46,11 +46,11 @@ public final class PayloadClient {
          normalizedBaseUrl = baseUrl.replaceAll("/+$", "");
       }
 
-      this.base = normalizedBaseUrl;
+      this.baseUrl = normalizedBaseUrl;
    }
 
    public byte[] kxSalt() {
-      return this.kxSalt;
+      return this.keyExchangeSalt;
    }
 
    public boolean debug() {
@@ -77,7 +77,7 @@ public final class PayloadClient {
    }
 
    public void prefetch(List<String> classNames, String hardwareId, String buildId, int maxThreads) {
-      if (!this.base.isBlank() && classNames != null && !classNames.isEmpty()) {
+      if (!this.baseUrl.isBlank() && classNames != null && !classNames.isEmpty()) {
          ArrayList uncachedNameList = new ArrayList();
          ArrayList pendingNames = uncachedNameList;
 
@@ -147,7 +147,7 @@ public final class PayloadClient {
    }
 
    private PayloadClient$Blob fetchUncached(String className, String hardwareId, String buildId) {
-      String requestUrl = this.base + "/class?name=" + enc(className) + "&hwid=" + enc(hardwareId) + "&build=" + enc(buildId);
+      String requestUrl = this.baseUrl + "/class?name=" + enc(className) + "&hwid=" + enc(hardwareId) + "&build=" + enc(buildId);
       HttpResponse response = this.send(requestUrl, 0);
       if (response.statusCode() == 401 && this.refresh()) {
          response = this.send(requestUrl, 1);
@@ -194,19 +194,19 @@ public final class PayloadClient {
    }
 
    public boolean refresh() {
-      if (this.base.isBlank()) {
+      if (this.baseUrl.isBlank()) {
          return false;
       }
 
       try {
          StringBuilder requestBody = new StringBuilder("{\"session\":true,\"token\":");
          requestBody.append(quoteJsonString(this.token));
-         if (this.clientPub != null && this.clientPub.length == 32) {
-            requestBody.append(",\"kx\":").append(quoteJsonString(Base64.getEncoder().encodeToString(this.clientPub)));
+         if (this.clientPublicKey != null && this.clientPublicKey.length == 32) {
+            requestBody.append(",\"kx\":").append(quoteJsonString(Base64.getEncoder().encodeToString(this.clientPublicKey)));
          }
          requestBody.append('}');
 
-         HttpRequest request = HttpRequest.newBuilder(URI.create(this.base + "/session"))
+         HttpRequest request = HttpRequest.newBuilder(URI.create(this.baseUrl + "/session"))
             .header("Content-Type", "application/json")
             .timeout(Duration.ofSeconds(8L))
             .POST(BodyPublishers.ofString(requestBody.toString(), StandardCharsets.UTF_8))
@@ -227,8 +227,8 @@ public final class PayloadClient {
          String serverSalt = extract(responseBody, "salt");
          if (serverSalt != null && NativeVault.available()) {
             try {
-               this.kxSalt = HexFormat.of().parseHex(serverSalt);
-               NativeVault.kxFinish(this.kxSalt, null);
+               this.keyExchangeSalt = HexFormat.of().parseHex(serverSalt);
+               NativeVault.kxFinish(this.keyExchangeSalt, null);
             } catch (Throwable ignoredKeyExchangeFailure) {
                return refreshedToken != null;
             }
@@ -241,7 +241,7 @@ public final class PayloadClient {
    }
 
    public String attest(String hardwareId, String buildId, Map<String, Object> signals, String nonce) {
-      if (this.base.isBlank()) {
+      if (this.baseUrl.isBlank()) {
          return null;
       } else {
          try {
@@ -261,7 +261,7 @@ public final class PayloadClient {
             }
 
             requestBodyBuilder.append("}}");
-            Builder requestBuilder = HttpRequest.newBuilder(URI.create(this.base + "/attest"))
+            Builder requestBuilder = HttpRequest.newBuilder(URI.create(this.baseUrl + "/attest"))
                .header("Content-Type", "application/json")
                .timeout(Duration.ofSeconds(8L))
                .POST(BodyPublishers.ofString(requestBodyBuilder.toString(), StandardCharsets.UTF_8));
@@ -284,11 +284,11 @@ public final class PayloadClient {
    }
 
    public PayloadClient$Challenge challenge(String hardwareId, String buildId) {
-      if (this.base.isBlank()) {
+      if (this.baseUrl.isBlank()) {
          return null;
       } else {
          try {
-            String challengeUrl = this.base + "/challenge?hwid=" + enc(hardwareId) + "&build=" + enc(buildId);
+            String challengeUrl = this.baseUrl + "/challenge?hwid=" + enc(hardwareId) + "&build=" + enc(buildId);
             HttpResponse response = this.sendGet(challengeUrl);
             if (response.statusCode() == 401 && this.refresh()) {
                response = this.sendGet(challengeUrl);
@@ -334,7 +334,7 @@ public final class PayloadClient {
    public boolean dance(String hardwareId, String buildId, String nonce, String responseToken, long elapsedMillis) {
       int stateKey = 392075155;
       stateKey = 1328810113;
-      if (this.base.isBlank()) {
+      if (this.baseUrl.isBlank()) {
          stateKey = 527848817;
          return false;
       } else {
@@ -363,7 +363,7 @@ public final class PayloadClient {
                                           + ",\"ms\":"
                                           + elapsedMillis
                                           + "}";
-                                       response = this.postJson(this.base + "/dance", requestBody);
+                                       response = this.postJson(this.baseUrl + "/dance", requestBody);
                                        if (response.statusCode() == 401) {
                                           stateKey = 761365508;
                                           if (!this.refresh()) {
@@ -371,7 +371,7 @@ public final class PayloadClient {
                                           }
 
                                           stateKey = 1155699183;
-                                          response = this.postJson(this.base + "/dance", requestBody);
+                                          response = this.postJson(this.baseUrl + "/dance", requestBody);
                                           stateKey = 706489342;
                                           break label83;
                                        }
@@ -566,11 +566,11 @@ public final class PayloadClient {
    public List<String> manifest() {
       ArrayList classNames = new ArrayList();
       ArrayList manifestEntries = classNames;
-      if (this.base.isBlank()) {
+      if (this.baseUrl.isBlank()) {
          return classNames;
       } else {
          try {
-            Builder requestBuilder = HttpRequest.newBuilder(URI.create(this.base + "/manifest")).timeout(Duration.ofSeconds(10L)).GET();
+            Builder requestBuilder = HttpRequest.newBuilder(URI.create(this.baseUrl + "/manifest")).timeout(Duration.ofSeconds(10L)).GET();
             if (!this.token.isBlank()) {
                requestBuilder.header("Authorization", "Bearer " + this.token);
             }

@@ -56,7 +56,7 @@ public final class ShaderEspRenderer {
    private static Shader scanShader;
    private static boolean initDone = false;
    private static boolean initFailed = false;
-   private static final ShaderEspRenderer$Target mask = new ShaderEspRenderer$Target();
+   private static final ShaderEspRenderer$Target entityMaskTarget = new ShaderEspRenderer$Target();
    private static final ShaderEspRenderer$Target glowDownsample2Target = new ShaderEspRenderer$Target();
    private static final ShaderEspRenderer$Target glowDownsample2ScratchTarget = new ShaderEspRenderer$Target();
    private static final ShaderEspRenderer$Target glowDownsample4Target = new ShaderEspRenderer$Target();
@@ -185,14 +185,14 @@ public final class ShaderEspRenderer {
             if (outlineTarget != null && outlineTarget.width > 0 && outlineTarget.height > 0) {
                try {
                   try (RawGlStateCapture glStateCapture = RawGlStateCapture.capture()) {
-                     if (ensure(mask, outlineTarget.width, outlineTarget.height, false)) {
+                     if (ensure(entityMaskTarget, outlineTarget.width, outlineTarget.height, false)) {
                         if (!RawFramebufferUtil.bindDirect(outlineTarget)) {
                            return;
                         }
 
                         GlStateManager._disableScissorTest();
-                        GL30.glBindFramebuffer(36009, mask.framebufferId);
-                        GL30.glBlitFramebuffer(0, 0, outlineTarget.width, outlineTarget.height, 0, 0, mask.width, mask.height, 16384, 9728);
+                        GL30.glBindFramebuffer(36009, entityMaskTarget.framebufferId);
+                        GL30.glBlitFramebuffer(0, 0, outlineTarget.width, outlineTarget.height, 0, 0, entityMaskTarget.width, entityMaskTarget.height, 16384, 9728);
                         maskFrame = frame;
                         return;
                      }
@@ -256,7 +256,7 @@ public final class ShaderEspRenderer {
    private static void drawComposite() {
       if (ensureInit()) {
          RenderTarget mainTarget = Minecraft.getInstance().getMainRenderTarget();
-         if (mainTarget != null && mainTarget.width > 0 && mainTarget.height > 0 && mask.framebufferId != 0) {
+         if (mainTarget != null && mainTarget.width > 0 && mainTarget.height > 0 && entityMaskTarget.framebufferId != 0) {
             tick();
 
             try (RawGlStateCapture glStateCapture = RawGlStateCapture.capture()) {
@@ -306,7 +306,7 @@ public final class ShaderEspRenderer {
             Minecraft minecraft = Minecraft.getInstance();
             Entity entity = minecraft.level == null ? null : minecraft.level.getEntity(entityId);
             RenderTarget mainTarget = minecraft.getMainRenderTarget();
-            if (entity != null && mainTarget != null && mask.framebufferId != 0) {
+            if (entity != null && mainTarget != null && entityMaskTarget.framebufferId != 0) {
                try (RawGlStateCapture glStateCapture = RawGlStateCapture.capture()) {
                   if (capShader == null) {
                      capShader = new Shader("esp", "corpse_cap");
@@ -378,7 +378,7 @@ public final class ShaderEspRenderer {
                               GL30.glBindFramebuffer(36160, CorpseFx.fbo(corpseSlot));
                               GL11.glDrawBuffer(36064);
                               GlStateManager._viewport(0, 0, captureWidth, captureHeight);
-                              bind(0, mask.textureId);
+                              bind(0, entityMaskTarget.textureId);
                               bind(1, RawFramebufferUtil.getColorTextureId(mainTarget));
                               capShader.bind();
                               capShader.setUniform1i("Mask", 0);
@@ -474,12 +474,12 @@ public final class ShaderEspRenderer {
       ShaderEspRenderer$Target glowTarget = downsampleFactor == 2 ? glowDownsample2Target : glowDownsample4Target;
       ShaderEspRenderer$Target glowScratchTarget = downsampleFactor == 2 ? glowDownsample2ScratchTarget : glowDownsample4ScratchTarget;
       if (ensure(glowTarget, width / downsampleFactor, height / downsampleFactor, true) && ensure(glowScratchTarget, width / downsampleFactor, height / downsampleFactor, true)) {
-         bind(0, mask.textureId);
+         bind(0, entityMaskTarget.textureId);
          target(glowTarget);
          downShader.bind();
          downShader.setUniform1i("Mask", 0);
          downShader.setUniform3f("uSkip", 0.99607843F, 0.0F, 0.99607843F);
-         downShader.setUniform2f("srcTexel", 1.0F / mask.width, 1.0F / mask.height);
+         downShader.setUniform2f("srcTexel", 1.0F / entityMaskTarget.width, 1.0F / entityMaskTarget.height);
          downShader.setUniform1f("spread", downsampleFactor == 2 ? 0.5F : 1.0F);
          ShaderHelper.drawFullScreenQuad();
          downShader.unbind();
@@ -511,7 +511,7 @@ public final class ShaderEspRenderer {
             GlStateManager._enableBlend();
             GlStateManager._blendFuncSeparate(1, 771, 1, 771);
             GL14.glBlendEquation(32774);
-            bind(0, mask.textureId);
+            bind(0, entityMaskTarget.textureId);
             bind(2, glowTarget.textureId);
             if (blurredSceneTarget != null) {
                bind(1, blurredSceneTarget.textureId);
