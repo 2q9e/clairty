@@ -1161,7 +1161,6 @@ public class Overtick extends ModuleBase {
 
       while (true) {
          ArrayList<QueuedPacket> packetsToDispatch = new ArrayList<>();
-         ArrayList<QueuedPacket> dispatchBatch = packetsToDispatch;
          List<QueuedPacket> packetMonitor = this.queuedPackets;
          synchronized (packetMonitor){} // $VF: monitorenter
          controlState = 278764736;
@@ -1496,7 +1495,7 @@ public class Overtick extends ModuleBase {
 
                                     try {
                                        int dispatchEndExclusive = keepAlivePacketIndex + 1;
-                                       dispatchBatch.addAll(this.queuedPackets.subList(0, dispatchEndExclusive));
+                                       packetsToDispatch.addAll(this.queuedPackets.subList(0, dispatchEndExclusive));
                                        int removalEndExclusive = keepAlivePacketIndex + 1;
                                        this.queuedPackets.subList(0, removalEndExclusive).clear();
                                        // $VF: monitorexit
