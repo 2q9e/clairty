@@ -6,7 +6,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 
 public final class PlayerESPMaskCapture {
-   private static TextureTarget maskFbo;
+   private static TextureTarget maskRenderTarget;
 
    private PlayerESPMaskCapture() {
    }
@@ -17,15 +17,15 @@ public final class PlayerESPMaskCapture {
          int framebufferWidth = minecraft.getWindow().getWidth();
          int framebufferHeight = minecraft.getWindow().getHeight();
          if (framebufferWidth > 0 && framebufferHeight > 0) {
-            if (maskFbo == null || maskFbo.width != framebufferWidth || maskFbo.height != framebufferHeight) {
-               if (maskFbo != null) {
+            if (maskRenderTarget == null || maskRenderTarget.width != framebufferWidth || maskRenderTarget.height != framebufferHeight) {
+               if (maskRenderTarget != null) {
                   RawFramebufferUtil.invalidate();
-                  maskFbo.destroyBuffers();
+                  maskRenderTarget.destroyBuffers();
                }
 
                String framebufferName = "clarity_esp_mask";
                TextureTarget newMaskFramebuffer = new TextureTarget(framebufferName, framebufferWidth, framebufferHeight, false);
-               maskFbo = newMaskFramebuffer;
+               maskRenderTarget = newMaskFramebuffer;
             }
 
             return true;
@@ -38,8 +38,8 @@ public final class PlayerESPMaskCapture {
    }
 
    public static void clearMask() {
-      if (maskFbo != null) {
-         if (RawFramebufferUtil.bindDirect(maskFbo)) {
+      if (maskRenderTarget != null) {
+         if (RawFramebufferUtil.bindDirect(maskRenderTarget)) {
             GLCompat.clearColor(0.0F, 0.0F, 0.0F, 0.0F);
             GLCompat.clear(16384);
          }
@@ -47,7 +47,7 @@ public final class PlayerESPMaskCapture {
    }
 
    public static void beginMaskOverride(boolean fillPass) {
-      if (maskFbo != null) {
+      if (maskRenderTarget != null) {
          Minecraft minecraft = Minecraft.getInstance();
          if (minecraft != null && minecraft.renderBuffers() != null) {
             minecraft.renderBuffers().bufferSource().endBatch();
@@ -66,7 +66,7 @@ public final class PlayerESPMaskCapture {
             }
          }
 
-         RenderSystem.outputColorTextureOverride = maskFbo.getColorTextureView();
+         RenderSystem.outputColorTextureOverride = maskRenderTarget.getColorTextureView();
          RenderSystem.outputDepthTextureOverride = null;
       }
    }
@@ -77,14 +77,14 @@ public final class PlayerESPMaskCapture {
    }
 
    public static TextureTarget getMaskFbo() {
-      return maskFbo;
+      return maskRenderTarget;
    }
 
    public static void dispose() {
-      if (maskFbo != null) {
+      if (maskRenderTarget != null) {
          RawFramebufferUtil.invalidate();
-         maskFbo.destroyBuffers();
-         maskFbo = null;
+         maskRenderTarget.destroyBuffers();
+         maskRenderTarget = null;
       }
    }
 }

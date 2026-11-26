@@ -17,19 +17,19 @@ public final class GpuFx {
    public static final String[] SKY = new String[]{"Snow", "Rain", "Sakura", "Embers", "Fireflies", "Starfall", "Leaves", "Hearts"};
    public static final String[] HIT = new String[]{"Sparks", "Stars", "Hearts", "Shards", "Blood", "Magic", "Nova", "Confetti"};
    private static final float[] HIT_LIFE = new float[]{0.6F, 0.9F, 1.2F, 0.9F, 0.8F, 1.1F, 0.7F, 1.4F};
-   private static final int HM = 96;
-   private static final float[] heights = new float[9216];
-   private static int hmOriginX;
-   private static int hmOriginZ;
-   private static int hmBaseY;
-   private static boolean hmValid = false;
-   private static boolean hmDirty = false;
-   private static long hmBuiltAt = 0L;
-   private static int hmTex = 0;
-   private static FloatBuffer hmBuf;
+   private static final int HEIGHTMAP_SIZE = 96;
+   private static final float[] heightOffsets = new float[HEIGHTMAP_SIZE * HEIGHTMAP_SIZE];
+   private static int heightmapOriginBlockX;
+   private static int heightmapOriginBlockZ;
+   private static int heightmapBaseY;
+   private static boolean heightmapValid = false;
+   private static boolean heightmapTextureDirty = false;
+   private static long heightmapBuiltAtNanos = 0L;
+   private static int heightmapTextureId = 0;
+   private static FloatBuffer heightmapUploadBuffer;
    private static final List<GpuFx$Burst> bursts = new ArrayList<>();
-   private static final float[] uBurst = new float[128];
-   private static final float[] uInfo = new float[128];
+   private static final float[] burstUniformData = new float[128];
+   private static final float[] burstInfoUniformData = new float[128];
    private static int burstCounter = 0;
 
    private GpuFx() {
@@ -50,38 +50,42 @@ public final class GpuFx {
          int cameraBlockX = (int)Math.floor(cameraPosition.x);
          int cameraBlockZ = (int)Math.floor(cameraPosition.z);
          long currentTimeNanos = System.nanoTime();
-         boolean cameraMovedFar = Math.abs(cameraBlockX - (hmOriginX + 48)) > 10 || Math.abs(cameraBlockZ - (hmOriginZ + 48)) > 10;
-         if (!hmValid || cameraMovedFar || currentTimeNanos - hmBuiltAt >= 2000000000L) {
-            hmOriginX = cameraBlockX - 48;
-            hmOriginZ = cameraBlockZ - 48;
-            hmBaseY = (int)Math.floor(cameraPosition.y);
+         int heightmapCenterOffset = HEIGHTMAP_SIZE / 2;
+         boolean cameraMovedFar = Math.abs(cameraBlockX - (heightmapOriginBlockX + heightmapCenterOffset)) > 10
+            || Math.abs(cameraBlockZ - (heightmapOriginBlockZ + heightmapCenterOffset)) > 10;
+         if (!heightmapValid || cameraMovedFar || currentTimeNanos - heightmapBuiltAtNanos >= 2000000000L) {
+            heightmapOriginBlockX = cameraBlockX - heightmapCenterOffset;
+            heightmapOriginBlockZ = cameraBlockZ - heightmapCenterOffset;
+            heightmapBaseY = (int)Math.floor(cameraPosition.y);
 
-            for (int columnZ = 0; columnZ < 96; columnZ++) {
-               for (int columnX = 0; columnX < 96; columnX++) {
-                  int worldHeight = minecraftClient.level.getHeight(Types.MOTION_BLOCKING, hmOriginX + columnX, hmOriginZ + columnZ);
-                  heights[columnZ * 96 + columnX] = worldHeight - hmBaseY;
+            for (int columnZ = 0; columnZ < HEIGHTMAP_SIZE; columnZ++) {
+               for (int columnX = 0; columnX < HEIGHTMAP_SIZE; columnX++) {
+                  int worldHeight = minecraftClient.level.getHeight(
+                     Types.MOTION_BLOCKING, heightmapOriginBlockX + columnX, heightmapOriginBlockZ + columnZ
+                  );
+                  heightOffsets[columnZ * HEIGHTMAP_SIZE + columnX] = worldHeight - heightmapBaseY;
                }
             }
 
-            hmValid = true;
-            hmDirty = true;
-            hmBuiltAt = currentTimeNanos;
+            heightmapValid = true;
+            heightmapTextureDirty = true;
+            heightmapBuiltAtNanos = currentTimeNanos;
          }
       }
    }
 
    private static int heightTexture() {
-      if (!hmValid) {
+      if (!heightmapValid) {
          return 0;
-      } else if (hmTex != 0 && !hmDirty) {
-         return hmTex;
+      } else if (heightmapTextureId != 0 && !heightmapTextureDirty) {
+         return heightmapTextureId;
       } else {
-         if (hmBuf == null) {
-            hmBuf = MemoryUtil.memAllocFloat(9216);
+         if (heightmapUploadBuffer == null) {
+            heightmapUploadBuffer = MemoryUtil.memAllocFloat(HEIGHTMAP_SIZE * HEIGHTMAP_SIZE);
          }
 
-         hmBuf.clear();
-         hmBuf.put(heights).flip();
+         heightmapUploadBuffer.clear();
+         heightmapUploadBuffer.put(heightOffsets).flip();
          GlStateManager._activeTexture(33984);
          int previousTextureBinding = GL11.glGetInteger(32873);
          int previousUnpackBufferBinding = GL11.glGetInteger(35055);
@@ -94,19 +98,19 @@ public final class GpuFx {
          GL11.glPixelStorei(3316, 0);
          GL11.glPixelStorei(3315, 0);
          GL11.glPixelStorei(3317, 4);
-         boolean createTexture = hmTex == 0;
+         boolean createTexture = heightmapTextureId == 0;
          if (createTexture) {
-            hmTex = GL11.glGenTextures();
+            heightmapTextureId = GL11.glGenTextures();
          }
 
-         GlStateManager._bindTexture(hmTex);
+         GlStateManager._bindTexture(heightmapTextureId);
          if (createTexture) {
             GL11.glTexParameteri(3553, 10241, 9728);
             GL11.glTexParameteri(3553, 10240, 9728);
             GL11.glTexParameteri(3553, 33085, 0);
-            GL11.glTexImage2D(3553, 0, 33326, 96, 96, 0, 6403, 5126, hmBuf);
+            GL11.glTexImage2D(3553, 0, 33326, HEIGHTMAP_SIZE, HEIGHTMAP_SIZE, 0, 6403, 5126, heightmapUploadBuffer);
          } else {
-            GL11.glTexSubImage2D(3553, 0, 0, 0, 96, 96, 6403, 5126, hmBuf);
+            GL11.glTexSubImage2D(3553, 0, 0, 0, HEIGHTMAP_SIZE, HEIGHTMAP_SIZE, 6403, 5126, heightmapUploadBuffer);
          }
 
          GL11.glPixelStorei(3314, previousUnpackRowLength);
@@ -115,8 +119,8 @@ public final class GpuFx {
          GL11.glPixelStorei(3317, previousUnpackAlignment);
          GL15.glBindBuffer(35052, previousUnpackBufferBinding);
          GlStateManager._bindTexture(previousTextureBinding);
-         hmDirty = false;
-         return hmTex;
+         heightmapTextureDirty = false;
+         return heightmapTextureId;
       }
    }
 
@@ -131,9 +135,9 @@ public final class GpuFx {
       float cameraModuloZ = (float)mod(cameraPosition.z, horizontalBoxSize);
       int heightmapTexture = useHeightmap ? heightTexture() : 0;
       boolean hasHeightmapTexture = heightmapTexture != 0;
-      float cameraHeightmapX = (float)(cameraPosition.x - hmOriginX);
-      float cameraHeightmapZ = (float)(cameraPosition.z - hmOriginZ);
-      float cameraHeightmapY = (float)(cameraPosition.y - hmBaseY);
+      float cameraHeightmapX = (float)(cameraPosition.x - heightmapOriginBlockX);
+      float cameraHeightmapZ = (float)(cameraPosition.z - heightmapOriginBlockZ);
+      float cameraHeightmapY = (float)(cameraPosition.y - heightmapBaseY);
       WorldFx.drawInstanced("weather", instanceCount, false, heightmapTexture, shaderProgram -> {
          shaderProgram.setUniform1f("uTime", animationTimeSeconds);
          shaderProgram.setUniform2f("uBox", horizontalBoxSize, verticalBoxSize);
@@ -145,7 +149,7 @@ public final class GpuFx {
          shaderProgram.setUniform2f("uHmOff", cameraHeightmapX, cameraHeightmapZ);
          shaderProgram.setUniform1f("uHmCamY", cameraHeightmapY);
          shaderProgram.setUniform1i("uUseHeight", hasHeightmapTexture ? 1 : 0);
-         shaderProgram.setUniform1i("uHmSize", 96);
+         shaderProgram.setUniform1i("uHmSize", HEIGHTMAP_SIZE);
          shaderProgram.setUniform3f("uColor1", primaryColor[0], primaryColor[1], primaryColor[2]);
          shaderProgram.setUniform3f("uColor2", secondaryColor[0], secondaryColor[1], secondaryColor[2]);
          shaderProgram.setUniform1i("uNatural", naturalColor ? 1 : 0);
@@ -173,24 +177,24 @@ public final class GpuFx {
       if (!bursts.isEmpty()) {
          Vec3 cameraPosition = ClarityRenderUtils.getCameraPos();
          int burstCount = bursts.size();
-         Arrays.fill(uBurst, 0.0F);
-         Arrays.fill(uInfo, 0.0F);
+         Arrays.fill(burstUniformData, 0.0F);
+         Arrays.fill(burstInfoUniformData, 0.0F);
 
          for (int burstIndex = 0; burstIndex < burstCount; burstIndex++) {
             GpuFx$Burst burst = bursts.get(burstIndex);
-            uBurst[burstIndex * 4] = (float)(burst.x - cameraPosition.x);
-            uBurst[burstIndex * 4 + 1] = (float)(burst.y - cameraPosition.y);
-            uBurst[burstIndex * 4 + 2] = (float)(burst.z - cameraPosition.z);
-            uBurst[burstIndex * 4 + 3] = (float)((renderTimeNanos - burst.createdAtNanos) / 1.0E9);
-            uInfo[burstIndex * 4] = burst.seed;
-            uInfo[burstIndex * 4 + 1] = burst.scale;
-            uInfo[burstIndex * 4 + 2] = burst.life;
+            burstUniformData[burstIndex * 4] = (float)(burst.x - cameraPosition.x);
+            burstUniformData[burstIndex * 4 + 1] = (float)(burst.y - cameraPosition.y);
+            burstUniformData[burstIndex * 4 + 2] = (float)(burst.z - cameraPosition.z);
+            burstUniformData[burstIndex * 4 + 3] = (float)((renderTimeNanos - burst.createdAtNanos) / 1.0E9);
+            burstInfoUniformData[burstIndex * 4] = burst.seed;
+            burstInfoUniformData[burstIndex * 4 + 1] = burst.scale;
+            burstInfoUniformData[burstIndex * 4 + 2] = burst.life;
          }
 
          int particlesPerBurst = Math.max(4, Math.min(64, requestedParticlesPerBurst));
          WorldFx.drawInstanced("burst", burstCount * particlesPerBurst, renderThroughWalls, 0, shaderProgram -> {
-            shaderProgram.setUniform4fv("uBurst", uBurst);
-            shaderProgram.setUniform4fv("uInfo", uInfo);
+            shaderProgram.setUniform4fv("uBurst", burstUniformData);
+            shaderProgram.setUniform4fv("uInfo", burstInfoUniformData);
             shaderProgram.setUniform1i("uPer", particlesPerBurst);
             shaderProgram.setUniform1i("uStyle", styleIndex);
             shaderProgram.setUniform1f("uSize", particleSize);

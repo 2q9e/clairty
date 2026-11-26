@@ -23,7 +23,7 @@ public final class BeatAnalyzer {
    private static final float[] peaks = new float[32];
    private static volatile float bass = 0.0F;
    private static final long[] beatTimes = new long[4];
-   private static int beatIdx = 0;
+   private static int beatIndex = 0;
    private static volatile boolean running = false;
    private static volatile boolean hasAudio = false;
    private static volatile String deviceName = "";
@@ -82,7 +82,7 @@ public final class BeatAnalyzer {
    public static void beatAges(float[] outputAges, long currentTimeNanos) {
       synchronized (beatTimes) {
          for (int ageIndex = 0; ageIndex < 4; ageIndex++) {
-            long beatTime = beatTimes[(beatIdx - 1 - ageIndex + 8) % 4];
+            long beatTime = beatTimes[(beatIndex - 1 - ageIndex + 8) % 4];
             outputAges[ageIndex] = beatTime == 0L ? -1.0F : (float)((currentTimeNanos - beatTime) / 1.0E9);
          }
       }
@@ -217,8 +217,8 @@ public final class BeatAnalyzer {
                         if (lowFrequencyEnergy > 0.8F && lowFrequencyEnergy > lowFrequencyAverage * (1.35F / Math.max(0.3F, currentSensitivity)) && bassRatio > 0.3F && currentTimeNanos - lastBeatTime > 180000000L) {
                            lastBeatTime = currentTimeNanos;
                            synchronized (beatTimes) {
-                              beatTimes[beatIdx] = currentTimeNanos;
-                              beatIdx = (beatIdx + 1) % 4;
+                              beatTimes[beatIndex] = currentTimeNanos;
+                              beatIndex = (beatIndex + 1) % 4;
                            }
                         }
                      }

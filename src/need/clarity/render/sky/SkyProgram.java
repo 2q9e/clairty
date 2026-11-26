@@ -9,11 +9,11 @@ import org.lwjgl.opengl.GL20;
 
 final class SkyProgram {
    private static final String DIR = "/assets/clarity/shaders/sky/";
-   final int id;
+   final int programId;
    private final Map<String, Integer> locations = new HashMap<>();
 
    private SkyProgram(int programId) {
-      this.id = programId;
+      this.programId = programId;
    }
 
    static SkyProgram preset(String presetName) {
@@ -95,7 +95,7 @@ final class SkyProgram {
    int loc(String uniformName) {
       Integer uniformLocation = this.locations.get(uniformName);
       if (uniformLocation == null) {
-         uniformLocation = GL20.glGetUniformLocation(this.id, uniformName);
+         uniformLocation = GL20.glGetUniformLocation(this.programId, uniformName);
          this.locations.put(uniformName, uniformLocation);
       }
 
@@ -138,6 +138,6 @@ final class SkyProgram {
    }
 
    void delete() {
-      GL20.glDeleteProgram(this.id);
+      GL20.glDeleteProgram(this.programId);
    }
 }

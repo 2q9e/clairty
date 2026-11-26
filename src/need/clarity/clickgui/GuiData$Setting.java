@@ -9,24 +9,24 @@ import java.util.Map.Entry;
 public final class GuiData$Setting {
    public final String name;
    public final String type;
-   public final List<Object> raw;
-   public final Map<String, Object> meta;
+   public final List<Object> rawDefinition;
+   public final Map<String, Object> metadata;
 
    public static GuiData$Setting of(List<Object> rawSetting) {
       return new GuiData$Setting(rawSetting);
    }
 
    GuiData$Setting(List<Object> rawSetting) {
-      this.raw = rawSetting;
+      this.rawDefinition = rawSetting;
       this.name = GuiData.str(rawSetting, 0);
       this.type = GuiData.str(rawSetting, 1);
-      this.meta = (rawSetting.isEmpty() ? null : rawSetting.get(rawSetting.size() - 1)) instanceof Map metadataMap && rawSetting.size() > 2
+      this.metadata = (rawSetting.isEmpty() ? null : rawSetting.get(rawSetting.size() - 1)) instanceof Map metadataMap && rawSetting.size() > 2
          ? GuiData.cast(metadataMap)
          : null;
    }
 
    public Object arg(int argumentIndex) {
-      return this.raw.size() > argumentIndex ? this.raw.get(argumentIndex) : null;
+      return this.rawDefinition.size() > argumentIndex ? this.rawDefinition.get(argumentIndex) : null;
    }
 
    public double num(int optionIndex, double fallbackValue) {
@@ -55,7 +55,7 @@ public final class GuiData$Setting {
    }
 
    public Map<String, List<String>> groups() {
-      if (this.meta != null && this.meta.get("groups") instanceof Map<?, ?> groupDefinitions) {
+      if (this.metadata != null && this.metadata.get("groups") instanceof Map<?, ?> groupDefinitions) {
          LinkedHashMap groups = new LinkedHashMap();
 
          for (Map.Entry<?, ?> groupEntry : groupDefinitions.entrySet()) {

@@ -5,7 +5,7 @@ import java.util.Map;
 public final class Theme {
    public int accent;
    public int accent2;
-   public int bg;
+   public int backgroundColor;
    public int surface;
    public int border;
    public int text;
@@ -16,7 +16,7 @@ public final class Theme {
       Theme theme = new Theme();
       theme.accent = 0xFF000000 | hex((String)colorsByName.get("accent"), 8037111);
       theme.accent2 = 0xFF000000 | hex((String)colorsByName.get("accent2"), 4020641);
-      theme.bg = 0xFF000000 | hex((String)colorsByName.get("background"), 724503);
+      theme.backgroundColor = 0xFF000000 | hex((String)colorsByName.get("background"), 724503);
       theme.surface = 0xFF000000 | hex((String)colorsByName.get("surface"), 1448742);
       theme.border = 0xFF000000 | hex((String)colorsByName.get("border"), 2765122);
       theme.light = luma(theme.surface) > 0.55F;
@@ -34,7 +34,7 @@ public final class Theme {
       Theme interpolatedTheme = new Theme();
       interpolatedTheme.accent = mix(startTheme.accent, endTheme.accent, progress);
       interpolatedTheme.accent2 = mix(startTheme.accent2, endTheme.accent2, progress);
-      interpolatedTheme.bg = mix(startTheme.bg, endTheme.bg, progress);
+      interpolatedTheme.backgroundColor = mix(startTheme.backgroundColor, endTheme.backgroundColor, progress);
       interpolatedTheme.surface = mix(startTheme.surface, endTheme.surface, progress);
       interpolatedTheme.border = mix(startTheme.border, endTheme.border, progress);
       interpolatedTheme.text = mix(startTheme.text, endTheme.text, progress);

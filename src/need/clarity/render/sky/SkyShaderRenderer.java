@@ -40,28 +40,28 @@ public final class SkyShaderRenderer {
    private static final Set<String> failed = new HashSet<>();
    private static SkyProgram upscaleProgram;
    private static boolean upscaleFailed = false;
-   private static int noiseTex = 0;
-   private static int samplerRepeat = 0;
-   private static int samplerClamp = 0;
-   private static int vao = 0;
-   private static int vbo = 0;
-   private static int lowFbo = 0;
-   private static int lowTex = 0;
-   private static int lowW = 0;
-   private static int lowH = 0;
-   private static long lastNanos = 0L;
+   private static int noiseTextureId = 0;
+   private static int repeatSamplerId = 0;
+   private static int clampSamplerId = 0;
+   private static int vertexArrayObject = 0;
+   private static int vertexBufferObject = 0;
+   private static int reducedResolutionFramebufferId = 0;
+   private static int reducedResolutionTextureId = 0;
+   private static int reducedResolutionWidth = 0;
+   private static int reducedResolutionHeight = 0;
+   private static long previousFrameTimestampNanos = 0L;
    private static double animTime = 0.0;
    private static double celestialAngle = 0.0;
-   private static final Matrix4f tmpVP = new Matrix4f();
-   private static final Matrix4f tmpInv = new Matrix4f();
-   private static final Matrix3f tmpCel = new Matrix3f();
-   private static final float[] mat4 = new float[16];
-   private static final float[] mat3 = new float[9];
+   private static final Matrix4f temporaryViewProjectionMatrix = new Matrix4f();
+   private static final Matrix4f temporaryInverseViewProjectionMatrix = new Matrix4f();
+   private static final Matrix3f temporaryCelestialRotationMatrix = new Matrix3f();
+   private static final float[] matrix4UniformValues = new float[16];
+   private static final float[] matrix3UniformValues = new float[9];
    private static final Vector3f CELESTIAL_AXIS = new Vector3f(0.0F, 0.766F, 0.643F);
-   private static float dirSign = 1.0F;
-   private static final Matrix4f projForPixel = new Matrix4f();
-   private static final Vector4f tmpA = new Vector4f();
-   private static final Vector4f tmpB = new Vector4f();
+   private static float celestialDirectionSign = 1.0F;
+   private static final Matrix4f pixelScaleProjectionMatrix = new Matrix4f();
+   private static final Vector4f negativeClipDepthPoint = new Vector4f();
+   private static final Vector4f positiveClipDepthPoint = new Vector4f();
 
    private SkyShaderRenderer() {
    }
@@ -178,7 +178,7 @@ public final class SkyShaderRenderer {
                   }
 
                   if (renderAtReducedResolution) {
-                     GL30.glBindFramebuffer(36160, lowFbo);
+                     GL30.glBindFramebuffer(36160, reducedResolutionFramebufferId);
                      GL11.glDrawBuffer(36064);
                      GlStateManager._viewport(0, 0, renderWidth, renderHeight);
                   } else if (!RawFramebufferUtil.bindDirect(mainTarget)) {
@@ -188,17 +188,17 @@ public final class SkyShaderRenderer {
 
                   int previousSampler = boundSampler0();
                   GlStateManager._activeTexture(33984);
-                  GlStateManager._bindTexture(noiseTex);
-                  GL33.glBindSampler(0, samplerRepeat);
-                  GL20.glUseProgram(skyProgram.id);
+                  GlStateManager._bindTexture(noiseTextureId);
+                  GL33.glBindSampler(0, repeatSamplerId);
+                  GL20.glUseProgram(skyProgram.programId);
                   setUniforms(skyProgram, presetName, renderHeight);
                   drawTriangle();
                   if (renderAtReducedResolution) {
                      SkyProgram upscaleShader = upscale();
                      if (upscaleShader != null && RawFramebufferUtil.bindDirect(mainTarget)) {
-                        GlStateManager._bindTexture(lowTex);
-                        GL33.glBindSampler(0, samplerClamp);
-                        GL20.glUseProgram(upscaleShader.id);
+                        GlStateManager._bindTexture(reducedResolutionTextureId);
+                        GL33.glBindSampler(0, clampSamplerId);
+                        GL20.glUseProgram(upscaleShader.programId);
                         upscaleShader.set1i("uSource", 0);
                         drawTriangle();
                      }
@@ -224,8 +224,8 @@ public final class SkyShaderRenderer {
       float[] primaryColor = colors[0];
       float[] secondaryColor = colors[1];
       float[] horizonColor = SkyShaders.horizon(presetName, primaryColor, secondaryColor);
-      tmpInv.get(mat4);
-      program.setMat4("uInvViewProj", mat4);
+      temporaryInverseViewProjectionMatrix.get(matrix4UniformValues);
+      program.setMat4("uInvViewProj", matrix4UniformValues);
       program.set1i("uNoise", 0);
       program.set1f("uTime", (float)(animTime % 10000.0));
       program.set3f("uColor1", lin(primaryColor[0]), lin(primaryColor[1]), lin(primaryColor[2]));
@@ -236,10 +236,10 @@ public final class SkyShaderRenderer {
       program.set1f("uBrightness", SkyShaders.brightness());
       program.set3f("uHorizon", horizonColor[0], horizonColor[1], horizonColor[2]);
       program.set1f("uHorizonFog", SkyShaders.horizonBlend());
-      program.set1f("uDirSign", dirSign);
-      tmpCel.rotation((float)celestialAngle, CELESTIAL_AXIS).get(mat3);
-      program.setMat3("uCelestial", mat3);
-      float pixelScale = Math.abs(projForPixel.m11());
+      program.set1f("uDirSign", celestialDirectionSign);
+      temporaryCelestialRotationMatrix.rotation((float)celestialAngle, CELESTIAL_AXIS).get(matrix3UniformValues);
+      program.setMat3("uCelestial", matrix3UniformValues);
+      float pixelScale = Math.abs(pixelScaleProjectionMatrix.m11());
       program.set1f("uPixel", pixelScale > 1.0E-4F ? 2.0F / (pixelScale * targetHeight) : 0.002F);
    }
 
@@ -249,22 +249,22 @@ public final class SkyShaderRenderer {
       }
       Matrix4f projectionMatrix = levelProjection;
 
-      projForPixel.set(projectionMatrix);
-      projectionMatrix.mul(viewRotation, tmpVP);
-      if (tmpVP.isFinite() && !(Math.abs(tmpVP.determinant()) < 1.0E-12F)) {
-         tmpVP.invert(tmpInv);
-         if (!tmpInv.isFinite()) {
+      pixelScaleProjectionMatrix.set(projectionMatrix);
+      projectionMatrix.mul(viewRotation, temporaryViewProjectionMatrix);
+      if (temporaryViewProjectionMatrix.isFinite() && !(Math.abs(temporaryViewProjectionMatrix.determinant()) < 1.0E-12F)) {
+         temporaryViewProjectionMatrix.invert(temporaryInverseViewProjectionMatrix);
+         if (!temporaryInverseViewProjectionMatrix.isFinite()) {
             return false;
          } else {
-            tmpInv.transform(0.0F, 0.0F, -1.0F, 1.0F, tmpA);
-            tmpInv.transform(0.0F, 0.0F, 1.0F, 1.0F, tmpB);
-            float horizontalProjection = tmpB.x * tmpA.w - tmpA.x * tmpB.w;
-            float verticalProjection = tmpB.y * tmpA.w - tmpA.y * tmpB.w;
-            float depthProjection = tmpB.z * tmpA.w - tmpA.z * tmpB.w;
+            temporaryInverseViewProjectionMatrix.transform(0.0F, 0.0F, -1.0F, 1.0F, negativeClipDepthPoint);
+            temporaryInverseViewProjectionMatrix.transform(0.0F, 0.0F, 1.0F, 1.0F, positiveClipDepthPoint);
+            float horizontalProjection = positiveClipDepthPoint.x * negativeClipDepthPoint.w - negativeClipDepthPoint.x * positiveClipDepthPoint.w;
+            float verticalProjection = positiveClipDepthPoint.y * negativeClipDepthPoint.w - negativeClipDepthPoint.y * positiveClipDepthPoint.w;
+            float depthProjection = positiveClipDepthPoint.z * negativeClipDepthPoint.w - negativeClipDepthPoint.z * positiveClipDepthPoint.w;
             float viewAxisX = -viewRotation.m02();
             float viewAxisY = -viewRotation.m12();
             float viewAxisZ = -viewRotation.m22();
-            dirSign = horizontalProjection * viewAxisX + verticalProjection * viewAxisY + depthProjection * viewAxisZ < 0.0F ? -1.0F : 1.0F;
+            celestialDirectionSign = horizontalProjection * viewAxisX + verticalProjection * viewAxisY + depthProjection * viewAxisZ < 0.0F ? -1.0F : 1.0F;
             return true;
          }
       } else {
@@ -274,8 +274,8 @@ public final class SkyShaderRenderer {
 
    private static void tickClocks() {
       long currentTimeNanos = System.nanoTime();
-      double deltaSeconds = lastNanos == 0L ? 0.0 : (currentTimeNanos - lastNanos) / 1.0E9;
-      lastNanos = currentTimeNanos;
+      double deltaSeconds = previousFrameTimestampNanos == 0L ? 0.0 : (currentTimeNanos - previousFrameTimestampNanos) / 1.0E9;
+      previousFrameTimestampNanos = currentTimeNanos;
       deltaSeconds = Math.max(0.0, Math.min(deltaSeconds, 0.1));
       animTime = animTime + deltaSeconds * SkyShaders.speed();
       celestialAngle = (celestialAngle + deltaSeconds * SkyShaders.skyRotation() * 0.010471975511965976) % (Math.PI * 2);
@@ -316,27 +316,27 @@ public final class SkyShaderRenderer {
    }
 
    private static boolean ensureCommon() {
-      if (vao == 0) {
-         vao = GL30.glGenVertexArrays();
-         vbo = GL15.glGenBuffers();
-         GL30.glBindVertexArray(vao);
-         GL15.glBindBuffer(34962, vbo);
+      if (vertexArrayObject == 0) {
+         vertexArrayObject = GL30.glGenVertexArrays();
+         vertexBufferObject = GL15.glGenBuffers();
+         GL30.glBindVertexArray(vertexArrayObject);
+         GL15.glBindBuffer(34962, vertexBufferObject);
          GL15.glBufferData(34962, new float[]{-1.0F, -1.0F, 0.0F, 3.0F, -1.0F, 0.0F, -1.0F, 3.0F, 0.0F}, 35044);
          GL20.glEnableVertexAttribArray(0);
          GL20.glVertexAttribPointer(0, 3, 5126, false, 12, 0L);
          GL30.glBindVertexArray(0);
       }
 
-      if (samplerRepeat == 0) {
-         samplerRepeat = makeSampler(10497);
-         samplerClamp = makeSampler(33071);
+      if (repeatSamplerId == 0) {
+         repeatSamplerId = makeSampler(10497);
+         clampSamplerId = makeSampler(33071);
       }
 
-      if (noiseTex == 0) {
-         noiseTex = buildNoise();
+      if (noiseTextureId == 0) {
+         noiseTextureId = buildNoise();
       }
 
-      return noiseTex != 0;
+      return noiseTextureId != 0;
    }
 
    private static int makeSampler(int wrapMode) {
@@ -415,15 +415,15 @@ public final class SkyShaderRenderer {
    }
 
    private static boolean ensureLowTarget(int targetWidth, int targetHeight) {
-      if (lowFbo != 0 && lowW == targetWidth && lowH == targetHeight) {
+      if (reducedResolutionFramebufferId != 0 && reducedResolutionWidth == targetWidth && reducedResolutionHeight == targetHeight) {
          return true;
       } else {
-         if (lowTex == 0) {
-            lowTex = GL11.glGenTextures();
+         if (reducedResolutionTextureId == 0) {
+            reducedResolutionTextureId = GL11.glGenTextures();
          }
 
          GlStateManager._activeTexture(33984);
-         GlStateManager._bindTexture(lowTex);
+         GlStateManager._bindTexture(reducedResolutionTextureId);
          GL11.glTexParameteri(3553, 10241, 9729);
          GL11.glTexParameteri(3553, 10240, 9729);
          GL11.glTexParameteri(3553, 33085, 0);
@@ -431,15 +431,15 @@ public final class SkyShaderRenderer {
          GL15.glBindBuffer(35052, 0);
          GL11.glTexImage2D(3553, 0, 34842, targetWidth, targetHeight, 0, 6408, 5126, (FloatBuffer)null);
          GL15.glBindBuffer(35052, pixelUnpackBuffer);
-         if (lowFbo == 0) {
-            lowFbo = GL30.glGenFramebuffers();
+         if (reducedResolutionFramebufferId == 0) {
+            reducedResolutionFramebufferId = GL30.glGenFramebuffers();
          }
 
-         GL30.glBindFramebuffer(36160, lowFbo);
-         GL30.glFramebufferTexture2D(36160, 36064, 3553, lowTex, 0);
+         GL30.glBindFramebuffer(36160, reducedResolutionFramebufferId);
+         GL30.glFramebufferTexture2D(36160, 36064, 3553, reducedResolutionTextureId, 0);
          boolean framebufferComplete = GL30.glCheckFramebufferStatus(36160) == 36053;
-         lowW = framebufferComplete ? targetWidth : 0;
-         lowH = framebufferComplete ? targetHeight : 0;
+         reducedResolutionWidth = framebufferComplete ? targetWidth : 0;
+         reducedResolutionHeight = framebufferComplete ? targetHeight : 0;
          if (!framebufferComplete) {
          }
 
@@ -453,7 +453,7 @@ public final class SkyShaderRenderer {
    }
 
    private static void drawTriangle() {
-      GL30.glBindVertexArray(vao);
+      GL30.glBindVertexArray(vertexArrayObject);
       GL11.glDrawArrays(4, 0, 3);
       GL30.glBindVertexArray(0);
    }
@@ -472,39 +472,39 @@ public final class SkyShaderRenderer {
             upscaleProgram = null;
          }
 
-         if (noiseTex != 0) {
-            GL11.glDeleteTextures(noiseTex);
-            noiseTex = 0;
+         if (noiseTextureId != 0) {
+            GL11.glDeleteTextures(noiseTextureId);
+            noiseTextureId = 0;
          }
 
-         if (lowTex != 0) {
-            GL11.glDeleteTextures(lowTex);
-            lowTex = 0;
+         if (reducedResolutionTextureId != 0) {
+            GL11.glDeleteTextures(reducedResolutionTextureId);
+            reducedResolutionTextureId = 0;
          }
 
-         if (lowFbo != 0) {
-            GL30.glDeleteFramebuffers(lowFbo);
-            lowFbo = 0;
+         if (reducedResolutionFramebufferId != 0) {
+            GL30.glDeleteFramebuffers(reducedResolutionFramebufferId);
+            reducedResolutionFramebufferId = 0;
          }
 
-         if (samplerRepeat != 0) {
-            GL33.glDeleteSamplers(samplerRepeat);
-            samplerRepeat = 0;
+         if (repeatSamplerId != 0) {
+            GL33.glDeleteSamplers(repeatSamplerId);
+            repeatSamplerId = 0;
          }
 
-         if (samplerClamp != 0) {
-            GL33.glDeleteSamplers(samplerClamp);
-            samplerClamp = 0;
+         if (clampSamplerId != 0) {
+            GL33.glDeleteSamplers(clampSamplerId);
+            clampSamplerId = 0;
          }
 
-         if (vbo != 0) {
-            GL15.glDeleteBuffers(vbo);
-            vbo = 0;
+         if (vertexBufferObject != 0) {
+            GL15.glDeleteBuffers(vertexBufferObject);
+            vertexBufferObject = 0;
          }
 
-         if (vao != 0) {
-            GL30.glDeleteVertexArrays(vao);
-            vao = 0;
+         if (vertexArrayObject != 0) {
+            GL30.glDeleteVertexArrays(vertexArrayObject);
+            vertexArrayObject = 0;
          }
       } catch (Throwable ignoredDisposeFailure) {
       }

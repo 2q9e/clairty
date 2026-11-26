@@ -16,8 +16,8 @@ public final class KillFx {
    private static final float[] RIGHT_AXIS = new float[3];
    private static final float[] UP_AXIS = new float[3];
    private static final float[] FORWARD_AXIS = new float[3];
-   private static final float[] uBurst = new float[128];
-   private static final float[] uInfo = new float[128];
+   private static final float[] burstUniformData = new float[128];
+   private static final float[] burstInfoUniformData = new float[128];
 
    private KillFx() {
    }
@@ -101,13 +101,13 @@ public final class KillFx {
                         bb(relativeX, centerY, relativeZ, 1.4F * scale, 1.0F, stylePrimaryColor, opacity, progress, 0, kill.seed);
                         if (instanceCount < 32) {
                            int burstIndex = instanceCount++;
-                           uBurst[burstIndex * 4] = relativeX;
-                           uBurst[burstIndex * 4 + 1] = centerY;
-                           uBurst[burstIndex * 4 + 2] = relativeZ;
-                           uBurst[burstIndex * 4 + 3] = (float)((currentTimeNanos - kill.createdAtNanos) / 1.0E9);
-                           uInfo[burstIndex * 4] = kill.seed;
-                           uInfo[burstIndex * 4 + 1] = (0.8F + kill.width) * scale;
-                           uInfo[burstIndex * 4 + 2] = LIFE[styleIndex];
+                           burstUniformData[burstIndex * 4] = relativeX;
+                           burstUniformData[burstIndex * 4 + 1] = centerY;
+                           burstUniformData[burstIndex * 4 + 2] = relativeZ;
+                           burstUniformData[burstIndex * 4 + 3] = (float)((currentTimeNanos - kill.createdAtNanos) / 1.0E9);
+                           burstInfoUniformData[burstIndex * 4] = kill.seed;
+                           burstInfoUniformData[burstIndex * 4 + 1] = (0.8F + kill.width) * scale;
+                           burstInfoUniformData[burstIndex * 4 + 2] = LIFE[styleIndex];
                         }
                   }
                }
@@ -122,12 +122,12 @@ public final class KillFx {
                });
                if (instanceCount > 0) {
                   for (int paddingIndex = instanceCount; paddingIndex < 32; paddingIndex++) {
-                     uBurst[paddingIndex * 4 + 3] = 99.0F;
+                     burstUniformData[paddingIndex * 4 + 3] = 99.0F;
                   }
 
                   WorldFx.drawInstanced("burst", instanceCount * 48, throughWalls, 0, program -> {
-                     program.setUniform4fv("uBurst", uBurst);
-                     program.setUniform4fv("uInfo", uInfo);
+                     program.setUniform4fv("uBurst", burstUniformData);
+                     program.setUniform4fv("uInfo", burstInfoUniformData);
                      program.setUniform1i("uPer", 48);
                      program.setUniform1i("uStyle", 3);
                      program.setUniform1f("uSize", 1.5F * scale);

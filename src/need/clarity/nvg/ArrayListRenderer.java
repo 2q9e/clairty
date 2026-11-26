@@ -24,13 +24,13 @@ import org.lwjgl.opengl.GL33C;
 public final class ArrayListRenderer {
    private static final ArrayListRenderer INSTANCE;
    private static final Identifier OVERLAY_ID = Identifier.fromNamespaceAndPath("clarity", "arraylist-overlay");
-   private long vg;
+   private long nanoVgContext;
    private boolean disabled;
-   private NVGLUFramebuffer fb;
-   private int fbW;
-   private int fbH;
+   private NVGLUFramebuffer framebuffer;
+   private int framebufferWidth;
+   private int framebufferHeight;
    private GpuTextureView bridgeView;
-   private boolean fbValid;
+   private boolean framebufferValid;
    private int lastEnabledHash;
    private boolean animationsSettled;
 
@@ -56,7 +56,7 @@ public final class ArrayListRenderer {
       boolean arrayListEnabled = arrayList != null && arrayList.isEnabled();
       boolean hudElementsEnabled = HudElements.enabled();
       if (!arrayListEnabled && !hudElementsEnabled) {
-         INSTANCE.fbValid = false;
+         INSTANCE.framebufferValid = false;
          return;
       }
 
@@ -68,7 +68,7 @@ public final class ArrayListRenderer {
          INSTANCE.ensureFramebuffer(framebufferWidth, framebufferHeight, minecraft);
          int backdropStrength = HudElements.backdropStrength();
 
-         boolean redraw = !INSTANCE.fbValid
+         boolean redraw = !INSTANCE.framebufferValid
             || !INSTANCE.animationsSettled
             || hudElementsEnabled
             || backdropStrength > 0
@@ -85,8 +85,8 @@ public final class ArrayListRenderer {
                   BackdropBlur.invalidate();
                }
 
-               NanoVGGL3.nvgluBindFramebuffer(INSTANCE.vg, INSTANCE.fb);
-               GL33C.glViewport(0, 0, INSTANCE.fbW, INSTANCE.fbH);
+               NanoVGGL3.nvgluBindFramebuffer(INSTANCE.nanoVgContext, INSTANCE.framebuffer);
+               GL33C.glViewport(0, 0, INSTANCE.framebufferWidth, INSTANCE.framebufferHeight);
                GL33C.glDisable(3089);
                GL33C.glColorMask(true, true, true, true);
                GL33C.glStencilMask(255);
@@ -106,25 +106,25 @@ public final class ArrayListRenderer {
                float pixelScale = framebufferScale * supersampleFactor;
                float logicalWidth = screenWidth / framebufferScale;
                float logicalHeight = screenHeight / framebufferScale;
-               NanoVG.nvgBeginFrame(INSTANCE.vg, INSTANCE.fbW, INSTANCE.fbH, 1.0F);
-               NanoVG.nvgSave(INSTANCE.vg);
-               NanoVG.nvgScale(INSTANCE.vg, pixelScale, pixelScale);
+               NanoVG.nvgBeginFrame(INSTANCE.nanoVgContext, INSTANCE.framebufferWidth, INSTANCE.framebufferHeight, 1.0F);
+               NanoVG.nvgSave(INSTANCE.nanoVgContext);
+               NanoVG.nvgScale(INSTANCE.nanoVgContext, pixelScale, pixelScale);
                HudLayout.beginFrame(logicalWidth, logicalHeight);
                if (arrayListEnabled) {
-                  ArrayList.render(INSTANCE.vg, logicalWidth, logicalHeight);
+                  ArrayList.render(INSTANCE.nanoVgContext, logicalWidth, logicalHeight);
                }
 
                if (hudElementsEnabled) {
-                  HudElements.draw(INSTANCE.vg, logicalWidth, logicalHeight);
+                  HudElements.draw(INSTANCE.nanoVgContext, logicalWidth, logicalHeight);
                }
 
-               NanoVG.nvgRestore(INSTANCE.vg);
-               NanoVG.nvgEndFrame(INSTANCE.vg);
+               NanoVG.nvgRestore(INSTANCE.nanoVgContext);
+               NanoVG.nvgEndFrame(INSTANCE.nanoVgContext);
             } finally {
                glState.restore();
             }
 
-            INSTANCE.fbValid = true;
+            INSTANCE.framebufferValid = true;
             INSTANCE.animationsSettled = arrayListEnabled ? INSTANCE.checkAnimationsSettled(arrayList) : true;
             INSTANCE.lastEnabledHash = buildEnabledHash();
          }
@@ -135,13 +135,13 @@ public final class ArrayListRenderer {
             0,
             0,
             0.0F,
-            INSTANCE.fbH,
+            INSTANCE.framebufferHeight,
             (int)guiWidth,
             (int)guiHeight,
-            INSTANCE.fbW,
-            -INSTANCE.fbH,
-            INSTANCE.fbW,
-            INSTANCE.fbH
+            INSTANCE.framebufferWidth,
+            -INSTANCE.framebufferHeight,
+            INSTANCE.framebufferWidth,
+            INSTANCE.framebufferHeight
          );
       } catch (Throwable failure) {
          INSTANCE.disabled = true;
@@ -151,23 +151,23 @@ public final class ArrayListRenderer {
    public static void dispose() {
       BackdropBlur.dispose();
       HudElements.onContextDestroyed();
-      if (INSTANCE.vg != 0L) {
-         if (INSTANCE.fb != null) {
-            NanoVGGL3.nvgluDeleteFramebuffer(INSTANCE.vg, INSTANCE.fb);
-            INSTANCE.fb = null;
+      if (INSTANCE.nanoVgContext != 0L) {
+         if (INSTANCE.framebuffer != null) {
+            NanoVGGL3.nvgluDeleteFramebuffer(INSTANCE.nanoVgContext, INSTANCE.framebuffer);
+            INSTANCE.framebuffer = null;
          }
 
          ClarityFonts.free();
          ClarityImages.clear();
-         NanoVGGL3.nvgDelete(INSTANCE.vg);
-         INSTANCE.vg = 0L;
+         NanoVGGL3.nvgDelete(INSTANCE.nanoVgContext);
+         INSTANCE.nanoVgContext = 0L;
       }
 
-      INSTANCE.fbValid = false;
+      INSTANCE.framebufferValid = false;
    }
 
    private boolean hasStateChanged(ArrayList arrayList, float framebufferWidth, float framebufferHeight) {
-      return (int)framebufferWidth != this.fbW || (int)framebufferHeight != this.fbH ? true : buildEnabledHash() != this.lastEnabledHash;
+      return (int)framebufferWidth != this.framebufferWidth || (int)framebufferHeight != this.framebufferHeight ? true : buildEnabledHash() != this.lastEnabledHash;
    }
 
    private static int buildEnabledHash() {
@@ -196,36 +196,36 @@ public final class ArrayListRenderer {
    }
 
    private void ensureContext() {
-      if (this.vg == 0L) {
-         this.vg = NanoVGGL3.nvgCreate(3);
-         if (this.vg == 0L) {
+      if (this.nanoVgContext == 0L) {
+         this.nanoVgContext = NanoVGGL3.nvgCreate(3);
+         if (this.nanoVgContext == 0L) {
             String failureMessage = "[clarity/ArrayList] nvgCreate failed";
             IllegalStateException contextCreationFailure = new IllegalStateException(failureMessage);
             throw contextCreationFailure;
          } else {
-            ClarityFonts.loadAll(this.vg);
+            ClarityFonts.loadAll(this.nanoVgContext);
          }
       }
    }
 
    private void ensureFramebuffer(int framebufferWidth, int framebufferHeight, Minecraft minecraft) {
-      if (this.fb == null || this.fbW != framebufferWidth || this.fbH != framebufferHeight) {
-         if (this.fb != null) {
-            NanoVGGL3.nvgluDeleteFramebuffer(this.vg, this.fb);
-            this.fb = null;
+      if (this.framebuffer == null || this.framebufferWidth != framebufferWidth || this.framebufferHeight != framebufferHeight) {
+         if (this.framebuffer != null) {
+            NanoVGGL3.nvgluDeleteFramebuffer(this.nanoVgContext, this.framebuffer);
+            this.framebuffer = null;
          }
 
-         this.fb = NanoVGGL3.nvgluCreateFramebuffer(this.vg, framebufferWidth, framebufferHeight, 0);
-         if (this.fb == null) {
+         this.framebuffer = NanoVGGL3.nvgluCreateFramebuffer(this.nanoVgContext, framebufferWidth, framebufferHeight, 0);
+         if (this.framebuffer == null) {
             String failureMessage = "[clarity/ArrayList] nvgluCreateFramebuffer failed at " + framebufferWidth + "×" + framebufferHeight;
             IllegalStateException framebufferCreationFailure = new IllegalStateException(failureMessage);
             throw framebufferCreationFailure;
          } else {
-            this.fbW = framebufferWidth;
-            this.fbH = framebufferHeight;
-            this.fbValid = false;
+            this.framebufferWidth = framebufferWidth;
+            this.framebufferHeight = framebufferHeight;
+            this.framebufferValid = false;
             int previousFramebuffer = GL33C.glGetInteger(36006);
-            NanoVGGL3.nvgluBindFramebuffer(this.vg, this.fb);
+            NanoVGGL3.nvgluBindFramebuffer(this.nanoVgContext, this.framebuffer);
             GL33C.glClearColor(0.0F, 0.0F, 0.0F, 0.0F);
             GL33C.glClearStencil(0);
             GL33C.glClear(17408);
@@ -236,9 +236,9 @@ public final class ArrayListRenderer {
    }
 
    private void registerBridge(Minecraft minecraft) {
-      int framebufferTextureId = this.fb.texture();
-      int framebufferWidth = this.fbW;
-      int framebufferHeight = this.fbH;
+      int framebufferTextureId = this.framebuffer.texture();
+      int framebufferWidth = this.framebufferWidth;
+      int framebufferHeight = this.framebufferHeight;
       ArrayListRenderer$BridgeGlTexture bridgeGlTexture = new ArrayListRenderer$BridgeGlTexture(
          framebufferTextureId, framebufferWidth, framebufferHeight
       );

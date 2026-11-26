@@ -29,17 +29,17 @@ public final class ShaderCapes {
    private static final int CAPE_TEXTURE_HEIGHT = 256;
    private static volatile int style = -1;
    private static int program = 0;
-   private static int vao = 0;
-   private static int vbo = 0;
-   private static int tex = 0;
-   private static int fbo = 0;
-   private static int logoTex = 0;
-   private static int locRes;
-   private static int locTime;
-   private static int locStyle;
-   private static int locA;
-   private static int locB;
-   private static int locLogo;
+   private static int vertexArrayObject = 0;
+   private static int vertexBufferObject = 0;
+   private static int capeTextureId = 0;
+   private static int capeFramebufferId = 0;
+   private static int logoTextureId = 0;
+   private static int resolutionUniformLocation;
+   private static int timeUniformLocation;
+   private static int styleUniformLocation;
+   private static int primaryAccentUniformLocation;
+   private static int secondaryAccentUniformLocation;
+   private static int logoTextureUniformLocation;
    private static boolean failed = false;
    private static boolean registered = false;
    private static long lastDraw = 0L;
@@ -90,7 +90,7 @@ public final class ShaderCapes {
             return;
          }
 
-         GL30.glBindFramebuffer(36160, fbo);
+         GL30.glBindFramebuffer(36160, capeFramebufferId);
          GL11.glDrawBuffer(36064);
          GlStateManager._viewport(0, 0, CAPE_TEXTURE_WIDTH, CAPE_TEXTURE_HEIGHT);
          GlStateManager._disableScissorTest();
@@ -101,17 +101,17 @@ public final class ShaderCapes {
          GlStateManager._activeTexture(33984);
          int previousSamplerBinding = GL11.glGetInteger(35097);
          GL33.glBindSampler(0, 0);
-         GlStateManager._bindTexture(logoTex);
+         GlStateManager._bindTexture(logoTextureId);
          GL20.glUseProgram(program);
          int primaryAccentRgb = ThemeColors.getAccentRgb();
          int secondaryAccentRgb = ThemeColors.getAccent2Rgb();
-         GL20.glUniform2f(locRes, CAPE_TEXTURE_WIDTH, CAPE_TEXTURE_HEIGHT);
-         GL20.glUniform1f(locTime, (float)((frameTimestamp - START) / 1.0E9 % 3600.0));
-         GL20.glUniform1i(locStyle, style);
-         GL20.glUniform3f(locA, (primaryAccentRgb >> 16 & 0xFF) / 255.0F, (primaryAccentRgb >> 8 & 0xFF) / 255.0F, (primaryAccentRgb & 0xFF) / 255.0F);
-         GL20.glUniform3f(locB, (secondaryAccentRgb >> 16 & 0xFF) / 255.0F, (secondaryAccentRgb >> 8 & 0xFF) / 255.0F, (secondaryAccentRgb & 0xFF) / 255.0F);
-         GL20.glUniform1i(locLogo, 0);
-         GL30.glBindVertexArray(vao);
+         GL20.glUniform2f(resolutionUniformLocation, CAPE_TEXTURE_WIDTH, CAPE_TEXTURE_HEIGHT);
+         GL20.glUniform1f(timeUniformLocation, (float)((frameTimestamp - START) / 1.0E9 % 3600.0));
+         GL20.glUniform1i(styleUniformLocation, style);
+         GL20.glUniform3f(primaryAccentUniformLocation, (primaryAccentRgb >> 16 & 0xFF) / 255.0F, (primaryAccentRgb >> 8 & 0xFF) / 255.0F, (primaryAccentRgb & 0xFF) / 255.0F);
+         GL20.glUniform3f(secondaryAccentUniformLocation, (secondaryAccentRgb >> 16 & 0xFF) / 255.0F, (secondaryAccentRgb >> 8 & 0xFF) / 255.0F, (secondaryAccentRgb & 0xFF) / 255.0F);
+         GL20.glUniform1i(logoTextureUniformLocation, 0);
+         GL30.glBindVertexArray(vertexArrayObject);
          GL11.glDrawArrays(4, 0, 3);
          GL30.glBindVertexArray(0);
          GL33.glBindSampler(0, previousSamplerBinding);
@@ -124,39 +124,39 @@ public final class ShaderCapes {
       } else {
          if (program == 0) {
             program = link(read("shaders/cape/cape.vsh"), read("shaders/cape/cape.fsh"));
-            locRes = GL20.glGetUniformLocation(program, "uRes");
-            locTime = GL20.glGetUniformLocation(program, "uTime");
-            locStyle = GL20.glGetUniformLocation(program, "uStyle");
-            locA = GL20.glGetUniformLocation(program, "uA");
-            locB = GL20.glGetUniformLocation(program, "uB");
-            locLogo = GL20.glGetUniformLocation(program, "uLogo");
-            vao = GL30.glGenVertexArrays();
-            vbo = GL15.glGenBuffers();
-            GL30.glBindVertexArray(vao);
-            GL15.glBindBuffer(34962, vbo);
+            resolutionUniformLocation = GL20.glGetUniformLocation(program, "uRes");
+            timeUniformLocation = GL20.glGetUniformLocation(program, "uTime");
+            styleUniformLocation = GL20.glGetUniformLocation(program, "uStyle");
+            primaryAccentUniformLocation = GL20.glGetUniformLocation(program, "uA");
+            secondaryAccentUniformLocation = GL20.glGetUniformLocation(program, "uB");
+            logoTextureUniformLocation = GL20.glGetUniformLocation(program, "uLogo");
+            vertexArrayObject = GL30.glGenVertexArrays();
+            vertexBufferObject = GL15.glGenBuffers();
+            GL30.glBindVertexArray(vertexArrayObject);
+            GL15.glBindBuffer(34962, vertexBufferObject);
             GL15.glBufferData(34962, new float[]{-1.0F, -1.0F, 0.0F, 3.0F, -1.0F, 0.0F, -1.0F, 3.0F, 0.0F}, 35044);
             GL20.glEnableVertexAttribArray(0);
             GL20.glVertexAttribPointer(0, 3, 5126, false, 12, 0L);
             GL30.glBindVertexArray(0);
-            logoTex = loadLogo();
+            logoTextureId = loadLogo();
          }
 
-         tex = GL11.glGenTextures();
+         capeTextureId = GL11.glGenTextures();
          GlStateManager._activeTexture(33984);
-         GlStateManager._bindTexture(tex);
+         GlStateManager._bindTexture(capeTextureId);
          GL11.glTexParameteri(3553, 33085, 0);
          int previousPixelUnpackBuffer = GL11.glGetInteger(35055);
          GL15.glBindBuffer(35052, 0);
          GL11.glTexImage2D(3553, 0, 32856, CAPE_TEXTURE_WIDTH, CAPE_TEXTURE_HEIGHT, 0, 6408, 5121, (ByteBuffer)null);
          GL15.glBindBuffer(35052, previousPixelUnpackBuffer);
-         fbo = GL30.glGenFramebuffers();
-         GL30.glBindFramebuffer(36160, fbo);
-         GL30.glFramebufferTexture2D(36160, 36064, 3553, tex, 0);
+         capeFramebufferId = GL30.glGenFramebuffers();
+         GL30.glBindFramebuffer(36160, capeFramebufferId);
+         GL30.glFramebufferTexture2D(36160, 36064, 3553, capeTextureId, 0);
          if (GL30.glCheckFramebufferStatus(36160) != 36053) {
             failed = true;
             return false;
          } else {
-            ShaderCapes$BridgeGlTexture bridgeTexture = new ShaderCapes$BridgeGlTexture(tex);
+            ShaderCapes$BridgeGlTexture bridgeTexture = new ShaderCapes$BridgeGlTexture(capeTextureId);
             GpuTextureView textureView = RenderSystem.getDevice().createTextureView(bridgeTexture);
             GpuSampler sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
             Minecraft.getInstance().getTextureManager().register(TEX_ID, new ShaderCapes$BridgeTexture(bridgeTexture, textureView, sampler));

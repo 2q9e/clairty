@@ -10,7 +10,7 @@ import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL30;
 
 public final class RawFramebufferUtil {
-   private static int fbo = 0;
+   private static int framebufferObjectId = 0;
    private static boolean loggedBadTexture = false;
    private static boolean loggedIncomplete = false;
 
@@ -105,20 +105,20 @@ public final class RawFramebufferUtil {
    }
 
    private static void attach(int colorTextureId, int depthTextureId) {
-      GL30.glBindFramebuffer(36160, fbo);
+      GL30.glBindFramebuffer(36160, framebufferObjectId);
       GL30.glFramebufferTexture2D(36160, 36064, 3553, colorTextureId, 0);
       GL30.glFramebufferTexture2D(36160, 36096, 3553, depthTextureId, 0);
    }
 
    public static void invalidate() {
-      if (fbo != 0) {
+      if (framebufferObjectId != 0) {
          int previousDrawFramebuffer = GL11.glGetInteger(36006);
          int previousReadFramebuffer = GL11.glGetInteger(36010);
-         GL30.glBindFramebuffer(36160, fbo);
+         GL30.glBindFramebuffer(36160, framebufferObjectId);
          GL30.glFramebufferTexture2D(36160, 36064, 3553, 0, 0);
          GL30.glFramebufferTexture2D(36160, 36096, 3553, 0, 0);
-         GL30.glBindFramebuffer(36009, previousDrawFramebuffer == fbo ? 0 : previousDrawFramebuffer);
-         GL30.glBindFramebuffer(36008, previousReadFramebuffer == fbo ? 0 : previousReadFramebuffer);
+         GL30.glBindFramebuffer(36009, previousDrawFramebuffer == framebufferObjectId ? 0 : previousDrawFramebuffer);
+         GL30.glBindFramebuffer(36008, previousReadFramebuffer == framebufferObjectId ? 0 : previousReadFramebuffer);
       }
    }
 
@@ -127,17 +127,17 @@ public final class RawFramebufferUtil {
    }
 
    private static void deleteFbo() {
-      if (fbo != 0) {
-         if (GL11.glGetInteger(36006) == fbo) {
+      if (framebufferObjectId != 0) {
+         if (GL11.glGetInteger(36006) == framebufferObjectId) {
             GL30.glBindFramebuffer(36009, 0);
          }
 
-         if (GL11.glGetInteger(36010) == fbo) {
+         if (GL11.glGetInteger(36010) == framebufferObjectId) {
             GL30.glBindFramebuffer(36008, 0);
          }
 
-         GL30.glDeleteFramebuffers(fbo);
-         fbo = 0;
+         GL30.glDeleteFramebuffers(framebufferObjectId);
+         framebufferObjectId = 0;
       }
    }
 
@@ -158,8 +158,8 @@ public final class RawFramebufferUtil {
    }
 
    private static void ensureFbo() {
-      if (fbo == 0) {
-         fbo = GL30.glGenFramebuffers();
+      if (framebufferObjectId == 0) {
+         framebufferObjectId = GL30.glGenFramebuffers();
       }
    }
 

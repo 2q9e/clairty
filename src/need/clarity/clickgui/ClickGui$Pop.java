@@ -15,9 +15,9 @@ final class ClickGui$Pop {
    String current;
    Consumer<String> pick;
    String module;
-   String key;
+   String settingName;
    float scrollY;
-   float scrollT;
+   float scrollTarget;
    final float openedAt;
    final TextField filter;
    float[] hsv;
@@ -25,7 +25,7 @@ final class ClickGui$Pop {
    ClickGui$Pop(ClickGui parentGui, String popupId, boolean colorPicker) {
       this.parentGui = parentGui;
       this.scrollY = 0.0F;
-      this.scrollT = 0.0F;
+      this.scrollTarget = 0.0F;
       this.openedAt = this.parentGui.elapsedTimeSeconds;
       this.filter = new TextField(24);
       this.id = popupId;

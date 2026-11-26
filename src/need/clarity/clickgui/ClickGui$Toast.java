@@ -1,4 +1,4 @@
 package need.clarity.clickgui;
 
-record ClickGui$Toast(String text, float at) {
+record ClickGui$Toast(String text, float createdAtSeconds) {
 }

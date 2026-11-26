@@ -9,14 +9,14 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.world.phys.Vec3;
 
 public final class ClarityRenderUtils$CosmeticBatch implements CosmeticSink {
-   private final BufferSource vcp;
-   private final RenderType type;
-   private final VertexConsumer vc;
+   private final BufferSource bufferSource;
+   private final RenderType renderType;
+   private final VertexConsumer vertexConsumer;
    private final Pose pose;
-   private final Vec3 cam = ClarityRenderUtils.getCameraPos();
+   private final Vec3 cameraPosition = ClarityRenderUtils.getCameraPos();
 
    ClarityRenderUtils$CosmeticBatch(PoseStack poseStack, int wallMode) {
-      this.vcp = ClarityRenderUtils.getVCP();
+      this.bufferSource = ClarityRenderUtils.getVCP();
       RenderType renderType;
       if (wallMode == 2) {
          renderType = ClarityRenderUtils.wingChamsType();
@@ -26,14 +26,19 @@ public final class ClarityRenderUtils$CosmeticBatch implements CosmeticSink {
          renderType = ClarityRenderUtils.WINGS_OCCLUDED;
       }
 
-      this.type = renderType;
-      this.vc = this.vcp.getBuffer(this.type);
+      this.renderType = renderType;
+      this.vertexConsumer = this.bufferSource.getBuffer(this.renderType);
       this.pose = poseStack.last();
    }
 
    private void put(double[] position, int color) {
-      this.vc
-         .addVertex(this.pose, (float)(position[0] - this.cam.x), (float)(position[1] - this.cam.y), (float)(position[2] - this.cam.z))
+      this.vertexConsumer
+         .addVertex(
+            this.pose,
+            (float)(position[0] - this.cameraPosition.x),
+            (float)(position[1] - this.cameraPosition.y),
+            (float)(position[2] - this.cameraPosition.z)
+         )
          .setColor(ClarityRenderUtils.anim(color));
    }
 
@@ -46,6 +51,6 @@ public final class ClarityRenderUtils$CosmeticBatch implements CosmeticSink {
    }
 
    public void end() {
-      this.vcp.endBatch(this.type);
+      this.bufferSource.endBatch(this.renderType);
    }
 }

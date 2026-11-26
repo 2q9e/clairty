@@ -37,17 +37,17 @@ public final class WorldFx {
    public static final String BEATS = "beats";
    public static final String CORPSE = "corpse";
    private static final int FLOATS = 11;
-   private static FloatBuffer buf = MemoryUtil.memAllocFloat(67584);
-   private static int verts = 0;
+   private static FloatBuffer vertexBuffer = MemoryUtil.memAllocFloat(67584);
+   private static int vertexCount = 0;
    private static final Map<String, Shader> shaders = new HashMap<>();
    private static final Set<String> failed = new HashSet<>();
    private static int vao = 0;
    private static int vbo = 0;
-   private static final Matrix4f viewProj = new Matrix4f();
-   private static final float[] mat = new float[16];
-   private static final float[] axR = new float[3];
-   private static final float[] axU = new float[3];
-   private static final float[] axF = new float[3];
+   private static final Matrix4f viewProjectionMatrix = new Matrix4f();
+   private static final float[] viewProjectionMatrixValues = new float[16];
+   private static final float[] cameraRightAxis = new float[3];
+   private static final float[] cameraUpAxis = new float[3];
+   private static final float[] cameraForwardAxis = new float[3];
    private static int emptyVao = 0;
    private static int linearSampler = 0;
 
@@ -55,12 +55,12 @@ public final class WorldFx {
    }
 
    public static void begin() {
-      buf.clear();
-      verts = 0;
+      vertexBuffer.clear();
+      vertexCount = 0;
    }
 
    public static boolean isEmpty() {
-      return verts == 0;
+      return vertexCount == 0;
    }
 
    public static void vertex(
@@ -76,12 +76,12 @@ public final class WorldFx {
       float effectData0,
       float effectData1
    ) {
-      if (buf.remaining() < 11) {
-         buf = MemoryUtil.memRealloc(buf, buf.capacity() * 2);
+      if (vertexBuffer.remaining() < 11) {
+         vertexBuffer = MemoryUtil.memRealloc(vertexBuffer, vertexBuffer.capacity() * 2);
       }
 
-      buf.put(x).put(y).put(z).put(textureU).put(textureV).put(red).put(green).put(blue).put(alpha).put(effectData0).put(effectData1);
-      verts++;
+      vertexBuffer.put(x).put(y).put(z).put(textureU).put(textureV).put(red).put(green).put(blue).put(alpha).put(effectData0).put(effectData1);
+      vertexCount++;
    }
 
    public static void flushTextured(String shaderKey, boolean throughWalls, int textureId, Consumer<Shader> uniformSetter) {
@@ -115,7 +115,7 @@ public final class WorldFx {
 
    public static void flush(String shaderKey, boolean throughWalls, Consumer<Shader> uniformSetter) {
       try {
-         if (verts == 0) {
+         if (vertexCount == 0) {
             return;
          }
 
@@ -124,7 +124,7 @@ public final class WorldFx {
             return;
          }
 
-         if (!SkyShaderRenderer.levelViewProjection(viewProj)) {
+         if (!SkyShaderRenderer.levelViewProjection(viewProjectionMatrix)) {
             return;
          }
 
@@ -152,18 +152,18 @@ public final class WorldFx {
                   createVao();
                }
 
-               buf.flip();
+               vertexBuffer.flip();
                GL30.glBindVertexArray(vao);
                GL15.glBindBuffer(34962, vbo);
-               GL15.glBufferData(34962, buf, 35040);
+               GL15.glBufferData(34962, vertexBuffer, 35040);
                shader.bind();
-               shader.setUniformMatrix4f("uViewProj", viewProj.get(mat));
+               shader.setUniformMatrix4f("uViewProj", viewProjectionMatrix.get(viewProjectionMatrixValues));
                setAxes(shader);
                if (uniformSetter != null) {
                   uniformSetter.accept(shader);
                }
 
-               GL11.glDrawArrays(4, 0, verts);
+               GL11.glDrawArrays(4, 0, vertexCount);
                shader.unbind();
                GL30.glBindVertexArray(0);
                return;
@@ -172,8 +172,8 @@ public final class WorldFx {
       } catch (Throwable ignored) {
          return;
       } finally {
-         buf.clear();
-         verts = 0;
+         vertexBuffer.clear();
+         vertexCount = 0;
       }
    }
 
@@ -182,7 +182,7 @@ public final class WorldFx {
          try {
             Shader shader = shader(shaderKey);
             if (shader != null) {
-               if (SkyShaderRenderer.levelViewProjection(viewProj)) {
+               if (SkyShaderRenderer.levelViewProjection(viewProjectionMatrix)) {
                   RenderTarget renderTarget = Minecraft.getInstance().getMainRenderTarget();
                   if (renderTarget != null) {
                      try (RawGlStateCapture ignored = RawGlStateCapture.capture()) {
@@ -214,7 +214,7 @@ public final class WorldFx {
                            }
 
                            shader.bind();
-                           shader.setUniformMatrix4f("uViewProj", viewProj.get(mat));
+                           shader.setUniformMatrix4f("uViewProj", viewProjectionMatrix.get(viewProjectionMatrixValues));
                            setAxes(shader);
                            if (uniformSetter != null) {
                               uniformSetter.accept(shader);
@@ -239,10 +239,10 @@ public final class WorldFx {
    }
 
    private static void setAxes(Shader shader) {
-      SkyShaderRenderer.cameraAxes(axR, axU, axF);
-      shader.setUniform3f("uRight", axR[0], axR[1], axR[2]);
-      shader.setUniform3f("uUp", axU[0], axU[1], axU[2]);
-      shader.setUniform3f("uFwd", axF[0], axF[1], axF[2]);
+      SkyShaderRenderer.cameraAxes(cameraRightAxis, cameraUpAxis, cameraForwardAxis);
+      shader.setUniform3f("uRight", cameraRightAxis[0], cameraRightAxis[1], cameraRightAxis[2]);
+      shader.setUniform3f("uUp", cameraUpAxis[0], cameraUpAxis[1], cameraUpAxis[2]);
+      shader.setUniform3f("uFwd", cameraForwardAxis[0], cameraForwardAxis[1], cameraForwardAxis[2]);
    }
 
    public static void axes(float[] right, float[] up, float[] forward) {

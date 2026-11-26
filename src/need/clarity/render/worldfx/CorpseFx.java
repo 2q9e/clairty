@@ -13,7 +13,7 @@ import org.lwjgl.opengl.GL30;
 
 public final class CorpseFx {
    private static final float LIFE = 2.1F;
-   private static final float CUT = 0.32F;
+   private static final float CUT_DELAY_SECONDS = 0.32F;
    private static final CorpseFx$Slot[] SLOTS = new CorpseFx$Slot[]{new CorpseFx$Slot(), new CorpseFx$Slot(), new CorpseFx$Slot(), new CorpseFx$Slot()};
    private static final List<CorpseFx$Corpse> corpses = new ArrayList<>();
    private static int counter = 0;
@@ -131,10 +131,10 @@ public final class CorpseFx {
          float[] cameraUp = new float[3];
          float[] cameraForward = new float[3];
          SkyShaderRenderer.cameraAxes(cameraRight, cameraUp, cameraForward);
-         double centerX = corpse.box[0];
-         double centerY = corpse.box[1];
-         double width = corpse.box[2];
-         double height = corpse.box[3];
+         double centerX = corpse.anchorRectangle[0];
+         double centerY = corpse.anchorRectangle[1];
+         double width = corpse.anchorRectangle[2];
+         double height = corpse.anchorRectangle[3];
 
          for (int axis = 0; axis < 3; axis++) {
             corpse.origin[axis] = corpse.anchor[axis] + cameraRight[axis] * (centerX - width / 2.0) + cameraUp[axis] * (centerY - height / 2.0);
@@ -150,7 +150,7 @@ public final class CorpseFx {
 
    public static void render(float[] color1, float[] color2, boolean renderDepth) {
       long currentTimeNanos = System.nanoTime();
-      corpses.removeIf(corpse -> (currentTimeNanos - corpse.createdAtNanos) / 1.0E9 > 2.1F);
+      corpses.removeIf(corpse -> (currentTimeNanos - corpse.createdAtNanos) / 1.0E9 > LIFE);
       if (!corpses.isEmpty()) {
          Vec3 cameraPosition = ClarityRenderUtils.getCameraPos();
          float shaderTime = (float)(currentTimeNanos / 1.0E9 % 3600.0);
@@ -176,8 +176,8 @@ public final class CorpseFx {
       double[] horizontalAxis = corpse.horizontalAxis;
       double[] verticalAxis = corpse.verticalAxis;
       double[] surfaceNormal = norm(cross(horizontalAxis, verticalAxis));
-      double cutElapsed = Math.max(0.0F, ageSeconds - 0.32F);
-      float fadeAlpha = (float)(1.0 - smooth(1.75, 2.1F, ageSeconds));
+      double cutElapsed = Math.max(0.0F, ageSeconds - CUT_DELAY_SECONDS);
+      float fadeAlpha = (float)(1.0 - smooth(1.75, LIFE, ageSeconds));
       float styleAlpha = corpse.style == 2 ? (float)smooth(0.75, 1.6, ageSeconds) : (float)smooth(1.0, 1.95, ageSeconds);
       if (corpse.style == 2) {
          int triangleIndex = 0;
@@ -281,8 +281,8 @@ public final class CorpseFx {
                   lowestVertexY = Math.min(lowestVertexY, worldPosition[1]);
                }
 
-               if (lowestVertexY + fallTranslation[1] < corpse.ground) {
-                  fallTranslation[1] = corpse.ground - lowestVertexY;
+               if (lowestVertexY + fallTranslation[1] < corpse.groundHeight) {
+                  fallTranslation[1] = corpse.groundHeight - lowestVertexY;
                }
 
                emitPolygon(

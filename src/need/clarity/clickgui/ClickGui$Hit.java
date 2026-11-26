@@ -5,26 +5,26 @@ import java.util.function.Consumer;
 record ClickGui$Hit(
    float x,
    float y,
-   float w,
-   float h,
-   float cx,
-   float cy,
-   float cw,
-   float ch,
+   float width,
+   float height,
+   float clipX,
+   float clipY,
+   float clipWidth,
+   float clipHeight,
    int layer,
-   Runnable click,
-   Runnable right,
-   Consumer<Float> wheel
+   Runnable clickAction,
+   Runnable rightClickAction,
+   Consumer<Float> scrollAction
 ) {
 
    boolean contains(float mouseX, float mouseY) {
       return mouseX >= this.x
          && mouseY >= this.y
-         && mouseX <= this.x + this.w
-         && mouseY <= this.y + this.h
-         && mouseX >= this.cx
-         && mouseY >= this.cy
-         && mouseX <= this.cx + this.cw
-         && mouseY <= this.cy + this.ch;
+         && mouseX <= this.x + this.width
+         && mouseY <= this.y + this.height
+         && mouseX >= this.clipX
+         && mouseY >= this.clipY
+         && mouseX <= this.clipX + this.clipWidth
+         && mouseY <= this.clipY + this.clipHeight;
    }
 }

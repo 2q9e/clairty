@@ -5,12 +5,12 @@ final class CorpseFx$Corpse {
    final double[] origin;
    final double[] horizontalAxis;
    final double[] verticalAxis;
-   final double ground;
+   final double groundHeight;
    final long createdAtNanos;
    final int style;
    final float seed;
    final double[] anchor;
-   final double[] box;
+   final double[] anchorRectangle;
 
    CorpseFx$Corpse(
       CorpseFx$Slot slot,
@@ -22,17 +22,17 @@ final class CorpseFx$Corpse {
       int style,
       float randomSeed,
       double[] anchor,
-      double[] bounds
+      double[] anchorRectangle
    ) {
       this.slot = slot;
       this.origin = origin;
       this.horizontalAxis = horizontalAxis;
       this.verticalAxis = verticalAxis;
-      this.ground = groundHeight;
+      this.groundHeight = groundHeight;
       this.createdAtNanos = createdAtNanos;
       this.style = style;
       this.seed = randomSeed;
       this.anchor = anchor;
-      this.box = bounds;
+      this.anchorRectangle = anchorRectangle;
    }
 }

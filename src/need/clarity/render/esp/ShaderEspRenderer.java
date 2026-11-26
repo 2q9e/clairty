@@ -57,14 +57,14 @@ public final class ShaderEspRenderer {
    private static boolean initDone = false;
    private static boolean initFailed = false;
    private static final ShaderEspRenderer$Target mask = new ShaderEspRenderer$Target();
-   private static final ShaderEspRenderer$Target g2a = new ShaderEspRenderer$Target();
-   private static final ShaderEspRenderer$Target g2b = new ShaderEspRenderer$Target();
-   private static final ShaderEspRenderer$Target g4a = new ShaderEspRenderer$Target();
-   private static final ShaderEspRenderer$Target g4b = new ShaderEspRenderer$Target();
-   private static final ShaderEspRenderer$Target s2a = new ShaderEspRenderer$Target();
-   private static final ShaderEspRenderer$Target s2b = new ShaderEspRenderer$Target();
-   private static final ShaderEspRenderer$Target s4a = new ShaderEspRenderer$Target();
-   private static final ShaderEspRenderer$Target s4b = new ShaderEspRenderer$Target();
+   private static final ShaderEspRenderer$Target glowDownsample2Target = new ShaderEspRenderer$Target();
+   private static final ShaderEspRenderer$Target glowDownsample2ScratchTarget = new ShaderEspRenderer$Target();
+   private static final ShaderEspRenderer$Target glowDownsample4Target = new ShaderEspRenderer$Target();
+   private static final ShaderEspRenderer$Target glowDownsample4ScratchTarget = new ShaderEspRenderer$Target();
+   private static final ShaderEspRenderer$Target sceneDownsample2Target = new ShaderEspRenderer$Target();
+   private static final ShaderEspRenderer$Target sceneDownsample2ScratchTarget = new ShaderEspRenderer$Target();
+   private static final ShaderEspRenderer$Target sceneDownsample4Target = new ShaderEspRenderer$Target();
+   private static final ShaderEspRenderer$Target sceneDownsample4ScratchTarget = new ShaderEspRenderer$Target();
    private static int samplerLinear = 0;
    private static final long START = System.nanoTime();
    private static double animTime = 0.0;
@@ -191,7 +191,7 @@ public final class ShaderEspRenderer {
                         }
 
                         GlStateManager._disableScissorTest();
-                        GL30.glBindFramebuffer(36009, mask.fbo);
+                        GL30.glBindFramebuffer(36009, mask.framebufferId);
                         GL30.glBlitFramebuffer(0, 0, outlineTarget.width, outlineTarget.height, 0, 0, mask.width, mask.height, 16384, 9728);
                         maskFrame = frame;
                         return;
@@ -256,7 +256,7 @@ public final class ShaderEspRenderer {
    private static void drawComposite() {
       if (ensureInit()) {
          RenderTarget mainTarget = Minecraft.getInstance().getMainRenderTarget();
-         if (mainTarget != null && mainTarget.width > 0 && mainTarget.height > 0 && mask.fbo != 0) {
+         if (mainTarget != null && mainTarget.width > 0 && mainTarget.height > 0 && mask.framebufferId != 0) {
             tick();
 
             try (RawGlStateCapture glStateCapture = RawGlStateCapture.capture()) {
@@ -306,7 +306,7 @@ public final class ShaderEspRenderer {
             Minecraft minecraft = Minecraft.getInstance();
             Entity entity = minecraft.level == null ? null : minecraft.level.getEntity(entityId);
             RenderTarget mainTarget = minecraft.getMainRenderTarget();
-            if (entity != null && mainTarget != null && mask.fbo != 0) {
+            if (entity != null && mainTarget != null && mask.framebufferId != 0) {
                try (RawGlStateCapture glStateCapture = RawGlStateCapture.capture()) {
                   if (capShader == null) {
                      capShader = new Shader("esp", "corpse_cap");
@@ -378,7 +378,7 @@ public final class ShaderEspRenderer {
                               GL30.glBindFramebuffer(36160, CorpseFx.fbo(corpseSlot));
                               GL11.glDrawBuffer(36064);
                               GlStateManager._viewport(0, 0, captureWidth, captureHeight);
-                              bind(0, mask.tex);
+                              bind(0, mask.textureId);
                               bind(1, RawFramebufferUtil.getColorTextureId(mainTarget));
                               capShader.bind();
                               capShader.setUniform1i("Mask", 0);
@@ -471,10 +471,10 @@ public final class ShaderEspRenderer {
       float effectStrength = blurMode ? Math.min(configuredStrength, 8.0F) : configuredStrength;
       float blurRadius = Math.max(0.5F, effectStrength * pixelScale / 1.6F);
       int downsampleFactor = blurRadius <= 6.0F ? 2 : 4;
-      ShaderEspRenderer$Target glowTarget = downsampleFactor == 2 ? g2a : g4a;
-      ShaderEspRenderer$Target glowScratchTarget = downsampleFactor == 2 ? g2b : g4b;
+      ShaderEspRenderer$Target glowTarget = downsampleFactor == 2 ? glowDownsample2Target : glowDownsample4Target;
+      ShaderEspRenderer$Target glowScratchTarget = downsampleFactor == 2 ? glowDownsample2ScratchTarget : glowDownsample4ScratchTarget;
       if (ensure(glowTarget, width / downsampleFactor, height / downsampleFactor, true) && ensure(glowScratchTarget, width / downsampleFactor, height / downsampleFactor, true)) {
-         bind(0, mask.tex);
+         bind(0, mask.textureId);
          target(glowTarget);
          downShader.bind();
          downShader.setUniform1i("Mask", 0);
@@ -488,8 +488,8 @@ public final class ShaderEspRenderer {
          if (blurMode) {
             float sceneBlurStrength = ShaderESP.getBlurAmount() * pixelScale;
             int sceneDownsampleFactor = sceneBlurStrength <= 8.0F ? 2 : 4;
-            blurredSceneTarget = sceneDownsampleFactor == 2 ? s2a : s4a;
-            ShaderEspRenderer$Target sceneScratchTarget = sceneDownsampleFactor == 2 ? s2b : s4b;
+            blurredSceneTarget = sceneDownsampleFactor == 2 ? sceneDownsample2Target : sceneDownsample4Target;
+            ShaderEspRenderer$Target sceneScratchTarget = sceneDownsampleFactor == 2 ? sceneDownsample2ScratchTarget : sceneDownsample4ScratchTarget;
             if (!ensure(blurredSceneTarget, width / sceneDownsampleFactor, height / sceneDownsampleFactor, true) || !ensure(sceneScratchTarget, width / sceneDownsampleFactor, height / sceneDownsampleFactor, true)) {
                return false;
             }
@@ -498,7 +498,7 @@ public final class ShaderEspRenderer {
                return false;
             }
 
-            GL30.glBindFramebuffer(36009, blurredSceneTarget.fbo);
+            GL30.glBindFramebuffer(36009, blurredSceneTarget.framebufferId);
             GL30.glBlitFramebuffer(0, 0, width, height, 0, 0, blurredSceneTarget.width, blurredSceneTarget.height, 16384, 9729);
             if (sceneBlurStrength / sceneDownsampleFactor > 0.3F) {
                blur(blurredSceneTarget, sceneScratchTarget, sceneBlurStrength / sceneDownsampleFactor);
@@ -511,10 +511,10 @@ public final class ShaderEspRenderer {
             GlStateManager._enableBlend();
             GlStateManager._blendFuncSeparate(1, 771, 1, 771);
             GL14.glBlendEquation(32774);
-            bind(0, mask.tex);
-            bind(2, glowTarget.tex);
+            bind(0, mask.textureId);
+            bind(2, glowTarget.textureId);
             if (blurredSceneTarget != null) {
-               bind(1, blurredSceneTarget.tex);
+               bind(1, blurredSceneTarget.textureId);
             }
             Shader effectShader = switch (mode) {
                case "Blur" -> blurModeShader;
@@ -560,11 +560,11 @@ public final class ShaderEspRenderer {
       blurShader.setUniform1i("Source", 2);
       blurShader.setUniform1f("sigma", blurRadius);
       target(scratchTarget);
-      bind(2, sourceTarget.tex);
+      bind(2, sourceTarget.textureId);
       blurShader.setUniform2f("direction", 1.0F / sourceTarget.width, 0.0F);
       ShaderHelper.drawFullScreenQuad();
       target(sourceTarget);
-      bind(2, scratchTarget.tex);
+      bind(2, scratchTarget.textureId);
       blurShader.setUniform2f("direction", 0.0F, 1.0F / scratchTarget.height);
       ShaderHelper.drawFullScreenQuad();
       blurShader.unbind();
@@ -607,7 +607,7 @@ public final class ShaderEspRenderer {
    }
 
    private static void target(ShaderEspRenderer$Target renderTarget) {
-      GL30.glBindFramebuffer(36160, renderTarget.fbo);
+      GL30.glBindFramebuffer(36160, renderTarget.framebufferId);
       GL11.glDrawBuffer(36064);
       GlStateManager._viewport(0, 0, renderTarget.width, renderTarget.height);
    }
@@ -622,16 +622,16 @@ public final class ShaderEspRenderer {
    private static boolean ensure(ShaderEspRenderer$Target renderTarget, int width, int height, boolean floatingPoint) {
       width = Math.max(1, width);
       height = Math.max(1, height);
-      if (renderTarget.fbo != 0 && renderTarget.width == width && renderTarget.height == height) {
+      if (renderTarget.framebufferId != 0 && renderTarget.width == width && renderTarget.height == height) {
          return true;
       } else {
-         if (renderTarget.tex == 0) {
-            renderTarget.tex = GL11.glGenTextures();
+         if (renderTarget.textureId == 0) {
+            renderTarget.textureId = GL11.glGenTextures();
          }
 
          GlStateManager._activeTexture(33984);
          int previousTexture = GL11.glGetInteger(32873);
-         GlStateManager._bindTexture(renderTarget.tex);
+         GlStateManager._bindTexture(renderTarget.textureId);
          GL11.glTexParameteri(3553, 10241, 9729);
          GL11.glTexParameteri(3553, 10240, 9729);
          GL11.glTexParameteri(3553, 10242, 33071);
@@ -647,13 +647,13 @@ public final class ShaderEspRenderer {
 
          GL15.glBindBuffer(35052, previousPixelUnpackBuffer);
          GlStateManager._bindTexture(previousTexture);
-         if (renderTarget.fbo == 0) {
-            renderTarget.fbo = GL30.glGenFramebuffers();
+         if (renderTarget.framebufferId == 0) {
+            renderTarget.framebufferId = GL30.glGenFramebuffers();
          }
 
          int previousFramebuffer = GL11.glGetInteger(36006);
-         GL30.glBindFramebuffer(36160, renderTarget.fbo);
-         GL30.glFramebufferTexture2D(36160, 36064, 3553, renderTarget.tex, 0);
+         GL30.glBindFramebuffer(36160, renderTarget.framebufferId);
+         GL30.glFramebufferTexture2D(36160, 36064, 3553, renderTarget.textureId, 0);
          boolean framebufferComplete = GL30.glCheckFramebufferStatus(36160) == 36053;
          GL30.glBindFramebuffer(36160, previousFramebuffer);
          renderTarget.width = framebufferComplete ? width : 0;

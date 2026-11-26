@@ -8,9 +8,9 @@ import com.sun.jna.ptr.IntByReference;
 public final class PulseCapture {
    public static final String MONITOR = "@DEFAULT_MONITOR@";
    private static volatile Boolean available = null;
-   private static PulseSimpleLib lib;
+   private static PulseSimpleLib pulseSimpleLibrary;
    private final Pointer handle;
-   private final IntByReference err = new IntByReference();
+   private final IntByReference errorCode = new IntByReference();
 
    private PulseCapture(Pointer handle) {
       this.handle = handle;
@@ -27,7 +27,7 @@ public final class PulseCapture {
          } else {
             for (String libraryName : new String[]{"pulse-simple", "libpulse-simple.so.0"}) {
                try {
-                  lib = (PulseSimpleLib)Native.load(libraryName, PulseSimpleLib.class);
+                  pulseSimpleLibrary = (PulseSimpleLib)Native.load(libraryName, PulseSimpleLib.class);
                   available = true;
                   return true;
                } catch (Throwable ignored) {
@@ -51,7 +51,7 @@ public final class PulseCapture {
          PaBufferAttr bufferAttributes = new PaBufferAttr();
          bufferAttributes.fragsize = fragmentSize;
          IntByReference errorCode = new IntByReference();
-         Pointer handle = lib.pa_simple_new(
+         Pointer handle = pulseSimpleLibrary.pa_simple_new(
             null, "Minecraft (Clarity Music Beats)", 2, deviceName, "Music Beats", sampleSpec, null, bufferAttributes, errorCode
          );
          return handle == null ? null : new PulseCapture(handle);
@@ -59,12 +59,12 @@ public final class PulseCapture {
    }
 
    public boolean read(byte[] buffer) {
-      return lib.pa_simple_read(this.handle, buffer, new NativeLong(buffer.length), this.err) >= 0;
+      return pulseSimpleLibrary.pa_simple_read(this.handle, buffer, new NativeLong(buffer.length), this.errorCode) >= 0;
    }
 
    public void close() {
       try {
-         lib.pa_simple_free(this.handle);
+         pulseSimpleLibrary.pa_simple_free(this.handle);
       } catch (Throwable ignored) {
       }
    }

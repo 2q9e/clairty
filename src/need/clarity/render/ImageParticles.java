@@ -81,14 +81,14 @@ public final class ImageParticles {
          particle.x = x;
          particle.y = y;
          particle.z = z;
-         particle.vx = velocityX;
-         particle.vy = velocityY;
-         particle.vz = velocityZ;
+         particle.velocityX = velocityX;
+         particle.velocityY = velocityY;
+         particle.velocityZ = velocityZ;
          particle.life = Math.max(0.05F, lifetimeSeconds);
          particle.size = size;
          particle.gravity = gravity;
          particle.rgb = rgbColor & 16777215;
-         particle.tex = textureKey;
+         particle.textureKey = textureKey;
          particle.collide = collideWithBlocks;
          LIST.add(particle);
       }
@@ -125,13 +125,13 @@ public final class ImageParticles {
                if (particle.age >= particle.life) {
                   LIST.remove(particleIndex);
                } else {
-                  double updatedVelocityY = particle.vy - particle.gravity * simulationDeltaSeconds;
-                  particle.vy = updatedVelocityY;
-                  double updatedX = particle.x + particle.vx * simulationDeltaSeconds;
+                  double updatedVelocityY = particle.velocityY - particle.gravity * simulationDeltaSeconds;
+                  particle.velocityY = updatedVelocityY;
+                  double updatedX = particle.x + particle.velocityX * simulationDeltaSeconds;
                   particle.x = updatedX;
-                  double updatedY = particle.y + particle.vy * simulationDeltaSeconds;
+                  double updatedY = particle.y + particle.velocityY * simulationDeltaSeconds;
                   particle.y = updatedY;
-                  double updatedZ = particle.z + particle.vz * simulationDeltaSeconds;
+                  double updatedZ = particle.z + particle.velocityZ * simulationDeltaSeconds;
                   particle.z = updatedZ;
                   if (particle.collide && !minecraftClient.level.getBlockState(BlockPos.containing(particle.x, particle.y, particle.z)).isAir()) {
                      LIST.remove(particleIndex);
@@ -144,7 +144,7 @@ public final class ImageParticles {
                Map<String, List<ImageParticles$P>> particlesByTexture = new HashMap<>();
 
                for (ImageParticles$P particleEntry : LIST) {
-                  particlesByTexture.computeIfAbsent(particleEntry.tex, textureKey -> new ArrayList<>()).add(particleEntry);
+                  particlesByTexture.computeIfAbsent(particleEntry.textureKey, textureKey -> new ArrayList<>()).add(particleEntry);
                }
 
                for (Entry<String, List<ImageParticles$P>> textureEntry : particlesByTexture.entrySet()) {

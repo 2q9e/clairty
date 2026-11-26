@@ -1,8 +1,8 @@
 package need.clarity.render.esp;
 
 final class ShaderEspRenderer$Target {
-   int tex;
-   int fbo;
+   int textureId;
+   int framebufferId;
    int width;
    int height;
 

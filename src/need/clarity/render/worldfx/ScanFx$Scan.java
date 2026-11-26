@@ -7,8 +7,8 @@ final class ScanFx$Scan {
    final float range;
    final float speed;
    final long createdAtNanos;
-   final float[] bx;
-   final float[] dist;
+   final float[] packedBoundsAndFaces;
+   final float[] blockDistances;
    final int blockCount;
 
    ScanFx$Scan(
@@ -28,8 +28,8 @@ final class ScanFx$Scan {
       this.range = range;
       this.speed = speed;
       this.createdAtNanos = createdAtNanos;
-      this.bx = packedBoundsAndFaces;
-      this.dist = blockDistances;
+      this.packedBoundsAndFaces = packedBoundsAndFaces;
+      this.blockDistances = blockDistances;
       this.blockCount = blockCount;
    }
 }

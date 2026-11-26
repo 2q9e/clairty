@@ -138,25 +138,25 @@ public final class ScanFx {
                   float scanOffsetX = (float)(scan.x - cameraPosition.x);
                   float scanOffsetY = (float)(scan.y - cameraPosition.y);
                   float scanOffsetZ = (float)(scan.z - cameraPosition.z);
-                  int firstVisibleBlock = lowerBound(scan.dist, scan.blockCount, scanProgress - 8.0F);
+                  int firstVisibleBlock = lowerBound(scan.blockDistances, scan.blockCount, scanProgress - 8.0F);
                   int renderedBlockCount = 0;
 
                   for (int blockIndex = firstVisibleBlock;
                      blockIndex < scan.blockCount
-                        && scan.dist[blockIndex] <= scanProgress + 1.2F
+                        && scan.blockDistances[blockIndex] <= scanProgress + 1.2F
                         && renderedBlockCount < MAX_DRAWN
-                        && !(scan.dist[blockIndex] > scan.range);
+                        && !(scan.blockDistances[blockIndex] > scan.range);
                      blockIndex++
                   ) {
                      int packedOffset = blockIndex * 7;
                      faces(
-                        scan.bx[packedOffset],
-                        scan.bx[packedOffset + 1],
-                        scan.bx[packedOffset + 2],
-                        scan.bx[packedOffset + 3],
-                        scan.bx[packedOffset + 4],
-                        scan.bx[packedOffset + 5],
-                        (int)scan.bx[packedOffset + 6],
+                        scan.packedBoundsAndFaces[packedOffset],
+                        scan.packedBoundsAndFaces[packedOffset + 1],
+                        scan.packedBoundsAndFaces[packedOffset + 2],
+                        scan.packedBoundsAndFaces[packedOffset + 3],
+                        scan.packedBoundsAndFaces[packedOffset + 4],
+                        scan.packedBoundsAndFaces[packedOffset + 5],
+                        (int)scan.packedBoundsAndFaces[packedOffset + 6],
                         0.004F,
                         cameraPosition,
                         scanOffsetX,

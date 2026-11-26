@@ -11,8 +11,8 @@ public final class CosmeticFx {
    private static final double WING_U1 = 1.25;
    private static final double WING_V0 = -0.45;
    private static final double WING_V1 = 1.28;
-   private static final int NU = 12;
-   private static final int NV = 12;
+   private static final int WING_U_SEGMENTS = 12;
+   private static final int WING_V_SEGMENTS = 12;
    private static final double HAT_PAD = 1.35;
    private static final float[] cameraRelativeVertexX = new float[169];
    private static final float[] cameraRelativeVertexY = new float[cameraRelativeVertexX.length];
@@ -54,31 +54,31 @@ public final class CosmeticFx {
          double sideAxisZ = sideIndex == 0 ? horizontalAxisZ : -horizontalAxisZ;
          MAPPER.configureWingTransform(wingAnchor, sideAxisX, sideAxisZ, forwardAxisX, forwardAxisZ, 1.0, flapAngle, foldAngle, sideIndex);
 
-         for (int gridRow = 0; gridRow <= 12; gridRow++) {
-            for (int gridColumn = 0; gridColumn <= 12; gridColumn++) {
-               double u = -0.1 + 1.35 * gridColumn / 12.0;
-               double v = -0.45 + 1.73 * gridRow / 12.0;
+         for (int gridRow = 0; gridRow <= WING_V_SEGMENTS; gridRow++) {
+            for (int gridColumn = 0; gridColumn <= WING_U_SEGMENTS; gridColumn++) {
+               double u = -0.1 + 1.35 * gridColumn / WING_U_SEGMENTS;
+               double v = -0.45 + 1.73 * gridRow / WING_V_SEGMENTS;
                double localX = u * wingScale;
                double localY = (v - 0.62) * wingScale;
                double localZ = wingScale * (0.22 * u * u + 0.04 * u * (v - 0.62));
                double[] worldPosition = MAPPER.transformPosition(new double[]{localX, localY, localZ});
-               int vertexIndex = gridRow * 13 + gridColumn;
+               int vertexIndex = gridRow * (WING_U_SEGMENTS + 1) + gridColumn;
                cameraRelativeVertexX[vertexIndex] = (float)(worldPosition[0] - cameraPosition.x);
                cameraRelativeVertexY[vertexIndex] = (float)(worldPosition[1] - cameraPosition.y);
                cameraRelativeVertexZ[vertexIndex] = (float)(worldPosition[2] - cameraPosition.z);
             }
          }
 
-         for (int cellRow = 0; cellRow < 12; cellRow++) {
-            for (int cellColumn = 0; cellColumn < 12; cellColumn++) {
-               int topLeftIndex = cellRow * 13 + cellColumn;
+         for (int cellRow = 0; cellRow < WING_V_SEGMENTS; cellRow++) {
+            for (int cellColumn = 0; cellColumn < WING_U_SEGMENTS; cellColumn++) {
+               int topLeftIndex = cellRow * (WING_U_SEGMENTS + 1) + cellColumn;
                int topRightIndex = topLeftIndex + 1;
-               int bottomLeftIndex = topLeftIndex + 12 + 1;
+               int bottomLeftIndex = topLeftIndex + WING_U_SEGMENTS + 1;
                int bottomRightIndex = bottomLeftIndex + 1;
-               float topLeftU = (float)(-0.1 + 1.35 * cellColumn / 12.0);
-               float topRightU = (float)(-0.1 + 1.35 * (cellColumn + 1) / 12.0);
-               float topV = (float)(-0.45 + 1.73 * cellRow / 12.0);
-               float bottomV = (float)(-0.45 + 1.73 * (cellRow + 1) / 12.0);
+               float topLeftU = (float)(-0.1 + 1.35 * cellColumn / WING_U_SEGMENTS);
+               float topRightU = (float)(-0.1 + 1.35 * (cellColumn + 1) / WING_U_SEGMENTS);
+               float topV = (float)(-0.45 + 1.73 * cellRow / WING_V_SEGMENTS);
+               float bottomV = (float)(-0.45 + 1.73 * (cellRow + 1) / WING_V_SEGMENTS);
                emitWingVertex(topLeftIndex, topLeftU, topV, primaryColor, opacity, sideIndex);
                emitWingVertex(topRightIndex, topRightU, topV, primaryColor, opacity, sideIndex);
                emitWingVertex(bottomRightIndex, topRightU, bottomV, primaryColor, opacity, sideIndex);

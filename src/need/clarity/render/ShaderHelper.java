@@ -26,12 +26,12 @@ public final class ShaderHelper {
    private static Shader invertShader;
    private static Shader edgeGlowShader;
    private static Shader outlineShader;
-   private static Shader jfaInitShader;
-   private static Shader jfaStepShader;
-   private static Shader jfaCompositeShader;
-   private static TextureTarget copyFbo;
-   private static TextureTarget jfaFboA;
-   private static TextureTarget jfaFboB;
+   private static Shader jumpFloodInitializationShader;
+   private static Shader jumpFloodStepShader;
+   private static Shader jumpFloodCompositeShader;
+   private static TextureTarget backgroundCopyRenderTarget;
+   private static TextureTarget jumpFloodRenderTargetA;
+   private static TextureTarget jumpFloodRenderTargetB;
    private static boolean initialized = false;
 
    private ShaderHelper() {
@@ -51,9 +51,9 @@ public final class ShaderHelper {
             neonShader = new Shader("hand", "neon");
             invertShader = new Shader("hand", "invert");
             outlineShader = new Shader("hand", "outline");
-            jfaInitShader = new Shader("hand", "jfa_init");
-            jfaStepShader = new Shader("hand", "jfa_step");
-            jfaCompositeShader = new Shader("hand", "jfa_composite");
+            jumpFloodInitializationShader = new Shader("hand", "jfa_init");
+            jumpFloodStepShader = new Shader("hand", "jfa_step");
+            jumpFloodCompositeShader = new Shader("hand", "jfa_composite");
             initialized = true;
          } catch (Exception initializationFailure) {
          }
@@ -65,34 +65,34 @@ public final class ShaderHelper {
       if (minecraft != null && minecraft.getWindow() != null) {
          int windowWidth = minecraft.getWindow().getWidth();
          int windowHeight = minecraft.getWindow().getHeight();
-         if (copyFbo != null && (copyFbo.width != windowWidth || copyFbo.height != windowHeight)
-            || jfaFboA != null && (jfaFboA.width != windowWidth || jfaFboA.height != windowHeight)
-            || jfaFboB != null && (jfaFboB.width != windowWidth || jfaFboB.height != windowHeight)) {
+         if (backgroundCopyRenderTarget != null && (backgroundCopyRenderTarget.width != windowWidth || backgroundCopyRenderTarget.height != windowHeight)
+            || jumpFloodRenderTargetA != null && (jumpFloodRenderTargetA.width != windowWidth || jumpFloodRenderTargetA.height != windowHeight)
+            || jumpFloodRenderTargetB != null && (jumpFloodRenderTargetB.width != windowWidth || jumpFloodRenderTargetB.height != windowHeight)) {
             RawFramebufferUtil.invalidate();
          }
 
-         if (copyFbo == null || copyFbo.width != windowWidth || copyFbo.height != windowHeight) {
-            if (copyFbo != null) {
-               copyFbo.destroyBuffers();
+         if (backgroundCopyRenderTarget == null || backgroundCopyRenderTarget.width != windowWidth || backgroundCopyRenderTarget.height != windowHeight) {
+            if (backgroundCopyRenderTarget != null) {
+               backgroundCopyRenderTarget.destroyBuffers();
             }
 
-            copyFbo = new TextureTarget("clarity_hand_copy", windowWidth, windowHeight, true);
+            backgroundCopyRenderTarget = new TextureTarget("clarity_hand_copy", windowWidth, windowHeight, true);
          }
 
-         if (jfaFboA == null || jfaFboA.width != windowWidth || jfaFboA.height != windowHeight) {
-            if (jfaFboA != null) {
-               jfaFboA.destroyBuffers();
+         if (jumpFloodRenderTargetA == null || jumpFloodRenderTargetA.width != windowWidth || jumpFloodRenderTargetA.height != windowHeight) {
+            if (jumpFloodRenderTargetA != null) {
+               jumpFloodRenderTargetA.destroyBuffers();
             }
 
-            jfaFboA = new TextureTarget("clarity_jfa_a", windowWidth, windowHeight, false);
+            jumpFloodRenderTargetA = new TextureTarget("clarity_jfa_a", windowWidth, windowHeight, false);
          }
 
-         if (jfaFboB == null || jfaFboB.width != windowWidth || jfaFboB.height != windowHeight) {
-            if (jfaFboB != null) {
-               jfaFboB.destroyBuffers();
+         if (jumpFloodRenderTargetB == null || jumpFloodRenderTargetB.width != windowWidth || jumpFloodRenderTargetB.height != windowHeight) {
+            if (jumpFloodRenderTargetB != null) {
+               jumpFloodRenderTargetB.destroyBuffers();
             }
 
-            jfaFboB = new TextureTarget("clarity_jfa_b", windowWidth, windowHeight, false);
+            jumpFloodRenderTargetB = new TextureTarget("clarity_jfa_b", windowWidth, windowHeight, false);
          }
       }
    }
@@ -141,9 +141,9 @@ public final class ShaderHelper {
 
    private static void renderFx(String shaderName) {
       RenderTarget mainRenderTarget = Minecraft.getInstance().getMainRenderTarget();
-      if (mainRenderTarget != null && copyFbo != null) {
-         if (prepareShaderRender(mainRenderTarget, copyFbo)) {
-            HandFx.render(shaderName, mainRenderTarget, copyFbo);
+      if (mainRenderTarget != null && backgroundCopyRenderTarget != null) {
+         if (prepareShaderRender(mainRenderTarget, backgroundCopyRenderTarget)) {
+            HandFx.render(shaderName, mainRenderTarget, backgroundCopyRenderTarget);
             cleanupShaderRender();
          }
       }
@@ -192,9 +192,9 @@ public final class ShaderHelper {
 
    private static void renderChroma() {
       RenderTarget mainRenderTarget = Minecraft.getInstance().getMainRenderTarget();
-      if (mainRenderTarget != null && chromaShader != null && copyFbo != null) {
-         if (prepareShaderRender(mainRenderTarget, copyFbo)) {
-            bindShaderTextures(copyFbo);
+      if (mainRenderTarget != null && chromaShader != null && backgroundCopyRenderTarget != null) {
+         if (prepareShaderRender(mainRenderTarget, backgroundCopyRenderTarget)) {
+            bindShaderTextures(backgroundCopyRenderTarget);
             chromaShader.bind();
             chromaShader.setUniform1i("ColorTexture", 0);
             chromaShader.setUniform1i("DepthTexture", 1);
@@ -211,9 +211,9 @@ public final class ShaderHelper {
 
    private static void renderPrism() {
       RenderTarget mainRenderTarget = Minecraft.getInstance().getMainRenderTarget();
-      if (mainRenderTarget != null && prismShader != null && copyFbo != null) {
-         if (prepareShaderRender(mainRenderTarget, copyFbo)) {
-            bindShaderTextures(copyFbo);
+      if (mainRenderTarget != null && prismShader != null && backgroundCopyRenderTarget != null) {
+         if (prepareShaderRender(mainRenderTarget, backgroundCopyRenderTarget)) {
+            bindShaderTextures(backgroundCopyRenderTarget);
             float[][] accentColors = SkyShaders.animatedThemeColors();
             prismShader.bind();
             prismShader.setUniform1i("ColorTexture", 0);
@@ -237,9 +237,9 @@ public final class ShaderHelper {
 
    private static void renderSimple(Shader shader, Consumer<Shader> uniformSetup) {
       RenderTarget mainRenderTarget = Minecraft.getInstance().getMainRenderTarget();
-      if (mainRenderTarget != null && shader != null && copyFbo != null) {
-         if (prepareShaderRender(mainRenderTarget, copyFbo)) {
-            bindShaderTextures(copyFbo);
+      if (mainRenderTarget != null && shader != null && backgroundCopyRenderTarget != null) {
+         if (prepareShaderRender(mainRenderTarget, backgroundCopyRenderTarget)) {
+            bindShaderTextures(backgroundCopyRenderTarget);
             shader.bind();
             shader.setUniform1i("ColorTexture", 0);
             shader.setUniform1i("DepthTexture", 1);
@@ -257,9 +257,9 @@ public final class ShaderHelper {
 
    private static void renderInvert() {
       RenderTarget mainRenderTarget = Minecraft.getInstance().getMainRenderTarget();
-      if (mainRenderTarget != null && invertShader != null && copyFbo != null) {
-         if (prepareShaderRender(mainRenderTarget, copyFbo)) {
-            bindShaderTextures(copyFbo);
+      if (mainRenderTarget != null && invertShader != null && backgroundCopyRenderTarget != null) {
+         if (prepareShaderRender(mainRenderTarget, backgroundCopyRenderTarget)) {
+            bindShaderTextures(backgroundCopyRenderTarget);
             invertShader.bind();
             invertShader.setUniform1i("ColorTexture", 0);
             invertShader.setUniform1i("DepthTexture", 1);
@@ -283,9 +283,9 @@ public final class ShaderHelper {
 
    private static void renderOutline() {
       RenderTarget mainRenderTarget = Minecraft.getInstance().getMainRenderTarget();
-      if (mainRenderTarget != null && outlineShader != null && copyFbo != null) {
-         if (prepareShaderRender(mainRenderTarget, copyFbo)) {
-            bindShaderTextures(copyFbo);
+      if (mainRenderTarget != null && outlineShader != null && backgroundCopyRenderTarget != null) {
+         if (prepareShaderRender(mainRenderTarget, backgroundCopyRenderTarget)) {
+            bindShaderTextures(backgroundCopyRenderTarget);
             outlineShader.bind();
             outlineShader.setUniform1i("ColorTexture", 0);
             outlineShader.setUniform1i("DepthTexture", 1);

@@ -9,23 +9,25 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.phys.Vec3;
 
 public final class ClarityRenderUtils$TexBatch {
-   private final BufferSource vcp;
-   private final RenderType type;
-   private final VertexConsumer vc;
+   private final BufferSource bufferSource;
+   private final RenderType renderType;
+   private final VertexConsumer vertexConsumer;
    private final Pose pose;
-   private final Vec3 cam;
+   private final Vec3 cameraPosition;
 
    ClarityRenderUtils$TexBatch(BufferSource bufferSource, RenderType renderType, PoseStack poseStack, Vec3 cameraPosition) {
-      this.vcp = bufferSource;
-      this.type = renderType;
-      this.vc = bufferSource.getBuffer(renderType);
+      this.bufferSource = bufferSource;
+      this.renderType = renderType;
+      this.vertexConsumer = bufferSource.getBuffer(renderType);
       this.pose = poseStack.last();
-      this.cam = cameraPosition;
+      this.cameraPosition = cameraPosition;
    }
 
    public void quad(Vec3 firstCorner, Vec3 secondCorner, Vec3 thirdCorner, Vec3 fourthCorner, int color) {
       int animatedColor = ClarityRenderUtils.anim(color);
-      boolean frontFacing = secondCorner.subtract(firstCorner).cross(thirdCorner.subtract(firstCorner)).dot(this.cam.subtract(firstCorner)) >= 0.0;
+      boolean frontFacing = secondCorner.subtract(firstCorner)
+         .cross(thirdCorner.subtract(firstCorner))
+         .dot(this.cameraPosition.subtract(firstCorner)) >= 0.0;
 
       if (frontFacing) {
          this.vert(firstCorner, 0.0F, 0.0F, animatedColor);
@@ -41,7 +43,7 @@ public final class ClarityRenderUtils$TexBatch {
    }
 
    public void billboard(Vec3 center, double halfWidth, double halfHeight, double rollRadians, int color) {
-      Vec3 cameraOffset = this.cam.subtract(center);
+      Vec3 cameraOffset = this.cameraPosition.subtract(center);
       double cameraDistance = cameraOffset.length();
       if (!(cameraDistance < 1.0E-4)) {
          Vec3 viewDirection = cameraOffset.scale(1.0 / cameraDistance);
@@ -95,8 +97,13 @@ public final class ClarityRenderUtils$TexBatch {
    }
 
    private void vert(Vec3 position, float textureU, float textureV, int color) {
-      this.vc
-         .addVertex(this.pose, (float)(position.x - this.cam.x), (float)(position.y - this.cam.y), (float)(position.z - this.cam.z))
+      this.vertexConsumer
+         .addVertex(
+            this.pose,
+            (float)(position.x - this.cameraPosition.x),
+            (float)(position.y - this.cameraPosition.y),
+            (float)(position.z - this.cameraPosition.z)
+         )
          .setColor(color)
          .setUv(textureU, textureV)
          .setOverlay(OverlayTexture.NO_OVERLAY)
@@ -105,6 +112,6 @@ public final class ClarityRenderUtils$TexBatch {
    }
 
    public void end() {
-      this.vcp.endBatch(this.type);
+      this.bufferSource.endBatch(this.renderType);
    }
 }

@@ -5,12 +5,12 @@ import java.util.Map;
 
 public final class Anim {
    private final Map<String, Anim$Val> vals = new HashMap<>();
-   private float dt = 0.016666668F;
+   private float deltaTimeSeconds = 0.016666668F;
    private float speed = 1.0F;
    private boolean active;
 
    public void frame(float deltaTime, float speedMultiplier) {
-      this.dt = Math.max(0.0F, Math.min(deltaTime, 0.05F));
+      this.deltaTimeSeconds = Math.max(0.0F, Math.min(deltaTime, 0.05F));
       this.speed = Math.max(0.1F, speedMultiplier);
       this.active = false;
    }
@@ -26,7 +26,7 @@ public final class Anim {
          value.initialized = true;
          return targetValue;
       } else {
-         float interpolationAmount = 1.0F - (float)Math.exp(-responseRate * this.speed * this.dt);
+         float interpolationAmount = 1.0F - (float)Math.exp(-responseRate * this.speed * this.deltaTimeSeconds);
          value.currentValue = value.currentValue + (targetValue - value.currentValue) * interpolationAmount;
          if (Math.abs(targetValue - value.currentValue) < 0.001F) {
             value.currentValue = targetValue;
@@ -57,7 +57,7 @@ public final class Anim {
          value.initialized = true;
          return targetValue;
       } else {
-         float scaledDeltaTime = this.dt * this.speed;
+         float scaledDeltaTime = this.deltaTimeSeconds * this.speed;
          int substepCount = Math.max(1, (int)Math.ceil(scaledDeltaTime / 0.008F));
          float substepDuration = scaledDeltaTime / substepCount;
 
