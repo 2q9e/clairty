@@ -41,140 +41,111 @@ public final class BackdropBlur {
       resultTexture = 0;
    }
 
-   // $VF: Handled exception range with multiple entry points by splitting it
-   // $VF: Duplicated exception handlers to handle obfuscated exceptions
    public static int capture(int sourceTexture, int sourceWidth, int sourceHeight, int requestedPassCount) {
-      int controlFlowState = 646624334;
       resultTexture = 0;
-      if (!failed) {
-         if (sourceTexture != 0) {
-            if (sourceWidth > 0) {
-               if (sourceHeight > 0) {
-                  label111: {
-                     try {
-                        if (!init()) {
-                           return 0;
-                        }
-                     } catch (Throwable ignoredInitializationFailure) {
-                        controlFlowState = 889024049;
-                        break label111;
-                     }
+      if (failed || sourceTexture == 0 || sourceWidth <= 0 || sourceHeight <= 0) {
+         return 0;
+      }
 
-                     try {
-                        int downscaledWidth = sourceWidth / 4;
-                        int targetWidth = Math.max(1, downscaledWidth);
-                        int downscaledHeight = sourceHeight / 4;
-                        if (!ensureTargets(targetWidth, Math.max(1, downscaledHeight))) {
-                           return 0;
-                        }
-                     } catch (Throwable ignoredTargetAllocationFailure) {
-                        controlFlowState = 889024049;
-                        break label111;
-                     }
+      try {
+         if (!init()) {
+            return 0;
+         }
+      } catch (Throwable initializationFailure) {
+         failed = true;
+         resultTexture = 0;
+         return 0;
+      }
 
-                     controlFlowState = 548518807;
-                     label86: {
-                        label85: {
-                           label119: {
-                              label82: {
-                                 int passCount;
-                                 int passIndex;
-                                 int previousTexture;
-                                 try {
-                                    GL33C.glActiveTexture(33984);
-                                    previousTexture = GL33C.glGetInteger(32873);
-                                    GL33C.glDisable(3042);
-                                    GL33C.glDisable(2929);
-                                    GL33C.glDisable(2884);
-                                    GL33C.glDisable(3089);
-                                    GL33C.glDisable(2960);
-                                    GL33C.glColorMask(true, true, true, true);
-                                    GL33C.glBindVertexArray(vertexArrayObject);
-                                    int boundSampler = textureSampler;
-                                    GL33C.glBindSampler(0, boundSampler);
-                                    int boundFramebuffer = framebuffers[0];
-                                    GL33C.glBindFramebuffer(36160, boundFramebuffer);
-                                    int blurWidth = blurTargetWidth;
-                                    int blurHeight = blurTargetHeight;
-                                    GL33C.glViewport(0, 0, blurWidth, blurHeight);
-                                    GL33C.glUseProgram(downsampleProgram);
-                                    GL33C.glUniform1i(downsampleTextureUniformLocation, 0);
-                                    float texelWidth = 1.0F / sourceWidth;
-                                    float texelHeight = 1.0F / sourceHeight;
-                                    GL33C.glUniform2f(0, texelWidth, texelHeight);
-                                    GL33C.glBindTexture(3553, sourceTexture);
-                                    GL33C.glDrawArrays(4, 0, 3);
-                                    int limitedPassCount = Math.min(4, requestedPassCount);
-                                    passCount = Math.max(1, limitedPassCount);
-                                    GL33C.glUseProgram(blurProgram);
-                                    GL33C.glUniform1i(blurTextureUniformLocation, 0);
-                                    passIndex = 0;
-                                 } catch (Throwable ignoredSetupFailure) {
-                                    break label82;
-                                 }
+      try {
+         int downscaledWidth = sourceWidth / 4;
+         int targetWidth = Math.max(1, downscaledWidth);
+         int downscaledHeight = sourceHeight / 4;
+         if (!ensureTargets(targetWidth, Math.max(1, downscaledHeight))) {
+            return 0;
+         }
+      } catch (Throwable targetAllocationFailure) {
+         failed = true;
+         resultTexture = 0;
+         return 0;
+      }
 
-                                 while (true) {
-                                    try {
-                                       if (passIndex < passCount) {
-                                          controlFlowState = 230757956;
-                                          float blurOffsetScale = 1.0F + passIndex * 0.9F;
-                                          int verticalFramebuffer = framebuffers[1];
-                                          GL33C.glBindFramebuffer(36160, verticalFramebuffer);
-                                          int verticalTexture = textures[0];
-                                          GL33C.glBindTexture(3553, verticalTexture);
-                                          GL33C.glUniform2f(blurDirectionUniformLocation, blurOffsetScale / blurTargetWidth, 0.0F);
-                                          GL33C.glDrawArrays(4, 0, 3);
-                                          int horizontalFramebuffer = framebuffers[0];
-                                          GL33C.glBindFramebuffer(36160, horizontalFramebuffer);
-                                          int horizontalTexture = textures[1];
-                                          GL33C.glBindTexture(3553, horizontalTexture);
-                                          GL33C.glUniform2f(blurDirectionUniformLocation, 0.0F, blurOffsetScale / blurTargetHeight);
-                                          GL33C.glDrawArrays(4, 0, 3);
-                                          passIndex++;
-                                       } else {
-                                          break;
-                                       }
-                                    } catch (Throwable ignoredBlurPassFailure) {
-                                       break label85;
-                                    }
+      int passCount;
+      int passIndex;
+      int previousTexture;
+      try {
+         GL33C.glActiveTexture(33984);
+         previousTexture = GL33C.glGetInteger(32873);
+         GL33C.glDisable(3042);
+         GL33C.glDisable(2929);
+         GL33C.glDisable(2884);
+         GL33C.glDisable(3089);
+         GL33C.glDisable(2960);
+         GL33C.glColorMask(true, true, true, true);
+         GL33C.glBindVertexArray(vertexArrayObject);
+         int boundSampler = textureSampler;
+         GL33C.glBindSampler(0, boundSampler);
+         int boundFramebuffer = framebuffers[0];
+         GL33C.glBindFramebuffer(36160, boundFramebuffer);
+         int blurWidth = blurTargetWidth;
+         int blurHeight = blurTargetHeight;
+         GL33C.glViewport(0, 0, blurWidth, blurHeight);
+         GL33C.glUseProgram(downsampleProgram);
+         GL33C.glUniform1i(downsampleTextureUniformLocation, 0);
+         float texelWidth = 1.0F / sourceWidth;
+         float texelHeight = 1.0F / sourceHeight;
+         GL33C.glUniform2f(0, texelWidth, texelHeight);
+         GL33C.glBindTexture(3553, sourceTexture);
+         GL33C.glDrawArrays(4, 0, 3);
+         int limitedPassCount = Math.min(4, requestedPassCount);
+         passCount = Math.max(1, limitedPassCount);
+         GL33C.glUseProgram(blurProgram);
+         GL33C.glUniform1i(blurTextureUniformLocation, 0);
+         passIndex = 0;
+      } catch (Throwable setupFailure) {
+         failed = true;
+         resultTexture = 0;
+         return 0;
+      }
 
-                                 }
-
-                                 try {
-                                    GL33C.glBindTexture(3553, previousTexture);
-                                    GL33C.glBindSampler(0, 0);
-                                    resultTexture = textures[0];
-                                    int capturedResultTexture = resultTexture;
-                                    return capturedResultTexture;
-                                 } catch (Throwable ignoredRestoreFailure) {
-                                    failed = true;
-                                    resultTexture = 0;
-                                    return 0;
-                                 }
-                              }
-
-                              controlFlowState = 340579750 ^ controlFlowState;
-                              break label111;
-                           }
-
-                        }
-
-                        controlFlowState = 960264309 ^ controlFlowState;
-                        break label111;
-                     }
-
-                  }
-
-                  failed = (byte)(889024048 ^ controlFlowState) != 0;
-                  resultTexture = (byte)(889024049 ^ controlFlowState);
-                  return (byte)(889024049 ^ controlFlowState);
-               }
-
+      while (true) {
+         try {
+            if (passIndex < passCount) {
+               float blurOffsetScale = 1.0F + passIndex * 0.9F;
+               int verticalFramebuffer = framebuffers[1];
+               GL33C.glBindFramebuffer(36160, verticalFramebuffer);
+               int verticalTexture = textures[0];
+               GL33C.glBindTexture(3553, verticalTexture);
+               GL33C.glUniform2f(blurDirectionUniformLocation, blurOffsetScale / blurTargetWidth, 0.0F);
+               GL33C.glDrawArrays(4, 0, 3);
+               int horizontalFramebuffer = framebuffers[0];
+               GL33C.glBindFramebuffer(36160, horizontalFramebuffer);
+               int horizontalTexture = textures[1];
+               GL33C.glBindTexture(3553, horizontalTexture);
+               GL33C.glUniform2f(blurDirectionUniformLocation, 0.0F, blurOffsetScale / blurTargetHeight);
+               GL33C.glDrawArrays(4, 0, 3);
+               passIndex++;
+            } else {
+               break;
             }
+         } catch (Throwable blurPassFailure) {
+            failed = true;
+            resultTexture = 0;
+            return 0;
          }
       }
 
-      return 0;
+      try {
+         GL33C.glBindTexture(3553, previousTexture);
+         GL33C.glBindSampler(0, 0);
+         resultTexture = textures[0];
+         int capturedResultTexture = resultTexture;
+         return capturedResultTexture;
+      } catch (Throwable restoreFailure) {
+         failed = true;
+         resultTexture = 0;
+         return 0;
+      }
    }
 
    // $VF: Handled exception range with multiple entry points by splitting it

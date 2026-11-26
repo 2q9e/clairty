@@ -2,14 +2,12 @@ package need.clarity.modules.utility;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import it.unimi.dsi.fastutil.ints.IntListIterator;
-import java.io.IOException;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -134,13 +132,6 @@ public class Overtick extends ModuleBase {
       if (packetClass != null) {
          PACKET_CLASSIFICATIONS.put(packetClass, packetType & 0xFF | queueMask << 8);
       }
-   }
-
-   /** Rethrows exceptions emitted by the original obfuscated handlers without
-    * adding checked exceptions to this class's public API. */
-   @SuppressWarnings("unchecked")
-   private static <T extends Throwable> RuntimeException sneakyThrow(Throwable throwable) throws T {
-      throw (T)throwable;
    }
 
    public Overtick() {
@@ -1151,421 +1142,61 @@ public class Overtick extends ModuleBase {
       }
    }
 
-   // $VF: Handled exception range with multiple entry points by splitting it
-   // $VF: Duplicated exception handlers to handle obfuscated exceptions
-   // $VF: Could not create synchronized statement, marking monitor enters and exits
-   // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
    private void handleUpDownReleaseRequest() {
       int drainedPacketCount = 0;
-      int controlState;
 
       while (true) {
          ArrayList<QueuedPacket> packetsToDispatch = new ArrayList<>();
-         List<QueuedPacket> packetMonitor = this.queuedPackets;
-         synchronized (packetMonitor){} // $VF: monitorenter
-         controlState = 278764736;
 
-         label626: {
-            label540: {
-               label553: {
-                  Throwable pendingThrowable;
-                  label538: {
-                     label554: {
-                        int explosionPacketIndex;
-                        label536: {
-                           label535: {
-                              label534: {
-                                 label533: {
-                                    label532: {
-                                       label531: {
-                                          label555: {
-                                             int packetScanIndex;
-                                             try {
-                                                explosionPacketIndex = -1;
-                                                packetScanIndex = 0;
-                                                controlState = 1750801111;
-                                             } catch (Throwable initialScanFailure) {
-                                                pendingThrowable = initialScanFailure;
-                                                switch (controlState) {
-                                                   case 278764736:
-                                                      break label532;
-                                                   case 1750801111:
-                                                      break label533;
-                                                   default:
-                                                      throw sneakyThrow(new IOException("Error in hash"));
-                                                }
-                                             }
-
-                                             while (true) {
-                                                label526: {
-                                                   label525: {
-                                                      try {
-                                                         if (packetScanIndex >= this.queuedPackets.size()) {
-                                                            break label525;
-                                                         }
-
-                                                         controlState = 137527895;
-                                                         if (!(this.queuedPackets.get(packetScanIndex).packet instanceof ClientboundExplodePacket)) {
-                                                            break label526;
-                                                         }
-
-                                                         controlState = 1359479219;
-                                                         explosionPacketIndex = packetScanIndex;
-                                                      } catch (Throwable packetInspectionFailure) {
-                                                         pendingThrowable = packetInspectionFailure;
-                                                         switch (controlState) {
-                                                            case 137527895:
-                                                               break label531;
-                                                            case 1750801111:
-                                                               break label533;
-                                                            default:
-                                                               throw sneakyThrow(new IOException("Error in hash"));
-                                                         }
-                                                      }
-
-                                                      controlState = 1611171900;
-                                                      break;
-                                                   }
-
-                                                   controlState = 1611171900;
-                                                   break;
-                                                }
-
-                                                controlState = 1219573359;
-
-                                                try {
-                                                   packetScanIndex++;
-                                                } catch (Throwable scanIncrementFailure) {
-                                                   pendingThrowable = scanIncrementFailure;
-                                                   switch (controlState) {
-                                                      case 1219573359:
-                                                         break label534;
-                                                      default:
-                                                         throw sneakyThrow(new IOException("Error in hash"));
-                                                   }
-                                                }
-
-                                                controlState = 1750801111;
-                                             }
-
-                                             try {
-                                                if (explosionPacketIndex < 0) {
-                                                   controlState = 378154789;
-                                                   // $VF: monitorexit
-                                                   controlState = 1363218733;
-                                                   break label553;
-                                                }
-                                                break label536;
-                                             } catch (Throwable explosionIndexFailure) {
-                                                pendingThrowable = explosionIndexFailure;
-                                                switch (controlState) {
-                                                   case 378154789:
-                                                      break;
-                                                   case 1611171900:
-                                                      break label554;
-                                                   default:
-                                                      throw sneakyThrow(new IOException("Error in hash"));
-                                                }
-                                             }
-                                          }
-
-                                          controlState = xorControlState(controlState, 1240479252);
-                                          break label538;
-                                       }
-
-                                       controlState = xorControlState(controlState, 1464376166);
-                                       break label538;
-                                    }
-
-                                    controlState = 1340573169 ^ controlState;
-                                    break label538;
-                                 }
-
-                                 controlState = 924910566 ^ controlState;
-                                 break label538;
-                              }
-
-                              controlState = 399191902 ^ controlState;
-                              break label538;
-                           }
-
-                        }
-
-                        controlState = 762099153;
-
-                        label460: {
-                           label459: {
-                              label558: {
-                                 label457: {
-                                    label456: {
-                                       try {
-                                          Optional playerKnockback = ((ClientboundExplodePacket)this.queuedPackets.get(explosionPacketIndex).packet).playerKnockback();
-                                          if (!playerKnockback.isEmpty()) {
-                                             controlState = 438346343;
-                                             if (!(((Vec3)playerKnockback.get()).y <= 0.0)) {
-                                                break label457;
-                                             }
-
-                                             controlState = 2039708352;
-                                             break label456;
-                                          }
-                                       } catch (Exception knockbackAccessFailure) {
-                                          controlState = switch (controlState) {
-                                             case 438346343 -> 1053772553 ^ controlState;
-                                             case 762099153 -> xorControlState(controlState, 159603903);
-                                             default -> throw sneakyThrow(new IOException("Error in hash"));
-                                          };
-
-                                          try {
-                                             // $VF: monitorexit
-                                             controlState ^= 999740648;
-                                          } catch (Throwable monitorExitFailure) {
-                                             pendingThrowable = monitorExitFailure;
-                                             controlState = switch (controlState) {
-                                                case 619702638 -> xorControlState(controlState, 2073423967);
-                                                default -> throw new RuntimeException("Error in hash");
-                                             };
-                                             break label538;
-                                          }
-
-                                          break;
-
-                                       } catch (Throwable knockbackHandlingFailure) {
-                                          pendingThrowable = knockbackHandlingFailure;
-                                          switch (controlState) {
-                                             case 2039708352:
-                                                break label460;
-                                             case 438346343:
-                                                break label459;
-                                             case 762099153:
-                                                break label558;
-                                             default:
-                                                throw sneakyThrow(new IllegalAccessException("Error in hash"));
-                                          }
-                                       }
-
-                                       controlState = 2039708352;
-                                    }
-
-                                    try {
-                                       // $VF: monitorexit
-                                       break label626;
-                                    } catch (Throwable monitorReleaseFailure) {
-                                       pendingThrowable = monitorReleaseFailure;
-                                       switch (controlState) {
-                                          case 2039708352:
-                                             break label460;
-                                          default:
-                                             throw sneakyThrow(new IllegalAccessException("Error in hash"));
-                                       }
-                                    }
-                                 }
-
-                                 controlState = 559789186;
-
-                                 label588: {
-                                    int keepAlivePacketIndex;
-                                    label428: {
-                                       label427: {
-                                          label426: {
-                                             label425: {
-                                                label424: {
-                                                   label423: {
-                                                      label565: {
-                                                         int keepAliveScanIndex;
-                                                         try {
-                                                            keepAlivePacketIndex = -1;
-                                                            keepAliveScanIndex = explosionPacketIndex + 1;
-                                                            controlState = 75322128;
-                                                         } catch (Throwable keepAliveScanFailure) {
-                                                            pendingThrowable = keepAliveScanFailure;
-                                                            switch (controlState) {
-                                                               case 559789186:
-                                                                  break label427;
-                                                               case 75322128:
-                                                                  break label425;
-                                                               default:
-                                                                  throw sneakyThrow(new IllegalAccessException("Error in hash"));
-                                                            }
-                                                         }
-
-                                                         while (true) {
-                                                            label418: {
-                                                               label417: {
-                                                                  try {
-                                                                     if (keepAliveScanIndex >= this.queuedPackets.size()) {
-                                                                        break label417;
-                                                                     }
-
-                                                                     controlState = 1065262488;
-                                                                     if (!this.isKeepAlivePacket(this.queuedPackets.get(keepAliveScanIndex).packet)) {
-                                                                        break label418;
-                                                                     }
-
-                                                                     controlState = 628280859;
-                                                                     keepAlivePacketIndex = keepAliveScanIndex;
-                                                                  } catch (Throwable keepAliveInspectionFailure) {
-                                                                     pendingThrowable = keepAliveInspectionFailure;
-                                                                     switch (controlState) {
-                                                                        case 75322128:
-                                                                           break label425;
-                                                                        case 1065262488:
-                                                                           break label565;
-                                                                        case 628280859:
-                                                                           break label588;
-                                                                        default:
-                                                                           throw sneakyThrow(new IllegalAccessException("Error in hash"));
-                                                                     }
-                                                                  }
-
-                                                                  controlState = 1990525317;
-                                                                  break;
-                                                               }
-
-                                                               controlState = 1990525317;
-                                                               break;
-                                                            }
-
-                                                            controlState = 96539991;
-
-                                                            try {
-                                                               keepAliveScanIndex++;
-                                                            } catch (Throwable keepAliveIncrementFailure) {
-                                                               pendingThrowable = keepAliveIncrementFailure;
-                                                               switch (controlState) {
-                                                                  case 96539991:
-                                                                     break label424;
-                                                                  default:
-                                                                     throw sneakyThrow(new IllegalAccessException("Error in hash"));
-                                                               }
-                                                            }
-
-                                                            controlState = 75322128;
-                                                         }
-
-                                                         try {
-                                                            if (keepAlivePacketIndex < 0) {
-                                                               controlState = 1038031583;
-                                                               // $VF: monitorexit
-                                                               break label540;
-                                                            }
-                                                            break label428;
-                                                         } catch (Throwable keepAliveIndexFailure) {
-                                                            pendingThrowable = keepAliveIndexFailure;
-                                                            switch (controlState) {
-                                                               case 1990525317:
-                                                                  break label426;
-                                                               case 1038031583:
-                                                                  break label423;
-                                                               default:
-                                                                  throw sneakyThrow(new IllegalAccessException("Error in hash"));
-                                                            }
-                                                         }
-                                                      }
-
-                                                      controlState = 1610908841 ^ controlState;
-                                                      break label538;
-                                                   }
-
-                                                   controlState = xorControlState(controlState, 1654981614);
-                                                   break label538;
-                                                }
-
-                                                controlState = xorControlState(controlState, 1522207846);
-                                                break label538;
-                                             }
-
-                                             controlState = 1527204385 ^ controlState;
-                                             break label538;
-                                          }
-
-                                          controlState = 702486708 ^ controlState;
-                                          break label538;
-                                       }
-
-                                       controlState = xorControlState(controlState, 2116529587);
-                                       break label538;
-                                    }
-
-                                    controlState = 2064203932;
-
-                                    try {
-                                       int dispatchEndExclusive = keepAlivePacketIndex + 1;
-                                       packetsToDispatch.addAll(this.queuedPackets.subList(0, dispatchEndExclusive));
-                                       int removalEndExclusive = keepAlivePacketIndex + 1;
-                                       this.queuedPackets.subList(0, removalEndExclusive).clear();
-                                       // $VF: monitorexit
-                                    } catch (Throwable batchRemovalFailure) {
-                                       pendingThrowable = batchRemovalFailure;
-                                       controlState = 1601837361;
-                                       break label538;
-                                    }
-
-                                    this.processingQueuedPackets = true;
-                                    Iterator<QueuedPacket> dispatchIterator = packetsToDispatch.iterator();
-
-                                    while (dispatchIterator.hasNext()) {
-                                       QueuedPacket queuedPacket = dispatchIterator.next();
-                                       this.dispatchPacketImmediately(queuedPacket.packet);
-                                    }
-
-                                    this.processingQueuedPackets = false;
-                                    drainedPacketCount += packetsToDispatch.size();
-                                    continue;
-                                 }
-
-                                 controlState = 2047399722 ^ controlState;
-                                 break label538;
-                              }
-
-                              controlState = 1914088672 ^ controlState;
-                              break label538;
-                           }
-
-                           controlState = 1163574102 ^ controlState;
-                           break label538;
-                        }
-
-                        controlState = 652829681 ^ controlState;
-                        break label538;
-                     }
-
-                     controlState = 1064472845 ^ controlState;
-                  }
-
-                  while (true) {
-                     try {
-                        Throwable throwableToRethrow = pendingThrowable;
-                        // $VF: monitorexit
-                        if (controlState == 1601837361) {
-                           controlState ^= 2055586987;
-                           throw throwableToRethrow;
-                        }
-                     } catch (Throwable outerMonitorExitFailure) {
-                        pendingThrowable = outerMonitorExitFailure;
-                        switch (controlState) {
-                           case 1601837361:
-                              controlState ^= 0;
-                              continue;
-                           default:
-                              throw sneakyThrow(new IOException("Error in hash"));
-                        }
-                     }
-
-                     while (controlState != 1601837361) {
-                     }
-
-                     throw sneakyThrow(new IllegalAccessException("double"));
-                  }
+         synchronized (this.queuedPackets) {
+            int explosionPacketIndex = -1;
+            for (int packetIndex = 0; packetIndex < this.queuedPackets.size(); packetIndex++) {
+               if (this.queuedPackets.get(packetIndex).packet instanceof ClientboundExplodePacket) {
+                  explosionPacketIndex = packetIndex;
+                  break;
                }
+            }
 
+            if (explosionPacketIndex < 0) {
                break;
             }
 
-            break;
+            boolean hasUpwardKnockback;
+            try {
+               Optional<Vec3> playerKnockback = ((ClientboundExplodePacket)this.queuedPackets.get(explosionPacketIndex).packet).playerKnockback();
+               hasUpwardKnockback = !playerKnockback.isEmpty()
+                  && !(playerKnockback.get().y <= 0.0);
+            } catch (Exception knockbackAccessFailure) {
+               break;
+            }
+
+            if (!hasUpwardKnockback) {
+               break;
+            }
+
+            int keepAlivePacketIndex = -1;
+            for (int packetIndex = explosionPacketIndex + 1; packetIndex < this.queuedPackets.size(); packetIndex++) {
+               if (this.isKeepAlivePacket(this.queuedPackets.get(packetIndex).packet)) {
+                  keepAlivePacketIndex = packetIndex;
+                  break;
+               }
+            }
+
+            if (keepAlivePacketIndex < 0) {
+               break;
+            }
+
+            int dispatchEndExclusive = keepAlivePacketIndex + 1;
+            packetsToDispatch.addAll(this.queuedPackets.subList(0, dispatchEndExclusive));
+            this.queuedPackets.subList(0, dispatchEndExclusive).clear();
          }
 
-         break;
+         this.processingQueuedPackets = true;
+         for (QueuedPacket queuedPacket : packetsToDispatch) {
+            this.dispatchPacketImmediately(queuedPacket.packet);
+         }
+         this.processingQueuedPackets = false;
+         drainedPacketCount += packetsToDispatch.size();
       }
 
       if (drainedPacketCount > 0) {
@@ -2191,7 +1822,4 @@ public class Overtick extends ModuleBase {
       registerPacketClassification(findPacketClass("net.minecraft.network.protocol.game.ClientboundPlayerCombatKillPacket"), 0, 16384);
    }
 
-   private static int xorControlState(int state, int mask) {
-      return mask ^ state;
-   }
 }
