@@ -248,24 +248,19 @@ public final class BackdropBlur {
                                                             }
 
                                                             while (true) {
-                                                               label305: {
-                                                                  try {
-                                                                     if (resourceIndex >= 2) {
-                                                                        break;
-                                                                     }
-
-                                                                     controlFlowState = 862842381;
-                                                                     if (framebuffers[resourceIndex] != 0) {
-                                                                        controlFlowState = 1187640040;
-                                                                        GL33C.glDeleteFramebuffers(framebuffers[resourceIndex]);
-                                                                        controlFlowState = 461893102;
-                                                                        break label305;
-                                                                     }
-                                                                  } catch (Throwable ignoredFramebufferDeleteFailure) {
-                                                                     break label317;
+                                                               try {
+                                                                  if (resourceIndex >= 2) {
+                                                                     break;
                                                                   }
 
+                                                                  controlFlowState = 862842381;
+                                                                  if (framebuffers[resourceIndex] != 0) {
+                                                                     controlFlowState = 1187640040;
+                                                                     GL33C.glDeleteFramebuffers(framebuffers[resourceIndex]);
+                                                                  }
                                                                   controlFlowState = 461893102;
+                                                               } catch (Throwable ignoredFramebufferDeleteFailure) {
+                                                                  break label317;
                                                                }
 
                                                                label295: {

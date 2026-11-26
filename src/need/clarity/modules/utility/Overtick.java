@@ -1366,9 +1366,6 @@ public class Overtick extends ModuleBase {
                                     }
                                  }
 
-                                 controlState = 2010575862;
-                                 controlState = 1129159590;
-                                 controlState = 584090516;
                                  controlState = 559789186;
 
                                  label588: {

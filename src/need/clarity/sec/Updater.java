@@ -316,7 +316,7 @@ public final class Updater {
                      try {
                         throw new IOException();
                      } catch (IOException unexpectedIoException) {
-                        controlState = xorControlState(controlState, 977402868);
+                        // controlState is overwritten before it is read again.
                      }
 
                      waitAttempt++;

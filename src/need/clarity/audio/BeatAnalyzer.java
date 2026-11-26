@@ -104,7 +104,6 @@ public final class BeatAnalyzer {
                   pulseCapture = PulseCapture.open("@DEFAULT_MONITOR@", 44100, 2, 2048);
                   if (pulseCapture != null) {
                      deviceName = "Desktop Audio (what your speakers play)";
-                  } else if (requestedDeviceName.equalsIgnoreCase("Desktop Audio")) {
                   }
                }
 
@@ -324,9 +323,6 @@ public final class BeatAnalyzer {
                   break;
                }
             }
-         }
-
-         if (selectedMixerInfo == null) {
          }
       }
 
