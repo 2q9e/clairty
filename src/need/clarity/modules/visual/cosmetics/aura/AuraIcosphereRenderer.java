@@ -1,7 +1,7 @@
 package need.clarity.modules.visual.cosmetics.aura;
 
 public final class AuraIcosphereRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
-   public static final double a = 1.3;
+   public static final double MAX_RIPPLE_AGE_SECONDS = 1.3;
    private static final double RIPPLE_FRONT_ANGLE_SCALE = 3.2;
    private static final double EDGE_RIBBON_HALF_WIDTH = 0.013;
    private final AuraIcosphereSettings settings;

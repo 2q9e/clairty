@@ -53,7 +53,7 @@ final class AuraIcosphereState {
 
       for (AuraRippleSample rippleSample : settings.ripples()) {
          double rippleDistance = Math.sqrt(rippleSample.dx() * rippleSample.dx() + rippleSample.dy() * rippleSample.dy() + rippleSample.dz() * rippleSample.dz());
-         if (!(rippleDistance < 1.0E-9) && !(rippleSample.age() < 0.0) && !(rippleSample.age() > 1.3)) {
+         if (!(rippleDistance < 1.0E-9) && !(rippleSample.age() < 0.0) && !(rippleSample.age() > AuraIcosphereRenderer.MAX_RIPPLE_AGE_SECONDS)) {
             double[] normalizedDirection = new double[3];
             double normalizedX = rippleSample.dx() / rippleDistance;
             normalizedDirection[0] = normalizedX;
@@ -76,7 +76,7 @@ final class AuraIcosphereState {
       for (int rippleIndex = 0; rippleIndex < this.rippleDirections.length; rippleIndex++) {
          double angularDistance = Math.acos(Math.max(-1.0, Math.min(1.0, need.clarity.modules.visual.cosmetics.CosmeticGeometry.dotProduct(direction, this.rippleDirections[rippleIndex]))));
          double rippleProgress = this.rippleAges[rippleIndex];
-         double ageProgress = rippleProgress / 1.3;
+         double ageProgress = rippleProgress / AuraIcosphereRenderer.MAX_RIPPLE_AGE_SECONDS;
          double wavefrontAngle = 3.2 * rippleProgress;
          double waveWidth = 0.4 + 0.25 * ageProgress;
          double frontDistance = (angularDistance - wavefrontAngle) / waveWidth;
