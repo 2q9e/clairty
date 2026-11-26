@@ -1156,16 +1156,13 @@ public class Overtick extends ModuleBase {
    // $VF: Could not create synchronized statement, marking monitor enters and exits
    // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
    private void handleUpDownReleaseRequest() {
-      int controlState = 121970914;
-      controlState = 214431748;
       int drainedPacketCount = 0;
-      controlState = 635512699;
+      int controlState;
 
       while (true) {
          ArrayList<QueuedPacket> packetsToDispatch = new ArrayList<>();
          ArrayList<QueuedPacket> dispatchBatch = packetsToDispatch;
          List<QueuedPacket> packetMonitor = this.queuedPackets;
-         List<QueuedPacket> queuedPacketAlias = packetMonitor;
          synchronized (packetMonitor){} // $VF: monitorenter
          controlState = 278764736;
 
@@ -1249,8 +1246,6 @@ public class Overtick extends ModuleBase {
                                                    }
                                                 }
 
-                                                controlState = 67443303;
-                                                controlState = 1356220406;
                                                 controlState = 1750801111;
                                              }
 
@@ -1520,8 +1515,6 @@ public class Overtick extends ModuleBase {
                                        break label538;
                                     }
 
-                                    controlState = 1128403973;
-                                    controlState = 848150863;
                                     controlState = 1628304844;
                                     this.processingQueuedPackets = true;
                                     Iterator<QueuedPacket> dispatchIterator = packetsToDispatch.iterator();
@@ -1539,9 +1532,6 @@ public class Overtick extends ModuleBase {
                                     controlState = 313495029;
                                     this.processingQueuedPackets = false;
                                     drainedPacketCount += packetsToDispatch.size();
-                                    controlState = 464617791;
-                                    controlState = 1015828932;
-                                    controlState = 635512699;
                                     continue;
                                  }
 
