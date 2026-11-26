@@ -144,7 +144,7 @@ public final class MediaBridge {
       String title,
       String artist,
       String album,
-      String app,
+      String applicationName,
       double positionSeconds,
       double durationSeconds,
       byte[] artwork,
@@ -152,7 +152,7 @@ public final class MediaBridge {
    ) {
       MediaBridge$Snapshot previousSnapshot = current;
       if (!active) {
-         int artworkVersion = previousSnapshot.art != null ? 1001 : previousSnapshot.artVersion;
+         int artworkVersion = previousSnapshot.artworkBytes != null ? 1001 : previousSnapshot.artworkVersion;
          current = new MediaBridge$Snapshot(false, false, "", "", "", "", 0.0, 0.0, 0L, null, artworkVersion, null);
          return;
       }
@@ -161,12 +161,12 @@ public final class MediaBridge {
          && !forceArtworkRefresh
          && eq(previousSnapshot.title, title)
          && eq(previousSnapshot.artist, artist);
-      byte[] displayedArtwork = sameTrack ? previousSnapshot.art : null;
-      int artworkVersion = previousSnapshot.artVersion;
+      byte[] displayedArtwork = sameTrack ? previousSnapshot.artworkBytes : null;
+      int artworkVersion = previousSnapshot.artworkVersion;
       if (artwork != null) {
          displayedArtwork = artwork;
          artworkVersion = 1001;
-      } else if (!sameTrack && previousSnapshot.art != null) {
+      } else if (!sameTrack && previousSnapshot.artworkBytes != null) {
          artworkVersion = 1001;
       }
 
@@ -174,10 +174,10 @@ public final class MediaBridge {
       long positionStampNanos = System.nanoTime();
       if (sameTrack
          && previousSnapshot.playing == playing
-         && Math.abs(previousSnapshot.durSec - durationSeconds) < 0.5
+         && Math.abs(previousSnapshot.durationSeconds - durationSeconds) < 0.5
          && Math.abs(previousSnapshot.position() - positionSeconds) < 1.25) {
-         displayedPosition = previousSnapshot.posSec;
-         positionStampNanos = previousSnapshot.stampNanos;
+         displayedPosition = previousSnapshot.positionSeconds;
+         positionStampNanos = previousSnapshot.positionUpdatedAtNanos;
       }
 
       current = new MediaBridge$Snapshot(
@@ -186,7 +186,7 @@ public final class MediaBridge {
          title,
          artist,
          album,
-         app,
+         applicationName,
          displayedPosition,
          durationSeconds,
          positionStampNanos,
@@ -201,7 +201,7 @@ public final class MediaBridge {
    }
 
    private static void fail(String errorMessage) {
-      current = new MediaBridge$Snapshot(false, false, "", "", "", "", 0.0, 0.0, 0L, null, current.artVersion, errorMessage);
+      current = new MediaBridge$Snapshot(false, false, "", "", "", "", 0.0, 0.0, 0L, null, current.artworkVersion, errorMessage);
    }
 
    private static void runWindows() {
@@ -260,18 +260,18 @@ public final class MediaBridge {
 
                      if (json.has("active") && json.get("active").getAsBoolean()) {
                         int id = json.get("id").getAsInt();
-                        byte[] art = json.has("thumb")
+                        byte[] artworkBytes = json.has("thumb")
                            ? decodeArt(json.get("thumb").getAsString())
                            : null;
                         boolean playing = json.get("playing").getAsBoolean();
                         String title = str(json, "title");
                         String artist = str(json, "artist");
                         String album = str(json, "album");
-                        String app = friendlyApp(str(json, "app"));
+                        String applicationName = friendlyApp(str(json, "app"));
                         double position = json.get("pos").getAsDouble();
                         double duration = json.get("dur").getAsDouble();
                         boolean trackChanged = id != previousId;
-                        apply(true, playing, title, artist, album, app, position, duration, art, trackChanged);
+                        apply(true, playing, title, artist, album, applicationName, position, duration, artworkBytes, trackChanged);
                         previousId = id;
                      } else {
                         apply(false, false, "", "", "", "", 0.0, 0.0, null, false);
@@ -331,8 +331,8 @@ public final class MediaBridge {
       }
 
       try {
-         byte[] art = Base64.getDecoder().decode(encoded.trim());
-         return art.length <= MAX_ART_BYTES ? art : null;
+         byte[] artworkBytes = Base64.getDecoder().decode(encoded.trim());
+         return artworkBytes.length <= MAX_ART_BYTES ? artworkBytes : null;
       } catch (IllegalArgumentException ignored) {
          return null;
       }
@@ -569,10 +569,10 @@ public final class MediaBridge {
                return null;
             }
 
-            byte[] art = new byte[data.position()];
+            byte[] artworkBytes = new byte[data.position()];
             data.flip();
-            data.get(art);
-            return art;
+            data.get(artworkBytes);
+            return artworkBytes;
          }
       } catch (Throwable ignored) {
       }

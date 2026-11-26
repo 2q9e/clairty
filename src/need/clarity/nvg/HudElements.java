@@ -952,7 +952,7 @@ public final class HudElements {
       float opacity,
       boolean isPlaying
    ) {
-      if (mediaSnapshot.active && mediaSnapshot.art != null && musicArtImage > 0) {
+      if (mediaSnapshot.active && mediaSnapshot.artworkBytes != null && musicArtImage > 0) {
          float sourceWidth;
          float sourceHeight;
          try (MemoryStack imageSizeStack = MemoryStack.stackPush()) {
@@ -1050,18 +1050,18 @@ public final class HudElements {
          return;
       }
 
-      if (snapshot.artVersion != musicArtVersion) {
+      if (snapshot.artworkVersion != musicArtVersion) {
          if (musicArtImage > 0) {
             NanoVG.nvgDeleteImage(nanoVgContext, musicArtImage);
          }
 
          musicArtImage = 0;
-         musicArtVersion = snapshot.artVersion;
-         if (snapshot.art != null && snapshot.art.length > 0) {
+         musicArtVersion = snapshot.artworkVersion;
+         if (snapshot.artworkBytes != null && snapshot.artworkBytes.length > 0) {
             try {
-               ByteBuffer artBuffer = BufferUtils.createByteBuffer(snapshot.art.length);
-               artBuffer.put(snapshot.art).flip();
-               int createdImage = NanoVG.nvgCreateImageMem(nanoVgContext, 1, artBuffer);
+               ByteBuffer artworkBuffer = BufferUtils.createByteBuffer(snapshot.artworkBytes.length);
+               artworkBuffer.put(snapshot.artworkBytes).flip();
+               int createdImage = NanoVG.nvgCreateImageMem(nanoVgContext, 1, artworkBuffer);
                musicArtImage = createdImage > 0 ? createdImage : 0;
             } catch (Throwable ignored) {
                musicArtImage = 0;
@@ -1089,8 +1089,8 @@ public final class HudElements {
       } else {
          title = snapshot.title != null && !snapshot.title.isBlank() ? snapshot.title : "Unknown title";
          subtitle = snapshot.artist == null ? "" : snapshot.artist;
-         if (musicPlayer.showSource() && snapshot.app != null && !snapshot.app.isEmpty()) {
-            subtitle = subtitle.isEmpty() ? snapshot.app : subtitle + " · " + snapshot.app;
+         if (musicPlayer.showSource() && snapshot.applicationName != null && !snapshot.applicationName.isEmpty()) {
+            subtitle = subtitle.isEmpty() ? snapshot.applicationName : subtitle + " · " + snapshot.applicationName;
          }
       }
 
@@ -1253,9 +1253,9 @@ public final class HudElements {
             if (showTimes) {
                String comparisonTime;
                if ("Elapsed / Total".equals(musicPlayer.timeMode())) {
-                  comparisonTime = snapshot.durSec > 0.0 ? formatMediaTime(snapshot.durSec) : "--:--";
+                  comparisonTime = snapshot.durationSeconds > 0.0 ? formatMediaTime(snapshot.durationSeconds) : "--:--";
                } else {
-                  comparisonTime = snapshot.durSec > 0.0 ? "-" + formatMediaTime(snapshot.remaining()) : "--:--";
+                  comparisonTime = snapshot.durationSeconds > 0.0 ? "-" + formatMediaTime(snapshot.remaining()) : "--:--";
                }
 
                timeLabel = formatMediaTime(snapshot.position()) + " / " + comparisonTime;
@@ -1300,7 +1300,7 @@ public final class HudElements {
             float progressWidth = panelWidth - padding * 2.0F;
             float progressX = panelX + padding;
             float progressY = panelY + panelHeight - padding * 0.5F - progressHeight * 0.5F - 1.0F;
-            float progressRatio = snapshot.durSec > 0.0 ? (float)Math.min(1.0, snapshot.position() / snapshot.durSec) : 0.0F;
+            float progressRatio = snapshot.durationSeconds > 0.0 ? (float)Math.min(1.0, snapshot.position() / snapshot.durationSeconds) : 0.0F;
             ClarityDraw.fillRRect(
                nanoVgContext,
                progressX,
@@ -1348,7 +1348,7 @@ public final class HudElements {
 
       float progressY = detailBaselineY + 6.0F * scale;
       if (showProgress) {
-         float progressRatio = snapshot.durSec > 0.0 ? (float)Math.min(1.0, snapshot.position() / snapshot.durSec) : 0.0F;
+         float progressRatio = snapshot.durationSeconds > 0.0 ? (float)Math.min(1.0, snapshot.position() / snapshot.durationSeconds) : 0.0F;
          ClarityDraw.fillRRect(
             nanoVgContext,
             contentX,
@@ -1387,9 +1387,9 @@ public final class HudElements {
       if (showTimes) {
          String comparisonTime;
          if ("Elapsed / Total".equals(musicPlayer.timeMode())) {
-            comparisonTime = snapshot.durSec > 0.0 ? formatMediaTime(snapshot.durSec) : "--:--";
+            comparisonTime = snapshot.durationSeconds > 0.0 ? formatMediaTime(snapshot.durationSeconds) : "--:--";
          } else {
-            comparisonTime = snapshot.durSec > 0.0 ? "-" + formatMediaTime(snapshot.remaining()) : "--:--";
+            comparisonTime = snapshot.durationSeconds > 0.0 ? "-" + formatMediaTime(snapshot.remaining()) : "--:--";
          }
 
          float timeBaselineY = progressY + 5.5F * scale;

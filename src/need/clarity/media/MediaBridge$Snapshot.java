@@ -6,12 +6,12 @@ public final class MediaBridge$Snapshot {
    public final String title;
    public final String artist;
    public final String album;
-   public final String app;
-   public final double posSec;
-   public final double durSec;
-   public final long stampNanos;
-   public final byte[] art;
-   public final int artVersion;
+   public final String applicationName;
+   public final double positionSeconds;
+   public final double durationSeconds;
+   public final long positionUpdatedAtNanos;
+   public final byte[] artworkBytes;
+   public final int artworkVersion;
    public final String error;
 
    MediaBridge$Snapshot(
@@ -20,11 +20,11 @@ public final class MediaBridge$Snapshot {
       String title,
       String artist,
       String album,
-      String app,
+      String applicationName,
       double positionSeconds,
       double durationSeconds,
-      long updatedAtNanos,
-      byte[] artwork,
+      long positionUpdatedAtNanos,
+      byte[] artworkBytes,
       int artworkVersion,
       String error
    ) {
@@ -33,32 +33,32 @@ public final class MediaBridge$Snapshot {
       this.title = title;
       this.artist = artist;
       this.album = album;
-      this.app = app;
-      this.posSec = positionSeconds;
-      this.durSec = durationSeconds;
-      this.stampNanos = updatedAtNanos;
-      this.art = artwork;
-      this.artVersion = artworkVersion;
+      this.applicationName = applicationName;
+      this.positionSeconds = positionSeconds;
+      this.durationSeconds = durationSeconds;
+      this.positionUpdatedAtNanos = positionUpdatedAtNanos;
+      this.artworkBytes = artworkBytes;
+      this.artworkVersion = artworkVersion;
       this.error = error;
    }
 
    public double position() {
-      double positionSeconds = this.posSec;
+      double currentPositionSeconds = this.positionSeconds;
       if (this.playing) {
-         positionSeconds += (System.nanoTime() - this.stampNanos) / 1.0E9;
+         currentPositionSeconds += (System.nanoTime() - this.positionUpdatedAtNanos) / 1.0E9;
       }
 
-      if (this.durSec > 0.0) {
-         positionSeconds = Math.min(positionSeconds, this.durSec);
+      if (this.durationSeconds > 0.0) {
+         currentPositionSeconds = Math.min(currentPositionSeconds, this.durationSeconds);
       }
 
-      return Math.max(0.0, positionSeconds);
+      return Math.max(0.0, currentPositionSeconds);
    }
 
    public double remaining() {
       double remainingSeconds;
-      if (this.durSec > 0.0) {
-         remainingSeconds = Math.max(0.0, this.durSec - this.position());
+      if (this.durationSeconds > 0.0) {
+         remainingSeconds = Math.max(0.0, this.durationSeconds - this.position());
       } else {
          remainingSeconds = -1.0;
       }
