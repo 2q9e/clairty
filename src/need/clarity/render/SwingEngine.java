@@ -33,40 +33,39 @@ public final class SwingEngine {
    private SwingEngine() {
    }
 
-   public static void step(String var0, float var1, float var2, float var3) {
-      if (!var0.equals(mode)) {
+   public static void step(String selectedMode, float swingProgress, float deltaSeconds, float swingStrength) {
+      if (!selectedMode.equals(mode)) {
          reset();
-         mode = var0;
+         mode = selectedMode;
       }
 
-      float var184 = Math.max(0.0F, Math.min(var2, 0.05F));
-      time += var184;
-      boolean var92;
-      if ((!(var1 > 0.001F) || !(lastP <= 0.001F)) && (!(var1 < lastP - 0.25F) || !(var1 > 0.0F))) {
-         var92 = false;
+      float frameDelta = Math.max(0.0F, Math.min(deltaSeconds, 0.05F));
+      time += frameDelta;
+      boolean newSwingStarted;
+      if ((!(swingProgress > 0.001F) || !(lastP <= 0.001F)) && (!(swingProgress < lastP - 0.25F) || !(swingProgress > 0.0F))) {
+         newSwingStarted = false;
       } else {
-         var92 = true;
+         newSwingStarted = true;
       }
 
-      if (var92) {
-         boolean var36;
+      if (newSwingStarted) {
+         boolean continuesCombo;
          if (!swinging && !(sinceEnd < 0.75F)) {
-            var36 = false;
+            continuesCombo = false;
          } else {
-            var36 = true;
+            continuesCombo = true;
          }
 
-         int var93;
-         if (var36) {
-            var93 = combo + 1;
+         int nextCombo;
+         if (continuesCombo) {
+            nextCombo = combo + 1;
          } else {
-            var93 = 0;
+            nextCombo = 0;
          }
 
-         combo = var93;
+         combo = nextCombo;
          swinging = true;
-         float[] var147 = from;
-         System.arraycopy(pose, 0, var147, 0, 7);
+         System.arraycopy(pose, 0, from, 0, 7);
          if ("Momentum".equals(mode)) {
             momentum = Math.min(6.0F, momentum + 1.0F);
          }
@@ -76,64 +75,60 @@ public final class SwingEngine {
          }
       }
 
-      if (swinging && var1 <= 0.001F && !var92) {
+      if (swinging && swingProgress <= 0.001F && !newSwingStarted) {
          swinging = false;
          sinceEnd = 0.0F;
       }
 
       if (!swinging) {
-         sinceEnd += var184;
+         sinceEnd += frameDelta;
       }
 
-      lastP = var1;
-      compute(var1, var184, 0.75F + 0.5F * var3);
+      lastP = swingProgress;
+      compute(swingProgress, frameDelta, 0.75F + 0.5F * swingStrength);
 
-      for (byte var185 = 5; var185 <= 6; var185 += 1) {
-         while (pose[var185] - target[var185] > 180.0F) {
-            float[] var86 = pose;
-            float var165 = var86[var185] - 360.0F;
-            var86[var185] = var165;
+      for (byte rotationIndex = 5; rotationIndex <= 6; rotationIndex += 1) {
+         while (pose[rotationIndex] - target[rotationIndex] > 180.0F) {
+            float[] rotationPose = pose;
+            float wrappedRotation = rotationPose[rotationIndex] - 360.0F;
+            rotationPose[rotationIndex] = wrappedRotation;
          }
 
-         while (pose[var185] - target[var185] < -180.0F) {
-            float[] var91 = pose;
-            float var168 = var91[var185] + 360.0F;
-            var91[var185] = var168;
+         while (pose[rotationIndex] - target[rotationIndex] < -180.0F) {
+            float[] rotationPose = pose;
+            float wrappedRotation = rotationPose[rotationIndex] + 360.0F;
+            rotationPose[rotationIndex] = wrappedRotation;
          }
       }
 
-      boolean var186 = "Smooth".equals(mode);
-      float var65;
-      if (var186) {
-         var65 = 20.0F;
+      boolean smoothMode = "Smooth".equals(mode);
+      float springFrequency;
+      if (smoothMode) {
+         springFrequency = 20.0F;
       } else {
-         var65 = 34.0F;
+         springFrequency = 34.0F;
       }
 
-      float var11 = var65;
-      float var67;
-      if (var186) {
-         var67 = 0.55F;
+      float dampingRatio;
+      if (smoothMode) {
+         dampingRatio = 0.55F;
       } else {
-         var67 = 0.82F;
+         dampingRatio = 0.82F;
       }
 
-      float var12 = var67;
-      int var121 = (int)Math.ceil(var184 * 240.0F);
-      int var13 = Math.max(1, var121);
-      float var14 = var184 / var13;
+      int substepCount = Math.max(1, (int)Math.ceil(frameDelta * 240.0F));
+      float substepDelta = frameDelta / substepCount;
 
-      for (int var15 = 0; var15 < var13; var15++) {
-         for (int var16 = 0; var16 < 7; var16++) {
-            float var10000 = var11 * var11 * (target[var16] - pose[var16]) - 2.0F * var12 * var11 * vel[var16];
-            float[] var80 = vel;
-            float var159 = var80[var16];
-            float var174 = var10000 * var14;
-            float var160 = var159 + var174;
-            var80[var16] = var160;
-            float[] var81 = pose;
-            float var162 = var81[var16] + vel[var16] * var14;
-            var81[var16] = var162;
+      for (int substepIndex = 0; substepIndex < substepCount; substepIndex++) {
+         for (int componentIndex = 0; componentIndex < 7; componentIndex++) {
+            float springAcceleration = springFrequency * springFrequency * (target[componentIndex] - pose[componentIndex])
+               - 2.0F * dampingRatio * springFrequency * vel[componentIndex];
+            float[] componentVelocity = vel;
+            float updatedVelocity = componentVelocity[componentIndex] + springAcceleration * substepDelta;
+            componentVelocity[componentIndex] = updatedVelocity;
+            float[] componentPose = pose;
+            float updatedPosition = componentPose[componentIndex] + vel[componentIndex] * substepDelta;
+            componentPose[componentIndex] = updatedPosition;
          }
       }
    }
@@ -153,12 +148,9 @@ public final class SwingEngine {
       whirl = 0.0F;
    }
 
-   public static boolean handles(String var0) {
-      String[] var3 = MODES;
-      int var4 = var3.length;
-
-      for (int var5 = 0; var5 < var4; var5++) {
-         if (var3[var5].equals(var0)) {
+   public static boolean handles(String requestedMode) {
+      for (String supportedMode : MODES) {
+         if (supportedMode.equals(requestedMode)) {
             return true;
          }
       }
@@ -166,84 +158,85 @@ public final class SwingEngine {
       return false;
    }
 
-   private static float clamp01(float var0) {
-      float var6;
-      if (var0 < 0.0F) {
-         var6 = 0.0F;
-      } else if (var0 > 1.0F) {
-         var6 = 1.0F;
+   private static float clamp01(float value) {
+      float clampedValue;
+      if (value < 0.0F) {
+         clampedValue = 0.0F;
+      } else if (value > 1.0F) {
+         clampedValue = 1.0F;
       } else {
-         var6 = var0;
+         clampedValue = value;
       }
 
-      return var6;
+      return clampedValue;
    }
 
-   private static float smooth(float var0) {
-      float var12 = clamp01(var0);
-      return var12 * var12 * (3.0F - 2.0F * var12);
+   private static float smooth(float value) {
+      float clampedValue = clamp01(value);
+      return clampedValue * clampedValue * (3.0F - 2.0F * clampedValue);
    }
 
-   private static float outCubic(float var0) {
-      float var12 = 1.0F - clamp01(var0);
-      return 1.0F - var12 * var12 * var12;
+   private static float outCubic(float value) {
+      float inverseProgress = 1.0F - clamp01(value);
+      return 1.0F - inverseProgress * inverseProgress * inverseProgress;
    }
 
-   private static float inOut(float var0) {
-      float var28 = clamp01(var0);
-      float var13;
-      if (var28 < 0.5F) {
-         var13 = 4.0F * var28 * var28 * var28;
+   private static float inOut(float value) {
+      float clampedValue = clamp01(value);
+      float easedValue;
+      if (clampedValue < 0.5F) {
+         easedValue = 4.0F * clampedValue * clampedValue * clampedValue;
       } else {
-         var13 = 1.0F - (float)Math.pow(-2.0F * var28 + 2.0F, 3.0) / 2.0F;
+         easedValue = 1.0F - (float)Math.pow(-2.0F * clampedValue + 2.0F, 3.0) / 2.0F;
       }
 
-      return var13;
+      return easedValue;
    }
 
-   private static float outBack(float var0) {
-      float var24 = clamp01(var0) - 1.0F;
-      float var4 = 1.9F;
-      return 1.0F + (var4 + 1.0F) * var24 * var24 * var24 + var4 * var24 * var24;
+   private static float outBack(float value) {
+      float shiftedProgress = clamp01(value) - 1.0F;
+      float overshoot = 1.9F;
+      return 1.0F + (overshoot + 1.0F) * shiftedProgress * shiftedProgress * shiftedProgress
+         + overshoot * shiftedProgress * shiftedProgress;
    }
 
-   private static float bump(float var0) {
-      return (float)Math.sin(Math.PI * clamp01(var0));
+   private static float bump(float value) {
+      return (float)Math.sin(Math.PI * clamp01(value));
    }
 
-   private static float sinD(float var0) {
-      return (float)Math.sin(Math.toRadians(var0));
+   private static float sinD(float degrees) {
+      return (float)Math.sin(Math.toRadians(degrees));
    }
 
-   private static float cosD(float var0) {
-      return (float)Math.cos(Math.toRadians(var0));
+   private static float cosD(float degrees) {
+      return (float)Math.cos(Math.toRadians(degrees));
    }
 
-   private static void set(float[] var0, float var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-      var0[0] = var1;
-      var0[1] = var2;
-      var0[2] = var3;
-      var0[3] = var4;
-      var0[4] = var5;
-      var0[5] = var6;
-      var0[6] = var7;
+   private static void set(float[] values, float x, float y, float z, float yaw, float roll, float chop, float flip) {
+      values[0] = x;
+      values[1] = y;
+      values[2] = z;
+      values[3] = yaw;
+      values[4] = roll;
+      values[5] = chop;
+      values[6] = flip;
    }
 
-   private static void blend(float var0) {
-      for (int var7 = 0; var7 < 7; var7++) {
-         target[var7] = from[var7] + (to[var7] - from[var7]) * var0;
+   private static void blend(float progress) {
+      for (int componentIndex = 0; componentIndex < 7; componentIndex++) {
+         target[componentIndex] = from[componentIndex] + (to[componentIndex] - from[componentIndex]) * progress;
       }
    }
 
    private static boolean settle() {
       if (!swinging && !(sinceEnd < 0.75F)) {
-         float var5 = smooth((sinceEnd - 0.75F) / 0.35F);
+         float returnProgress = smooth((sinceEnd - 0.75F) / 0.35F);
 
-         for (int var6 = 0; var6 < 7; var6++) {
-            target[var6] = to[var6] * (1.0F - var5);
+         for (int componentIndex = 0; componentIndex < 7; componentIndex++) {
+            target[componentIndex] = to[componentIndex] * (1.0F - returnProgress);
          }
 
-         if (var5 >= 1.0F) {
+         if (returnProgress >= 1.0F) {
             combo = 0;
             Arrays.fill(to, 0.0F);
          }
@@ -254,104 +247,104 @@ public final class SwingEngine {
       }
    }
 
-   private static void compute(float var0, float var1, float var2) {
-      float var12 = (float)Math.sqrt(var0);
-      float var167;
+   private static void compute(float swingProgress, float deltaSeconds, float swingScale) {
+      float sqrtProgress = (float)Math.sqrt(swingProgress);
+      float animationProgress;
       if (swinging) {
-         var167 = var0;
+         animationProgress = swingProgress;
       } else {
-         var167 = 1.0F;
+         animationProgress = 1.0F;
       }
 
-      float var14 = bump(var0);
-      String var15 = mode;
-      byte var16 = -1;
-      int var608 = var15.hashCode() ^ 240093538;
-      switch (OpaqueControlFlow.transformSwitchKey(var608)) {
+      float swingPulse = bump(swingProgress);
+      String activeMode = mode;
+      byte modeIndex = -1;
+      int switchState = activeMode.hashCode() ^ 240093538;
+      switch (OpaqueControlFlow.transformSwitchKey(switchState)) {
          case 20127083:
-            if (var15.equals("Windmill")) {
-               var16 = 3;
+            if (activeMode.equals("Windmill")) {
+               modeIndex = 3;
             }
             break;
          case 22720340:
-            if (var15.equals("Smooth")) {
-               var16 = 0;
+            if (activeMode.equals("Smooth")) {
+               modeIndex = 0;
             }
             break;
          case 26703491:
-            if (var15.equals("Heavy Charge")) {
-               var16 = 6;
+            if (activeMode.equals("Heavy Charge")) {
+               modeIndex = 6;
             }
             break;
          case 37546952:
-            if (var15.equals("Momentum")) {
-               var16 = 7;
+            if (activeMode.equals("Momentum")) {
+               modeIndex = 7;
             }
             break;
          case 46463087:
-            if (var15.equals("Blade Dance")) {
-               var16 = 5;
+            if (activeMode.equals("Blade Dance")) {
+               modeIndex = 5;
             }
             break;
          case 74367316:
-            if (var15.equals("Slice")) {
-               var16 = 2;
+            if (activeMode.equals("Slice")) {
+               modeIndex = 2;
             }
             break;
          case 88134990:
-            if (var15.equals("Combo Slash")) {
-               var16 = 4;
+            if (activeMode.equals("Combo Slash")) {
+               modeIndex = 4;
             }
             break;
          case 199973048:
-            if (var15.equals("Stab")) {
-               var16 = 1;
+            if (activeMode.equals("Stab")) {
+               modeIndex = 1;
             }
             break;
          case 221144615:
-            if (var15.equals("Whirlwind")) {
-               var16 = 8;
+            if (activeMode.equals("Whirlwind")) {
+               modeIndex = 8;
             }
       }
 
-      var608 = var16 ^ 1835408712;
-      switch (OpaqueControlFlow.transformSwitchKey(var608)) {
+      switchState = modeIndex ^ 1835408712;
+      switch (OpaqueControlFlow.transformSwitchKey(switchState)) {
          case 66434465:
             if (settle()) {
                return;
             }
 
-            int var600 = combo % 4;
-            if (var600 < 3) {
-               float var18 = var600 + 1;
-               set(to, -0.04F * var18, 0.05F * var18, 0.01F * var18, -6.0F * var18, 12.0F * var18 * var2, 0.0F, 0.0F);
-               blend(outBack(var167));
-               float[] var121 = target;
-               float var314 = var121[5] - 14.0F * var14;
-               var121[5] = var314;
-               float var19 = 0.0045F * var18 * var18;
-               float[] var125 = target;
-               float var316 = var125[0] + var19 * (float)Math.sin(time * 61.0F);
-               var125[0] = var316;
-               float[] var126 = target;
-               float var318 = var126[1] + var19 * (float)Math.sin(time * 47.0F + 1.0F);
-               var126[1] = var318;
+            int comboStep = combo % 4;
+            if (comboStep < 3) {
+               float comboOrdinal = comboStep + 1;
+               set(to, -0.04F * comboOrdinal, 0.05F * comboOrdinal, 0.01F * comboOrdinal, -6.0F * comboOrdinal, 12.0F * comboOrdinal * swingScale, 0.0F, 0.0F);
+               blend(outBack(animationProgress));
+               float[] targetPose = target;
+               float targetChop = targetPose[5] - 14.0F * swingPulse;
+               targetPose[5] = targetChop;
+               float shakeAmplitude = 0.0045F * comboOrdinal * comboOrdinal;
+               float[] targetX = target;
+               float shakenX = targetX[0] + shakeAmplitude * (float)Math.sin(time * 61.0F);
+               targetX[0] = shakenX;
+               float[] targetY = target;
+               float shakenY = targetY[1] + shakeAmplitude * (float)Math.sin(time * 47.0F + 1.0F);
+               targetY[1] = shakenY;
             } else {
-               set(to, -0.04F, -0.16F, -0.25F, -6.0F, -12.0F, -115.0F * var2, -90.0F);
-               float var132;
-               if (var167 < 0.45F) {
-                  var132 = outCubic(var167 / 0.45F);
+               set(to, -0.04F, -0.16F, -0.25F, -6.0F, -12.0F, -115.0F * swingScale, -90.0F);
+               float strokeProgress;
+               if (animationProgress < 0.45F) {
+                  strokeProgress = outCubic(animationProgress / 0.45F);
                } else {
-                  var132 = 1.0F;
+                  strokeProgress = 1.0F;
                }
 
-               blend(var132);
-               float var602 = smooth((var167 - 0.55F) / 0.45F);
+               blend(strokeProgress);
+               float recoveryFade = smooth((animationProgress - 0.55F) / 0.45F);
 
-               for (byte var603 = 0; var603 < 7; var603 += 1) {
-                  float[] var139 = target;
-                  float var321 = var139[var603] * (1.0F - 0.75F * var602);
-                  var139[var603] = var321;
+               for (byte componentIndex = 0; componentIndex < 7; componentIndex += 1) {
+                  float[] targetPose = target;
+                  float recoveredComponent = targetPose[componentIndex] * (1.0F - 0.75F * recoveryFade);
+                  targetPose[componentIndex] = recoveredComponent;
                }
             }
             break;
@@ -360,35 +353,35 @@ public final class SwingEngine {
                return;
             }
 
-            var608 = combo % 4 ^ 1754430492;
-            switch (OpaqueControlFlow.transformSwitchKey(var608)) {
+            switchState = combo % 4 ^ 1754430492;
+            switch (OpaqueControlFlow.transformSwitchKey(switchState)) {
                case 177977572:
                   set(to, 0.02F, 0.04F, -0.04F, 15.0F, 10.0F, -25.0F, -360.0F);
-                  blend(inOut(var167));
-                  float[] var78 = target;
-                  float var284 = var78[0] - 0.12F * var14;
-                  var78[0] = var284;
+                  blend(inOut(animationProgress));
+                  float[] targetPose = target;
+                  float nudgedX = targetPose[0] - 0.12F * swingPulse;
+                  targetPose[0] = nudgedX;
                   return;
                case 177977576:
-                  set(to, -0.3F * var2, 0.0F, -0.08F, -50.0F * var2, 20.0F, -55.0F, -360.0F);
-                  blend(outBack(var167));
+                  set(to, -0.3F * swingScale, 0.0F, -0.08F, -50.0F * swingScale, 20.0F, -55.0F, -360.0F);
+                  blend(outBack(animationProgress));
                   return;
                case 177977578:
                   set(to, -0.05F, 0.04F, -0.1F, -8.0F, 80.0F, 10.0F, -360.0F);
-                  blend(outBack(var167));
-                  float[] var71 = target;
-                  float var279 = var71[2] - 0.3F * var14 * var2;
-                  var71[2] = var279;
+                  blend(outBack(animationProgress));
+                  float[] targetPoseForZNudge = target;
+                  float nudgedZ = targetPoseForZNudge[2] - 0.3F * swingPulse * swingScale;
+                  targetPoseForZNudge[2] = nudgedZ;
                   return;
                default:
-                  set(to, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -90.0F * var2, -1080.0F);
-                  blend(inOut(var167));
-                  float[] var82 = target;
-                  float var287 = var82[1] + 0.1F * var14;
-                  var82[1] = var287;
-                  float[] var83 = target;
-                  float var289 = var83[2] - 0.15F * var14;
-                  var83[2] = var289;
+                  set(to, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -90.0F * swingScale, -1080.0F);
+                  blend(inOut(animationProgress));
+                  float[] targetY = target;
+                  float raisedY = targetY[1] + 0.1F * swingPulse;
+                  targetY[1] = raisedY;
+                  float[] targetZ = target;
+                  float loweredZ = targetZ[2] - 0.15F * swingPulse;
+                  targetZ[2] = loweredZ;
                   return;
             }
          case 66434469:
@@ -396,53 +389,53 @@ public final class SwingEngine {
                return;
             }
 
-            int var17 = combo % 3;
-            var608 = var17 ^ 288698555;
-            switch (OpaqueControlFlow.transformSwitchKey(var608)) {
+            int threePartComboStep = combo % 3;
+            switchState = threePartComboStep ^ 288698555;
+            switch (OpaqueControlFlow.transformSwitchKey(switchState)) {
                case 22486877:
-                  set(to, 0.12F * var2, 0.1F, -0.06F, 42.0F * var2, -38.0F, -18.0F, 0.0F);
+                  set(to, 0.12F * swingScale, 0.1F, -0.06F, 42.0F * swingScale, -38.0F, -18.0F, 0.0F);
                   break;
                case 22486879:
-                  set(to, -0.26F * var2, -0.04F, -0.08F, -38.0F * var2, 32.0F, -68.0F * var2, 0.0F);
+                  set(to, -0.26F * swingScale, -0.04F, -0.08F, -38.0F * swingScale, 32.0F, -68.0F * swingScale, 0.0F);
                   break;
                default:
-                  set(to, -0.05F, -0.06F, -0.18F, 0.0F, 0.0F, -100.0F * var2, -360.0F);
+                  set(to, -0.05F, -0.06F, -0.18F, 0.0F, 0.0F, -100.0F * swingScale, -360.0F);
             }
 
-            float var47;
-            if (var17 == 2) {
-               var47 = inOut(var167);
+            float easingProgress;
+            if (threePartComboStep == 2) {
+               easingProgress = inOut(animationProgress);
             } else {
-               var47 = outBack(var167);
+               easingProgress = outBack(animationProgress);
             }
 
-            blend(var47);
-            float[] var43 = target;
-            float var260 = var43[2] - 0.1F * var14;
-            var43[2] = var260;
-            if (var17 == 2) {
-               float[] var45 = target;
-               float var262 = var45[1] + 0.12F * bump(Math.min(1.0F, var0 * 1.6F));
-               var45[1] = var262;
+            blend(easingProgress);
+            float[] targetPose = target;
+            float choppedZ = targetPose[2] - 0.1F * swingPulse;
+            targetPose[2] = choppedZ;
+            if (threePartComboStep == 2) {
+               float[] targetY = target;
+               float liftedY = targetY[1] + 0.12F * bump(Math.min(1.0F, swingProgress * 1.6F));
+               targetY[1] = liftedY;
             }
             break;
          case 66434471:
-            set(target, -0.12F * var14, 0.1F * var14, -0.15F * var14, 0.0F, -10.0F * var14, -360.0F * inOut(var0), 0.0F);
+            set(target, -0.12F * swingPulse, 0.1F * swingPulse, -0.15F * swingPulse, 0.0F, -10.0F * swingPulse, -360.0F * inOut(swingProgress), 0.0F);
             break;
          case 66434479:
-            float var92 = 0.0F;
-            float var210 = momentum;
-            float var380;
+            float minimumMomentum = 0.0F;
+            float currentMomentum = momentum;
+            float momentumDecayRate;
             if (swinging) {
-               var380 = 0.4F;
+               momentumDecayRate = 0.4F;
             } else {
-               var380 = 1.3F;
+               momentumDecayRate = 1.3F;
             }
 
-            float var301 = var1 * var380;
-            float var211 = var210 - var301;
-            momentum = Math.max(var92, var211);
-            spin = spin - (float)Math.pow(momentum, 1.35) * 120.0F * var1;
+            float momentumDecay = deltaSeconds * momentumDecayRate;
+            float decayedMomentum = currentMomentum - momentumDecay;
+            momentum = Math.max(minimumMomentum, decayedMomentum);
+            spin = spin - (float)Math.pow(momentum, 1.35) * 120.0F * deltaSeconds;
             if (momentum < 0.05F) {
                spin = Math.round(spin / 360.0F) * 360.0F;
             }
@@ -451,15 +444,15 @@ public final class SwingEngine {
                spin += 36000.0F;
             }
 
-            float var599 = momentum / 6.0F;
+            float normalizedMomentum = momentum / 6.0F;
             set(
                target,
-               -0.06F * var599 - 0.1F * var14,
-               0.05F * var599 + 0.04F * var14,
-               -0.1F * var599 - 0.12F * var14,
-               -10.0F * var599,
-               20.0F * var599,
-               -20.0F * var599 * var2 - 30.0F * var14,
+               -0.06F * normalizedMomentum - 0.1F * swingPulse,
+               0.05F * normalizedMomentum + 0.04F * swingPulse,
+               -0.1F * normalizedMomentum - 0.12F * swingPulse,
+               -10.0F * normalizedMomentum,
+               20.0F * normalizedMomentum,
+               -20.0F * normalizedMomentum * swingScale - 30.0F * swingPulse,
                spin
             );
             break;
@@ -472,50 +465,50 @@ public final class SwingEngine {
                whirl -= 36000.0F;
             }
 
-            float var597 = whirl;
+            float accumulatedRotation = whirl;
             set(
                target,
-               0.18F * sinD(var597) * var2 - 0.08F * var14,
-               0.06F * var14,
-               -0.06F * (1.0F - cosD(var597)) - 0.1F * var14,
-               30.0F * sinD(var597),
-               -15.0F * var14 + 25.0F * sinD(var597),
-               -50.0F * var14 * var2,
+               0.18F * sinD(accumulatedRotation) * swingScale - 0.08F * swingPulse,
+               0.06F * swingPulse,
+               -0.06F * (1.0F - cosD(accumulatedRotation)) - 0.1F * swingPulse,
+               30.0F * sinD(accumulatedRotation),
+               -15.0F * swingPulse + 25.0F * sinD(accumulatedRotation),
+               -50.0F * swingPulse * swingScale,
                0.0F
             );
             break;
          case 66434521:
-            float var601 = inOut(var0);
+            float chargeProgress = inOut(swingProgress);
             set(
                target,
-               (0.15F - 0.55F * var601) * var14 * var2,
-               0.05F * var14,
-               -0.18F * var14,
-               (55.0F - 120.0F * var601) * var14 * var2,
-               -45.0F * var14,
-               -35.0F * var14,
+               (0.15F - 0.55F * chargeProgress) * swingPulse * swingScale,
+               0.05F * swingPulse,
+               -0.18F * swingPulse,
+               (55.0F - 120.0F * chargeProgress) * swingPulse * swingScale,
+               -45.0F * swingPulse,
+               -35.0F * swingPulse,
                0.0F
             );
             break;
          case 66434523:
-            float var90;
-            if (var0 < 0.35F) {
-               var90 = outCubic(var0 / 0.35F);
+            float strokeOpacity;
+            if (swingProgress < 0.35F) {
+               strokeOpacity = outCubic(swingProgress / 0.35F);
             } else {
-               var90 = 1.0F - smooth((var0 - 0.35F) / 0.65F);
+               strokeOpacity = 1.0F - smooth((swingProgress - 0.35F) / 0.65F);
             }
 
-            set(target, -0.08F * var90, 0.06F * var90, -0.42F * var90 * var2, -12.0F * var90, 70.0F * var90, 12.0F * var90, 0.0F);
+            set(target, -0.08F * strokeOpacity, 0.06F * strokeOpacity, -0.42F * strokeOpacity * swingScale, -12.0F * strokeOpacity, 70.0F * strokeOpacity, 12.0F * strokeOpacity, 0.0F);
             break;
          case 66434525:
             set(
                target,
-               -0.32F * bump(var12) * var2,
-               0.2F * (float)Math.sin(var12 * 2.0F * Math.PI),
-               -0.2F * var14,
-               -20.0F * (float)Math.sin(var0 * var0 * Math.PI),
-               -20.0F * bump(var12),
-               -80.0F * bump(var12) * var2,
+               -0.32F * bump(sqrtProgress) * swingScale,
+               0.2F * (float)Math.sin(sqrtProgress * 2.0F * Math.PI),
+               -0.2F * swingPulse,
+               -20.0F * (float)Math.sin(swingProgress * swingProgress * Math.PI),
+               -20.0F * bump(sqrtProgress),
+               -80.0F * bump(sqrtProgress) * swingScale,
                0.0F
             );
             break;
@@ -525,25 +518,6 @@ public final class SwingEngine {
    }
 
    static {
-      String[] var3 = new String[9];
-      String var2 = "Smooth";
-      var3[0] = var2;
-      String var31 = "Stab";
-      var3[1] = var31;
-      String var32 = "Slice";
-      var3[2] = var32;
-      String var33 = "Windmill";
-      var3[3] = var33;
-      String var34 = "Combo Slash";
-      var3[4] = var34;
-      String var35 = "Blade Dance";
-      var3[5] = var35;
-      String var36 = "Heavy Charge";
-      var3[6] = var36;
-      String var37 = "Momentum";
-      var3[7] = var37;
-      String var38 = "Whirlwind";
-      var3[8] = var38;
-      MODES = var3;
+      MODES = new String[]{"Smooth", "Stab", "Slice", "Windmill", "Combo Slash", "Blade Dance", "Heavy Charge", "Momentum", "Whirlwind"};
    }
 }
