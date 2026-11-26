@@ -1445,8 +1445,6 @@ public class Overtick extends ModuleBase {
                                                                }
                                                             }
 
-                                                            controlState = 1673494201;
-                                                            controlState = 1479207584;
                                                             controlState = 75322128;
                                                          }
 
@@ -1454,7 +1452,6 @@ public class Overtick extends ModuleBase {
                                                             if (keepAlivePacketIndex < 0) {
                                                                controlState = 1038031583;
                                                                // $VF: monitorexit
-                                                               controlState = 988451634;
                                                                break label540;
                                                             }
                                                             break label428;
@@ -1503,28 +1500,20 @@ public class Overtick extends ModuleBase {
                                        int removalEndExclusive = keepAlivePacketIndex + 1;
                                        this.queuedPackets.subList(0, removalEndExclusive).clear();
                                        // $VF: monitorexit
-                                       controlState = 1057305887;
                                     } catch (Throwable batchRemovalFailure) {
                                        pendingThrowable = batchRemovalFailure;
                                        controlState = 1601837361;
                                        break label538;
                                     }
 
-                                    controlState = 1628304844;
                                     this.processingQueuedPackets = true;
                                     Iterator<QueuedPacket> dispatchIterator = packetsToDispatch.iterator();
-                                    controlState = 990174986;
 
                                     while (dispatchIterator.hasNext()) {
-                                       controlState = 1618431950;
                                        QueuedPacket queuedPacket = dispatchIterator.next();
                                        this.dispatchPacketImmediately(queuedPacket.packet);
-                                       controlState = 458552908;
-                                       controlState = 126404895;
-                                       controlState = 990174986;
                                     }
 
-                                    controlState = 313495029;
                                     this.processingQueuedPackets = false;
                                     drainedPacketCount += packetsToDispatch.size();
                                     continue;
