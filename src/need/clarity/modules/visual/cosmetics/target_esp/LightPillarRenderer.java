@@ -78,7 +78,7 @@ public final class LightPillarRenderer implements need.clarity.modules.visual.co
          double sampleAlpha = angularPulse * effectIntensity * visibilityFactor;
          return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(effectColor, sampleAlpha);
       };
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, bottomY, topY, pillarRadius, currentPillarRadius, PILLAR_SEGMENT_COUNT, outerPillarColorSampler, false, false);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawFrustum(context, bottomY, topY, pillarRadius, currentPillarRadius, PILLAR_SEGMENT_COUNT, outerPillarColorSampler, false, false);
       double coreTopY = topY * 0.94 + bottomY * 0.06;
       double innerRadius = pillarRadius * 0.52;
       currentPillarRadius = pillarRadius * 0.4;
@@ -91,7 +91,7 @@ public final class LightPillarRenderer implements need.clarity.modules.visual.co
          double pillarAlpha = angularPulse * effectIntensity * visibilityFactor;
          return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(shadeColor, pillarAlpha);
       };
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, bottomY, coreTopY, innerRadius, currentPillarRadius, INNER_PILLAR_SEGMENT_COUNT, innerPillarColorSampler, false, false);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawFrustum(context, bottomY, coreTopY, innerRadius, currentPillarRadius, INNER_PILLAR_SEGMENT_COUNT, innerPillarColorSampler, false, false);
       calculatedEffectValue = 0.028 * heightScale;
       double[] pillarBase = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, bottomY, 0.0);
       double[] pillarTop = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, topY * 0.93 + bottomY * 0.07, 0.0);

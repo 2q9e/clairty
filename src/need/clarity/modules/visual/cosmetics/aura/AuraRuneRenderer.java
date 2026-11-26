@@ -47,9 +47,9 @@ public final class AuraRuneRenderer implements need.clarity.modules.visual.cosme
          context.translate(x, y, z);
          context.rotateY(runeAngle);
          context.rotateX(-0.1);
-         double visibility = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(context);
+         double visibility = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.cameraDistanceVisibilityAtOrigin(context);
          if (visibility > 0.02) {
-            a(context, runeIndex, detailLevel, visibility, need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(context, 2.2, runeIndex * 1.3));
+            a(context, runeIndex, detailLevel, visibility, need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.animationPulse(context, 2.2, runeIndex * 1.3));
          }
 
          context.popTransform();
@@ -68,11 +68,11 @@ public final class AuraRuneRenderer implements need.clarity.modules.visual.cosme
       context.pushTransform();
       context.rotateX(Math.PI / 2);
       double ringStartAngle = 0.0;
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler innerRingColors = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler innerRingColors = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.scaleAlpha(
          (u, v) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(runeBaseColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(runeBaseColor, 0.2), v), visibility
       );
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, -0.02, 0.02, 0.15, 6, ringStartAngle, innerRingColors, true);
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler outerRingColors = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler outerRingColors = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.scaleAlpha(
          (u, v) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(brightAccentColor, 0.35), brightAccentColor, v), visibility
       );
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawHorizontalRing(context, 0.022, 0.12, 0.1425, 6, outerRingColors);
@@ -82,8 +82,8 @@ public final class AuraRuneRenderer implements need.clarity.modules.visual.cosme
 
       context.popTransform();
       double[][] runeSegments = e[runeIndex % e.length];
-      int firstStrokeColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(secondaryColor, primaryColor, 0.35), visibility);
-      int secondStrokeColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(edgeColor, visibility);
+      int firstStrokeColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.scaleAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(secondaryColor, primaryColor, 0.35), visibility);
+      int secondStrokeColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.scaleAlpha(edgeColor, visibility);
       double[][] segments = runeSegments;
       int segmentCount = segments.length;
 
@@ -95,7 +95,7 @@ public final class AuraRuneRenderer implements need.clarity.modules.visual.cosme
          }
       }
 
-      int coreColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
+      int coreColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.scaleAlpha(
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.3), 0.26 + 0.18 * animationPulse), visibility
       );
       int coreBaseColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(secondaryColor, 0.0);

@@ -107,7 +107,7 @@ public final class RunicHaloRenderer implements CosmeticRenderer {
             int gradientColor = CosmeticColorUtils.blendArgb(firstColor, secondColor, 1.0 - Math.abs(2.0 * progress - 1.0));
             return CosmeticColorUtils.blendTowardWhite(gradientColor, 0.2 + 0.55 * pulse);
          };
-         CosmeticGeometry.a(context, ringStartX, ringEndX, 0.31, 0.31, 40, ringColorSampler, false, false);
+         CosmeticGeometry.drawFrustum(context, ringStartX, ringEndX, 0.31, 0.31, 40, ringColorSampler, false, false);
       }
 
       for (byte motifIndex = 0; motifIndex < f; motifIndex++) {

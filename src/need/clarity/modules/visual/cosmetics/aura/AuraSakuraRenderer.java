@@ -70,25 +70,25 @@ public final class AuraSakuraRenderer implements need.clarity.modules.visual.cos
    }
 
    private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double petalSize, double facingScale, double visibility) {
-      int basePetalColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
+      int basePetalColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.scaleAlpha(
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(context.secondaryColor, context.primaryColor, 0.15), facingScale), 0.95
          ),
          visibility
       );
-      int middlePetalColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
+      int middlePetalColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.scaleAlpha(
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(context.secondaryColor, context.primaryColor, 0.55), facingScale), 0.95
          ),
          visibility
       );
-      int centerPetalColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
+      int centerPetalColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.scaleAlpha(
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.45), facingScale), 0.93
          ),
          visibility
       );
-      int highlightPetalColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
+      int highlightPetalColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.scaleAlpha(
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.25), facingScale), 0.9
          ),
@@ -114,7 +114,7 @@ public final class AuraSakuraRenderer implements need.clarity.modules.visual.cos
       double petalProgress = (petalIndex + 0.5 * flowerIndex) / 22.0;
       double wrappedProgress;
       if (context.animate) {
-         wrappedProgress = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(petalProgress + animationTime * 0.075);
+         wrappedProgress = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.wrapUnitInterval(petalProgress + animationTime * 0.075);
       } else {
          wrappedProgress = petalProgress % 1.0;
       }
@@ -150,7 +150,7 @@ public final class AuraSakuraRenderer implements need.clarity.modules.visual.cos
       double petalProgress = this.a(context, flowerIndex, petalIndex, animationTime);
       double[] petalPosition = this.a(flowerIndex, petalProgress, animationTime, effectRadius, effectHeight, context.animate);
       double lifetimeFade = need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(petalProgress / 0.08) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((1.0 - petalProgress) / 0.15);
-      double visibility = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(cameraPosition, petalPosition[0], petalPosition[1], petalPosition[2], context.getRenderScale()) * lifetimeFade;
+      double visibility = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.cameraDistanceVisibility(cameraPosition, petalPosition[0], petalPosition[1], petalPosition[2], context.getRenderScale()) * lifetimeFade;
       if (!(visibility <= 0.03)) {
          int petalSeed = flowerIndex * 50 + petalIndex;
          double petalSize = 0.13 + 0.05 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(petalSeed * 17 + 1);
@@ -226,7 +226,7 @@ public final class AuraSakuraRenderer implements need.clarity.modules.visual.cos
       double fallSpeed = 0.1 + 0.06 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(fallingPetalIndex * 43 + 1);
       double fallProgress;
       if (context.animate) {
-         fallProgress = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(animationTime * fallSpeed + need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(fallingPetalIndex * 43 + 2));
+         fallProgress = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.wrapUnitInterval(animationTime * fallSpeed + need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(fallingPetalIndex * 43 + 2));
       } else {
          fallProgress = need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(fallingPetalIndex * 43 + 2);
       }
@@ -253,7 +253,7 @@ public final class AuraSakuraRenderer implements need.clarity.modules.visual.cos
       double z = baseZ + depthSway;
       double y = (effectHeight + 0.6) * (1.0 - fallProgress) + 0.03;
       double lifetimeFade = need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(fallProgress / 0.1) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((1.0 - fallProgress) / 0.12);
-      double visibility = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(cameraPosition, x, y, z, context.getRenderScale()) * lifetimeFade;
+      double visibility = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.cameraDistanceVisibility(cameraPosition, x, y, z, context.getRenderScale()) * lifetimeFade;
       if (!(visibility <= 0.03)) {
          double petalSize = 0.09 + 0.05 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(fallingPetalIndex * 43 + 5);
          context.pushTransform();
@@ -336,7 +336,7 @@ public final class AuraSakuraRenderer implements need.clarity.modules.visual.cos
       double y = baseHeight + verticalBob;
       double x = blossomRadius * Math.cos(angle);
       double z = blossomRadius * Math.sin(angle);
-      double visibility = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(cameraPosition, x, y, z, context.getRenderScale());
+      double visibility = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.cameraDistanceVisibility(cameraPosition, x, y, z, context.getRenderScale());
       if (!(visibility <= 0.03)) {
          double petalSize = 0.17 + 0.03 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(blossomIndex * 47 + 1);
          context.pushTransform();
@@ -372,10 +372,10 @@ public final class AuraSakuraRenderer implements need.clarity.modules.visual.cos
          }
 
          double centerOpacity = 0.95;
-         int centerColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(16771238, centerOpacity), visibility);
+         int centerColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.scaleAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(16771238, centerOpacity), visibility);
          int secondaryColor = context.secondaryColor;
          double centerColorMix = 0.4;
-         int centerEdgeColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
+         int centerEdgeColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.scaleAlpha(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(16771238, secondaryColor, centerColorMix), 0.9), visibility
          );
          double centerX = 0.0;
@@ -384,7 +384,7 @@ public final class AuraSakuraRenderer implements need.clarity.modules.visual.cos
          double centerY = 0.006;
          double centerStartAngle = 0.0;
          int centerColorAlias = centerColor;
-         need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(context, centerX, centerZ, centerRadius, centerY, 5, centerStartAngle, centerColorAlias, centerEdgeColor);
+         need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.drawRadialGradientDisk(context, centerX, centerZ, centerRadius, centerY, 5, centerStartAngle, centerColorAlias, centerEdgeColor);
          context.popTransform();
       }
    }

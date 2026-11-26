@@ -89,7 +89,7 @@ public final class AuraOrbRenderer implements need.clarity.modules.visual.cosmet
          int secondTrailColor = secondaryColor;
          double orbitAngle = this.e.angleForIndex(orbIndex, orbCount);
          double[] orbPosition = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(orbitRadius * Math.sin(orbitAngle), a(orbitAngle, elapsedAnimationTime), orbitRadius * Math.cos(orbitAngle));
-         double cameraVisibility = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(renderContext.getCameraPositionInLocalSpace(), orbPosition[0], orbPosition[1], orbPosition[2], renderContext.getRenderScale());
+         double cameraVisibility = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.cameraDistanceVisibility(renderContext.getCameraPositionInLocalSpace(), orbPosition[0], orbPosition[1], orbPosition[2], renderContext.getRenderScale());
          if (!(cameraVisibility <= 0.02)) {
             double[][] trailPositions = new double[trailRingSegments + 1][];
 
@@ -108,7 +108,7 @@ public final class AuraOrbRenderer implements need.clarity.modules.visual.cosmet
                double segmentRadius = segmentStartRadius;
                need.clarity.modules.visual.cosmetics.CosmeticColorSampler trailColorSampler = (ignoredPosition, shade) -> {
                   double segmentShadeProgress = (capturedStart + shade) / capturedCount;
-                  return need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
+                  return need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.scaleAlpha(
                      need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
                         need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(firstTrailColor, secondTrailColor, segmentShadeProgress), 0.25),
                         0.75 * Math.pow(1.0 - segmentShadeProgress, 1.4)
@@ -136,20 +136,20 @@ public final class AuraOrbRenderer implements need.clarity.modules.visual.cosmet
                orbRadius,
                sphereLongitudeSegments,
                sphereRingSegments,
-               need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
+               need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.scaleAlpha(
                   (vertexPosition, shadeFactor) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
                      need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(orbColor, 0.35), need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(orbColor, 0.65), shadeFactor
                   ),
                   cameraVisibility
                )
             );
-            double coreOpacity = 0.16 + 0.08 * need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(renderContext, 2.2, orbIndex * 1.7);
+            double coreOpacity = 0.16 + 0.08 * need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.animationPulse(renderContext, 2.2, orbIndex * 1.7);
             double orbX = orbPosition[0];
             double orbY = orbPosition[1];
             double orbZ = orbPosition[2];
             double glowRadius = orbRadius * 2.1;
             double glowOpacity = coreOpacity;
-            need.clarity.modules.visual.cosmetics.CosmeticColorSampler glowColorSampler = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
+            need.clarity.modules.visual.cosmetics.CosmeticColorSampler glowColorSampler = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.scaleAlpha(
                (ignoredGlowPosition, shadeFactor) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(firstTrailColor, 0.3), glowOpacity), cameraVisibility
             );
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawSphere(renderContext, orbX, orbY, orbZ, glowRadius, sphereLongitudeSegments, sphereRingSegments, glowColorSampler);

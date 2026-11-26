@@ -8,7 +8,7 @@ final class AuraGeometryUtils {
    private AuraGeometryUtils() {
    }
 
-   static double a(double[] cameraPosition, double pointX, double pointY, double pointZ, double distanceScale) {
+   static double cameraDistanceVisibility(double[] cameraPosition, double pointX, double pointY, double pointZ, double distanceScale) {
       if (cameraPosition == null) {
          return 1.0;
       } else {
@@ -19,11 +19,11 @@ final class AuraGeometryUtils {
       }
    }
 
-   static double a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
-      return a(renderContext.getCameraPositionInLocalSpace(), 0.0, 0.0, 0.0, renderContext.getRenderScale());
+   static double cameraDistanceVisibilityAtOrigin(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
+      return cameraDistanceVisibility(renderContext.getCameraPositionInLocalSpace(), 0.0, 0.0, 0.0, renderContext.getRenderScale());
    }
 
-   static int a(int color, double alpha) {
+   static int scaleAlpha(int color, double alpha) {
       int adjustedColor;
       if (alpha >= 0.999) {
          adjustedColor = color;
@@ -34,7 +34,7 @@ final class AuraGeometryUtils {
       return adjustedColor;
    }
 
-   static need.clarity.modules.visual.cosmetics.CosmeticColorSampler a(need.clarity.modules.visual.cosmetics.CosmeticColorSampler colorSampler, double alpha) {
+   static need.clarity.modules.visual.cosmetics.CosmeticColorSampler scaleAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorSampler colorSampler, double alpha) {
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler adjustedSampler;
       if (alpha >= 0.999) {
          adjustedSampler = colorSampler;
@@ -45,7 +45,7 @@ final class AuraGeometryUtils {
       return adjustedSampler;
    }
 
-   static double a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double frequency, double phase) {
+   static double animationPulse(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double frequency, double phase) {
       double oscillation;
       if (renderContext.animate) {
          oscillation = 0.5 + 0.5 * Math.sin(renderContext.animationTime * frequency + phase);
@@ -56,11 +56,11 @@ final class AuraGeometryUtils {
       return oscillation;
    }
 
-   static double a(double value) {
+   static double wrapUnitInterval(double value) {
       return value - Math.floor(value);
    }
 
-   static void a(
+   static void drawGradientLineSegment(
       need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double startX, double startZ, double endX, double endZ, double lineWidth, double lineY, int startColor, int endColor
    ) {
       double deltaX = endX - startX;
@@ -82,7 +82,7 @@ final class AuraGeometryUtils {
       }
    }
 
-   static void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double centerX, double centerZ, double radius, double ringY, int segmentCount, double startAngle, int centerColor, int edgeColor) {
+   static void drawRadialGradientDisk(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double centerX, double centerZ, double radius, double ringY, int segmentCount, double startAngle, int centerColor, int edgeColor) {
       double[] centerPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(centerX, ringY, centerZ);
 
       for (int segmentIndex = 0; segmentIndex < segmentCount; segmentIndex++) {
@@ -99,7 +99,7 @@ final class AuraGeometryUtils {
       }
    }
 
-   static void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double centerX, double baseY, double centerZ, double height, double width, int foregroundColor, int highlightColor) {
+   static void drawCrossedTaperedPanels(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double centerX, double baseY, double centerZ, double height, double width, int foregroundColor, int highlightColor) {
       double halfWidth = width * 0.5;
       renderContext.drawQuad(
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(centerX - halfWidth, baseY, centerZ),

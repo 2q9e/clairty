@@ -24,7 +24,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
       this.settings = settings;
    }
 
-   static double a(double progress, double duration) {
+   static double calculateStrikePulse(double progress, double duration) {
       if (!(progress <= 0.0) && !(progress >= duration)) {
          double earlyPulse = need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(progress / 0.02) * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((progress - 0.06) / 0.05));
          double latePulse = 0.85
@@ -36,7 +36,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
       }
    }
 
-   private static double[][] a(double[] startPoint, double[] endPoint, int pointCount, double jitterAmplitude, int primarySeed, int secondarySeed) {
+   private static double[][] buildJitteredStrikePath(double[] startPoint, double[] endPoint, int pointCount, double jitterAmplitude, int primarySeed, int secondarySeed) {
       double[][] points = new double[pointCount][];
 
       for (int pointIndex = 0; pointIndex < pointCount; pointIndex++) {
@@ -65,7 +65,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
       return points;
    }
 
-   private static void a(
+   private static void drawLightningRibbon(
       need.clarity.modules.visual.cosmetics.CosmeticRenderContext context,
       double[][] centerline,
       double[] opacitySamples,
@@ -114,7 +114,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
          double[] surfaceOrigin = context.getCameraPositionInLocalSpace();
          double scale = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.clamp(Math.pow(maximumHeight / 1.8, 0.5), 0.6, 2.2);
          double pulseDuration = Math.min(0.42, 0.45 * effectScale);
-         double pulse = a(strikeProgress, pulseDuration);
+         double pulse = calculateStrikePulse(strikeProgress, pulseDuration);
          double lifetimeFade = 1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((effectAge - 0.72) / 0.28);
          double rotation = need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(this.settings.seed() * 61 + 3) * (Math.PI * 2);
          int segmentIndex = (int)Math.floor(Math.min(Math.max(strikeProgress, 0.0), pulseDuration) * 24.0);
@@ -137,15 +137,15 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
          double[] startPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(startX, startY, startZ);
          double[] endPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, groundLevel + 0.03, 0.0);
          double jitterAmplitude = 0.62 * (0.8 + 0.2 * spread);
-         double[][] strikePoints = a(startPoint, endPoint, 17, jitterAmplitude, primarySeed, seed);
+         double[][] strikePoints = buildJitteredStrikePath(startPoint, endPoint, 17, jitterAmplitude, primarySeed, seed);
          double[] strikeOpacitySamples = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.visibilitySamplesAlongPath(surfaceOrigin, strikePoints, timeScale);
          double[] sideVector = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(1.0, 0.0, 0.0);
          double[] forwardVector = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 0.0, 1.0);
-         this.a(context, groundFunction, scale, strikeProgress, effectAge);
-         this.a(context, surfaceOrigin, timeScale, maximumHeight, scale, pulse);
-         this.a(context, groundFunction, scale, strikeProgress, lifetimeFade, outerColor);
-         this.a(context, groundFunction, scale, strikeProgress, rotation, pulse, lifetimeFade, seed, secondaryColor);
-         this.a(context, groundFunction, scale, strikeProgress, outerColor);
+         this.drawGroundGlow(context, groundFunction, scale, strikeProgress, effectAge);
+         this.drawCentralStrikeColumn(context, surfaceOrigin, timeScale, maximumHeight, scale, pulse);
+         this.drawRisingFlare(context, groundFunction, scale, strikeProgress, lifetimeFade, outerColor);
+         this.drawGroundLightningArcs(context, groundFunction, scale, strikeProgress, rotation, pulse, lifetimeFade, seed, secondaryColor);
+         this.drawGroundShockwave(context, groundFunction, scale, strikeProgress, outerColor);
          double trunkOpacity = 0.28
             * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((strikeProgress - 0.06) / 0.12)
             * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((strikeProgress - pulseDuration) / 0.5))
@@ -154,19 +154,19 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
          double innerGlowWidth = 0.05 * lineScale;
          double outerGlowWidth = 0.16 * lineScale;
          double glowOpacity = trunkOpacity;
-         a(context, strikePoints, strikeOpacitySamples, innerGlowWidth, outerGlowWidth, highlightColor, glowOpacity, true, sideVector, forwardVector);
+         drawLightningRibbon(context, strikePoints, strikeOpacitySamples, innerGlowWidth, outerGlowWidth, highlightColor, glowOpacity, true, sideVector, forwardVector);
          if (pulse > 0.02) {
-            a(context, strikePoints, strikeOpacitySamples, 0.2 * lineScale, 0.62 * lineScale, primaryColor, 0.15 * pulse, true, sideVector, forwardVector);
-            a(context, strikePoints, strikeOpacitySamples, 0.07 * lineScale, 0.24 * lineScale, highlightColor, 0.5 * pulse, true, sideVector, forwardVector);
-            a(context, strikePoints, strikeOpacitySamples, 0.022 * lineScale, 0.08 * lineScale, outerColor, 1.0 * pulse, true, sideVector, forwardVector);
-            this.a(context, groundFunction, strikePoints, scale, pulse, seed, highlightColor, outerColor, surfaceOrigin, timeScale);
+            drawLightningRibbon(context, strikePoints, strikeOpacitySamples, 0.2 * lineScale, 0.62 * lineScale, primaryColor, 0.15 * pulse, true, sideVector, forwardVector);
+            drawLightningRibbon(context, strikePoints, strikeOpacitySamples, 0.07 * lineScale, 0.24 * lineScale, highlightColor, 0.5 * pulse, true, sideVector, forwardVector);
+            drawLightningRibbon(context, strikePoints, strikeOpacitySamples, 0.022 * lineScale, 0.08 * lineScale, outerColor, 1.0 * pulse, true, sideVector, forwardVector);
+            this.drawBranchingLightning(context, groundFunction, strikePoints, scale, pulse, seed, highlightColor, outerColor, surfaceOrigin, timeScale);
          }
 
-         this.a(context, groundFunction, scale, strikeProgress, lifetimeFade, rotation, outerColor, highlightColor, surfaceOrigin, timeScale);
+         this.drawLightningSparks(context, groundFunction, scale, strikeProgress, lifetimeFade, rotation, outerColor, highlightColor, surfaceOrigin, timeScale);
       }
    }
 
-   private void a(
+   private void drawBranchingLightning(
       need.clarity.modules.visual.cosmetics.CosmeticRenderContext context,
       KillEffectGroundFunction groundFunction,
       double[][] strikePath,
@@ -204,7 +204,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
             double jitterAmplitude = 0.3 * branchLength / 3.0;
             int primaryBranchSeed = this.settings.seed() * 5 + branchIndex * 101;
             int secondaryBranchSeed = seed + branchIndex * 7919;
-            double[][] branchPoints = a(branchStart, branchEnd, 6, jitterAmplitude, primaryBranchSeed, secondaryBranchSeed);
+            double[][] branchPoints = buildJitteredStrikePath(branchStart, branchEnd, 6, jitterAmplitude, primaryBranchSeed, secondaryBranchSeed);
             double[] sideVector = need.clarity.modules.visual.cosmetics.CosmeticGeometry.normalize(
                need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(direction, need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 1.0, 0.0))
             );
@@ -216,13 +216,13 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
                fadedOpacitySamples[pointIndex] = branchOpacitySamples[pointIndex] * Math.pow(1.0 - pointIndex / (branchPoints.length - 1.0), 0.8);
             }
 
-            a(context, branchPoints, fadedOpacitySamples, 0.12, 0.02, innerColor, 0.55 * pulse, false, sideVector, forwardVector);
-            a(context, branchPoints, fadedOpacitySamples, 0.04, 0.008, outerColor, 1.0 * pulse, false, sideVector, forwardVector);
+            drawLightningRibbon(context, branchPoints, fadedOpacitySamples, 0.12, 0.02, innerColor, 0.55 * pulse, false, sideVector, forwardVector);
+            drawLightningRibbon(context, branchPoints, fadedOpacitySamples, 0.04, 0.008, outerColor, 1.0 * pulse, false, sideVector, forwardVector);
          }
       }
    }
 
-   private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, KillEffectGroundFunction groundFunction, double scale, double age, double effectProgress) {
+   private void drawGroundGlow(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, KillEffectGroundFunction groundFunction, double scale, double age, double effectProgress) {
       double opacity = 0.38 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(age / 0.06) * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((effectProgress - 0.3) / 0.7));
       if (!(opacity < 0.01)) {
          int glowColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(context.primaryColor, 0.9);
@@ -235,7 +235,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
       }
    }
 
-   private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double[] opacitySamples, double timeScale, double maximumHeight, double scale, double pulse) {
+   private void drawCentralStrikeColumn(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double[] opacitySamples, double timeScale, double maximumHeight, double scale, double pulse) {
       double opacity = 0.32 * pulse * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.distanceVisibility(opacitySamples, 0.0, 0.5 * maximumHeight, 0.0, timeScale);
       if (!(opacity < 0.01)) {
          int secondaryColor = context.secondaryColor;
@@ -247,11 +247,11 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler colorSampler = (samplePosition, distanceAlongRing) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(secondaryColor, primaryColor, distanceAlongRing), opacity * Math.pow(1.0 - distanceAlongRing, 1.2)
          );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, innerRadius, height, horizontalRadius, verticalRadius, 12, colorSampler, false, false);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawFrustum(context, innerRadius, height, horizontalRadius, verticalRadius, 12, colorSampler, false, false);
       }
    }
 
-   private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, KillEffectGroundFunction groundFunction, double scale, double age, double effectProgress, int color) {
+   private void drawRisingFlare(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, KillEffectGroundFunction groundFunction, double scale, double age, double effectProgress, int color) {
       double normalizedAge = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.clamp(age / 0.55, 0.0, 1.0);
       double opacity = 0.75 * Math.pow(1.0 - normalizedAge, 1.2) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(age / 0.01) * effectProgress;
       if (!(opacity < 0.01)) {
@@ -272,7 +272,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
       }
    }
 
-   private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, KillEffectGroundFunction groundFunction, double scale, double age, double rotation, double pulse, double opacity, int seed, int secondaryColor) {
+   private void drawGroundLightningArcs(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, KillEffectGroundFunction groundFunction, double scale, double age, double rotation, double pulse, double opacity, int seed, int secondaryColor) {
       double arcOpacity = 0.85
          * Math.max(pulse, 0.4 * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(age / 0.9)))
          * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(age / 0.015)
@@ -320,7 +320,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
       }
    }
 
-   private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, KillEffectGroundFunction groundFunction, double scale, double age, int color) {
+   private void drawGroundShockwave(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, KillEffectGroundFunction groundFunction, double scale, double age, int color) {
       if (!(age >= 0.22)) {
          double opacity = 0.85 * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(age / 0.22)) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(age / 0.01);
          int highlightColor = context.primaryColor;
@@ -332,7 +332,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
       }
    }
 
-   private void a(
+   private void drawLightningSparks(
       need.clarity.modules.visual.cosmetics.CosmeticRenderContext context,
       KillEffectGroundFunction groundFunction,
       double scale,

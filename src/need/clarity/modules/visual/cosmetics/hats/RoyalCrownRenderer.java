@@ -52,12 +52,12 @@ public final class RoyalCrownRenderer implements need.clarity.modules.visual.cos
       double translateZ = 0.0;
       renderContext.translate(translateX, translateY, translateZ);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler crownBodyColor = (colorPosition, shade) -> HatMeshPrimitives.waveHighlightColor(primaryColor, colorPosition, 0.3 + 0.45 * shade, animationTime, 0.12);
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.0, 0.125, 0.255, 0.298, 24, crownBodyColor, false, false);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawFrustum(renderContext, 0.0, 0.125, 0.255, 0.298, 24, crownBodyColor, false, false);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler accentRingColor = (colorPosition, shade) -> HatMeshPrimitives.waveHighlightColor(
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.18), colorPosition, 0.75 + 0.25 * shade, animationTime, 0.12
       );
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.0, 0.026, 0.259, a(0.026) + 0.004, 24, accentRingColor, false, false);
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.099, 0.125, a(0.099) + 0.004, 0.302, 24, accentRingColor, false, false);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawFrustum(renderContext, 0.0, 0.026, 0.259, a(0.026) + 0.004, 24, accentRingColor, false, false);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawFrustum(renderContext, 0.099, 0.125, a(0.099) + 0.004, 0.302, 24, accentRingColor, false, false);
 
       for (int ornamentIndex = 0; ornamentIndex < 4; ornamentIndex++) {
          double crownAngle = (Math.PI / 2) + ornamentIndex * Math.PI / 2.0;
@@ -190,9 +190,9 @@ public final class RoyalCrownRenderer implements need.clarity.modules.visual.cos
       );
       double baseHeight = crownTopHeight + 0.032;
       int bandColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.15);
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, -0.008, baseHeight, -0.008, 0.008, baseHeight + 0.085, 0.008, primaryColor, bandColor);
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, -0.034, baseHeight + 0.048, -0.008, 0.034, baseHeight + 0.064, 0.008, primaryColor, bandColor);
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, -0.008, baseHeight + 0.048, -0.034, 0.008, baseHeight + 0.064, 0.034, primaryColor, bandColor);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawCuboid(renderContext, -0.008, baseHeight, -0.008, 0.008, baseHeight + 0.085, 0.008, primaryColor, bandColor);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawCuboid(renderContext, -0.034, baseHeight + 0.048, -0.008, 0.034, baseHeight + 0.064, 0.008, primaryColor, bandColor);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawCuboid(renderContext, -0.008, baseHeight + 0.048, -0.034, 0.008, baseHeight + 0.064, 0.034, primaryColor, bandColor);
       renderContext.popTransform();
    }
 

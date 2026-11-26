@@ -66,13 +66,13 @@ public final class ChinaHatRenderer implements need.clarity.modules.visual.cosme
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler topSurfaceColorSampler = (angularProgress, heightProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
          a(a(angularProgress), paletteColors), primaryColorValue + (secondaryColorValue - primaryColorValue) * heightProgress
       );
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.0, 0.65, 0.3, 40, topSurfaceColorSampler, false);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawVerticalCone(renderContext, 0.0, 0.65, 0.3, 40, topSurfaceColorSampler, false);
       if (this.i) {
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler undersideColorSampler = (angularProgress, heightProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(a(a(angularProgress), paletteColors), 1.0 - 0.75 * (1.0 - heightProgress)),
             primaryColorValue + (secondaryColorValue - primaryColorValue) * heightProgress
          );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, -0.0015, 0.6474, 0.3, 40, undersideColorSampler, false);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawVerticalCone(renderContext, -0.0015, 0.6474, 0.3, 40, undersideColorSampler, false);
       }
 
       if (this.h) {

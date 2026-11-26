@@ -61,7 +61,7 @@ public final class FloatingCrownRenderer implements need.clarity.modules.visual.
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(secondaryShade, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.85), shade), 0.24 * shade * shade * brightnessWave * brightnessPulse
          );
       };
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.01, crownBandHeight, 0.285, 0.235, 24, crownBodyColor, false, false);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawFrustum(context, 0.01, crownBandHeight, 0.285, 0.235, 24, crownBodyColor, false, false);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler innerBandColor = (position, shade) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.85), secondaryShade, need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(shade)
@@ -96,12 +96,12 @@ public final class FloatingCrownRenderer implements need.clarity.modules.visual.
       context.rotateZ(0.045 * animatedScale * Math.cos(animationTime * 1.1));
       context.rotateY(animationTime * this.j.spin() * (Math.PI * 2));
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler outerCrownBandColor = (position, shade) -> HatMeshPrimitives.waveHighlightColor(primaryColor, position, 0.3 + 0.45 * shade, animationTime, 0.12);
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.0, 0.05, 0.24, 0.262, 28, outerCrownBandColor, false, false);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawFrustum(context, 0.0, 0.05, 0.24, 0.262, 28, outerCrownBandColor, false, false);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler innerCrownBandColor = (position, shade) -> HatMeshPrimitives.waveHighlightColor(
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.2), position, 0.85 + 0.15 * shade, animationTime, 0.12
       );
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.0, 0.011, 0.243, 0.251, 28, innerCrownBandColor, false, false);
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.03900000000000001, 0.05, 0.254, 0.266, 28, innerCrownBandColor, false, false);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawFrustum(context, 0.0, 0.011, 0.243, 0.251, 28, innerCrownBandColor, false, false);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawFrustum(context, 0.03900000000000001, 0.05, 0.254, 0.266, 28, innerCrownBandColor, false, false);
 
       for (byte crownPeakIndex = 0; crownPeakIndex < 6; crownPeakIndex += 1) {
          double crownPeakAngle = (Math.PI / 2) + crownPeakIndex * (Math.PI * 2) / 6.0;

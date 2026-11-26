@@ -140,7 +140,7 @@ public final class AuraStormRenderer implements need.clarity.modules.visual.cosm
          }
 
          double strandWidth = orbRadius * 0.72;
-         double visibility = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(groundSamples, xOffset, height, zOffset, context.getRenderScale());
+         double visibility = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.cameraDistanceVisibility(groundSamples, xOffset, height, zOffset, context.getRenderScale());
          if (!(visibility <= 0.03)) {
             double colorVariation = 0.92 + 0.16 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(orbIndex * 59 + 4);
             int accentColor = context.secondaryColor;
@@ -151,7 +151,7 @@ public final class AuraStormRenderer implements need.clarity.modules.visual.cosm
             int blendedColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(context.secondaryColor, context.primaryColor, 0.45);
             int highlightColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.7);
             double phaseOffset = orbIndex * 1.9;
-            need.clarity.modules.visual.cosmetics.CosmeticColorSampler colorSampler = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
+            need.clarity.modules.visual.cosmetics.CosmeticColorSampler colorSampler = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.scaleAlpha(
                (strandFraction, edgeFraction) -> {
                   double shimmer = 0.94 + 0.06 * Math.cos(strandFraction * (Math.PI * 2) * 2.0 + phaseOffset);
                   int edgeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(strandColor, blendedColor, Math.pow(edgeFraction, 0.9));
@@ -174,7 +174,7 @@ public final class AuraStormRenderer implements need.clarity.modules.visual.cosm
       double sizeVariation = 0.9 + 0.5 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(orbIndex * 61 + 1);
       double particleProgress;
       if (context.animate) {
-         particleProgress = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(elapsedTime * sizeVariation + need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(orbIndex * 61 + 2));
+         particleProgress = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.wrapUnitInterval(elapsedTime * sizeVariation + need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(orbIndex * 61 + 2));
       } else {
          particleProgress = need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(orbIndex * 61 + 2);
       }
@@ -189,7 +189,7 @@ public final class AuraStormRenderer implements need.clarity.modules.visual.cosm
       double widthScale = 0.1;
       double xPosition = radialDistance * Math.cos(angle) + widthScale * (baseHeight - height);
       double zPosition = radialDistance * Math.sin(angle);
-      double visibility = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(groundSamples, xPosition, height, zPosition, context.getRenderScale())
+      double visibility = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.cameraDistanceVisibility(groundSamples, xPosition, height, zPosition, context.getRenderScale())
          * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((height - 0.02) / 0.15);
       if (!(visibility < 0.04)) {
          double strandHalfWidth = 0.007;
@@ -223,7 +223,7 @@ public final class AuraStormRenderer implements need.clarity.modules.visual.cosm
       double ringDuration = 0.9 + 0.7 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(ringIndex * 67 + 1);
       double ringProgress;
       if (context.animate) {
-         ringProgress = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(elapsedTime / ringDuration + need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(ringIndex * 67 + 2));
+         ringProgress = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.wrapUnitInterval(elapsedTime / ringDuration + need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(ringIndex * 67 + 2));
       } else {
          ringProgress = 0.35;
       }
@@ -276,7 +276,7 @@ public final class AuraStormRenderer implements need.clarity.modules.visual.cosm
       for (byte segmentIndex = 0; segmentIndex < 10; segmentIndex += 1) {
          double segmentStartProgress = segmentIndex / 10.0;
          double segmentEndProgress = (segmentIndex + 1) / 10.0;
-         double visibility = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(groundSamples, trailPoints[segmentIndex][0], trailPoints[segmentIndex][1], trailPoints[segmentIndex][2], context.getRenderScale());
+         double visibility = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.cameraDistanceVisibility(groundSamples, trailPoints[segmentIndex][0], trailPoints[segmentIndex][1], trailPoints[segmentIndex][2], context.getRenderScale());
          if (!(visibility <= 0.03)) {
             double startHalfWidth = 0.055 * Math.pow(Math.sin(Math.PI * segmentStartProgress), 0.8) + 0.004;
             double endHalfWidth = 0.055 * Math.pow(Math.sin(Math.PI * segmentEndProgress), 0.8) + 0.004;
@@ -351,7 +351,7 @@ public final class AuraStormRenderer implements need.clarity.modules.visual.cosm
       double sparkOpacity = 0.55 * flashOpacity;
       int sparkColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(-1, sparkOpacity);
       int transparentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(context.primaryColor, 0.0);
-      need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(context, sparkX, sparkZ, 0.55, 0.03, 10, zeroOffset, sparkColor, transparentColor);
+      need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.drawRadialGradientDisk(context, sparkX, sparkZ, 0.55, 0.03, 10, zeroOffset, sparkColor, transparentColor);
    }
 
    private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double[][] lightningPoints, double halfWidth, double flashOpacity) {

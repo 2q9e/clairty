@@ -89,7 +89,7 @@ public final class CornerBracketsRenderer implements need.clarity.modules.visual
                   int centerGlowColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
                      need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(renderContext.primaryColor, 0.6 + 0.3 * activationPulse), Math.min(1.0, 0.95 * cornerPulse) * cornerOpacity
                   );
-                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawCuboid(
                      renderContext,
                      cornerPosition[0] - centerHaloRadius,
                      cornerPosition[1] - centerHaloRadius,
@@ -102,7 +102,7 @@ public final class CornerBracketsRenderer implements need.clarity.modules.visual
                   );
                   int outerGlowColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(renderContext.primaryColor, 0.3), (0.18 + 0.25 * activationPulse) * cornerOpacity);
                   double outerGlowRadius = centerHaloRadius * 1.9;
-                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawCuboid(
                      renderContext, cornerPosition[0] - outerGlowRadius, cornerPosition[1] - outerGlowRadius, cornerPosition[2] - outerGlowRadius, cornerPosition[0] + outerGlowRadius, cornerPosition[1] + outerGlowRadius, cornerPosition[2] + outerGlowRadius, outerGlowColor, outerGlowColor
                   );
                }

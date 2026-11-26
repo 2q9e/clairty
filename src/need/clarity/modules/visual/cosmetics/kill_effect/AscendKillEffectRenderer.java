@@ -251,7 +251,7 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
          int color = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(secondaryColor, primaryColor, 0.45);
          return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(color, brightness);
       };
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawFrustum(
          context, innerRingOffset, innerRingWidth, spokeRadius, spokeRadius, 24, spokeColorSampler, false, false
       );
       double surfaceOrientationFade = 1.0
@@ -315,7 +315,7 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
          double plumeTopRadius = 0.45 * effectRadius;
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler plumeColorSampler = (angleProgress, heightProgress) ->
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(plumeCoreColor, plumeEdgeColor, heightProgress);
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawFrustum(
             context, plumeBaseY, plumeTopY, plumeBaseRadius, plumeTopRadius, 12, plumeColorSampler, false, false
          );
       }

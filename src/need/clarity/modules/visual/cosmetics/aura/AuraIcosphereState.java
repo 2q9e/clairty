@@ -131,7 +131,7 @@ final class AuraIcosphereState {
          }
 
          vertex.d = backFacing;
-         vertex.g = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(this.i, vertex.a[0], vertex.a[1], vertex.a[2], this.f);
+         vertex.g = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.cameraDistanceVisibility(this.i, vertex.a[0], vertex.a[1], vertex.a[2], this.f);
       }
 
       vertex.e = 0.0;

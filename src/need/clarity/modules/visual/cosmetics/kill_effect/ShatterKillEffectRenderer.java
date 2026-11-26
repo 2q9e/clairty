@@ -303,7 +303,7 @@ public final class ShatterKillEffectRenderer implements need.clarity.modules.vis
                   double negativeCubeSizeY = -cubeSize;
                   double negativeCubeSizeZ = -cubeSize;
                   int topColorAlias = topColor;
-                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, negativeCubeSizeX, negativeCubeSizeY, negativeCubeSizeZ, cubeSize, cubeSize, cubeSize, topColorAlias, sideColor);
+                  need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawCuboid(renderContext, negativeCubeSizeX, negativeCubeSizeY, negativeCubeSizeZ, cubeSize, cubeSize, cubeSize, topColorAlias, sideColor);
                   renderContext.popTransform();
                }
             }

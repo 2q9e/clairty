@@ -54,14 +54,14 @@ public final class FlameCrownRenderer implements need.clarity.modules.visual.cos
          double flameColorStrength = flameStrength;
          return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(flameAccentColor, shadowColor, flameColorStrength);
       };
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.0, 0.075, 0.262, 0.285, 28, flameColorSampler, false, false);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawFrustum(context, 0.0, 0.075, 0.262, 0.285, 28, flameColorSampler, false, false);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler crownRingColorSampler = (positionProgress, shadeProgress) -> {
          double ringWave = 0.5 + 0.5 * Math.sin(animationTime * 5.0 + positionProgress * (Math.PI * 2) * 4.0);
          return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(secondaryColor, primaryColor, 0.35 + 0.5 * ringWave);
       };
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.062, 0.079, 0.283, 0.29, 28, crownRingColorSampler, false, false);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawFrustum(context, 0.062, 0.079, 0.283, 0.29, 28, crownRingColorSampler, false, false);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler accentRingColorSampler = (unusedPosition, unusedProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(secondaryColor, 0.68);
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.0, 0.014, 0.265, 0.272, 28, accentRingColorSampler, false, false);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawFrustum(context, 0.0, 0.014, 0.265, 0.272, 28, accentRingColorSampler, false, false);
 
       for (int crownFlameIndex = 0; crownFlameIndex < 7; crownFlameIndex++) {
          this.a(context, crownFlameIndex, (Math.PI / 2) + crownFlameIndex * (Math.PI * 2) / 7.0, i[crownFlameIndex], animationTime, primaryColor, secondaryColor);

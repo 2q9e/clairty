@@ -49,10 +49,10 @@ public final class SpikedCrownRenderer implements need.clarity.modules.visual.co
       double translateZ = 0.0;
       context.translate(translateX, translateY, translateZ);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler highlightBandColorSampler = (position, shade) -> HatMeshPrimitives.waveHighlightColor(primaryHighlight, position, 0.25 + 0.6 * shade, frameTime, 0.1);
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.0, 0.095, 0.262, 0.288, 24, highlightBandColorSampler, false, false);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawFrustum(context, 0.0, 0.095, 0.262, 0.288, 24, highlightBandColorSampler, false, false);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler crownColorSampler = (position, shade) -> HatMeshPrimitives.waveHighlightColor(primaryColor, position, 0.7 + 0.3 * shade, frameTime, 0.1);
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.0, 0.018, 0.266, a(0.018) + 0.004, 24, crownColorSampler, false, false);
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.077, 0.095, a(0.077) + 0.004, 0.292, 24, crownColorSampler, false, false);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawFrustum(context, 0.0, 0.018, 0.266, a(0.018) + 0.004, 24, crownColorSampler, false, false);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawFrustum(context, 0.077, 0.095, a(0.077) + 0.004, 0.292, 24, crownColorSampler, false, false);
 
       for (int spikeIndex = 0; spikeIndex < 18; spikeIndex++) {
          double spikeAngle = spikeIndex * (Math.PI * 2) / 18.0;

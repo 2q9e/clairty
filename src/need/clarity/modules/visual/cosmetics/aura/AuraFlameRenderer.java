@@ -31,7 +31,7 @@ public final class AuraFlameRenderer implements need.clarity.modules.visual.cosm
       double orbitRadius = 0.35 + 0.27 * this.h.radius();
       double flameHeight = this.h.bodyHeight();
       double[] groundSamples = context.getCameraPositionInLocalSpace();
-      this.a(context, orbitRadius, need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(context, 3.1, 0.0));
+      this.a(context, orbitRadius, need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.animationPulse(context, 3.1, 0.0));
 
       for (int flameIndex = 0; flameIndex < 10; flameIndex++) {
          double angle = (Math.PI * 2)
@@ -111,7 +111,7 @@ public final class AuraFlameRenderer implements need.clarity.modules.visual.cosm
       }
 
       double scaledHeight = flameHeight * heightScale;
-      double visibility = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
+      double visibility = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.cameraDistanceVisibility(
          groundSamples, offsetX, scaledHeight * 0.5, offsetZ, context.getRenderScale()
       );
       if (!(visibility <= 0.03)) {
@@ -227,14 +227,14 @@ public final class AuraFlameRenderer implements need.clarity.modules.visual.cosm
       for (int segmentIndex = 0; segmentIndex < pointCount - 1; segmentIndex++) {
          double startProgress = segmentIndex / (pointCount - 1.0);
          double endProgress = (segmentIndex + 1) / (pointCount - 1.0);
-         int startColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
+         int startColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.scaleAlpha(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
                need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(outerColor, innerColor, startProgress),
                0.95 * (1.0 - Math.pow(startProgress, 1.4))
             ),
             visibility
          );
-         int endColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
+         int endColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.scaleAlpha(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
                need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(outerColor, innerColor, endProgress),
                0.95 * (1.0 - Math.pow(endProgress, 1.4))
@@ -256,7 +256,7 @@ public final class AuraFlameRenderer implements need.clarity.modules.visual.cosm
 
    private static int a(int startColor, int endColor, double progress, double opacity, double visibility) {
       double blendProgress = need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((progress - 0.06) / 0.62);
-      return need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
+      return need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.scaleAlpha(
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(startColor, endColor, blendProgress),
             opacity * (1.0 - Math.pow(progress, 3.2))
@@ -306,7 +306,7 @@ public final class AuraFlameRenderer implements need.clarity.modules.visual.cosm
          double cycleDuration = 2.2 + 2.0 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(particleIndex * 11 + 1);
          double particleProgress;
          if (context.animate) {
-            particleProgress = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
+            particleProgress = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.wrapUnitInterval(
                animationTime / cycleDuration + need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(particleIndex * 11 + 2)
             );
          } else {
@@ -323,7 +323,7 @@ public final class AuraFlameRenderer implements need.clarity.modules.visual.cosm
          double y = 0.02 + particleProgress * (flameHeight + 0.35);
          double visibility = 0.95
             * Math.sin(Math.PI * Math.pow(particleProgress, 0.7))
-            * need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(groundSamples, x, y, z, context.getRenderScale());
+            * need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.cameraDistanceVisibility(groundSamples, x, y, z, context.getRenderScale());
          if (!(visibility < 0.04)) {
             double particleSize = 0.028
                * (1.0 - 0.6 * particleProgress)

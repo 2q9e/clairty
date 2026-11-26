@@ -371,7 +371,7 @@ public final class AuraParticleOrbitRenderer implements CosmeticRenderer {
             pathPoint[1] + viewOffset[1] - sideVector[1] * innerWidth,
             pathPoint[2] + viewOffset[2] - sideVector[2] * innerWidth
          );
-         double distanceFade = AuraGeometryUtils.a(cameraPosition, pathPoint[0], pathPoint[1], pathPoint[2], cameraDistanceScale);
+         double distanceFade = AuraGeometryUtils.cameraDistanceVisibility(cameraPosition, pathPoint[0], pathPoint[1], pathPoint[2], cameraDistanceScale);
          int pointColor = CosmeticColorUtils.blendArgb(context.primaryColor, context.secondaryColor, progress[pointIndex]);
          outerColors[pointIndex] = CosmeticColorUtils.withAlpha(
             CosmeticColorUtils.blendTowardWhite(pointColor, 0.05), Math.min(0.9, 0.55 * opacity * opacityByPoint[pointIndex] * distanceFade)
@@ -405,7 +405,7 @@ public final class AuraParticleOrbitRenderer implements CosmeticRenderer {
       }
 
       double[] verticalAxis = CosmeticGeometry.crossProduct(viewDirection, horizontalAxis);
-      double cameraDistanceFade = AuraGeometryUtils.a(cameraPosition, point[0], point[1], point[2], context.getRenderScale());
+      double cameraDistanceFade = AuraGeometryUtils.cameraDistanceVisibility(cameraPosition, point[0], point[1], point[2], context.getRenderScale());
       double outerSize = 0.11 * (0.5 + 0.5 * opacity);
       double innerSize = outerSize * 0.22;
       double[] sparkCenter = CosmeticGeometry.vector3(

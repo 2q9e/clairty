@@ -98,7 +98,7 @@ public final class AuraVoidRenderer implements need.clarity.modules.visual.cosme
                int startColor = strandColor(context, accentColor, previousProgress);
                int endColor = strandColor(context, accentColor, segmentProgress);
                double strandWidth = 0.11 * (1.0 - 0.55 * previousProgress);
-               CosmeticGeometry.a(context, previousX, previousZ, currentX, currentZ, strandWidth, 0.02, startColor, endColor);
+               CosmeticGeometry.drawCuboid(context, previousX, previousZ, currentX, currentZ, strandWidth, 0.02, startColor, endColor);
             }
 
             previousX = currentX;
@@ -113,7 +113,7 @@ public final class AuraVoidRenderer implements need.clarity.modules.visual.cosme
 
       int horizonColor = CosmeticColorUtils.withAlpha(-1, 0.9);
       int transparentAccent = CosmeticColorUtils.withAlpha(context.primaryColor, 0.0);
-      AuraGeometryUtils.a(context, 0.0, 0.0, horizonRadius, 0.028, 8, 0.0, horizonColor, transparentAccent);
+      AuraGeometryUtils.drawRadialGradientDisk(context, 0.0, 0.0, horizonRadius, 0.028, 8, 0.0, horizonColor, transparentAccent);
    }
 
    private static double rippleFactor(double angle, double animationPhase) {
@@ -165,7 +165,7 @@ public final class AuraVoidRenderer implements need.clarity.modules.visual.cosme
       double[][] controlPoints = {strandStart, strandUpper, strandTip, strandEnd};
       double[][] strandPath = CosmeticGeometry.sampleBezierPath(5, controlPoints);
       double[] midpoint = strandPath[2];
-      double visibility = AuraGeometryUtils.a(ringPoints, midpoint[0], midpoint[1], midpoint[2], context.getRenderScale());
+      double visibility = AuraGeometryUtils.cameraDistanceVisibility(ringPoints, midpoint[0], midpoint[1], midpoint[2], context.getRenderScale());
       if (visibility <= 0.03) {
          return;
       }
@@ -217,10 +217,10 @@ public final class AuraVoidRenderer implements need.clarity.modules.visual.cosme
          double endProgress = (segmentIndex + 1) / (pointCount - 1.0);
          double startTaper = 1.0 - Math.pow(startProgress, 2.6);
          double endTaper = 1.0 - Math.pow(endProgress, 2.6);
-         int startCoreColor = AuraGeometryUtils.a(CosmeticColorUtils.withAlpha(ribbonColor, 0.86 * startTaper), visibility);
-         int endCoreColor = AuraGeometryUtils.a(CosmeticColorUtils.withAlpha(ribbonColor, 0.86 * endTaper), visibility);
-         int startHighlight = AuraGeometryUtils.a(CosmeticColorUtils.withAlpha(highlightColor, 0.5 * startTaper), visibility);
-         int endHighlight = AuraGeometryUtils.a(CosmeticColorUtils.withAlpha(highlightColor, 0.5 * endTaper), visibility);
+         int startCoreColor = AuraGeometryUtils.scaleAlpha(CosmeticColorUtils.withAlpha(ribbonColor, 0.86 * startTaper), visibility);
+         int endCoreColor = AuraGeometryUtils.scaleAlpha(CosmeticColorUtils.withAlpha(ribbonColor, 0.86 * endTaper), visibility);
+         int startHighlight = AuraGeometryUtils.scaleAlpha(CosmeticColorUtils.withAlpha(highlightColor, 0.5 * startTaper), visibility);
+         int endHighlight = AuraGeometryUtils.scaleAlpha(CosmeticColorUtils.withAlpha(highlightColor, 0.5 * endTaper), visibility);
          context.drawQuad(
             positiveEdge[segmentIndex],
             path[segmentIndex],
@@ -268,14 +268,14 @@ public final class AuraVoidRenderer implements need.clarity.modules.visual.cosme
       double shardThickness = shardWidth * 0.34;
       double shardX = shardRadius * Math.cos(shardAngle);
       double shardZ = shardRadius * Math.sin(shardAngle);
-      double visibility = AuraGeometryUtils.a(ringPoints, shardX, shardY, shardZ, context.getRenderScale());
+      double visibility = AuraGeometryUtils.cameraDistanceVisibility(ringPoints, shardX, shardY, shardZ, context.getRenderScale());
       if (visibility <= 0.03) {
          return;
       }
 
       int coreColor = CosmeticColorUtils.withAlpha(CosmeticColorUtils.scaleBrightness(context.secondaryColor, 0.35), 0.92);
       int accentColor = CosmeticColorUtils.withAlpha(CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.15), 0.96);
-      CosmeticColorSampler shardColor = AuraGeometryUtils.a(
+      CosmeticColorSampler shardColor = AuraGeometryUtils.scaleAlpha(
          (u, v) -> CosmeticColorUtils.blendArgb(coreColor, accentColor, Math.pow(v, 1.6)), visibility
       );
       context.pushTransform();
@@ -324,7 +324,7 @@ public final class AuraVoidRenderer implements need.clarity.modules.visual.cosme
          double angle = (Math.PI * 2) * angleProgress;
          double animatedWave = Math.pow(0.5 + 0.5 * Math.cos((Math.PI * 2) * (angleProgress - animationPhase * 0.22)), 3.0);
          double visibility = (0.3 + 0.62 * animatedWave)
-            * AuraGeometryUtils.a(
+            * AuraGeometryUtils.cameraDistanceVisibility(
                center,
                horizonRadius * Math.cos(angle),
                0.0,
@@ -346,7 +346,7 @@ public final class AuraVoidRenderer implements need.clarity.modules.visual.cosme
          double progressSeed = CosmeticGeometry.seededRandom(particleIndex * 41 + 2);
          double particleProgress;
          if (context.animate) {
-            particleProgress = AuraGeometryUtils.a(animationPhase / particleSpeed + progressSeed);
+            particleProgress = AuraGeometryUtils.wrapUnitInterval(animationPhase / particleSpeed + progressSeed);
          } else {
             particleProgress = progressSeed;
          }
@@ -357,7 +357,7 @@ public final class AuraVoidRenderer implements need.clarity.modules.visual.cosme
          double z = particleRadius * Math.sin(angle);
          double y = 0.03 + particleProgress * particleProgress * bodyHeight * 0.6;
          double visibility = 0.9 * Math.sin(Math.PI * Math.pow(particleProgress, 0.6))
-            * AuraGeometryUtils.a(ringPoints, x, y, z, context.getRenderScale());
+            * AuraGeometryUtils.cameraDistanceVisibility(ringPoints, x, y, z, context.getRenderScale());
          if (visibility < 0.04) {
             continue;
          }

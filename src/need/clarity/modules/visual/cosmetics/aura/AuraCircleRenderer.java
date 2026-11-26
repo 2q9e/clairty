@@ -75,7 +75,7 @@ public final class AuraCircleRenderer implements CosmeticRenderer {
       double orbitPhase = this.settings.phase() * 0.35 * (Math.PI * 2);
       double oppositeOrbitPhase = -this.settings.phase() * 0.6 * (Math.PI * 2) + Math.PI / 6.0;
       double pulsePhase = context.animate ? animationTime * 0.3 : 0.15;
-      double ringPulse = AuraGeometryUtils.a(context, 1.6, 0.0);
+      double ringPulse = AuraGeometryUtils.animationPulse(context, 1.6, 0.0);
       int accentColor = CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.25);
       int primaryColor = context.secondaryColor;
       int tintedColor = CosmeticColorUtils.blendTowardWhite(context.secondaryColor, 0.6);
@@ -114,7 +114,7 @@ public final class AuraCircleRenderer implements CosmeticRenderer {
    ) {
       return (angle, progress) -> {
          double highlight = Math.pow(
-            1.0 - AuraGeometryUtils.a(angle - highlightAngle),
+            1.0 - AuraGeometryUtils.wrapUnitInterval(angle - highlightAngle),
             4.0
          );
          int color = CosmeticColorUtils.blendArgb(baseColor, highlightColor, highlight);
@@ -162,7 +162,7 @@ public final class AuraCircleRenderer implements CosmeticRenderer {
          double markerHeight = 0.036;
          int markerColor = emphasized ? accentColor : dimColor;
 
-         AuraGeometryUtils.a(
+         AuraGeometryUtils.drawGradientLineSegment(
             context,
             innerX,
             innerZ,
@@ -218,7 +218,7 @@ public final class AuraCircleRenderer implements CosmeticRenderer {
             double endZ = petalBaseRadius * sinAngle
                + cosAngle * ribbonVertex[2] * petalWidth
                + sinAngle * ribbonVertex[3] * petalLength;
-            AuraGeometryUtils.a(
+            AuraGeometryUtils.drawGradientLineSegment(
                context,
                startX,
                startZ,
@@ -234,7 +234,7 @@ public final class AuraCircleRenderer implements CosmeticRenderer {
          double shadowAngle = angle + Math.PI / PETAL_COUNT;
          double cosShadowAngle = Math.cos(shadowAngle);
          double sinShadowAngle = Math.sin(shadowAngle);
-         AuraGeometryUtils.a(
+         AuraGeometryUtils.drawGradientLineSegment(
             context,
             radius * 0.73 * cosShadowAngle,
             radius * 0.73 * sinShadowAngle,
@@ -277,7 +277,7 @@ public final class AuraCircleRenderer implements CosmeticRenderer {
             double[] start = hexagonVertices[side + 2 * edge];
             int nextEdge = (edge + 1) % 3;
             double[] end = hexagonVertices[side + 2 * nextEdge];
-            AuraGeometryUtils.a(
+            AuraGeometryUtils.drawGradientLineSegment(
                context,
                start[0],
                start[1],
@@ -291,13 +291,13 @@ public final class AuraCircleRenderer implements CosmeticRenderer {
          }
       }
 
-      double rayPulse = AuraGeometryUtils.a(context, 2.4, 0.0);
+      double rayPulse = AuraGeometryUtils.animationPulse(context, 2.4, 0.0);
       double rayLength = radius * (0.03 + 0.006 * rayPulse);
       double rayHeight = ringHeight + CORE_HEIGHT;
       int rayStartColor = CosmeticColorUtils.withAlpha(-1, 0.95);
       int rayEndColor = CosmeticColorUtils.withAlpha(tintedColor, 0.85);
       for (double[] vertex : hexagonVertices) {
-         AuraGeometryUtils.a(
+         AuraGeometryUtils.drawRadialGradientDisk(
             context,
             vertex[0],
             vertex[1],
@@ -322,7 +322,7 @@ public final class AuraCircleRenderer implements CosmeticRenderer {
       double centerPulseRadius = radius * (0.045 + 0.012 * rayPulse);
       int centerStartColor = CosmeticColorUtils.withAlpha(-1, 0.95);
       int centerEndColor = CosmeticColorUtils.withAlpha(tintedColor, 0.8);
-      AuraGeometryUtils.a(
+      AuraGeometryUtils.drawRadialGradientDisk(
          context,
          0.0,
          0.0,
@@ -336,7 +336,7 @@ public final class AuraCircleRenderer implements CosmeticRenderer {
    }
 
    private static void drawPulseHalo(CosmeticRenderContext context, double radius, double animationTime, int color) {
-      double normalizedPhase = AuraGeometryUtils.a(animationTime / SPARK_PHASE_PERIOD);
+      double normalizedPhase = AuraGeometryUtils.wrapUnitInterval(animationTime / SPARK_PHASE_PERIOD);
       double pulseRadius = radius * (0.12 + 0.86 * CosmeticGeometry.smoothStep(normalizedPhase));
       double alpha = 0.65 * Math.pow(1.0 - normalizedPhase, 1.5);
       if (alpha < 0.02) {
@@ -362,7 +362,7 @@ public final class AuraCircleRenderer implements CosmeticRenderer {
 
       for (int spikeIndex = 0; spikeIndex < 6; spikeIndex++) {
          double angle = phase + spikeIndex * Math.PI / 3.0;
-         double pulse = AuraGeometryUtils.a(
+         double pulse = AuraGeometryUtils.animationPulse(
             context,
             2.0,
             spikeIndex * 1.1
@@ -375,7 +375,7 @@ public final class AuraCircleRenderer implements CosmeticRenderer {
             0.55
          );
          int spikeEndColor = CosmeticColorUtils.withAlpha(primaryColor, 0.0);
-         AuraGeometryUtils.a(
+         AuraGeometryUtils.drawCrossedTaperedPanels(
             context,
             x,
             0.03,
@@ -397,7 +397,7 @@ public final class AuraCircleRenderer implements CosmeticRenderer {
          double phasePeriod = 2.4 + 2.0 * CosmeticGeometry.seededRandom(particleIndex * 3 + 3);
          double progress;
          if (context.animate) {
-            progress = AuraGeometryUtils.a(
+            progress = AuraGeometryUtils.wrapUnitInterval(
                animationTime / phasePeriod + CosmeticGeometry.seededRandom(particleIndex * 7 + 5)
             );
          } else {
@@ -407,7 +407,7 @@ public final class AuraCircleRenderer implements CosmeticRenderer {
          double x = particleRadius * Math.cos(angle);
          double z = particleRadius * Math.sin(angle);
          double y = 0.03 + progress * 1.25;
-         double visibility = AuraGeometryUtils.a(
+         double visibility = AuraGeometryUtils.cameraDistanceVisibility(
             cameraPosition,
             x,
             y,
@@ -422,7 +422,7 @@ public final class AuraCircleRenderer implements CosmeticRenderer {
          double particleWidth = 0.16 + 0.12 * CosmeticGeometry.seededRandom(particleIndex * 5 + 9);
          int particleColor = CosmeticColorUtils.withAlpha(CosmeticColorUtils.blendTowardWhite(color, 0.4), alpha);
          int transparentColor = CosmeticColorUtils.withAlpha(context.secondaryColor, 0.0);
-         AuraGeometryUtils.a(
+         AuraGeometryUtils.drawCrossedTaperedPanels(
             context,
             x,
             y,

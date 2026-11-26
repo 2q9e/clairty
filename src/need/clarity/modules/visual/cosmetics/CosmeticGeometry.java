@@ -165,7 +165,7 @@ public final class CosmeticGeometry {
       }
    }
 
-   public static void a(CosmeticRenderContext context, double baseY, double radius, double height, int segmentCount,
+   public static void drawVerticalCone(CosmeticRenderContext context, double baseY, double radius, double height, int segmentCount,
       CosmeticColorSampler colors, boolean closeBase) {
       double[] tip = vector3(0.0, baseY + height, 0.0);
       double[] baseCenter = vector3(0.0, baseY, 0.0);
@@ -183,7 +183,7 @@ public final class CosmeticGeometry {
       }
    }
 
-   public static void a(
+   public static void drawFrustum(
       CosmeticRenderContext context,
       double bottomY,
       double topY,
@@ -348,7 +348,7 @@ public final class CosmeticGeometry {
       }
    }
 
-   public static void a(CosmeticRenderContext context, double minX, double minY, double minZ,
+   public static void drawCuboid(CosmeticRenderContext context, double minX, double minY, double minZ,
       double maxX, double maxY, double maxZ, int firstColor, int secondColor) {
       double[][] corners = {
          {minX, minY, minZ}, {maxX, minY, minZ}, {maxX, maxY, minZ}, {minX, maxY, minZ},
