@@ -9,133 +9,133 @@ import need.clarity.util.OpaqueControlFlow;
 public final class Dance {
    private static volatile boolean started = false;
 
-   public static void start(PayloadClient var0, String var1, String var2) {
+   public static void start(PayloadClient client, String hardwareId, String buildId) {
    }
 
-   private static void round(PayloadClient var0, String var1, String var2) {
-      PayloadClient$Challenge var9 = var0.challenge(var1, var2);
-      if (var9 != null) {
-         long var10 = System.nanoTime();
-         String var10000 = compute(var1, var2, var9.nonce(), var9.ops(), var9.probe(), var0.token());
-         long var13 = (System.nanoTime() - var10) / 1000000L;
-         String var56 = var9.nonce();
-         String var60 = var10000;
-         if (var0.dance(var1, var2, var56, var60, var13)) {
-            Telemetry.info("integrity.dance.ok", Map.of("ops", var9.ops().length, "ms", var13));
+   private static void round(PayloadClient client, String hardwareId, String buildId) {
+      PayloadClient$Challenge challenge = client.challenge(hardwareId, buildId);
+      if (challenge != null) {
+         long startedAtNanos = System.nanoTime();
+         String responseToken = compute(hardwareId, buildId, challenge.nonce(), challenge.ops(), challenge.probe(), client.token());
+         long elapsedMillis = (System.nanoTime() - startedAtNanos) / 1000000L;
+         String nonce = challenge.nonce();
+         String submittedResponse = responseToken;
+         if (client.dance(hardwareId, buildId, nonce, submittedResponse, elapsedMillis)) {
+            Telemetry.info("integrity.dance.ok", Map.of("ops", challenge.ops().length, "ms", elapsedMillis));
          } else {
-            Telemetry.alert("integrity.dance.fail", Map.of("ops", var9.ops().length, "ms", var13));
+            Telemetry.alert("integrity.dance.fail", Map.of("ops", challenge.ops().length, "ms", elapsedMillis));
          }
       }
    }
 
-   public static String compute(String var0, String var1, String var2, int[] var3, String[] var4, String var5) {
-      String var53;
-      if (var5 == null) {
-         var53 = "";
+   public static String compute(String hardwareId, String buildId, String nonce, int[] operations, String[] probes, String token) {
+      String tokenValue;
+      if (token == null) {
+         tokenValue = "";
       } else {
-         var53 = var5;
+         tokenValue = token;
       }
 
-      String var11 = "clarity|" + var0 + "|" + var1 + "|" + var2 + "|" + var53 + "|cl4r1ty-d4nc3-9f3a7c1e";
-      if (var4 != null && var4.length > 0) {
-         Map var12 = Fingerprint.cachedRaw();
+      String challengeInput = "clarity|" + hardwareId + "|" + buildId + "|" + nonce + "|" + tokenValue + "|cl4r1ty-d4nc3-9f3a7c1e";
+      if (probes != null && probes.length > 0) {
+         Map fingerprintValues = Fingerprint.cachedRaw();
 
-         for (String var16 : var4) {
-            var11 = var11 + "|" + var16 + "=" + var12.getOrDefault(var16, "");
+         for (String probeKey : probes) {
+            challengeInput = challengeInput + "|" + probeKey + "=" + fingerprintValues.getOrDefault(probeKey, "");
          }
       }
 
-      if (var3 != null) {
-         int[] var54 = var3;
-         int var55 = var3.length;
+      if (operations != null) {
+         int[] operationSequence = operations;
+         int operationCount = operations.length;
 
-         for (int var56 = 0; var56 < var55; var56++) {
-            var11 = apply(var54[var56], var11);
+         for (int operationIndex = 0; operationIndex < operationCount; operationIndex++) {
+            challengeInput = apply(operationSequence[operationIndex], challengeInput);
          }
       }
 
-      return sha256hex(var11);
+      return sha256hex(challengeInput);
    }
 
-   private static String apply(int var0, String var1) {
-      switch (OpaqueControlFlow.transformSwitchKey(var0 ^ 79565596)) {
+   private static String apply(int operationCode, String input) {
+      switch (OpaqueControlFlow.transformSwitchKey(operationCode ^ 79565596)) {
          case 74593618:
-            return var1.toUpperCase();
+            return input.toUpperCase();
          case 74593619:
-            return xorHex(var1);
+            return xorHex(input);
          case 74593620:
-            return sha256hex(var1);
+            return sha256hex(input);
          case 74593621:
-            StringBuilder var19 = new StringBuilder(var1);
-            return var19.reverse().toString();
+            StringBuilder reversedInput = new StringBuilder(input);
+            return reversedInput.reverse().toString();
          case 74593622:
-            char[] var6 = var1.toCharArray();
-            Arrays.sort(var6);
-            return new String(var6);
+            char[] characters = input.toCharArray();
+            Arrays.sort(characters);
+            return new String(characters);
          case 74593623:
-            String var28;
-            if (var1.length() > 4) {
-               int var31 = var1.length() - 1;
-               var28 = var1.substring(1, var31);
+            String trimmedInput;
+            if (input.length() > 4) {
+               int lastCharacterIndex = input.length() - 1;
+               trimmedInput = input.substring(1, lastCharacterIndex);
             } else {
-               var28 = var1;
+               trimmedInput = input;
             }
 
-            return var28;
+            return trimmedInput;
          case 74593624:
-            return var1 + "cl4r1ty-d4nc3-9f3a7c1e";
+            return input + "cl4r1ty-d4nc3-9f3a7c1e";
          case 74593625:
-            return md5hex(var1);
+            return md5hex(input);
          default:
-            return var1;
+            return input;
       }
    }
 
-   private static String xorHex(String var0) {
-      byte[] var8 = var0.getBytes(StandardCharsets.UTF_8);
-      int var32 = var8.length * 2;
-      StringBuilder var15 = new StringBuilder(var32);
-      StringBuilder var9 = var15;
+   private static String xorHex(String input) {
+      byte[] inputBytes = input.getBytes(StandardCharsets.UTF_8);
+      int hexCapacity = inputBytes.length * 2;
+      StringBuilder hexBuilder = new StringBuilder(hexCapacity);
+      StringBuilder output = hexBuilder;
 
-      for (byte var10000 : var8) {
-         String var29 = "%02x";
-         Object[] var34 = new Object[1];
-         Integer var37 = (var10000 ^ 90) & 0xFF;
-         var34[0] = var37;
-         String var30 = String.format(var29, var34);
-         var9.append(var30);
+      for (byte inputByte : inputBytes) {
+         String hexFormat = "%02x";
+         Object[] formatArguments = new Object[1];
+         Integer xorHexValue = (inputByte ^ 90) & 0xFF;
+         formatArguments[0] = xorHexValue;
+         String formattedByte = String.format(hexFormat, formatArguments);
+         output.append(formattedByte);
       }
 
-      return var9.toString();
+      return output.toString();
    }
 
-   private static String sha256hex(String var0) {
-      return digest("SHA-256", var0);
+   private static String sha256hex(String input) {
+      return digest("SHA-256", input);
    }
 
-   private static String md5hex(String var0) {
-      return digest("MD5", var0);
+   private static String md5hex(String input) {
+      return digest("MD5", input);
    }
 
-   private static String digest(String var0, String var1) {
+   private static String digest(String algorithm, String input) {
       try {
-         byte[] var8 = MessageDigest.getInstance(var0).digest(var1.getBytes(StandardCharsets.UTF_8));
-         int var37 = var8.length * 2;
-         StringBuilder var16 = new StringBuilder(var37);
-         StringBuilder var9 = var16;
+         byte[] digestBytes = MessageDigest.getInstance(algorithm).digest(input.getBytes(StandardCharsets.UTF_8));
+         int hexCapacity = digestBytes.length * 2;
+         StringBuilder hexBuilder = new StringBuilder(hexCapacity);
+         StringBuilder output = hexBuilder;
 
-         for (byte var10000 : var8) {
-            String var33 = "%02x";
-            Object[] var39 = new Object[1];
-            Byte var40 = var10000;
-            var39[0] = var40;
-            String var34 = String.format(var33, var39);
-            var9.append(var34);
+         for (byte digestByte : digestBytes) {
+            String hexFormat = "%02x";
+            Object[] formatArguments = new Object[1];
+            Byte boxedDigestByte = digestByte;
+            formatArguments[0] = boxedDigestByte;
+            String formattedByte = String.format(hexFormat, formatArguments);
+            output.append(formattedByte);
          }
 
-         return var9.toString();
-      } catch (Throwable var41) {
-         return var1;
+         return output.toString();
+      } catch (Throwable ignoredDigestFailure) {
+         return input;
       }
    }
 }

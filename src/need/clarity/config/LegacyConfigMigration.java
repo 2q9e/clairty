@@ -11,66 +11,66 @@ public final class LegacyConfigMigration {
    private LegacyConfigMigration() {
    }
 
-   public static boolean migrateChinaHat(JsonObject var0, boolean var1) {
-      if (var0 == null) {
+   public static boolean migrateChinaHat(JsonObject config, boolean disableHatModuleWhenLegacyDisabled) {
+      if (config == null) {
          return false;
       } else {
-         JsonElement var5 = var0.remove("China Hat");
-         if (var5 == null) {
+         JsonElement legacyHatElement = config.remove("China Hat");
+         if (legacyHatElement == null) {
             return false;
-         } else if (!var5.isJsonObject()) {
+         } else if (!legacyHatElement.isJsonObject()) {
             return true;
          } else {
-            JsonObject var6 = var5.getAsJsonObject();
-            boolean var7 = isTrue(var6.get("enabled"));
-            JsonObject var8 = childObject(var0, "Hats");
-            JsonObject var9 = childObject(var8, "values");
-            JsonElement var10 = var6.get("values");
-            JsonObject var81;
-            if (var10 != null && var10.isJsonObject()) {
-               var81 = var10.getAsJsonObject();
+            JsonObject legacyHatConfig = legacyHatElement.getAsJsonObject();
+            boolean legacyHatEnabled = isTrue(legacyHatConfig.get("enabled"));
+            JsonObject hatsConfig = childObject(config, "Hats");
+            JsonObject hatValues = childObject(hatsConfig, "values");
+            JsonElement legacyValuesElement = legacyHatConfig.get("values");
+            JsonObject legacyValuesObject;
+            if (legacyValuesElement != null && legacyValuesElement.isJsonObject()) {
+               legacyValuesObject = legacyValuesElement.getAsJsonObject();
             } else {
-               var81 = null;
+               legacyValuesObject = null;
             }
 
-            JsonObject var11 = var81;
+            JsonObject legacyValues = legacyValuesObject;
 
-            for (String var15 : CHINA_HAT_KEYS) {
-               JsonElement var49;
-               if (var11 == null) {
-                  var49 = null;
+            for (String settingKey : CHINA_HAT_KEYS) {
+               JsonElement legacyValue;
+               if (legacyValues == null) {
+                  legacyValue = null;
                } else {
-                  var49 = var11.get(var15);
+                  legacyValue = legacyValues.get(settingKey);
                }
 
-               boolean var82;
-               if (var49 != null && !var49.isJsonNull()) {
-                  var82 = true;
+               boolean hasLegacyValue;
+               if (legacyValue != null && !legacyValue.isJsonNull()) {
+                  hasLegacyValue = true;
                } else {
-                  var82 = false;
+                  hasLegacyValue = false;
                }
 
-               if (var7) {
-                  if (var82) {
-                     var9.add(var15, var49.deepCopy());
+               if (legacyHatEnabled) {
+                  if (hasLegacyValue) {
+                     hatValues.add(settingKey, legacyValue.deepCopy());
                   } else {
-                     var9.remove(var15);
+                     hatValues.remove(settingKey);
                   }
-               } else if (var82 && !var9.has(var15)) {
-                  var9.add(var15, var49.deepCopy());
+               } else if (hasLegacyValue && !hatValues.has(settingKey)) {
+                  hatValues.add(settingKey, legacyValue.deepCopy());
                }
             }
 
-            if (var7) {
-               var9.addProperty("Hat", "China Hat");
-               var8.addProperty("enabled", true);
-            } else if (var1 && !var8.has("enabled")) {
-               var8.addProperty("enabled", false);
+            if (legacyHatEnabled) {
+               hatValues.addProperty("Hat", "China Hat");
+               hatsConfig.addProperty("enabled", true);
+            } else if (disableHatModuleWhenLegacyDisabled && !hatsConfig.has("enabled")) {
+               hatsConfig.addProperty("enabled", false);
             }
 
-            String var110 = primitiveString(var6.get("bind"));
-            if (!isBlankBind(var110) && isBlankBind(primitiveString(var8.get("bind")))) {
-               var8.addProperty("bind", var110);
+            String legacyBind = primitiveString(legacyHatConfig.get("bind"));
+            if (!isBlankBind(legacyBind) && isBlankBind(primitiveString(hatsConfig.get("bind")))) {
+               hatsConfig.addProperty("bind", legacyBind);
             }
 
             return true;
@@ -78,22 +78,22 @@ public final class LegacyConfigMigration {
       }
    }
 
-   private static JsonObject childObject(JsonObject var0, String var1) {
-      JsonElement var5 = var0.get(var1);
-      if (var5 != null && var5.isJsonObject()) {
-         return var5.getAsJsonObject();
+   private static JsonObject childObject(JsonObject parentObject, String childKey) {
+      JsonElement existingChild = parentObject.get(childKey);
+      if (existingChild != null && existingChild.isJsonObject()) {
+         return existingChild.getAsJsonObject();
       } else {
-         JsonObject var13 = new JsonObject();
-         var0.add(var1, var13);
-         return var13;
+         JsonObject childObject = new JsonObject();
+         parentObject.add(childKey, childObject);
+         return childObject;
       }
    }
 
-   private static boolean isTrue(JsonElement var0) {
-      if (var0 != null && var0.isJsonPrimitive()) {
+   private static boolean isTrue(JsonElement value) {
+      if (value != null && value.isJsonPrimitive()) {
          try {
-            return var0.getAsBoolean();
-         } catch (Exception var7) {
+            return value.getAsBoolean();
+         } catch (Exception ignoredBooleanConversionFailure) {
             return false;
          }
       } else {
@@ -101,48 +101,48 @@ public final class LegacyConfigMigration {
       }
    }
 
-   private static String primitiveString(JsonElement var0) {
-      String var5;
-      if (var0 != null && var0.isJsonPrimitive()) {
-         var5 = var0.getAsString();
+   private static String primitiveString(JsonElement value) {
+      String primitiveValue;
+      if (value != null && value.isJsonPrimitive()) {
+         primitiveValue = value.getAsString();
       } else {
-         var5 = null;
+         primitiveValue = null;
       }
 
-      return var5;
+      return primitiveValue;
    }
 
-   private static boolean isBlankBind(String var0) {
-      boolean var7;
-      if (var0 != null && !var0.isEmpty() && !"null".equals(var0)) {
-         var7 = false;
+   private static boolean isBlankBind(String bindValue) {
+      boolean isBlank;
+      if (bindValue != null && !bindValue.isEmpty() && !"null".equals(bindValue)) {
+         isBlank = false;
       } else {
-         var7 = true;
+         isBlank = true;
       }
 
-      return var7;
+      return isBlank;
    }
 
    static {
-      String[] var3 = new String[9];
-      String var2 = "Color Mode";
-      var3[0] = var2;
-      String var12 = "Color Count";
-      var3[1] = var12;
-      String var13 = "Color 1";
-      var3[2] = var13;
-      String var14 = "Color 2";
-      var3[3] = var14;
-      String var15 = "Color 3";
-      var3[4] = var15;
-      String var16 = "Color 4";
-      var3[5] = var16;
-      String var17 = "Center Alpha";
-      var3[6] = var17;
-      String var18 = "Edge Alpha";
-      var3[7] = var18;
-      String var19 = "Rotation Speed";
-      var3[8] = var19;
-      CHINA_HAT_KEYS = var3;
+      String[] chinaHatKeys = new String[9];
+      String colorModeKey = "Color Mode";
+      chinaHatKeys[0] = colorModeKey;
+      String colorCountKey = "Color Count";
+      chinaHatKeys[1] = colorCountKey;
+      String firstColorKey = "Color 1";
+      chinaHatKeys[2] = firstColorKey;
+      String secondColorKey = "Color 2";
+      chinaHatKeys[3] = secondColorKey;
+      String thirdColorKey = "Color 3";
+      chinaHatKeys[4] = thirdColorKey;
+      String fourthColorKey = "Color 4";
+      chinaHatKeys[5] = fourthColorKey;
+      String centerAlphaKey = "Center Alpha";
+      chinaHatKeys[6] = centerAlphaKey;
+      String edgeAlphaKey = "Edge Alpha";
+      chinaHatKeys[7] = edgeAlphaKey;
+      String rotationSpeedKey = "Rotation Speed";
+      chinaHatKeys[8] = rotationSpeedKey;
+      CHINA_HAT_KEYS = chinaHatKeys;
    }
 }
