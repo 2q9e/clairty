@@ -47,14 +47,9 @@ public final class BackdropBlur {
       int controlFlowState = 646624334;
       resultTexture = 0;
       if (!failed) {
-         controlFlowState = 926078806;
          if (sourceTexture != 0) {
-            controlFlowState = 88710885;
             if (sourceWidth > 0) {
-               controlFlowState = 1532141045;
                if (sourceHeight > 0) {
-                  controlFlowState = 466312270;
-
                   label111: {
                      try {
                         if (!init()) {
@@ -64,8 +59,6 @@ public final class BackdropBlur {
                         controlFlowState = 889024049;
                         break label111;
                      }
-
-                     controlFlowState = 47431677;
 
                      try {
                         int downscaledWidth = sourceWidth / 4;
@@ -80,7 +73,6 @@ public final class BackdropBlur {
                      }
 
                      controlFlowState = 548518807;
-
                      label86: {
                         label85: {
                            label119: {
@@ -117,7 +109,6 @@ public final class BackdropBlur {
                                     GL33C.glUseProgram(blurProgram);
                                     GL33C.glUniform1i(blurTextureUniformLocation, 0);
                                     passIndex = 0;
-                                    controlFlowState = 1615491403;
                                  } catch (Throwable ignoredSetupFailure) {
                                     break label82;
                                  }
@@ -149,14 +140,11 @@ public final class BackdropBlur {
 
                                  }
 
-                                 controlFlowState = 1402625510;
-
                                  try {
                                     GL33C.glBindTexture(3553, previousTexture);
                                     GL33C.glBindSampler(0, 0);
                                     resultTexture = textures[0];
                                     int capturedResultTexture = resultTexture;
-                                    controlFlowState = 1737441333;
                                     return capturedResultTexture;
                                  } catch (Throwable ignoredRestoreFailure) {
                                     failed = true;
@@ -182,15 +170,8 @@ public final class BackdropBlur {
                   return (byte)(889024049 ^ controlFlowState);
                }
 
-               controlFlowState = 655016319;
-            } else {
-               controlFlowState = 655016319;
             }
-         } else {
-            controlFlowState = 655016319;
          }
-      } else {
-         controlFlowState = 655016319;
       }
 
       return 0;
@@ -274,7 +255,6 @@ public final class BackdropBlur {
                                                                   break label311;
                                                                }
 
-                                                               controlFlowState = 149961407;
                                                             }
 
                                                             controlFlowState = 1259941181;
