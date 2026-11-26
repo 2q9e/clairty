@@ -1,11 +1,10 @@
 package need.clarity.modules.visual;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.ArrayList;
 import java.util.List;
 import need.clarity.WorldRenderEvent;
-import need.clarity.WorldRenderEvent;
 import need.clarity.modules.ModuleBase;
-import need.clarity.util.ClarityRenderUtils;
 import need.clarity.util.ClarityRenderUtils;
 import need.clarity.util.ThemeColors;
 import net.minecraft.client.Minecraft;
@@ -36,7 +35,7 @@ public class StorageESP extends ModuleBase {
 
    public StorageESP() {
       super("Storage ESP", "Visual");
-      java.util.ArrayList tracerPositions = new java.util.ArrayList();
+      ArrayList<Vec3> tracerPositions = new ArrayList<>();
       this.tracerPositions = tracerPositions;
       this.tracerColorArgb = -1;
       INSTANCE = this;
@@ -101,10 +100,10 @@ public class StorageESP extends ModuleBase {
       Vec3 cameraPosition = ClarityRenderUtils.getCameraPos();
       int chunkSearchRadius = Math.min((Integer)minecraftClient.options.renderDistance().get(), 24);
       ChunkPos playerChunkPosition = minecraftClient.player.chunkPosition();
-      java.util.ArrayList storageEntries = new java.util.ArrayList();
-      java.util.ArrayList visibleStorageEntries = storageEntries;
-      java.util.ArrayList tracerPositions = new java.util.ArrayList();
-      java.util.ArrayList visibleTracerPositions = tracerPositions;
+      ArrayList<ClarityRenderUtils.ESPEntry> storageEntries = new ArrayList<>();
+      ArrayList<ClarityRenderUtils.ESPEntry> visibleStorageEntries = storageEntries;
+      ArrayList<Vec3> tracerPositions = new ArrayList<>();
+      ArrayList<Vec3> visibleTracerPositions = tracerPositions;
       int tracerColor = 0;
 
       for (int chunkOffsetX = -chunkSearchRadius; chunkOffsetX <= chunkSearchRadius; chunkOffsetX++) {

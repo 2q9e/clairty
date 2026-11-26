@@ -39,7 +39,7 @@ public final class ServerProfileLoader {
 
    private static void applyForConnection(ClientPacketListener packetListener) {
       if (packetListener != null) {
-         List addressCandidates = candidates(resolveRawAddress(packetListener));
+         List<String> addressCandidates = candidates(resolveRawAddress(packetListener));
          if (!addressCandidates.isEmpty()) {
             JsonObject currentConfig = ClarityConfig.getCurrent();
             if (currentConfig != null) {
@@ -92,7 +92,7 @@ public final class ServerProfileLoader {
    }
 
    private static List<String> candidates(String rawAddress) {
-      ArrayList addressCandidates = new ArrayList(3);
+      ArrayList<String> addressCandidates = new ArrayList<>(3);
       String normalizedAddress = normalise(rawAddress);
       if (normalizedAddress == null) {
          return addressCandidates;
@@ -185,10 +185,10 @@ public final class ServerProfileLoader {
 
    private static String matchProfile(JsonObject serverProfiles, List<String> addressCandidates) {
       for (String candidateAddress : addressCandidates) {
-         for (Entry profileEntry : serverProfiles.entrySet()) {
-            String normalizedProfileAddress = normalise((String)profileEntry.getKey());
+         for (Entry<String, JsonElement> profileEntry : serverProfiles.entrySet()) {
+            String normalizedProfileAddress = normalise(profileEntry.getKey());
             if (normalizedProfileAddress != null && normalizedProfileAddress.equals(candidateAddress)) {
-               JsonElement profileValue = (JsonElement)profileEntry.getValue();
+               JsonElement profileValue = profileEntry.getValue();
                if (profileValue != null && profileValue.isJsonPrimitive()) {
                   return profileValue.getAsString();
                }

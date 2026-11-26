@@ -196,7 +196,6 @@ public class KeybindHandler {
    }
 
    static {
-      HashSet keySet = new HashSet();
-      heldKeys = keySet;
+      heldKeys = new HashSet<>();
    }
 }

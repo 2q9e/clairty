@@ -6,7 +6,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import need.clarity.WorldRenderEvent;
-import need.clarity.WorldRenderEvent;
 import need.clarity.modules.ModuleBase;
 import need.clarity.render.worldfx.WorldFx;
 import need.clarity.util.ClarityRenderUtils;

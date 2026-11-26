@@ -14,7 +14,6 @@ import java.util.Map;
 import java.util.Set;
 import need.clarity.api.Modules;
 import need.clarity.media.MediaBridge;
-import need.clarity.media.MediaBridge;
 import need.clarity.modules.visual.KeybindEntry;
 import need.clarity.modules.visual.HUD;
 import need.clarity.modules.visual.ItemTags;

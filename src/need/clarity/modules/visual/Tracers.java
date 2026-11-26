@@ -6,7 +6,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Comparator;
 import java.util.List;
 import need.clarity.WorldRenderEvent;
-import need.clarity.WorldRenderEvent;
 import need.clarity.config.ClarityConfig;
 import need.clarity.modules.ModuleBase;
 import need.clarity.util.ClarityRenderUtils;

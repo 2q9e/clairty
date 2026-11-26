@@ -20,7 +20,6 @@ import need.clarity.PerAttackEvents;
 import need.clarity.PerPacketEvents;
 import need.clarity.PerPacketSendEvents;
 import need.clarity.WorldRenderEvent;
-import need.clarity.WorldRenderEvent;
 import need.clarity.api.Bus;
 import need.clarity.api.IOvertick;
 import need.clarity.event.EventPacketReceive;

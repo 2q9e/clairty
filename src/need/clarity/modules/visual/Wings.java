@@ -2,13 +2,11 @@ package need.clarity.modules.visual;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import need.clarity.WorldRenderEvent;
-import need.clarity.WorldRenderEvent;
 import need.clarity.modules.ModuleBase;
 import need.clarity.modules.visual.cosmetics.CosmeticAnchor;
 import need.clarity.modules.visual.cosmetics.CosmeticTransform;
 import need.clarity.modules.visual.cosmetics.CosmeticEntityPose;
 import need.clarity.render.worldfx.CosmeticFx;
-import need.clarity.util.ClarityRenderUtils;
 import need.clarity.util.ClarityRenderUtils;
 import need.clarity.util.ThemeColors;
 import net.minecraft.client.Minecraft;

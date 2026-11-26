@@ -81,6 +81,7 @@ public abstract class ModuleBase {
       return this.category;
    }
 
+   @SuppressWarnings("unchecked")
    protected <T> T getSetting(String settingName, T defaultValue) {
       Object settingValue = ClarityConfig.getSetting(this.name, settingName);
       if (settingValue != null && defaultValue != null) {

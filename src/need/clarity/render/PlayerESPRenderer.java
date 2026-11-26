@@ -11,7 +11,6 @@ import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 import java.util.List;
 import need.clarity.modules.visual.PlayerESP;
 import need.clarity.util.ClarityRenderUtils;
-import need.clarity.util.ClarityRenderUtils;
 import net.minecraft.client.Minecraft;
 
 public final class PlayerESPRenderer {

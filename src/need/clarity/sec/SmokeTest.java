@@ -30,14 +30,14 @@ public final class SmokeTest {
          if (waitTicks > 0) {
             waitTicks--;
          } else {
-            List modules = ModuleRegistry.all();
+            List<ModuleBase> modules = ModuleRegistry.all();
             if (moduleIndex >= modules.size()) {
                done = true;
                Telemetry.info("smoke.done", Map.of("modules", modules.size()));
             } else {
                try {
                   if (phase == 0) {
-                     current = (ModuleBase)modules.get(moduleIndex);
+                     current = modules.get(moduleIndex);
                      if (current.isEnabled()) {
                         moduleIndex++;
                         waitTicks = 1;
@@ -69,7 +69,7 @@ public final class SmokeTest {
                   String failureDescription = String.valueOf(smokeFailure);
                   String causeKey = "cause";
                   String failureCauseDescription = String.valueOf(smokeFailure.getCause());
-                  Map failureDetails = Map.of(moduleKey, failedModuleName, errorKey, failureDescription, causeKey, failureCauseDescription);
+                  Map<String, Object> failureDetails = Map.of(moduleKey, failedModuleName, errorKey, failureDescription, causeKey, failureCauseDescription);
                   Telemetry.warn(failureEvent, failureDetails);
 
                   try {

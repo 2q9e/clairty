@@ -21,7 +21,6 @@ import need.clarity.render.Shader;
 import need.clarity.render.ShaderHelper;
 import need.clarity.render.sky.SkyShaderRenderer;
 import need.clarity.render.worldfx.CorpseFx;
-import need.clarity.render.worldfx.CorpseFx;
 import need.clarity.util.ClarityRenderUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;

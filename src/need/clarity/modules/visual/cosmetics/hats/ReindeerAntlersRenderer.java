@@ -65,7 +65,7 @@ public final class ReindeerAntlersRenderer implements need.clarity.modules.visua
       meshState.branchAzimuthOffsets = thirdDirection;
       meshState.branchAzimuthJitter = 0.2;
       meshState.randomSeed = 3;
-      ArrayList generatedAntlerPoints = new ArrayList();
+      ArrayList<double[]> generatedAntlerPoints = new ArrayList<>();
       meshState.branchEndpointCallback = (firstCoordinate, secondCoordinate) -> generatedAntlerPoints.add(firstCoordinate);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler3D bodyColorSampler = (firstCoordinate, secondCoordinate, thirdCoordinate) -> {
          double averageCoordinate = (firstCoordinate + thirdCoordinate) / 2.0;
@@ -147,7 +147,7 @@ public final class ReindeerAntlersRenderer implements need.clarity.modules.visua
          }
 
          for (byte antlerPointIndex = 0; antlerPointIndex < generatedAntlerPoints.size(); antlerPointIndex += 1) {
-            double[] antlerPoint = (double[])generatedAntlerPoints.get(antlerPointIndex);
+            double[] antlerPoint = generatedAntlerPoints.get(antlerPointIndex);
             double antlerPulse;
             if (renderContext.animate) {
                antlerPulse = 0.5 + 0.5 * Math.sin(animationTime * 3.0 + antlerPointIndex * 1.7 + antlerSideIndex * 0.9);

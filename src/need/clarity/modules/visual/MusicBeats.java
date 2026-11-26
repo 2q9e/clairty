@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Arrays;
 import java.util.function.Consumer;
 import need.clarity.WorldRenderEvent;
-import need.clarity.WorldRenderEvent;
 import need.clarity.audio.BeatAnalyzer;
 import need.clarity.modules.ModuleBase;
 import need.clarity.render.Shader;

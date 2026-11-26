@@ -11,8 +11,6 @@ import java.util.HashMap;
 import java.util.Set;
 import java.util.Map.Entry;
 import need.clarity.clickgui.GuiData;
-import need.clarity.clickgui.GuiData;
-import need.clarity.clickgui.GuiData;
 
 public final class ConfigSchema {
    public static final String GUI_MODULE = "Click GUI";
@@ -212,8 +210,7 @@ public final class ConfigSchema {
          moduleSettings = guiData.modules.get(moduleName);
       }
 
-      HashMap settingsMap = new HashMap();
-      HashMap settingTypesByName = settingsMap;
+      HashMap<String, String> settingTypesByName = new HashMap<>();
       if (moduleSettings != null) {
          for (GuiData.Setting setting : moduleSettings.settings) {
             settingTypesByName.put(setting.name, setting.type);
@@ -225,7 +222,7 @@ public final class ConfigSchema {
       for (String settingName : new ArrayList<>(settingNames)) {
          JsonElement settingValue = valuesObject.get(settingName);
          if (settingValue != null && !settingValue.isJsonNull()) {
-            String settingType = (String)settingTypesByName.get(settingName);
+            String settingType = settingTypesByName.get(settingName);
             if (settingType != null) {
                switch (settingType) {
                   case "range":
@@ -268,9 +265,9 @@ public final class ConfigSchema {
       JsonObject newSnapshot = new JsonObject();
       JsonObject snapshot = newSnapshot;
 
-      for (Entry moduleEntry : config.entrySet()) {
-         if (!((String)moduleEntry.getKey()).startsWith("__")) {
-            snapshot.add((String)moduleEntry.getKey(), ((JsonElement)moduleEntry.getValue()).deepCopy());
+      for (Entry<String, JsonElement> moduleEntry : config.entrySet()) {
+         if (!moduleEntry.getKey().startsWith("__")) {
+            snapshot.add(moduleEntry.getKey(), moduleEntry.getValue().deepCopy());
          }
       }
 

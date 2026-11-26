@@ -2,7 +2,6 @@ package need.clarity.modules.visual;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import need.clarity.WorldRenderEvent;
-import need.clarity.WorldRenderEvent;
 import need.clarity.modules.ModuleBase;
 import need.clarity.render.ImageParticles;
 import need.clarity.render.worldfx.GpuFx;

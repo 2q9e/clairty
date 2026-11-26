@@ -205,18 +205,28 @@ public class SkyShaders extends ModuleBase {
       return blendedColors;
    }
 
-   private static <T> T getSettingValue(String settingName, T fallbackValue) {
+   private static float getSettingValue(String settingName, float fallbackValue) {
       SkyShaders skyShaders = instance;
       if (skyShaders == null) {
-         return (T)fallbackValue;
-      } else {
-         Object configuredValue = skyShaders.getSetting(settingName, fallbackValue);
-         if (fallbackValue instanceof Float && configuredValue instanceof Number) {
-            return (T)Float.valueOf(((Number)configuredValue).floatValue());
-         } else {
-            return (T)(fallbackValue instanceof Boolean && !(configuredValue instanceof Boolean) ? fallbackValue : configuredValue);
-         }
+         return fallbackValue;
       }
+
+      Object configuredValue = skyShaders.getSetting(settingName, fallbackValue);
+      if (configuredValue instanceof Number numberValue) {
+         return numberValue.floatValue();
+      }
+
+      return ((Float)configuredValue).floatValue();
+   }
+
+   private static boolean getSettingValue(String settingName, boolean fallbackValue) {
+      SkyShaders skyShaders = instance;
+      if (skyShaders == null) {
+         return fallbackValue;
+      }
+
+      Object configuredValue = skyShaders.getSetting(settingName, fallbackValue);
+      return configuredValue instanceof Boolean booleanValue ? booleanValue : fallbackValue;
    }
 
    private static float clamp(float value, float minimum, float maximum) {

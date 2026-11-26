@@ -1134,26 +1134,26 @@ public final class ClickGui {
             } else {
                String selectedValue = str(this.getSettingValue(moduleName, setting.name), String.valueOf(setting.defaultValue()));
                String selectedGroup = null;
-               Iterator groupIterator = selectGroups.entrySet().iterator();
+               Iterator<Entry<String, List<String>>> groupIterator = selectGroups.entrySet().iterator();
 
                while (true) {
                   if (groupIterator.hasNext()) {
-                     Entry groupEntry = (Entry)groupIterator.next();
-                     if (!((List)groupEntry.getValue()).contains(selectedValue)) {
+                     Entry<String, List<String>> groupEntry = groupIterator.next();
+                     if (!groupEntry.getValue().contains(selectedValue)) {
                         continue;
                      }
 
-                     selectedGroup = (String)groupEntry.getKey();
+                     selectedGroup = groupEntry.getKey();
                   }
 
                   if (selectedGroup == null) {
-                     selectedGroup = (String)selectGroups.keySet().iterator().next();
+                     selectedGroup = selectGroups.keySet().iterator().next();
                   }
 
                   String selectedGroupName = selectedGroup;
                   y = this.row(canvas, moduleName, setting.name + " Type", x, y, width, rowIndex++, (controlWidth, controlHeight, controlIndex) -> {
                      this.dropdown(canvas, moduleName + "/" + setting.name + "/type", controlWidth, controlHeight, controlIndex, new ArrayList<>(selectGroups.keySet()), selectedGroupName, groupName -> {
-                        List groupOptions = (List)selectGroups.get(groupName);
+                        List<String> groupOptions = selectGroups.get(groupName);
                         if (groupOptions != null && !groupOptions.contains(str(this.getSettingValue(moduleName, setting.name), "")) && !groupOptions.isEmpty()) {
                            this.setSettingValue(moduleName, setting.name, groupOptions.get(0));
                         }
@@ -1245,7 +1245,7 @@ public final class ClickGui {
             return 28.0F;
          case "skinselect":
          case "capeselect":
-            ArrayList options = new ArrayList<>(List.of("none"));
+            ArrayList<String> options = new ArrayList<>(List.of("none"));
             if ("skinselect".equals(setting.type)) {
                options.add("default");
                options.addAll(this.store.customSkins());
@@ -1697,7 +1697,7 @@ public final class ClickGui {
          boolean removeHovered = this.containsPoint(removeX - 8.0F, chipY, 16.0F, 26.0F);
          Icons.draw(canvas, "close", removeX, chipY + 13.0F, 10.0F, removeHovered ? this.activeTheme.accent : this.activeTheme.muted);
          this.hit(removeX - 9.0F, chipY, 18.0F, 26.0F, () -> {
-            ArrayList updatedEntries = new ArrayList<>(list(this.getSettingValue(moduleName, setting.name), List.of()));
+            ArrayList<String> updatedEntries = new ArrayList<>(list(this.getSettingValue(moduleName, setting.name), List.of()));
             updatedEntries.remove(entry);
             this.setSettingValue(moduleName, setting.name, updatedEntries);
          }, null);
@@ -1729,7 +1729,7 @@ public final class ClickGui {
                   normalizedEntry = "minecraft:" + normalizedEntry;
                }
 
-               ArrayList updatedEntries = new ArrayList<>(list(this.getSettingValue(moduleName, setting.name), List.of()));
+               ArrayList<String> updatedEntries = new ArrayList<>(list(this.getSettingValue(moduleName, setting.name), List.of()));
                if (!updatedEntries.contains(normalizedEntry)) {
                   updatedEntries.add(normalizedEntry);
                }
@@ -1992,9 +1992,9 @@ public final class ClickGui {
       String selectedThemeName = this.store.themeName();
       int themeIndex = 0;
 
-      for (Entry themeEntry : this.guiData.themes.entrySet()) {
-         String themeName = (String)themeEntry.getKey();
-         List palette = (List)themeEntry.getValue();
+      for (Entry<String, List<String>> themeEntry : this.guiData.themes.entrySet()) {
+         String themeName = themeEntry.getKey();
+         List<String> palette = themeEntry.getValue();
          int column = themeIndex % columnCount;
          int row = themeIndex / columnCount;
          float cardX = x + column * (cardWidth + cardSpacing);
@@ -2227,7 +2227,7 @@ public final class ClickGui {
       y += serverCardHeight + 14.0F;
       int mappingIndex = 0;
 
-      for (Entry serverMapping : this.store.serverProfiles().entrySet()) {
+      for (Entry<String, String> serverMapping : this.store.serverProfiles().entrySet()) {
          String serverAddress = (String)serverMapping.getKey();
          y = this.listRow(
             canvas,
@@ -2259,8 +2259,8 @@ public final class ClickGui {
       float cardCornerRadius = this.getNumericSetting("Card Rounding", 14.0);
       int sectionIndex = 0;
 
-      for (Entry sectionEntry : GUI_SETTING_SECTIONS.entrySet()) {
-         String sectionName = (String)sectionEntry.getKey();
+      for (Entry<String, List<GuiData.Setting>> sectionEntry : GUI_SETTING_SECTIONS.entrySet()) {
+         String sectionName = sectionEntry.getKey();
          float sectionProgress = Anim.easeOutCubic((animationProgress - 0.04F * sectionIndex) / 0.34F);
          canvas.save();
          canvas.alpha(sectionProgress);
@@ -2270,7 +2270,7 @@ public final class ClickGui {
          float sectionHeight = this.measured.getOrDefault("§gui:" + sectionName, 120.0F);
          canvas.rect(x, y, width, sectionHeight, cardCornerRadius, Theme.withAlpha(Theme.mix(this.activeTheme.backgroundColor, this.activeTheme.text, 0.035F), this.getNumericSetting("Card Opacity", 0.62)));
          canvas.stroke(x, y, width, sectionHeight, cardCornerRadius, 1.0F, Theme.withAlpha(this.activeTheme.border, 0.6F));
-         float settingsBottom = this.drawSettings(canvas, "Click GUI", (List<GuiData.Setting>)sectionEntry.getValue(), x + 20.0F, y + 6.0F, width - 40.0F);
+         float settingsBottom = this.drawSettings(canvas, "Click GUI", sectionEntry.getValue(), x + 20.0F, y + 6.0F, width - 40.0F);
          if ("General".equals(sectionName)) {
             boolean webGuiAlreadyEnabled = this.store.webMode();
             String webGuiLabel = webGuiAlreadyEnabled ? "Open the web GUI" : "Switch to the web GUI";
@@ -3038,10 +3038,10 @@ public final class ClickGui {
    }
 
    private boolean visible(String moduleName, GuiData.Setting setting) {
-      Map metadata = setting.metadata;
+      Map<String, Object> metadata = setting.metadata;
       if (metadata == null) {
          return true;
-      } else if (metadata.get("showifOr") instanceof List showIfOr && showIfOr.size() >= 2 && showIfOr.get(1) instanceof List allowedValues) {
+      } else if (metadata.get("showifOr") instanceof List<?> showIfOr && showIfOr.size() >= 2 && showIfOr.get(1) instanceof List<?> allowedValues) {
          String currentValue = String.valueOf(this.curOrDefault(moduleName, String.valueOf(showIfOr.get(0))));
 
          for (Object allowedValue : allowedValues) {
@@ -3051,11 +3051,11 @@ public final class ClickGui {
          }
 
          return false;
-      } else if (metadata.get("showif2") instanceof List showIfBoth && showIfBoth.size() >= 4) {
+      } else if (metadata.get("showif2") instanceof List<?> showIfBoth && showIfBoth.size() >= 4) {
          return match(this.curOrDefault(moduleName, String.valueOf(showIfBoth.get(0))), showIfBoth.get(1))
             && match(this.curOrDefault(moduleName, String.valueOf(showIfBoth.get(2))), showIfBoth.get(3));
       } else {
-         return metadata.get("showif") instanceof List showIf && showIf.size() >= 2
+         return metadata.get("showif") instanceof List<?> showIf && showIf.size() >= 2
             ? match(this.curOrDefault(moduleName, String.valueOf(showIf.get(0))), showIf.get(1))
             : true;
       }
@@ -3152,9 +3152,9 @@ public final class ClickGui {
 
    static List<String> list(Object value, Object fallbackValue) {
       Object selectedValue = value != null ? value : fallbackValue;
-      ArrayList values = new ArrayList();
-      if (selectedValue instanceof List) {
-         for (Object option : (List)selectedValue) {
+      ArrayList<String> values = new ArrayList<>();
+      if (selectedValue instanceof List<?> selectedOptions) {
+         for (Object option : selectedOptions) {
             if (option != null) {
                values.add(String.valueOf(option));
             }
@@ -3189,7 +3189,7 @@ public final class ClickGui {
    }
 
    private List<String> wrap(Canvas canvas, String font, float fontSize, String text, float maxWidth) {
-      ArrayList lines = new ArrayList();
+      ArrayList<String> lines = new ArrayList<>();
       StringBuilder currentLine = new StringBuilder();
 
       for (String word : text.split(" ")) {

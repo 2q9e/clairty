@@ -2,9 +2,7 @@ package need.clarity.modules.visual;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import need.clarity.WorldRenderEvent;
-import need.clarity.WorldRenderEvent;
 import need.clarity.modules.ModuleBase;
-import need.clarity.util.ClarityRenderUtils;
 import need.clarity.util.ClarityRenderUtils;
 import need.clarity.util.ThemeColors;
 import net.minecraft.client.Minecraft;
@@ -116,8 +114,8 @@ public class ItemESP extends ModuleBase {
                int fillColor = withOpacity(getFillColorArgb(), getFillOpacity());
                int outlineColor = withOpacity(getOutlineColorArgb(), getOutlineOpacity());
                Vec3 cameraPosition = ClarityRenderUtils.getCameraPos();
-               java.util.ArrayList entityEntries = new java.util.ArrayList();
-               java.util.ArrayList renderEntries = entityEntries;
+               java.util.ArrayList<ClarityRenderUtils.ESPEntry> entityEntries = new java.util.ArrayList<>();
+               java.util.ArrayList<ClarityRenderUtils.ESPEntry> renderEntries = entityEntries;
                int renderedItemCount = 0;
 
                for (Entity entity : minecraftClient.level.entitiesForRendering()) {

@@ -169,26 +169,16 @@ public final class Hooks {
    }
 
    static {
-      ConcurrentHashMap boolHooksWithoutArguments = new ConcurrentHashMap();
-      BOOL0 = boolHooksWithoutArguments;
-      ConcurrentHashMap boolHooksWithArgument = new ConcurrentHashMap();
-      BOOL1 = boolHooksWithArgument;
-      ConcurrentHashMap doubleHooksWithoutArguments = new ConcurrentHashMap();
-      DBL0 = doubleHooksWithoutArguments;
-      ConcurrentHashMap doubleHooksWithArgument = new ConcurrentHashMap();
-      DBL1 = doubleHooksWithArgument;
-      ConcurrentHashMap objectHooksWithoutArguments = new ConcurrentHashMap();
-      OBJ0 = objectHooksWithoutArguments;
-      ConcurrentHashMap objectHooksWithOneArgument = new ConcurrentHashMap();
-      OBJ1 = objectHooksWithOneArgument;
-      ConcurrentHashMap objectHooksWithTwoArguments = new ConcurrentHashMap();
-      OBJ2 = objectHooksWithTwoArguments;
-      ConcurrentHashMap doubleHooksWithTwoArguments = new ConcurrentHashMap();
-      DBL2 = doubleHooksWithTwoArguments;
-      ConcurrentHashMap actionHooksWithoutArguments = new ConcurrentHashMap();
-      ACT0 = actionHooksWithoutArguments;
-      ConcurrentHashMap actionHooksWithArgument = new ConcurrentHashMap();
-      ACT1 = actionHooksWithArgument;
+      BOOL0 = new ConcurrentHashMap<>();
+      BOOL1 = new ConcurrentHashMap<>();
+      DBL0 = new ConcurrentHashMap<>();
+      DBL1 = new ConcurrentHashMap<>();
+      OBJ0 = new ConcurrentHashMap<>();
+      OBJ1 = new ConcurrentHashMap<>();
+      OBJ2 = new ConcurrentHashMap<>();
+      DBL2 = new ConcurrentHashMap<>();
+      ACT0 = new ConcurrentHashMap<>();
+      ACT1 = new ConcurrentHashMap<>();
    }
 
    public interface Act0 {

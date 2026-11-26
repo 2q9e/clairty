@@ -16,7 +16,6 @@ import java.util.Map.Entry;
 import java.util.function.Consumer;
 import need.clarity.config.ClarityConfig;
 import need.clarity.config.ConfigFiles;
-import need.clarity.config.ConfigFiles;
 import need.clarity.config.ConfigSchema;
 import need.clarity.modules.ModuleBase;
 import need.clarity.modules.ModuleRegistry;
@@ -56,7 +55,7 @@ public final class ConfigStore implements GuiStore {
    private static Object fromJson(JsonElement element) {
       if (element != null && !element.isJsonNull()) {
          if (element.isJsonArray()) {
-            ArrayList primitiveValues = new ArrayList();
+            ArrayList<String> primitiveValues = new ArrayList<>();
 
             for (JsonElement arrayItem : element.getAsJsonArray()) {
                if (arrayItem.isJsonPrimitive()) {
@@ -87,7 +86,7 @@ public final class ConfigStore implements GuiStore {
          return new JsonPrimitive(booleanValue);
       } else if (value instanceof Number numberValue) {
          return new JsonPrimitive(numberValue);
-      } else if (!(value instanceof List listValue)) {
+      } else if (!(value instanceof List<?> listValue)) {
          return new JsonPrimitive(String.valueOf(value));
       } else {
          JsonArray jsonArray = new JsonArray();
@@ -181,7 +180,7 @@ public final class ConfigStore implements GuiStore {
 
    @Override
    public Map<String, String> theme() {
-      HashMap themeColors = new HashMap();
+      HashMap<String, String> themeColors = new HashMap<>();
       JsonObject themeConfig = peek(root(), "__theme");
       if (themeConfig != null && themeConfig.has("accent")) {
          for (String colorName : new String[]{"accent", "accent2", "background", "surface", "border", "text", "muted"}) {
@@ -192,19 +191,19 @@ public final class ConfigStore implements GuiStore {
          }
 
          if (!themeColors.containsKey("background") && themeColors.containsKey("surface")) {
-            int surfaceRgb = Theme.hex((String)themeColors.get("surface"), 1448742);
+            int surfaceRgb = Theme.hex(themeColors.get("surface"), 1448742);
             themeColors.put("background", Theme.toHex(Theme.mix(0xFF000000 | surfaceRgb, -16777216, 0.45F)));
          }
 
          return themeColors;
       } else {
-         List defaultThemeColors = this.guiData.themes.getOrDefault("TokyoNight", this.guiData.themes.isEmpty() ? null : this.guiData.themes.values().iterator().next());
+         List<String> defaultThemeColors = this.guiData.themes.getOrDefault("TokyoNight", this.guiData.themes.isEmpty() ? null : this.guiData.themes.values().iterator().next());
          if (defaultThemeColors != null) {
-            themeColors.put("accent", (String)defaultThemeColors.get(0));
-            themeColors.put("accent2", (String)defaultThemeColors.get(1));
-            themeColors.put("background", (String)defaultThemeColors.get(2));
-            themeColors.put("surface", (String)defaultThemeColors.get(3));
-            themeColors.put("border", (String)defaultThemeColors.get(4));
+            themeColors.put("accent", defaultThemeColors.get(0));
+            themeColors.put("accent2", defaultThemeColors.get(1));
+            themeColors.put("background", defaultThemeColors.get(2));
+            themeColors.put("surface", defaultThemeColors.get(3));
+            themeColors.put("border", defaultThemeColors.get(4));
          }
 
          return themeColors;
@@ -218,9 +217,9 @@ public final class ConfigStore implements GuiStore {
       } else {
          String accentColor = this.theme().get("accent");
          if (accentColor != null) {
-            for (Entry themeEntry : this.guiData.themes.entrySet()) {
-               if (((String)((List)themeEntry.getValue()).get(0)).equalsIgnoreCase(accentColor)) {
-                  return (String)themeEntry.getKey();
+            for (Entry<String, List<String>> themeEntry : this.guiData.themes.entrySet()) {
+               if (themeEntry.getValue().get(0).equalsIgnoreCase(accentColor)) {
+                  return themeEntry.getKey();
                }
             }
          }
@@ -326,7 +325,7 @@ public final class ConfigStore implements GuiStore {
 
    @Override
    public List<String> bindSets() {
-      ArrayList bindSetNames = new ArrayList();
+      ArrayList<String> bindSetNames = new ArrayList<>();
       JsonElement bindEntries = root().get("__binds");
       if (bindEntries != null && bindEntries.isJsonArray()) {
          for (JsonElement bindEntry : bindEntries.getAsJsonArray()) {
@@ -349,10 +348,10 @@ public final class ConfigStore implements GuiStore {
                   return;
                }
 
-               for (Entry moduleBindingEntry : savedBinds.entrySet()) {
-                  if (((JsonElement)moduleBindingEntry.getValue()).isJsonObject()) {
-                     JsonObject moduleConfig = obj(config, (String)moduleBindingEntry.getKey());
-                     JsonObject savedBinding = ((JsonElement)moduleBindingEntry.getValue()).getAsJsonObject();
+               for (Entry<String, JsonElement> moduleBindingEntry : savedBinds.entrySet()) {
+                  if (moduleBindingEntry.getValue().isJsonObject()) {
+                     JsonObject moduleConfig = obj(config, moduleBindingEntry.getKey());
+                     JsonObject savedBinding = moduleBindingEntry.getValue().getAsJsonObject();
                      moduleConfig.add("bind", (JsonElement)(savedBinding.has("bind") ? savedBinding.get("bind").deepCopy() : JsonNull.INSTANCE));
                      moduleConfig.add("bindMode", (JsonElement)(savedBinding.has("bindMode") ? savedBinding.get("bindMode").deepCopy() : new JsonPrimitive("toggle")));
                   }
@@ -413,12 +412,12 @@ public final class ConfigStore implements GuiStore {
 
    @Override
    public Map<String, String> serverProfiles() {
-      LinkedHashMap serverProfiles = new LinkedHashMap();
+      LinkedHashMap<String, String> serverProfiles = new LinkedHashMap<>();
       JsonObject profilesObject = peek(root(), "__serverProfiles");
       if (profilesObject != null) {
-         for (Entry profileEntry : profilesObject.entrySet()) {
-            if (((JsonElement)profileEntry.getValue()).isJsonPrimitive()) {
-               serverProfiles.put((String)profileEntry.getKey(), ((JsonElement)profileEntry.getValue()).getAsString());
+         for (Entry<String, JsonElement> profileEntry : profilesObject.entrySet()) {
+            if (profileEntry.getValue().isJsonPrimitive()) {
+               serverProfiles.put(profileEntry.getKey(), profileEntry.getValue().getAsString());
             }
          }
       }
@@ -450,7 +449,7 @@ public final class ConfigStore implements GuiStore {
    }
 
    private static List<String> assetIds(String configKey) {
-      ArrayList assetIds = new ArrayList();
+      ArrayList<String> assetIds = new ArrayList<>();
       JsonElement assetsElement = root().get(configKey);
       if (assetsElement != null && assetsElement.isJsonArray()) {
          for (JsonElement assetEntry : assetsElement.getAsJsonArray()) {

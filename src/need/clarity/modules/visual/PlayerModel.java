@@ -2,7 +2,6 @@ package need.clarity.modules.visual;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import need.clarity.WorldRenderEvent;
-import need.clarity.WorldRenderEvent;
 import need.clarity.modules.ModuleBase;
 import need.clarity.modules.combat.AimAssist;
 import need.clarity.modules.visual.player_model.PlayerModelGeometry;

@@ -9,7 +9,6 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import need.clarity.PerPacketEvents;
 import need.clarity.WorldRenderEvent;
-import need.clarity.WorldRenderEvent;
 import need.clarity.api.Hooks;
 import need.clarity.event.EventPacketReceive;
 import need.clarity.modules.ModuleBase;

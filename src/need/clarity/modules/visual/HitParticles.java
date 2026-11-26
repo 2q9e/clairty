@@ -7,7 +7,6 @@ import java.util.Random;
 import need.clarity.EventStartAttack;
 import need.clarity.PerAttackEvents;
 import need.clarity.WorldRenderEvent;
-import need.clarity.WorldRenderEvent;
 import need.clarity.modules.ModuleBase;
 import need.clarity.render.ImageParticles;
 import need.clarity.render.worldfx.GpuFx;

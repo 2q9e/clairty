@@ -304,7 +304,7 @@ public final class BeatAnalyzer {
    }
 
    public static List<String> deviceNames() {
-      ArrayList deviceNames = new ArrayList();
+      ArrayList<String> deviceNames = new ArrayList<>();
       if (PulseCapture.available()) {
          deviceNames.add("Desktop Audio");
       }
@@ -330,7 +330,7 @@ public final class BeatAnalyzer {
    }
 
    public static String listDevices() {
-      ArrayList deviceNames = new ArrayList();
+      ArrayList<String> deviceNames = new ArrayList<>();
       AudioFormat stereoFormat = new AudioFormat(44100.0F, 16, 2, true, false);
 
       for (Info mixerInfo : AudioSystem.getMixerInfo()) {

@@ -8,8 +8,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import need.clarity.WorldRenderEvent;
-import need.clarity.WorldRenderEvent;
-import need.clarity.util.ClarityRenderUtils;
 import need.clarity.util.ClarityRenderUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;

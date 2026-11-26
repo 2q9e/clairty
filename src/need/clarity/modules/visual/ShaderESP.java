@@ -158,20 +158,38 @@ public class ShaderESP extends ModuleBase {
       };
    }
 
-   private static <T> T getSettingValue(String settingName, T defaultValue) {
+   private static String getSettingValue(String settingName, String defaultValue) {
       ShaderESP shaderEspModule = INSTANCE;
       if (shaderEspModule == null) {
-         return (T)defaultValue;
+         return defaultValue;
       } else {
          Object settingValue = shaderEspModule.getSetting(settingName, defaultValue);
-         if (defaultValue instanceof Float && settingValue instanceof Number) {
-            return (T)Float.valueOf(((Number)settingValue).floatValue());
-         } else if (defaultValue instanceof Boolean && !(settingValue instanceof Boolean)) {
-            return (T)defaultValue;
-         } else {
-            return (T)(defaultValue instanceof String && !(settingValue instanceof String) ? defaultValue : settingValue);
-         }
+         return settingValue instanceof String stringValue ? stringValue : defaultValue;
       }
+   }
+
+   private static float getSettingValue(String settingName, float defaultValue) {
+      ShaderESP shaderEspModule = INSTANCE;
+      if (shaderEspModule == null) {
+         return defaultValue;
+      }
+
+      Object settingValue = shaderEspModule.getSetting(settingName, defaultValue);
+      if (settingValue instanceof Number numberValue) {
+         return numberValue.floatValue();
+      }
+
+      return ((Float)settingValue).floatValue();
+   }
+
+   private static boolean getSettingValue(String settingName, boolean defaultValue) {
+      ShaderESP shaderEspModule = INSTANCE;
+      if (shaderEspModule == null) {
+         return defaultValue;
+      }
+
+      Object settingValue = shaderEspModule.getSetting(settingName, defaultValue);
+      return settingValue instanceof Boolean booleanValue ? booleanValue : defaultValue;
    }
 
    private static float clamp(float value, float minimum, float maximum) {

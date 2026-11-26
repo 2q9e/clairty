@@ -20,6 +20,7 @@ import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
 import net.minecraft.network.protocol.game.ServerboundContainerClosePacket;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ClickType;
@@ -204,7 +205,7 @@ public class AutoArmour extends ModuleBase {
       double armorBonus = 0.0;
       double armorToughnessBonus = 0.0;
       double knockbackResistanceBonus = 0.0;
-      Iterator modifierIterator;
+      Iterator<Entry> modifierIterator;
       try {
          modifierIterator = attributeModifiers.modifiers().iterator();
       } catch (Throwable ignoredIteratorCreationFailure) {
@@ -223,10 +224,10 @@ public class AutoArmour extends ModuleBase {
             break;
          }
 
-         Holder attribute;
+         Holder<Attribute> attribute;
          double modifierAmount;
          try {
-            Entry modifierEntry = (Entry)modifierIterator.next();
+            Entry modifierEntry = modifierIterator.next();
             attribute = modifierEntry.attribute();
             modifierAmount = modifierEntry.modifier().amount();
             if (attribute.is(Attributes.ARMOR)) {
@@ -278,7 +279,7 @@ public class AutoArmour extends ModuleBase {
       double armorBonus = 0.0;
       double armorToughnessBonus = 0.0;
       double knockbackResistanceBonus = 0.0;
-      Iterator modifierIterator;
+      Iterator<Entry> modifierIterator;
       try {
          modifierIterator = attributeModifiers.modifiers().iterator();
       } catch (Throwable ignoredIteratorCreationFailure) {
@@ -299,7 +300,7 @@ public class AutoArmour extends ModuleBase {
 
          Entry modifierEntry;
          try {
-            modifierEntry = (Entry)modifierIterator.next();
+            modifierEntry = modifierIterator.next();
             if (!modifierEntry.slot().test(equipmentSlot)) {
                continue;
             }
@@ -307,7 +308,7 @@ public class AutoArmour extends ModuleBase {
             return 0;
          }
 
-         Holder attribute;
+         Holder<Attribute> attribute;
          double modifierAmount;
          try {
             attribute = modifierEntry.attribute();

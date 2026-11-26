@@ -150,7 +150,7 @@ public class SkinChanger extends ModuleBase {
                }
 
                Identifier customSkinId = Clarity.createIdentifier("skins/" + skinName.toLowerCase(Locale.ROOT));
-               Supplier textureNameSupplier = () -> skinName + "_custom_skin";
+               Supplier<String> textureNameSupplier = () -> skinName + "_custom_skin";
                DynamicTexture dynamicTexture = new DynamicTexture(textureNameSupplier, decodedSkinImage);
                TextureManager textureManager = Minecraft.getInstance().getTextureManager();
                textureManager.register(customSkinId, dynamicTexture);
@@ -266,7 +266,7 @@ public class SkinChanger extends ModuleBase {
    }
 
    static {
-      ConcurrentHashMap skinTextureCache = new ConcurrentHashMap();
+      ConcurrentHashMap<String, Identifier> skinTextureCache = new ConcurrentHashMap<>();
       customSkinTextureCache = skinTextureCache;
    }
 }

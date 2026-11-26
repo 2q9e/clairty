@@ -53,7 +53,7 @@ public final class JsLiteral {
    }
 
    private Map<String, Object> object() {
-      LinkedHashMap objectValues = new LinkedHashMap();
+      LinkedHashMap<String, Object> objectValues = new LinkedHashMap<>();
       this.cursorIndex++;
 
       while (true) {
@@ -102,7 +102,7 @@ public final class JsLiteral {
    }
 
    private List<Object> array() {
-      ArrayList arrayValues = new ArrayList();
+      ArrayList<Object> arrayValues = new ArrayList<>();
       this.cursorIndex++;
 
       while (true) {

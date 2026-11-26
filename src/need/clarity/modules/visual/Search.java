@@ -16,7 +16,6 @@ import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 import need.clarity.PerPacketEvents;
 import need.clarity.WorldRenderEvent;
-import need.clarity.WorldRenderEvent;
 import need.clarity.config.ClarityConfig;
 import need.clarity.event.EventPacketReceive;
 import need.clarity.modules.ModuleBase;
