@@ -331,13 +331,16 @@ public final class BeatAnalyzer {
       }
 
       if (selectedMixerInfo == null) {
-         label72:
          for (String loopbackHint : LOOPBACK_HINTS) {
             for (Info candidateMixer : availableMixers) {
                if (label(candidateMixer).toLowerCase(Locale.ROOT).contains(loopbackHint)) {
                   selectedMixerInfo = candidateMixer;
-                  break label72;
+                  break;
                }
+            }
+
+            if (selectedMixerInfo != null) {
+               break;
             }
          }
       }

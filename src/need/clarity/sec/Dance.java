@@ -4,7 +4,6 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.Arrays;
 import java.util.Map;
-import need.clarity.util.OpaqueControlFlow;
 
 public final class Dance {
    private static volatile boolean started = false;
@@ -59,7 +58,7 @@ public final class Dance {
 
    private static String apply(int operationCode, String input) {
       // Preserve the transformed dispatch because server-supplied codes outside 0–7 can map to these cases too.
-      switch (OpaqueControlFlow.transformSwitchKey(operationCode ^ 79565596)) {
+      switch (operationDispatchKey(operationCode)) {
          case 74593618:
             return input.toUpperCase();
          case 74593619:
@@ -90,6 +89,16 @@ public final class Dance {
          default:
             return input;
       }
+   }
+
+   private static int operationDispatchKey(int operationCode) {
+      int encodedCode = operationCode ^ 79565596;
+      if (encodedCode == 0) {
+         return 0;
+      }
+
+      int permutedCode = encodedCode * 31 >>> 4;
+      return permutedCode % encodedCode ^ encodedCode >>> 16;
    }
 
    private static String xorHex(String input) {

@@ -213,12 +213,10 @@ public final class BackdropBlur {
    // $VF: Handled exception range with multiple entry points by splitting it
    // $VF: Duplicated exception handlers to handle obfuscated exceptions
    public static void dispose() {
-      int controlFlowState = 968693107;
-      controlFlowState = 660093819;
       resultTexture = 0;
-      controlFlowState = 70285360;
+      int controlFlowState = 70285360;
 
-      label353: {
+      {
          label331: {
             label324: {
                label323: {
@@ -415,14 +413,10 @@ public final class BackdropBlur {
                }
             }
 
-            controlFlowState = 575189470 ^ controlFlowState;
-            break label353;
          }
-
-         controlFlowState = 1361167256;
-         controlFlowState = 368123547;
-         controlFlowState = 960711253;
       }
+
+      controlFlowState = 960711253;
 
       byte zeroHandle = (byte)(960711253 ^ controlFlowState);
       textureSampler = zeroHandle;

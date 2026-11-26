@@ -56,43 +56,18 @@ public final class Kx25519 {
       }
    }
 
-   // $VF: Handled exception range with multiple entry points by splitting it
-   // $VF: Duplicated exception handlers to handle obfuscated exceptions
    public synchronized boolean finish(byte[] salt) {
       try {
          if (this.privateKey == null) {
             return false;
          }
-      } catch (Throwable privateKeyCheckFailure) {
-         return false;
-      }
-
-      boolean wrapKeyDerived;
-      label33: {
-         try {
-            KeyAgreement keyAgreement = KeyAgreement.getInstance("XDH");
-            keyAgreement.init(this.privateKey);
-            keyAgreement.doPhase(parsePublic(PIN), true);
-            byte[] derivedWrapKey = hkdf32(keyAgreement.generateSecret(), salt, "clarity/v1/kx");
-            this.wrapKey = derivedWrapKey;
-            if (this.wrapKey != null) {
-               wrapKeyDerived = true;
-               break label33;
-            }
-         } catch (Throwable keyAgreementFailure) {
-            return false;
-         }
-
-         try {
-            wrapKeyDerived = false;
-         } catch (Throwable wrapKeyCheckFailure) {
-            return false;
-         }
-      }
-
-      try {
-         return wrapKeyDerived;
-      } catch (Throwable resultCheckFailure) {
+         KeyAgreement keyAgreement = KeyAgreement.getInstance("XDH");
+         keyAgreement.init(this.privateKey);
+         keyAgreement.doPhase(parsePublic(PIN), true);
+         byte[] derivedWrapKey = hkdf32(keyAgreement.generateSecret(), salt, "clarity/v1/kx");
+         this.wrapKey = derivedWrapKey;
+         return this.wrapKey != null;
+      } catch (Throwable keyAgreementFailure) {
          return false;
       }
    }

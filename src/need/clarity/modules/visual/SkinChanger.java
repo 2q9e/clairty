@@ -124,8 +124,6 @@ public class SkinChanger extends ModuleBase {
       return null;
    }
 
-   // $VF: Handled exception range with multiple entry points by splitting it
-   // $VF: Duplicated exception handlers to handle obfuscated exceptions
    private void loadCustomSkin(String skinName) {
       Identifier cachedSkinId = customSkinTextureCache.get(skinName);
       if (cachedSkinId != null) {
@@ -144,46 +142,23 @@ public class SkinChanger extends ModuleBase {
             String encodedImageData = base64Payload.trim();
             byte[] imageBytes = base64Decoder.decode(encodedImageData);
 
-            Throwable imageReadFailure;
             try {
-               label68: {
-                  ByteArrayInputStream imageInputStream = new ByteArrayInputStream(imageBytes);
-                  ByteArrayInputStream streamToClose = imageInputStream;
-
-                  try {
-                     NativeImage decodedSkinImage = NativeImage.read(streamToClose);
-                     if (decodedSkinImage.getHeight() == 32 && decodedSkinImage.getWidth() == 64) {
-                        decodedSkinImage = expandLegacySkinImage(decodedSkinImage);
-                     }
-
-                     Identifier customSkinId = Clarity.createIdentifier("skins/" + skinName.toLowerCase(Locale.ROOT));
-                     Supplier textureNameSupplier = () -> skinName + "_custom_skin";
-                     DynamicTexture dynamicTexture = new DynamicTexture(textureNameSupplier, decodedSkinImage);
-                     TextureManager textureManager = Minecraft.getInstance().getTextureManager();
-                     textureManager.register(customSkinId, dynamicTexture);
-                     customSkinTextureCache.put(skinName, customSkinId);
-                     this.loadedCustomSkinTextureId = customSkinId;
-                  } catch (Throwable imageRegistrationFailure) {
-                     imageReadFailure = imageRegistrationFailure;
-
-                     try {
-                        streamToClose.close();
-                     } catch (Throwable ignoredStreamCloseFailure) {
-                        imageRegistrationFailure.addSuppressed(ignoredStreamCloseFailure);
-                     }
-                     break label68;
-                  }
-
-                  imageInputStream.close();
-                  return;
+               ByteArrayInputStream imageInputStream = new ByteArrayInputStream(imageBytes);
+               NativeImage decodedSkinImage = NativeImage.read(imageInputStream);
+               if (decodedSkinImage.getHeight() == 32 && decodedSkinImage.getWidth() == 64) {
+                  decodedSkinImage = expandLegacySkinImage(decodedSkinImage);
                }
-            } catch (IOException imageCloseFailure) {
-               return;
-            }
 
-            try {
-               throw imageReadFailure;
+               Identifier customSkinId = Clarity.createIdentifier("skins/" + skinName.toLowerCase(Locale.ROOT));
+               Supplier textureNameSupplier = () -> skinName + "_custom_skin";
+               DynamicTexture dynamicTexture = new DynamicTexture(textureNameSupplier, decodedSkinImage);
+               TextureManager textureManager = Minecraft.getInstance().getTextureManager();
+               textureManager.register(customSkinId, dynamicTexture);
+               customSkinTextureCache.put(skinName, customSkinId);
+               this.loadedCustomSkinTextureId = customSkinId;
+               imageInputStream.close();
             } catch (IOException ignoredImageIoFailure) {
+               return;
             } catch (Throwable unexpectedImageFailure) {
                throw sneakyThrow(unexpectedImageFailure);
             }

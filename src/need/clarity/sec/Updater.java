@@ -21,7 +21,6 @@ import java.util.Map;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import need.clarity.util.OpaqueControlFlow;
 
 public final class Updater {
    private static volatile boolean ran = false;
