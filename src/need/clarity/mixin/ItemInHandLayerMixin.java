@@ -38,7 +38,7 @@ public abstract class ItemInHandLayerMixin {
             return;
          }
 
-         EntityModel parentModel = ((RenderLayer)(Object)this).getParentModel();
+         EntityModel<?> parentModel = ((RenderLayer)(Object)this).getParentModel();
          ModelPart modelRoot = parentModel.root();
          RenderApi.modelHandsSetRight(modelRoot.getChild("right_arm"));
          RenderApi.modelHandsSetLeft(modelRoot.getChild("left_arm"));

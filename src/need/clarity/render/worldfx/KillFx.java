@@ -2,7 +2,9 @@ package need.clarity.render.worldfx;
 
 import java.util.ArrayList;
 import java.util.List;
+
 import need.clarity.util.ClarityRenderUtils;
+
 import net.minecraft.world.phys.Vec3;
 
 public final class KillFx {

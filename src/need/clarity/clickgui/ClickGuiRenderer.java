@@ -1,28 +1,32 @@
 package need.clarity.clickgui;
 
+import com.mojang.blaze3d.opengl.GlTexture;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuSampler;
+import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.blaze3d.textures.TextureFormat;
+
 import java.nio.ByteBuffer;
+
 import need.clarity.nvg.BackdropBlur;
 import need.clarity.nvg.ClarityFonts;
 import need.clarity.render.RawFramebufferUtil;
 import need.clarity.render.Shader;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.resources.Identifier;
+
 import org.lwjgl.nanovg.NVGLUFramebuffer;
 import org.lwjgl.nanovg.NanoVG;
 import org.lwjgl.nanovg.NanoVGGL3;
 import org.lwjgl.opengl.GL33C;
 
-import com.mojang.blaze3d.opengl.GlTexture;
-import com.mojang.blaze3d.textures.TextureFormat;
-import com.mojang.blaze3d.textures.GpuTexture;
-import net.minecraft.client.renderer.texture.AbstractTexture;
 public final class ClickGuiRenderer {
    private static final Identifier OVERLAY_ID = Identifier.fromNamespaceAndPath("clarity", "clickgui-overlay");
    private static long nanoVgContext;

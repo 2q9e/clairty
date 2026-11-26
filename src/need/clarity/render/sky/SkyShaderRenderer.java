@@ -457,10 +457,10 @@ public final class SkyShaderRenderer {
 
    public static void dispose() {
       try {
-         Iterator programIterator = programs.values().iterator();
+         Iterator<SkyProgram> programIterator = programs.values().iterator();
 
          while (programIterator.hasNext()) {
-            ((SkyProgram)programIterator.next()).delete();
+            programIterator.next().delete();
          }
 
          programs.clear();

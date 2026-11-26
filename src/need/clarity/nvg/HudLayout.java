@@ -3,12 +3,15 @@ package need.clarity.nvg;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Map.Entry;
+
 import need.clarity.api.Hooks;
 import need.clarity.config.ClarityConfig;
 import need.clarity.modules.visual.HUD;
 import need.clarity.util.ThemeColors;
+
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+
 import org.lwjgl.glfw.GLFW;
 
 public final class HudLayout {

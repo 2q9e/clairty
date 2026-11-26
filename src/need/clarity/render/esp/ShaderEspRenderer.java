@@ -2,6 +2,7 @@ package need.clarity.render.esp;
 
 import com.mojang.blaze3d.opengl.GlStateManager;
 import com.mojang.blaze3d.pipeline.RenderTarget;
+
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
 import java.util.Collections;
@@ -11,6 +12,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
+
 import need.clarity.api.Hooks;
 import need.clarity.modules.visual.ItemESP;
 import need.clarity.modules.visual.ShaderESP;
@@ -22,6 +24,7 @@ import need.clarity.render.ShaderHelper;
 import need.clarity.render.sky.SkyShaderRenderer;
 import need.clarity.render.worldfx.CorpseFx;
 import need.clarity.util.ClarityRenderUtils;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.state.LevelRenderState;
@@ -30,6 +33,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
 import org.lwjgl.opengl.GL11;

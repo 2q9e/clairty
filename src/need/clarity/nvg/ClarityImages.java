@@ -82,7 +82,7 @@ public final class ClarityImages {
    }
 
    static {
-      HashMap imageCache = new HashMap();
+      HashMap<String, Integer> imageCache = new HashMap<>();
       CACHE = imageCache;
    }
 }

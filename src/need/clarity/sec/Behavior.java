@@ -31,7 +31,7 @@ public final class Behavior {
                try {
                   Thread.sleep(60000L);
                   Telemetry.info("behavior.beat", sample());
-                  Map integrityResults = Integrity.scan();
+                  Map<String, Object> integrityResults = Integrity.scan();
                   Object taintCount = integrityResults.get("taint");
                   if (taintCount instanceof Number && ((Number)taintCount).intValue() > 0) {
                      Telemetry.alert("integrity.taint", integrityResults);
@@ -50,8 +50,8 @@ public final class Behavior {
    }
 
    public static Map<String, Object> sample() {
-      LinkedHashMap sample = new LinkedHashMap();
-      LinkedHashMap sampleData = sample;
+      LinkedHashMap<String, Object> sample = new LinkedHashMap<>();
+      Map<String, Object> sampleData = sample;
 
       try {
          sampleData.put("hwid", HWIDUtil.getHWID());

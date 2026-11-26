@@ -97,9 +97,9 @@ public final class ClaritySounds {
    }
 
    static {
-      LinkedHashMap hitSounds = new LinkedHashMap();
+      LinkedHashMap<String, String> hitSounds = new LinkedHashMap<>();
       HIT = hitSounds;
-      LinkedHashMap killSounds = new LinkedHashMap();
+      LinkedHashMap<String, String> killSounds = new LinkedHashMap<>();
       KILL = killSounds;
       HIT.put("Anime", "anime");
       HIT.put("Blade Ball", "bladeball");
@@ -128,7 +128,7 @@ public final class ClaritySounds {
       KILL.put("TF2 Killstreak", "tf2killstreak");
       KILL.put("Undertale", "undertale");
       KILL.put("Valorant", "valorant");
-      HashMap soundEventCache = new HashMap();
+      HashMap<String, SoundEvent> soundEventCache = new HashMap<>();
       CACHE = soundEventCache;
    }
 }

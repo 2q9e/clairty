@@ -38,7 +38,7 @@ public final class RawShaderDrawUtil {
       GL15.glBufferData(34962, vertexData, 35040);
       configureAttributes(vertexFormat);
       drawArrays(drawMode, vertexCount);
-      List vertexElements = vertexFormat.getElements();
+      List<VertexFormatElement> vertexElements = vertexFormat.getElements();
 
       for (int attributeIndex = 0; attributeIndex < vertexElements.size(); attributeIndex++) {
          GL20.glDisableVertexAttribArray(attributeIndex);
@@ -58,14 +58,14 @@ public final class RawShaderDrawUtil {
    }
 
    private static void configureAttributes(VertexFormat vertexFormat) {
-      List vertexElements = vertexFormat.getElements();
-      List attributeNames = vertexFormat.getElementAttributeNames();
+      List<VertexFormatElement> vertexElements = vertexFormat.getElements();
+      List<String> attributeNames = vertexFormat.getElementAttributeNames();
       int vertexStride = vertexFormat.getVertexSize();
       int[] elementOffsets = vertexFormat.getOffsetsByElement();
 
       for (int elementIndex = 0; elementIndex < vertexElements.size(); elementIndex++) {
-         VertexFormatElement element = (VertexFormatElement)vertexElements.get(elementIndex);
-         String attributeName = (String)attributeNames.get(elementIndex);
+         VertexFormatElement element = vertexElements.get(elementIndex);
+         String attributeName = attributeNames.get(elementIndex);
          int attributeLocation = resolveAttributeLocation(element, attributeName);
          if (attributeLocation >= 0) {
             GL20.glEnableVertexAttribArray(attributeLocation);

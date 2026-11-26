@@ -36,8 +36,8 @@ public final class Integrity {
    }
 
    private static List<String> scanInject() {
-      ArrayList matches = new ArrayList();
-      ArrayList detectedMatches = matches;
+      ArrayList<String> matches = new ArrayList<>();
+      List<String> detectedMatches = matches;
 
       try {
          Path mapsPath = Path.of("/proc/self/maps");
@@ -63,10 +63,10 @@ public final class Integrity {
          String rizinMarker = "rizin";
          suspiciousPatterns[7] = rizinMarker;
          String[] patternsToCheck = suspiciousPatterns;
-         Iterator mapLines = Files.readAllLines(mapsPath).iterator();
+         Iterator<String> mapLines = Files.readAllLines(mapsPath).iterator();
 
          while (mapLines.hasNext()) {
-            String mapLine = ((String)mapLines.next()).toLowerCase();
+            String mapLine = mapLines.next().toLowerCase();
 
             for (String pattern : patternsToCheck) {
                if (mapLine.contains(pattern)) {
@@ -194,8 +194,8 @@ public final class Integrity {
    }
 
    private static List<String> scanDumpers() {
-      ArrayList dumperProcesses = new ArrayList();
-      ArrayList detectedDumpers = dumperProcesses;
+      ArrayList<String> dumperProcesses = new ArrayList<>();
+      List<String> detectedDumpers = dumperProcesses;
       String[] dumperMarkers = new String[13];
       String gdbMarker = "gdb";
       dumperMarkers[0] = gdbMarker;

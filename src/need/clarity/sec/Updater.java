@@ -72,13 +72,13 @@ public final class Updater {
                      .timeout(Duration.ofSeconds(4L))
                      .GET()
                      .build();
-                  BodyHandler metadataBodyHandler = BodyHandlers.ofString();
-                  HttpResponse metadataResponse = httpClient.send(metadataRequest, metadataBodyHandler);
+                  BodyHandler<String> metadataBodyHandler = BodyHandlers.ofString();
+                  HttpResponse<String> metadataResponse = httpClient.send(metadataRequest, metadataBodyHandler);
                   if (metadataResponse.statusCode() != 200) {
                      return false;
                   } else {
-                     if ("true".equalsIgnoreCase(field((String)metadataResponse.body(), "revoke"))) {
-                        String revokeSignature = field((String)metadataResponse.body(), "revokeSig");
+                     if ("true".equalsIgnoreCase(field(metadataResponse.body(), "revoke"))) {
+                        String revokeSignature = field(metadataResponse.body(), "revokeSig");
                         String userId;
                         if (JarIdentity.user == null) {
                            userId = "";
@@ -93,9 +93,9 @@ public final class Updater {
                         }
                      }
 
-                     String buildId = field((String)metadataResponse.body(), "build");
-                     String expectedSha256 = field((String)metadataResponse.body(), "hash");
-                     String metadataSignature = field((String)metadataResponse.body(), "sig");
+                     String buildId = field(metadataResponse.body(), "build");
+                     String expectedSha256 = field(metadataResponse.body(), "hash");
+                     String metadataSignature = field(metadataResponse.body(), "sig");
                      if (expectedSha256 != null && !expectedSha256.isBlank() && metadataSignature != null && !metadataSignature.isBlank()) {
                         String signedBuildId;
                         if (buildId == null) {
@@ -150,7 +150,7 @@ public final class Updater {
 
                                  try {
                                     Files.deleteIfExists(temporaryDownload);
-                                    HttpResponse downloadResponse = httpClient.send(
+                                    HttpResponse<Path> downloadResponse = httpClient.send(
                                        HttpRequest.newBuilder(URI.create(downloadUrl))
                                           .header("Cache-Control", "no-cache")
                                           .header("Pragma", "no-cache")

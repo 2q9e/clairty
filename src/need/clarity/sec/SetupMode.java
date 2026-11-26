@@ -45,7 +45,7 @@ public final class SetupMode {
          }
 
          bodyBuilder.append("}}");
-         HttpResponse response = HttpClient.newHttpClient()
+         HttpResponse<String> response = HttpClient.newHttpClient()
             .send(
                HttpRequest.newBuilder(URI.create(CoreConfig.coreUrl().replaceAll("/+$", "") + "/setup"))
                   .header("Content-Type", "application/json")

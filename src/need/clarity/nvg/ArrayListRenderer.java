@@ -1,10 +1,17 @@
 package need.clarity.nvg;
 
+import com.mojang.blaze3d.opengl.GlTexture;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuSampler;
+import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.blaze3d.textures.TextureFormat;
+
+import java.nio.ByteBuffer;
+import java.nio.IntBuffer;
 import java.util.List;
+
 import need.clarity.api.Hooks;
 import need.clarity.config.ClarityConfig;
 import need.clarity.modules.ModuleBase;
@@ -12,22 +19,19 @@ import need.clarity.modules.ModuleRegistry;
 import need.clarity.modules.visual.ArrayList;
 import need.clarity.modules.visual.VisualSettingLookup;
 import need.clarity.render.RawFramebufferUtil;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.Identifier;
+
 import org.lwjgl.nanovg.NVGLUFramebuffer;
 import org.lwjgl.nanovg.NanoVG;
 import org.lwjgl.nanovg.NanoVGGL3;
 import org.lwjgl.opengl.GL33C;
-
-import com.mojang.blaze3d.opengl.GlTexture;
-import com.mojang.blaze3d.textures.TextureFormat;
-import com.mojang.blaze3d.textures.GpuTexture;
-import net.minecraft.client.renderer.texture.AbstractTexture;
-import java.nio.ByteBuffer;
-import java.nio.IntBuffer;
 import org.lwjgl.system.MemoryStack;
+
 public final class ArrayListRenderer {
    private static final ArrayListRenderer INSTANCE;
    private static final Identifier OVERLAY_ID = Identifier.fromNamespaceAndPath("clarity", "arraylist-overlay");
@@ -178,12 +182,12 @@ public final class ArrayListRenderer {
    }
 
    private static int buildEnabledHash() {
-      List modules = ModuleRegistry.all();
+      List<ModuleBase> modules = ModuleRegistry.all();
       int enabledModulesHash = 0;
       int enabledModuleIndex = 0;
 
       for (int moduleIndex = 0; moduleIndex < modules.size(); moduleIndex++) {
-         ModuleBase module = (ModuleBase)modules.get(moduleIndex);
+         ModuleBase module = modules.get(moduleIndex);
          if (module.isEnabled() && !(module instanceof ArrayList)) {
             enabledModulesHash ^= module.getName().hashCode() * 31 + enabledModuleIndex;
             String visualSetting = VisualSettingLookup.lookupVisualSetting(module.getName());

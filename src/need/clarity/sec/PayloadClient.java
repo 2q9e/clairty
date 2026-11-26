@@ -138,7 +138,7 @@ public final class PayloadClient {
 
    private PayloadClient.Blob fetchUncached(String className, String hardwareId, String buildId) throws IOException, InterruptedException {
       String requestUrl = this.baseUrl + "/class?name=" + enc(className) + "&hwid=" + enc(hardwareId) + "&build=" + enc(buildId);
-      HttpResponse response = this.send(requestUrl, 0);
+      HttpResponse<byte[]> response = this.send(requestUrl, 0);
       if (response.statusCode() == 401 && this.refresh()) {
          response = this.send(requestUrl, 1);
       }
@@ -152,7 +152,7 @@ public final class PayloadClient {
          if (!wrappedKeyHeader.isBlank()) {
             Object plainKey = null;
             byte[] wrappedKeyBytes = HexFormat.of().parseHex(wrappedKeyHeader);
-            byte[] payloadBytes = (byte[])response.body();
+            byte[] payloadBytes = response.body();
             return new PayloadClient.Blob((byte[])plainKey, wrappedKeyBytes, payloadBytes);
          } else if (!this.requireWrapped && CoreConfig.devMode()) {
             String plainKeyHeader = response.headers().firstValue("X-Key").orElse("");
@@ -163,7 +163,7 @@ public final class PayloadClient {
             } else {
                byte[] plainKeyBytes = HexFormat.of().parseHex(plainKeyHeader);
                Object wrappedKey = null;
-               byte[] payloadBytes = (byte[])response.body();
+               byte[] payloadBytes = response.body();
                return new PayloadClient.Blob(plainKeyBytes, (byte[])wrappedKey, payloadBytes);
             }
          } else {
@@ -241,13 +241,13 @@ public final class PayloadClient {
             StringBuilder requestBodyBuilder = jsonBuilder.append(quotedHardwareId).append(",\"build\":").append(quoteJsonString(buildId)).append(",\"nonce\":").append(quoteJsonString(nonce)).append(",\"signals\":{");
             boolean firstSignal = true;
 
-            for (Entry signalEntry : signals.entrySet()) {
+            for (Entry<String, Object> signalEntry : signals.entrySet()) {
                if (!firstSignal) {
                   requestBodyBuilder.append(',');
                }
 
                firstSignal = false;
-               requestBodyBuilder.append(quoteJsonString((String)signalEntry.getKey())).append(':').append(quoteJsonString(String.valueOf(signalEntry.getValue())));
+               requestBodyBuilder.append(quoteJsonString(signalEntry.getKey())).append(':').append(quoteJsonString(String.valueOf(signalEntry.getValue())));
             }
 
             requestBodyBuilder.append("}}");
@@ -259,12 +259,12 @@ public final class PayloadClient {
                requestBuilder.header("Authorization", "Bearer " + this.token);
             }
 
-            HttpResponse response = HTTP.send(requestBuilder.build(), BodyHandlers.ofString());
+            HttpResponse<String> response = HTTP.send(requestBuilder.build(), BodyHandlers.ofString());
             if (response.statusCode() != 200) {
                Telemetry.alert("core.attest.denied", Map.of("status", response.statusCode()));
                return null;
             } else {
-               return extract((String)response.body(), "fp");
+               return extract(response.body(), "fp");
             }
          } catch (Throwable attestationFailure) {
             Telemetry.warn("core.attest.error", Map.of("err", String.valueOf(attestationFailure)));
@@ -279,7 +279,7 @@ public final class PayloadClient {
       } else {
          try {
             String challengeUrl = this.baseUrl + "/challenge?hwid=" + enc(hardwareId) + "&build=" + enc(buildId);
-            HttpResponse response = this.sendGet(challengeUrl);
+            HttpResponse<String> response = this.sendGet(challengeUrl);
             if (response.statusCode() == 401 && this.refresh()) {
                response = this.sendGet(challengeUrl);
             }
@@ -287,7 +287,7 @@ public final class PayloadClient {
             if (response.statusCode() != 200) {
                return null;
             } else {
-               String responseBody = (String)response.body();
+               String responseBody = response.body();
                String nonce = extract(responseBody, "nonce");
                if (nonce == null) {
                   return null;
@@ -323,7 +323,7 @@ public final class PayloadClient {
       if (this.baseUrl.isBlank()) {
          return false;
       } else {
-         HttpResponse response;
+         HttpResponse<String> response;
          try {
             String requestBody = "{\"hwid\":"
                + quoteJsonString(hardwareId)
@@ -429,8 +429,8 @@ public final class PayloadClient {
    }
 
    public List<String> manifest() {
-      ArrayList classNames = new ArrayList();
-      ArrayList manifestEntries = classNames;
+      ArrayList<String> classNames = new ArrayList<>();
+      List<String> manifestEntries = classNames;
       if (this.baseUrl.isBlank()) {
          return classNames;
       } else {
@@ -440,12 +440,12 @@ public final class PayloadClient {
                requestBuilder.header("Authorization", "Bearer " + this.token);
             }
 
-            HttpResponse response = HTTP.send(requestBuilder.build(), BodyHandlers.ofString());
+            HttpResponse<String> response = HTTP.send(requestBuilder.build(), BodyHandlers.ofString());
             if (response.statusCode() != 200) {
                return manifestEntries;
             }
 
-            String[] responseLines = ((String)response.body()).split("\n");
+            String[] responseLines = response.body().split("\n");
             int lineCount = responseLines.length;
 
             for (int lineIndex = 0; lineIndex < lineCount; lineIndex++) {

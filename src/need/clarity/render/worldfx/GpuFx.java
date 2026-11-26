@@ -1,14 +1,18 @@
 package need.clarity.render.worldfx;
 
 import com.mojang.blaze3d.opengl.GlStateManager;
+
 import java.nio.FloatBuffer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+
 import need.clarity.util.ClarityRenderUtils;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.minecraft.world.phys.Vec3;
+
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL15;
 import org.lwjgl.system.MemoryUtil;

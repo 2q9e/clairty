@@ -4,29 +4,30 @@ import java.io.BufferedReader;
 import java.io.FileReader;
 import java.net.NetworkInterface;
 import java.security.MessageDigest;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Map.Entry;
 import java.util.TimeZone;
 import java.util.TreeSet;
-import java.util.Map.Entry;
+
 import need.clarity.util.HWIDUtil;
 
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
 public final class Fingerprint {
    private static volatile Map<String, Object> CACHED;
 
    public static Map<String, Object> collectRaw() {
-      Map signals = stableSignals();
+      Map<String, Object> signals = stableSignals();
       put(signals, "hwid", HWIDUtil.getHWID());
       return signals;
    }
 
    public static Map<String, Object> cachedRaw() {
-      Map cachedSignals = CACHED;
+      Map<String, Object> cachedSignals = CACHED;
       if (cachedSignals == null) {
          cachedSignals = collectRaw();
          CACHED = cachedSignals;
@@ -36,11 +37,11 @@ public final class Fingerprint {
    }
 
    public static Map<String, Object> collect(String hardwareId) {
-      LinkedHashMap collectedSignals = new LinkedHashMap();
+      LinkedHashMap<String, Object> collectedSignals = new LinkedHashMap<>();
       put(collectedSignals, "hwid", hardwareId);
 
-      for (Entry signalEntry : stableSignals().entrySet()) {
-         put(collectedSignals, (String)signalEntry.getKey(), signalEntry.getValue());
+      for (Entry<String, Object> signalEntry : stableSignals().entrySet()) {
+         put(collectedSignals, signalEntry.getKey(), signalEntry.getValue());
       }
 
       collectedSignals.put("env", volatileSignals());
@@ -49,7 +50,7 @@ public final class Fingerprint {
    }
 
    private static Map<String, Object> stableSignals() {
-      LinkedHashMap signals = new LinkedHashMap();
+      LinkedHashMap<String, Object> signals = new LinkedHashMap<>();
       put(signals, "os", sys("os.name"));
       put(signals, "arch", sys("os.arch"));
       signals.put("cores", safeInt(() -> Runtime.getRuntime().availableProcessors()));
@@ -66,7 +67,7 @@ public final class Fingerprint {
    }
 
    private static Map<String, Object> volatileSignals() {
-      LinkedHashMap environmentSignals = new LinkedHashMap();
+      LinkedHashMap<String, Object> environmentSignals = new LinkedHashMap<>();
       put(environmentSignals, "java", sys("java.version") + " " + sys("java.vm.name") + " " + sys("java.vm.version"));
       environmentSignals.put("maxHeapMB", safeLong(() -> Runtime.getRuntime().maxMemory() / 1048576L));
       put(environmentSignals, "tz", TimeZone.getDefault().getID());
@@ -81,8 +82,8 @@ public final class Fingerprint {
    private static String canonical(Map<String, Object> stableSignals) {
       StringBuilder canonicalText = new StringBuilder();
 
-      for (Entry signalEntry : stableSignals.entrySet()) {
-         canonicalText.append((String)signalEntry.getKey()).append('=').append(signalEntry.getValue()).append(';');
+      for (Entry<String, Object> signalEntry : stableSignals.entrySet()) {
+         canonicalText.append(signalEntry.getKey()).append('=').append(signalEntry.getValue()).append(';');
       }
 
       return canonicalText.toString();
@@ -108,7 +109,7 @@ public final class Fingerprint {
       environmentVariableNames[7] = appDataVariable;
       String xdgDataHomeVariable = "XDG_DATA_HOME";
       environmentVariableNames[8] = xdgDataHomeVariable;
-      TreeSet launcherHints = new TreeSet();
+      TreeSet<String> launcherHints = new TreeSet<>();
 
       for (String environmentVariableName : environmentVariableNames) {
          String environmentVariableValue = System.getenv(environmentVariableName);
@@ -121,7 +122,7 @@ public final class Fingerprint {
    }
 
    private static String macBundle() {
-      TreeSet macAddresses = new TreeSet();
+      TreeSet<String> macAddresses = new TreeSet<>();
 
       try {
          for (NetworkInterface networkInterface : Collections.list(NetworkInterface.getNetworkInterfaces())) {
@@ -302,10 +303,10 @@ public final class Fingerprint {
    static final class FilesLines {
       static long count(String filePath, String searchText) {
          long matchingLineCount = 0L;
-         Iterator lineIterator = read(filePath).iterator();
+         Iterator<String> lineIterator = read(filePath).iterator();
 
          while (lineIterator.hasNext()) {
-            if (((String)lineIterator.next()).contains(searchText)) {
+            if (lineIterator.next().contains(searchText)) {
                matchingLineCount++;
             }
          }
@@ -314,8 +315,8 @@ public final class Fingerprint {
       }
 
       static List<String> read(String filePath) {
-         ArrayList lines = new ArrayList();
-         ArrayList resultLines = lines;
+         ArrayList<String> lines = new ArrayList<>();
+         List<String> resultLines = lines;
 
          try {
             FileReader fileReader = new FileReader(filePath);

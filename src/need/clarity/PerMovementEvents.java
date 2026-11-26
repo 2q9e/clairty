@@ -19,7 +19,7 @@ public final class PerMovementEvents {
    public static void fire(MovementEvent event) {
       lastEvent = event;
 
-      for (Consumer listener : LISTENERS) {
+      for (Consumer<MovementEvent> listener : LISTENERS) {
          try {
             listener.accept(event);
          } catch (Throwable ignored) {

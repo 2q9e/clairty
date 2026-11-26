@@ -23,7 +23,7 @@ public abstract class HealthTagsMixin {
 
    private static Field findNameTagField(EntityRenderState renderState) {
       return NAME_TAG_FIELD.computeIfAbsent(renderState.getClass(), renderStateClass -> {
-         for (Class currentType = renderStateClass; currentType != null && currentType != Object.class; currentType = currentType.getSuperclass()) {
+         for (Class<?> currentType = renderStateClass; currentType != null && currentType != Object.class; currentType = currentType.getSuperclass()) {
             for (Field candidateField : currentType.getDeclaredFields()) {
                if (Component.class.isAssignableFrom(candidateField.getType())) {
                   candidateField.setAccessible(true);

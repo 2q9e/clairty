@@ -24,7 +24,7 @@ public class SetScreenMixin {
       at = {@At("RETURN")}
    )
    private void cl$suppressChestScreenAfterOpen(Screen requestedScreen, CallbackInfo callbackInfo) {
-      if (requestedScreen instanceof AbstractContainerScreen containerScreen) {
+      if (requestedScreen instanceof AbstractContainerScreen<?> containerScreen) {
          if (containerScreen.getMenu() instanceof ChestMenu) {
             if (Modules.chestStealerTryCapture()) {
                this.screen = null;

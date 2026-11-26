@@ -57,9 +57,9 @@ public class WindCharge extends ModuleBase {
    }
 
    private void onPacketSend(EventPacketSend event) {
-      Packet packet = event.getPacket();
-      if (packet instanceof ServerboundSetCarriedItemPacket) {
-         int selectedSlot = ((ServerboundSetCarriedItemPacket)packet).getSlot();
+      Packet<?> packet = event.getPacket();
+      if (packet instanceof ServerboundSetCarriedItemPacket carriedItemPacket) {
+         int selectedSlot = carriedItemPacket.getSlot();
          this.serverSelectedSlot = selectedSlot;
       }
    }
@@ -67,7 +67,7 @@ public class WindCharge extends ModuleBase {
    private void onPacketReceive(EventPacketReceive event) {
       if (this.isEnabled()) {
          try {
-            Packet packet = event.getPacket();
+            Packet<?> packet = event.getPacket();
             boolean responseReceived = packet instanceof ClientboundExplodePacket;
             if (!responseReceived && packet instanceof ClientboundSetEntityMotionPacket motionPacket) {
                Minecraft minecraft = Minecraft.getInstance();

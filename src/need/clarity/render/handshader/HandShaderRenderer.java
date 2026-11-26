@@ -36,7 +36,7 @@ public class HandShaderRenderer {
          try {
             NativeImage image = new NativeImage(1, 1, false);
             image.setPixel(0, 0, -1);
-            Supplier textureName = () -> "hand_shader_white";
+            Supplier<String> textureName = () -> "hand_shader_white";
             DynamicTexture texture = new DynamicTexture(textureName, image);
             whiteTexture = texture;
             Minecraft.getInstance().getTextureManager().register(whiteTextureId, whiteTexture);
@@ -64,7 +64,7 @@ public class HandShaderRenderer {
                }
             }
 
-            Supplier textureName = () -> "hand_shader_glow_ramp";
+            Supplier<String> textureName = () -> "hand_shader_glow_ramp";
             DynamicTexture texture = new DynamicTexture(textureName, image);
             glowRampTexture = texture;
             Minecraft.getInstance().getTextureManager().register(glowRampTextureId, glowRampTexture);

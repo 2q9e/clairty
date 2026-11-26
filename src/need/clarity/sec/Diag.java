@@ -1,11 +1,11 @@
 package need.clarity.sec;
 
-
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+
 /**
  * Compatibility facade for older diagnostic call sites.
  *

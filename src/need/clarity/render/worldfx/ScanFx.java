@@ -3,7 +3,9 @@ package need.clarity.render.worldfx;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+
 import need.clarity.util.ClarityRenderUtils;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos.MutableBlockPos;

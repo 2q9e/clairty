@@ -32,7 +32,7 @@ public final class ChamsCollector implements InvocationHandler {
       } else {
          try {
             return (SubmitNodeCollector)Proxy.newProxyInstance(
-               SubmitNodeCollector.class.getClassLoader(), new Class[]{SubmitNodeCollector.class}, new ChamsCollector(collector)
+               SubmitNodeCollector.class.getClassLoader(), new Class<?>[]{SubmitNodeCollector.class}, new ChamsCollector(collector)
             );
          } catch (Throwable ignoredProxyFailure) {
             return collector;
@@ -79,10 +79,10 @@ public final class ChamsCollector implements InvocationHandler {
       }
 
       if (result != null && !isWrapped(result)) {
-         Class returnType = method.getReturnType();
+         Class<?> returnType = method.getReturnType();
          if (returnType.isInterface() && returnType != Object.class && "order".equals(method.getName())) {
             try {
-               return Proxy.newProxyInstance(returnType.getClassLoader(), new Class[]{returnType}, new ChamsCollector(result));
+               return Proxy.newProxyInstance(returnType.getClassLoader(), new Class<?>[]{returnType}, new ChamsCollector(result));
             } catch (Throwable accessFailure) {
             }
          }
@@ -110,7 +110,7 @@ public final class ChamsCollector implements InvocationHandler {
    }
 
    private static String renderTypeName(RenderType renderType) {
-      for (Class renderTypeClass = renderType.getClass(); renderTypeClass != null && renderTypeClass != Object.class; renderTypeClass = renderTypeClass.getSuperclass()) {
+      for (Class<?> renderTypeClass = renderType.getClass(); renderTypeClass != null && renderTypeClass != Object.class; renderTypeClass = renderTypeClass.getSuperclass()) {
          for (Field field : renderTypeClass.getDeclaredFields()) {
             if (!Modifier.isStatic(field.getModifiers()) && field.getType() == String.class && field.getName().equalsIgnoreCase("name")) {
                field.setAccessible(true);

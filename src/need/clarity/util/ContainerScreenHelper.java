@@ -96,7 +96,7 @@ public final class ContainerScreenHelper {
 
       try {
          for (Method candidateMethod : MultiPlayerGameMode.class.getDeclaredMethods()) {
-            Class[] parameterTypes = candidateMethod.getParameterTypes();
+            Class<?>[] parameterTypes = candidateMethod.getParameterTypes();
             if (parameterTypes.length == 5
                && parameterTypes[0] == int.class
                && parameterTypes[1] == int.class

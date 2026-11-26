@@ -119,7 +119,7 @@ public class CrystalView extends ModuleBase {
 
    private void onPacketReceived(EventPacketReceive event) {
       if (this.isEnabled()) {
-         Packet packet = event.getPacket();
+         Packet<?> packet = event.getPacket();
          if (packet instanceof ClientboundExplodePacket explosionPacket) {
             Vec3 center = explosionPacket.center();
             this.pendingExplosions.add(new double[]{center.x, center.y, center.z});

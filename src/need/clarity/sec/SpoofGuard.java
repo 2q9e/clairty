@@ -11,8 +11,8 @@ public final class SpoofGuard {
    }
 
    private static List<String[]> readHistory(Path historyFile) {
-      ArrayList historyRecords = new ArrayList();
-      ArrayList historyEntries = historyRecords;
+      ArrayList<String[]> historyRecords = new ArrayList<>();
+      List<String[]> historyEntries = historyRecords;
       if (!Files.exists(historyFile)) {
          return historyRecords;
       } else {
