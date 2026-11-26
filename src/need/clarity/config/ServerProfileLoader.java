@@ -26,36 +26,36 @@ public final class ServerProfileLoader {
          registered = true;
 
          try {
-            ClientPlayConnectionEvents.JOIN.register((Join)(var0x, var1, var2) -> {
+            ClientPlayConnectionEvents.JOIN.register((Join)(packetListener, packetSender, minecraftClient) -> {
                try {
-                  applyForConnection(var0x);
-               } catch (Throwable var3) {
+                  applyForConnection(packetListener);
+               } catch (Throwable ignoredJoinHandlerFailure) {
                }
             });
-         } catch (Throwable var0) {
+         } catch (Throwable ignoredRegistrationFailure) {
          }
       }
    }
 
-   private static void applyForConnection(ClientPacketListener var0) {
-      if (var0 != null) {
-         List var3 = candidates(resolveRawAddress(var0));
-         if (!var3.isEmpty()) {
-            JsonObject var4 = ClarityConfig.getCurrent();
-            if (var4 != null) {
-               JsonObject var5 = asObject(var4.get("__serverProfiles"));
-               if (var5 != null && var5.size() != 0) {
-                  String var6 = matchProfile(var5, var3);
-                  if (var6 != null && !var6.isEmpty()) {
-                     JsonObject var7 = asObject(var4.get("__profiles"));
-                     if (var7 != null) {
-                        JsonObject var8 = asObject(var7.get(var6));
-                        if (var8 != null) {
-                           ClarityConfig.applyProfileSnapshot(var8);
+   private static void applyForConnection(ClientPacketListener packetListener) {
+      if (packetListener != null) {
+         List addressCandidates = candidates(resolveRawAddress(packetListener));
+         if (!addressCandidates.isEmpty()) {
+            JsonObject currentConfig = ClarityConfig.getCurrent();
+            if (currentConfig != null) {
+               JsonObject serverProfiles = asObject(currentConfig.get("__serverProfiles"));
+               if (serverProfiles != null && serverProfiles.size() != 0) {
+                  String profileId = matchProfile(serverProfiles, addressCandidates);
+                  if (profileId != null && !profileId.isEmpty()) {
+                     JsonObject profilesById = asObject(currentConfig.get("__profiles"));
+                     if (profilesById != null) {
+                        JsonObject profileSnapshot = asObject(profilesById.get(profileId));
+                        if (profileSnapshot != null) {
+                           ClarityConfig.applyProfileSnapshot(profileSnapshot);
 
                            try {
-                              ClarityConfig.setActiveProfile(var6);
-                           } catch (Throwable var9) {
+                              ClarityConfig.setActiveProfile(profileId);
+                           } catch (Throwable ignoredActiveProfileFailure) {
                            }
 
                            ModuleRegistry.syncFromConfig();
@@ -68,129 +68,129 @@ public final class ServerProfileLoader {
       }
    }
 
-   private static String resolveRawAddress(ClientPacketListener var0) {
+   private static String resolveRawAddress(ClientPacketListener packetListener) {
       try {
-         ServerData var2 = var0.getServerData();
-         if (var2 != null && var2.ip != null && !var2.ip.isBlank()) {
-            return var2.ip;
+         ServerData serverData = packetListener.getServerData();
+         if (serverData != null && serverData.ip != null && !serverData.ip.isBlank()) {
+            return serverData.ip;
          }
-      } catch (Throwable var27) {
+      } catch (Throwable ignoredServerDataLookupFailure) {
       }
 
       try {
-         Connection var25 = var0.getConnection();
-         if (var25 != null) {
-            SocketAddress var3 = var25.getRemoteAddress();
-            if (var3 != null) {
-               return var3.toString();
+         Connection connection = packetListener.getConnection();
+         if (connection != null) {
+            SocketAddress remoteAddress = connection.getRemoteAddress();
+            if (remoteAddress != null) {
+               return remoteAddress.toString();
             }
          }
-      } catch (Throwable var26) {
+      } catch (Throwable ignoredRemoteAddressLookupFailure) {
       }
 
       return null;
    }
 
-   private static List<String> candidates(String var0) {
-      ArrayList var1 = new ArrayList(3);
-      String var4 = normalise(var0);
-      if (var4 == null) {
-         return var1;
+   private static List<String> candidates(String rawAddress) {
+      ArrayList addressCandidates = new ArrayList(3);
+      String normalizedAddress = normalise(rawAddress);
+      if (normalizedAddress == null) {
+         return addressCandidates;
       } else {
-         addUnique(var1, var4);
-         String var5 = bareHost(var4);
-         if (var5 != null && !var5.isEmpty()) {
-            addUnique(var1, var5);
-            if (!hasPort(var4)) {
-               addUnique(var1, var5 + ":25565");
+         addUnique(addressCandidates, normalizedAddress);
+         String bareHostname = bareHost(normalizedAddress);
+         if (bareHostname != null && !bareHostname.isEmpty()) {
+            addUnique(addressCandidates, bareHostname);
+            if (!hasPort(normalizedAddress)) {
+               addUnique(addressCandidates, bareHostname + ":25565");
             }
          }
 
-         return var1;
+         return addressCandidates;
       }
    }
 
-   private static void addUnique(List<String> var0, String var1) {
-      if (var1 != null && !var1.isEmpty() && !var0.contains(var1)) {
-         var0.add(var1);
+   private static void addUnique(List<String> addressCandidates, String candidateAddress) {
+      if (candidateAddress != null && !candidateAddress.isEmpty() && !addressCandidates.contains(candidateAddress)) {
+         addressCandidates.add(candidateAddress);
       }
    }
 
-   private static String normalise(String var0) {
-      if (var0 == null) {
+   private static String normalise(String rawAddress) {
+      if (rawAddress == null) {
          return null;
       } else {
-         String var4 = var0.trim();
-         if (var4.isEmpty()) {
+         String normalizedAddress = rawAddress.trim();
+         if (normalizedAddress.isEmpty()) {
             return null;
          } else {
-            int var5 = var4.lastIndexOf(47);
-            if (var5 >= 0 && var5 < var4.length() - 1) {
-               var4 = var4.substring(var5 + 1);
+            int lastPathSeparator = normalizedAddress.lastIndexOf(47);
+            if (lastPathSeparator >= 0 && lastPathSeparator < normalizedAddress.length() - 1) {
+               normalizedAddress = normalizedAddress.substring(lastPathSeparator + 1);
             }
 
-            return var4.toLowerCase(Locale.ROOT);
+            return normalizedAddress.toLowerCase(Locale.ROOT);
          }
       }
    }
 
-   private static String bareHost(String var0) {
-      if (var0 == null) {
+   private static String bareHost(String hostAndPort) {
+      if (hostAndPort == null) {
          return null;
       } else {
-         if (var0.startsWith("[")) {
-            int var5 = var0.indexOf(93);
-            if (var5 > 0) {
-               int var23 = var5 + 1;
-               return var0.substring(0, var23);
+         if (hostAndPort.startsWith("[")) {
+            int closingBracketIndex = hostAndPort.indexOf(93);
+            if (closingBracketIndex > 0) {
+               int bracketedHostEnd = closingBracketIndex + 1;
+               return hostAndPort.substring(0, bracketedHostEnd);
             }
          }
 
-         int var25 = var0.indexOf(58);
-         String var18;
-         if (var25 > 0) {
-            var18 = var0.substring(0, var25);
+         int portSeparator = hostAndPort.indexOf(58);
+         String hostname;
+         if (portSeparator > 0) {
+            hostname = hostAndPort.substring(0, portSeparator);
          } else {
-            var18 = var0;
+            hostname = hostAndPort;
          }
 
-         return var18;
+         return hostname;
       }
    }
 
-   private static boolean hasPort(String var0) {
-      if (var0 == null) {
+   private static boolean hasPort(String hostAndPort) {
+      if (hostAndPort == null) {
          return false;
-      } else if (!var0.startsWith("[")) {
-         boolean var10;
-         if (var0.indexOf(58) >= 0) {
-            var10 = true;
+      } else if (!hostAndPort.startsWith("[")) {
+         boolean hasColonPort;
+         if (hostAndPort.indexOf(58) >= 0) {
+            hasColonPort = true;
          } else {
-            var10 = false;
+            hasColonPort = false;
          }
 
-         return var10;
+         return hasColonPort;
       } else {
-         int var4 = var0.indexOf(93);
-         boolean var18;
-         if (var4 >= 0 && var4 + 1 < var0.length() && var0.charAt(var4 + 1) == ':') {
-            var18 = true;
+         int closingBracketIndex = hostAndPort.indexOf(93);
+         boolean hasBracketedPort;
+         if (closingBracketIndex >= 0 && closingBracketIndex + 1 < hostAndPort.length() && hostAndPort.charAt(closingBracketIndex + 1) == ':') {
+            hasBracketedPort = true;
          } else {
-            var18 = false;
+            hasBracketedPort = false;
          }
 
-         return var18;
+         return hasBracketedPort;
       }
    }
 
-   private static String matchProfile(JsonObject var0, List<String> var1) {
-      for (String var5 : var1) {
-         for (Entry var7 : var0.entrySet()) {
-            String var8 = normalise((String)var7.getKey());
-            if (var8 != null && var8.equals(var5)) {
-               JsonElement var9 = (JsonElement)var7.getValue();
-               if (var9 != null && var9.isJsonPrimitive()) {
-                  return var9.getAsString();
+   private static String matchProfile(JsonObject serverProfiles, List<String> addressCandidates) {
+      for (String candidateAddress : addressCandidates) {
+         for (Entry profileEntry : serverProfiles.entrySet()) {
+            String normalizedProfileAddress = normalise((String)profileEntry.getKey());
+            if (normalizedProfileAddress != null && normalizedProfileAddress.equals(candidateAddress)) {
+               JsonElement profileValue = (JsonElement)profileEntry.getValue();
+               if (profileValue != null && profileValue.isJsonPrimitive()) {
+                  return profileValue.getAsString();
                }
             }
          }
@@ -199,14 +199,14 @@ public final class ServerProfileLoader {
       return null;
    }
 
-   private static JsonObject asObject(JsonElement var0) {
-      JsonObject var5;
-      if (var0 != null && var0.isJsonObject()) {
-         var5 = var0.getAsJsonObject();
+   private static JsonObject asObject(JsonElement jsonElement) {
+      JsonObject jsonObject;
+      if (jsonElement != null && jsonElement.isJsonObject()) {
+         jsonObject = jsonElement.getAsJsonObject();
       } else {
-         var5 = null;
+         jsonObject = null;
       }
 
-      return var5;
+      return jsonObject;
    }
 }
