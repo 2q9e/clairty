@@ -38,9 +38,9 @@ public class CoreLoader extends ClassLoader {
             }
          }
 
-         if (classBytes == null && payloadBlob.wrapped() != null && Kx25519.hasPin()) {
+         if (classBytes == null && payloadBlob.wrapped() != null && X25519KeyExchange.hasPin()) {
             try {
-               classBytes = Kx25519.get().unwrap(payloadBlob.wrapped(), payloadBlob.data());
+               classBytes = X25519KeyExchange.get().unwrap(payloadBlob.wrapped(), payloadBlob.data());
             } catch (Throwable wrappedDecryptionFailure) {
             }
          }

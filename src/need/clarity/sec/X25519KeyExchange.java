@@ -17,17 +17,17 @@ import javax.crypto.Mac;
 import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 
-public final class Kx25519 {
+public final class X25519KeyExchange {
    private static final byte[] SPKI_PREFIX = HexFormat.of().parseHex("302a300506032b656e032100");
    private static final byte[] PIN = HexFormat.of().parseHex("53a74d4926fc99513177e45a4c3c22c777b5b0a6ec445648630f10827f11f550");
-   private static final Kx25519 INSTANCE;
+   private static final X25519KeyExchange INSTANCE;
    private volatile PrivateKey privateKey;
    private volatile byte[] wrapKey;
 
-   private Kx25519() {
+   private X25519KeyExchange() {
    }
 
-   public static Kx25519 get() {
+   public static X25519KeyExchange get() {
       return INSTANCE;
    }
 
@@ -154,7 +154,7 @@ public final class Kx25519 {
 
    static {
       HexFormat.of().parseHex("302e020100300506032b656e04220420");
-      Kx25519 instance = new Kx25519();
+      X25519KeyExchange instance = new X25519KeyExchange();
       INSTANCE = instance;
    }
 }
