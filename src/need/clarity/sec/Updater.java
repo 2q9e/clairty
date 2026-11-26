@@ -244,101 +244,23 @@ public final class Updater {
       Diag.log("updater: installed " + installedBuildId + ", restart to apply");
       Telemetry.info("client.update.installed", Map.of("build", installedBuildId));
       Runnable restartNotificationTask = () -> {
-         int waitAttempt = 0;
-         int controlState = 1536706856;
-
-         while (waitAttempt < (short)(1536707440 ^ controlState)) {
-            label254: {
-               label255: {
-                  label207:
-                  if (controlState == 1536706856) {
-                     controlState ^= 741820847;
-
-                     label238: {
-                        label225: {
-                           label224: {
-                              try {
-                                 Minecraft minecraftClient = Minecraft.getInstance();
-                                 if (minecraftClient != null) {
-                                    controlState ^= 1752156829;
-                                    if (minecraftClient.player == null) {
-                                       break label224;
-                                    }
-
-                                    controlState ^= 1709758359;
-                                    minecraftClient.player.sendSystemMessage(Component.literal("[Clarity] Update installed (" + installedBuildId + "), restart to apply."));
-                                    controlState ^= 1236971278;
-                                    return;
-                                 }
-                              } catch (Throwable notificationError) {
-                                 controlState = switch (controlState) {
-                                    case 2007957639 -> 233778675;
-                                    case 2049449357 -> xorControlState(controlState, 6828281);
-                                    case 532728346 -> xorControlState(controlState, 1702946670);
-                                    default -> throw new RuntimeException("Error in hash");
-                                 };
-                                 if (controlState != 2051026292) {
-                                    break label207;
-                                 }
-
-                                 controlState ^= 722054108;
-                                 break label238;
-                              }
-
-                              controlState ^= 1596833870;
-                              break label225;
-                           }
-
-                           controlState = xorControlState(controlState, 927075027);
-                        }
-
-                        controlState = xorControlState(controlState, 927284904);
-
-                        try {
-                           throw new RuntimeException();
-                        } catch (RuntimeException unexpectedRuntimeException) {
-                           // The no-notification paths above both converge on this state.
-                           controlState = 872262069;
-                        }
-
-                        controlState ^= 1655975709;
-                     }
-
-                     try {
-                        Thread.sleep(500L);
-                     } catch (InterruptedException waitInterrupted) {
-                        return;
-                     }
-                     controlState ^= 723677236;
-
-                     controlState = xorControlState(controlState, 1165914043);
-
-                     try {
-                        throw new IOException();
-                     } catch (IOException unexpectedIoException) {
-                        // controlState is overwritten before it is read again.
-                     }
-
-                     waitAttempt++;
-
-                     controlState = 794917556;
-                     break label254;
-                  }
-
-                  while (controlState == 233778675) {
-                  }
-
-                  throw new IllegalAccessException("double");
+         for (int waitAttempt = 0; waitAttempt < 600; waitAttempt++) {
+            try {
+               Minecraft minecraftClient = Minecraft.getInstance();
+               if (minecraftClient != null && minecraftClient.player != null) {
+                  minecraftClient.player.sendSystemMessage(Component.literal("[Clarity] Update installed (" + installedBuildId + "), restart to apply."));
+                  return;
                }
+            } catch (Throwable notificationError) {
+               // Retry after the notification path fails.
             }
 
-            while (controlState == 794917556) {
+            try {
+               Thread.sleep(500L);
+            } catch (InterruptedException waitInterrupted) {
+               return;
             }
-
-            throw new IllegalAccessException();
          }
-
-         controlState = 85611138 ^ controlState;
       };
       String notificationThreadName = "clarity-update-notify";
       Thread notificationThread = new Thread(restartNotificationTask, notificationThreadName);
@@ -508,9 +430,5 @@ public final class Updater {
             }
          }
       }
-   }
-
-   private static int xorControlState(int state, int mask) {
-      return state ^ mask;
    }
 }
