@@ -53,7 +53,7 @@ public final class MotionBlurRenderer {
       if (MotionBlur.isActive() && !failed) {
          try {
             run();
-         } catch (Throwable var0) {
+         } catch (Throwable ignoredRenderFailure) {
             failed = true;
          }
       } else {
@@ -64,13 +64,13 @@ public final class MotionBlurRenderer {
 
    private static void run() {
       RenderSystem.assertOnRenderThread();
-      Minecraft var0 = Minecraft.getInstance();
-      if (var0.level != null && var0.player != null) {
-         long var1 = System.nanoTime();
-         float var3 = lastNanos == 0L ? 0.016666668F : (float)(var1 - lastNanos) / 1.0E9F;
-         lastNanos = var1;
-         var3 = Math.max(0.001F, Math.min(0.05F, var3));
-         view.identity().rotate(var0.gameRenderer.getMainCamera().rotation());
+      Minecraft minecraftClient = Minecraft.getInstance();
+      if (minecraftClient.level != null && minecraftClient.player != null) {
+         long currentTimeNanos = System.nanoTime();
+         float frameDeltaSeconds = lastNanos == 0L ? 0.016666668F : (float)(currentTimeNanos - lastNanos) / 1.0E9F;
+         lastNanos = currentTimeNanos;
+         frameDeltaSeconds = Math.max(0.001F, Math.min(0.05F, frameDeltaSeconds));
+         view.identity().rotate(minecraftClient.gameRenderer.getMainCamera().rotation());
          cur.set(view);
          if (!havePrev) {
             prev.set(cur);
@@ -79,27 +79,27 @@ public final class MotionBlurRenderer {
             cur.transpose(delta);
             prev.mul(delta, delta);
             prev.set(cur);
-            float var5 = delta.m00() + delta.m11() + delta.m22();
-            float var6 = (float)Math.acos(Math.max(-1.0F, Math.min(1.0F, (var5 - 1.0F) * 0.5F)));
-            if (!(var6 > CUT_ANGLE) && Float.isFinite(var6)) {
-               RenderTarget var7 = var0.getMainRenderTarget();
-               if (var7 != null && var7.width > 0 && var7.height > 0) {
+            float rotationTrace = delta.m00() + delta.m11() + delta.m22();
+            float cameraRotationAngle = (float)Math.acos(Math.max(-1.0F, Math.min(1.0F, (rotationTrace - 1.0F) * 0.5F)));
+            if (!(cameraRotationAngle > CUT_ANGLE) && Float.isFinite(cameraRotationAngle)) {
+               RenderTarget mainRenderTarget = minecraftClient.getMainRenderTarget();
+               if (mainRenderTarget != null && mainRenderTarget.width > 0 && mainRenderTarget.height > 0) {
                   if (SkyShaderRenderer.levelProjection(proj)) {
-                     float var8 = Math.abs(proj.m00());
-                     float var9 = Math.abs(proj.m11());
-                     if (!(var8 < 1.0E-4F) && !(var9 < 1.0E-4F)) {
-                        float var10 = MotionBlur.getBlurScale() / var3;
-                        if (!(var6 * Math.max(var8, var9) * 0.5F * var10 * Math.max(var7.width, var7.height) < 0.75F)) {
-                           int var12 = RawFramebufferUtil.getColorTextureId(var7);
-                           if (var12 != 0) {
-                              try (RawGlStateCapture var13 = RawGlStateCapture.capture()) {
-                                 if (!ensureResources(var7.width, var7.height)) {
+                     float horizontalFocalScale = Math.abs(proj.m00());
+                     float verticalFocalScale = Math.abs(proj.m11());
+                     if (!(horizontalFocalScale < 1.0E-4F) && !(verticalFocalScale < 1.0E-4F)) {
+                        float blurScale = MotionBlur.getBlurScale() / frameDeltaSeconds;
+                        if (!(cameraRotationAngle * Math.max(horizontalFocalScale, verticalFocalScale) * 0.5F * blurScale * Math.max(mainRenderTarget.width, mainRenderTarget.height) < 0.75F)) {
+                           int sceneTexture = RawFramebufferUtil.getColorTextureId(mainRenderTarget);
+                           if (sceneTexture != 0) {
+                              try (RawGlStateCapture glState = RawGlStateCapture.capture()) {
+                                 if (!ensureResources(mainRenderTarget.width, mainRenderTarget.height)) {
                                     return;
                                  }
 
-                                 if (0 != var12) {
+                                 if (0 != sceneTexture) {
                                     GL30.glBindFramebuffer(36160, readFbo);
-                                    GL30.glFramebufferTexture2D(36160, 36064, 3553, var12, 0);
+                                    GL30.glFramebufferTexture2D(36160, 36064, 3553, sceneTexture, 0);
                                     if (GL30.glCheckFramebufferStatus(36160) != 36053) {
                                        return;
                                     }
@@ -110,8 +110,8 @@ public final class MotionBlurRenderer {
                                  GL11.glReadBuffer(36064);
                                  GL30.glBindFramebuffer(36009, copyFbo);
                                  GL11.glDrawBuffer(36064);
-                                 GL30.glBlitFramebuffer(0, 0, var7.width, var7.height, 0, 0, var7.width, var7.height, 16384, 9728);
-                                 if (!RawFramebufferUtil.bindDirect(var7)) {
+                                 GL30.glBlitFramebuffer(0, 0, mainRenderTarget.width, mainRenderTarget.height, 0, 0, mainRenderTarget.width, mainRenderTarget.height, 16384, 9728);
+                                 if (!RawFramebufferUtil.bindDirect(mainRenderTarget)) {
                                     return;
                                  }
 
@@ -121,22 +121,22 @@ public final class MotionBlurRenderer {
                                  GlStateManager._disableCull();
                                  GL11.glColorMask(true, true, true, true);
                                  GlStateManager._activeTexture(33984);
-                                 int var14 = GL11.glGetInteger(35097);
+                                 int previousSamplerBinding = GL11.glGetInteger(35097);
                                  GlStateManager._bindTexture(copyTex);
                                  GL33.glBindSampler(0, sampler);
                                  GL20.glUseProgram(program);
                                  delta.get(m3);
                                  GL20.glUniform1i(locScene, 0);
                                  GL20.glUniformMatrix3fv(locDelta, false, m3);
-                                 GL20.glUniform2f(locFocal, var8, var9);
-                                 GL20.glUniform1f(locScale, var10);
+                                 GL20.glUniform2f(locFocal, horizontalFocalScale, verticalFocalScale);
+                                 GL20.glUniform1f(locScale, blurScale);
                                  GL20.glUniform1f(locMaxLen, MotionBlur.getMaxBlurLengthFraction());
-                                 GL20.glUniform2f(locSize, var7.width, var7.height);
+                                 GL20.glUniform2f(locSize, mainRenderTarget.width, mainRenderTarget.height);
                                  GL20.glUniform1i(0, MotionBlur.getSampleCount());
                                  GL30.glBindVertexArray(vao);
                                  GL11.glDrawArrays(4, 0, 3);
                                  GL30.glBindVertexArray(0);
-                                 GL33.glBindSampler(0, var14);
+                                 GL33.glBindSampler(0, previousSamplerBinding);
                               }
                            }
                         }
@@ -150,7 +150,7 @@ public final class MotionBlurRenderer {
       }
    }
 
-   private static boolean ensureResources(int var0, int var1) {
+   private static boolean ensureResources(int targetWidth, int targetHeight) {
       if (program == 0 && !buildProgram()) {
          return false;
       } else {
@@ -177,7 +177,7 @@ public final class MotionBlurRenderer {
             readFbo = GL30.glGenFramebuffers();
          }
 
-         if (copyFbo != 0 && copyW == var0 && copyH == var1) {
+         if (copyFbo != 0 && copyW == targetWidth && copyH == targetHeight) {
             return true;
          } else {
             if (copyTex == 0) {
@@ -187,82 +187,82 @@ public final class MotionBlurRenderer {
             GlStateManager._activeTexture(33984);
             GlStateManager._bindTexture(copyTex);
             GL11.glTexParameteri(3553, 33085, 0);
-            int var2 = GL11.glGetInteger(35055);
+            int previousPixelUnpackBuffer = GL11.glGetInteger(35055);
             GL15.glBindBuffer(35052, 0);
-            GL11.glTexImage2D(3553, 0, 32856, var0, var1, 0, 6408, 5121, (ByteBuffer)null);
-            GL15.glBindBuffer(35052, var2);
+            GL11.glTexImage2D(3553, 0, 32856, targetWidth, targetHeight, 0, 6408, 5121, (ByteBuffer)null);
+            GL15.glBindBuffer(35052, previousPixelUnpackBuffer);
             if (copyFbo == 0) {
                copyFbo = GL30.glGenFramebuffers();
             }
 
             GL30.glBindFramebuffer(36160, copyFbo);
             GL30.glFramebufferTexture2D(36160, 36064, 3553, copyTex, 0);
-            boolean var3 = GL30.glCheckFramebufferStatus(36160) == 36053;
-            copyW = var3 ? var0 : 0;
-            copyH = var3 ? var1 : 0;
-            return var3;
+            boolean framebufferComplete = GL30.glCheckFramebufferStatus(36160) == 36053;
+            copyW = framebufferComplete ? targetWidth : 0;
+            copyH = framebufferComplete ? targetHeight : 0;
+            return framebufferComplete;
          }
       }
    }
 
    private static boolean buildProgram() {
       try {
-         int var0 = compile(35633, read("blur.vsh"));
-         int var1 = compile(35632, read("blur.fsh"));
-         int var2 = GL20.glCreateProgram();
-         GL20.glAttachShader(var2, var0);
-         GL20.glAttachShader(var2, var1);
-         GL20.glBindAttribLocation(var2, 0, "Position");
-         GL20.glLinkProgram(var2);
-         GL20.glDetachShader(var2, var0);
-         GL20.glDetachShader(var2, var1);
-         GL20.glDeleteShader(var0);
-         GL20.glDeleteShader(var1);
-         if (GL20.glGetProgrami(var2, 35714) == 0) {
-            GL20.glDeleteProgram(var2);
+         int vertexShader = compile(35633, read("blur.vsh"));
+         int fragmentShader = compile(35632, read("blur.fsh"));
+         int shaderProgram = GL20.glCreateProgram();
+         GL20.glAttachShader(shaderProgram, vertexShader);
+         GL20.glAttachShader(shaderProgram, fragmentShader);
+         GL20.glBindAttribLocation(shaderProgram, 0, "Position");
+         GL20.glLinkProgram(shaderProgram);
+         GL20.glDetachShader(shaderProgram, vertexShader);
+         GL20.glDetachShader(shaderProgram, fragmentShader);
+         GL20.glDeleteShader(vertexShader);
+         GL20.glDeleteShader(fragmentShader);
+         if (GL20.glGetProgrami(shaderProgram, 35714) == 0) {
+            GL20.glDeleteProgram(shaderProgram);
             failed = true;
             return false;
          } else {
-            program = var2;
-            locScene = GL20.glGetUniformLocation(var2, "uScene");
-            locDelta = GL20.glGetUniformLocation(var2, "uDelta");
-            locFocal = GL20.glGetUniformLocation(var2, "uFocal");
-            locScale = GL20.glGetUniformLocation(var2, "uScale");
-            locMaxLen = GL20.glGetUniformLocation(var2, "uMaxLen");
-            locSize = GL20.glGetUniformLocation(var2, "uSize");
-            GL20.glGetUniformLocation(var2, "uSamples");
+            program = shaderProgram;
+            locScene = GL20.glGetUniformLocation(shaderProgram, "uScene");
+            locDelta = GL20.glGetUniformLocation(shaderProgram, "uDelta");
+            locFocal = GL20.glGetUniformLocation(shaderProgram, "uFocal");
+            locScale = GL20.glGetUniformLocation(shaderProgram, "uScale");
+            locMaxLen = GL20.glGetUniformLocation(shaderProgram, "uMaxLen");
+            locSize = GL20.glGetUniformLocation(shaderProgram, "uSize");
+            GL20.glGetUniformLocation(shaderProgram, "uSamples");
             return true;
          }
-      } catch (Throwable var3) {
+      } catch (Throwable ignoredShaderBuildFailure) {
          failed = true;
          return false;
       }
    }
 
-   private static int compile(int var0, String var1) {
-      int var2 = GL20.glCreateShader(var0);
-      GL20.glShaderSource(var2, var1);
-      GL20.glCompileShader(var2);
-      if (GL20.glGetShaderi(var2, 35713) == 0) {
-         String var3 = GL20.glGetShaderInfoLog(var2);
-         GL20.glDeleteShader(var2);
-         throw new RuntimeException(var3);
+   private static int compile(int shaderType, String shaderSource) {
+      int shader = GL20.glCreateShader(shaderType);
+      GL20.glShaderSource(shader, shaderSource);
+      GL20.glCompileShader(shader);
+      if (GL20.glGetShaderi(shader, 35713) == 0) {
+         String shaderInfoLog = GL20.glGetShaderInfoLog(shader);
+         GL20.glDeleteShader(shader);
+         throw new RuntimeException(shaderInfoLog);
       } else {
-         return var2;
+         return shader;
       }
    }
 
-   private static String read(String var0) throws IOException {
-      String var2;
-      try (InputStream var1 = MotionBlurRenderer.class.getResourceAsStream("/assets/clarity/shaders/motionblur/" + var0)) {
-         if (var1 == null) {
-            throw new IOException("missing " + var0);
+   private static String read(String resourceName) throws IOException {
+      String shaderSource;
+      try (InputStream shaderStream = MotionBlurRenderer.class.getResourceAsStream("/assets/clarity/shaders/motionblur/" + resourceName)) {
+         if (shaderStream == null) {
+            throw new IOException("missing " + resourceName);
          }
 
-         var2 = new String(var1.readAllBytes(), StandardCharsets.UTF_8);
+         shaderSource = new String(shaderStream.readAllBytes(), StandardCharsets.UTF_8);
       }
 
-      return var2;
+      return shaderSource;
    }
 
    static {
