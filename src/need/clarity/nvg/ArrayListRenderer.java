@@ -260,7 +260,4 @@ public final class ArrayListRenderer {
       INSTANCE = renderer;
    }
 
-   private static int wuxjkwucvgtqxpfe(int leftOperand, int rightOperand) {
-      return rightOperand ^ leftOperand;
-   }
 }

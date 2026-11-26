@@ -254,7 +254,7 @@ public final class Updater {
             label254: {
                label255: {
                   label207:
-                  if (OpaqueControlFlow.transformStateKey(controlState) == -591247038) {
+                  if (controlState == 1536706856) {
                      controlState ^= 741820847;
 
                      label238: {
@@ -274,13 +274,13 @@ public final class Updater {
                                     return;
                                  }
                               } catch (Throwable notificationError) {
-                                 controlState = switch (OpaqueControlFlow.transformStateKey(controlState)) {
-                                    case -1116208069 -> 233778675;
-                                    case -784274325 -> ipekfovstxyoizet(controlState, 6828281);
-                                    case -33140528 -> ipekfovstxyoizet(controlState, 1702946670);
+                                 controlState = switch (controlState) {
+                                    case 2007957639 -> 233778675;
+                                    case 2049449357 -> xorControlState(controlState, 6828281);
+                                    case 532728346 -> xorControlState(controlState, 1702946670);
                                     default -> throw new RuntimeException("Error in hash");
                                  };
-                                 if (OpaqueControlFlow.transformStateKey(controlState) != -771658845) {
+                                 if (controlState != 2051026292) {
                                     break label207;
                                  }
 
@@ -292,36 +292,21 @@ public final class Updater {
                               break label225;
                            }
 
-                           controlState = ipekfovstxyoizet(controlState, 927075027);
+                           controlState = xorControlState(controlState, 927075027);
                         }
 
-                        if (OpaqueControlFlow.transformStateKey(controlState) != 1142294089) {
-                           break label255;
-                        }
-
-                        controlState = ipekfovstxyoizet(controlState, 927284904);
+                        controlState = xorControlState(controlState, 927284904);
 
                         try {
-                           if (OpaqueControlFlow.transformSwitchKey(controlState) != 227762972) {
-                              throw null;
-                           }
-
                            throw new RuntimeException();
                         } catch (RuntimeException unexpectedRuntimeException) {
-                           switch (OpaqueControlFlow.transformStateKey(controlState)) {
-                              case -29363448:
+                           switch (controlState) {
+                              case 533200481:
                                  controlState = 742021076 ^ controlState;
-                                 break;
-                              case 776043091:
-                                 controlState = 1446348543 ^ controlState;
                                  break;
                               default:
                                  throw new IllegalAccessException("Error in hash");
                            }
-                        }
-
-                        if (OpaqueControlFlow.transformStateKey(controlState) != -1611838039) {
-                           break label255;
                         }
 
                         controlState ^= 1655975709;
@@ -329,139 +314,35 @@ public final class Updater {
 
                      try {
                         Thread.sleep(500L);
-                        if (OpaqueControlFlow.transformStateKey(controlState) != -1974717118) {
-                           break label255;
-                        }
-
-                        controlState ^= 723677236;
                      } catch (InterruptedException waitInterrupted) {
-                        switch (OpaqueControlFlow.transformStateKey(controlState)) {
-                           case -1974717118:
-                              controlState = ipekfovstxyoizet(controlState, 1392980839);
-                              return;
-                           default:
-                              throw new IOException("Error in hash");
-                        }
+                        return;
+                     }
+                     controlState ^= 723677236;
+
+                     controlState = xorControlState(controlState, 1165914043);
+
+                     try {
+                        throw new IOException();
+                     } catch (IOException unexpectedIoException) {
+                        controlState = xorControlState(controlState, 977402868);
                      }
 
-                     if (OpaqueControlFlow.transformStateKey(controlState) == -748702493) {
-                        controlState = ipekfovstxyoizet(controlState, 1165914043);
+                     controlState = xorControlState(controlState, 1513291678);
+                     waitAttempt++;
 
-                        try {
-                           if (OpaqueControlFlow.transformSwitchKey(controlState) != 171567022) {
-                              throw null;
-                           }
-
-                           throw new IOException();
-                        } catch (IOException unexpectedIoException) {
-                           switch (OpaqueControlFlow.transformStateKey(controlState)) {
-                              case -1166548749:
-                                 controlState = 1914347213 ^ controlState;
-                                 break;
-                              case -122894023:
-                                 controlState = ipekfovstxyoizet(controlState, 977402868);
-                                 break;
-                              default:
-                                 throw new IllegalAccessException("Error in hash");
-                           }
-                        }
-
-                        if (OpaqueControlFlow.transformStateKey(controlState) != 715331224) {
-                           break label254;
-                        }
-
-                        controlState = ipekfovstxyoizet(controlState, 1513291678);
-                        waitAttempt += 1600560460 ^ controlState;
-                        if (OpaqueControlFlow.transformStateKey(controlState) != -80418198) {
-                           break label254;
-                        }
-
-                        label190:
-                        while (true) {
-                           switch (OpaqueControlFlow.transformSwitchKey(controlState)) {
-                              case 148279203:
-                                 controlState ^= 2059866186;
-                              case 901911453:
-                                 break label190;
-                              case 1681879908:
-                                 break;
-                              case 1726782247:
-                              default:
-                                 break label255;
-                           }
-                        }
-
-                        try {
-                           if (OpaqueControlFlow.transformSwitchKey(controlState) != 149496988) {
-                              throw null;
-                           }
-
-                           throw new RuntimeException();
-                        } catch (RuntimeException unexpectedControlFlowException) {
-                           controlState = switch (OpaqueControlFlow.transformStateKey(controlState)) {
-                              case 755787833 -> 794917556;
-                              case 1358780480 -> 14638267;
-                              default -> throw new IOException("Error in hash");
-                           };
-                           if (OpaqueControlFlow.transformStateKey(controlState) == 1443347864) {
-                              controlState ^= 1364770459;
-                              continue;
-                           }
-                           break label254;
-                        }
-                     }
+                     controlState = 794917556;
+                     break label254;
                   }
 
-                  do {
-                     while (OpaqueControlFlow.transformStateKey(controlState) != (1771582627 ^ controlState)) {
-                     }
-                  } while (
-                     OpaqueControlFlow.transformStateKey(controlState) != (1389636100 ^ controlState)
-                        || OpaqueControlFlow.transformStateKey(controlState) != (506065531 ^ controlState)
-                        || OpaqueControlFlow.transformStateKey(controlState) != (688033791 ^ controlState)
-                        || OpaqueControlFlow.transformStateKey(controlState) != 776043091
-                        || OpaqueControlFlow.transformStateKey(controlState) != (777425864 ^ controlState)
-                        || OpaqueControlFlow.transformStateKey(controlState) != (401857967 ^ controlState)
-                        || OpaqueControlFlow.transformStateKey(controlState) != -1166548749
-                        || OpaqueControlFlow.transformStateKey(controlState) != (864770092 ^ controlState)
-                  );
+                  while (controlState == 233778675) {
+                  }
 
                   throw new IllegalAccessException("double");
                }
-
-               do {
-                  while (OpaqueControlFlow.transformStateKey(controlState) != (1116007506 ^ controlState)) {
-                  }
-               } while (
-                  OpaqueControlFlow.transformStateKey(controlState) != (2130103395 ^ controlState)
-                     || OpaqueControlFlow.transformStateKey(controlState) != (732125606 ^ controlState)
-                     || OpaqueControlFlow.transformStateKey(controlState) != -122894023
-                     || OpaqueControlFlow.transformStateKey(controlState) != (2115257155 ^ controlState)
-                     || OpaqueControlFlow.transformStateKey(controlState) != (1248533961 ^ controlState)
-                     || OpaqueControlFlow.transformStateKey(controlState) != 1142294089
-                     || OpaqueControlFlow.transformStateKey(controlState) != (668391806 ^ controlState)
-               );
-
-               throw new IOException("double");
             }
 
-            do {
-               while (OpaqueControlFlow.transformStateKey(controlState) != (197768022 ^ controlState)) {
-               }
-            } while (
-               OpaqueControlFlow.transformStateKey(controlState) != (323101267 ^ controlState)
-                  || OpaqueControlFlow.transformStateKey(controlState) != (1820102518 ^ controlState)
-                  || OpaqueControlFlow.transformStateKey(controlState) != (1317785668 ^ controlState)
-                  || OpaqueControlFlow.transformStateKey(controlState) != (1970225032 ^ controlState)
-                  || OpaqueControlFlow.transformStateKey(controlState) != -80418198
-                  || OpaqueControlFlow.transformStateKey(controlState) != (2081668515 ^ controlState)
-                  || OpaqueControlFlow.transformStateKey(controlState) != -784274325
-                  || OpaqueControlFlow.transformStateKey(controlState) != (748018491 ^ controlState)
-                  || OpaqueControlFlow.transformStateKey(controlState) != (1299530849 ^ controlState)
-                  || OpaqueControlFlow.transformStateKey(controlState) != 755787833
-                  || OpaqueControlFlow.transformStateKey(controlState) != (1434953923 ^ controlState)
-                  || OpaqueControlFlow.transformStateKey(controlState) != (1216760710 ^ controlState)
-            );
+            while (controlState == 794917556) {
+            }
 
             throw new IllegalAccessException();
          }
@@ -638,7 +519,7 @@ public final class Updater {
       }
    }
 
-   private static int ipekfovstxyoizet(int state, int xorMask) {
-      return xorMask ^ state;
+   private static int xorControlState(int state, int mask) {
+      return state ^ mask;
    }
 }

@@ -61,7 +61,6 @@ import net.minecraft.world.entity.WalkAnimationState;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.lwjgl.glfw.GLFW;
-import need.clarity.util.OpaqueControlFlow;
 
 public class Overtick extends ModuleBase {
    private static final int PACKET_TYPE_NONE = 0;
@@ -1203,21 +1202,11 @@ public class Overtick extends ModuleBase {
                                                 controlState = 1750801111;
                                              } catch (Throwable initialScanFailure) {
                                                 pendingThrowable = initialScanFailure;
-                                                switch (OpaqueControlFlow.transformStateKey(controlState)) {
-                                                   case -2064849408:
+                                                switch (controlState) {
+                                                   case 278764736:
                                                       break label532;
-                                                   case -2009068134:
-                                                      break label535;
-                                                   case -1269728984:
-                                                      break label555;
-                                                   case 4473315:
-                                                      break label554;
-                                                   case 1100223160:
-                                                      break label531;
-                                                   case 1121507003:
+                                                   case 1750801111:
                                                       break label533;
-                                                   case 1166652282:
-                                                      break label534;
                                                    default:
                                                       throw sneakyThrow(new IOException("Error in hash"));
                                                 }
@@ -1240,21 +1229,11 @@ public class Overtick extends ModuleBase {
                                                          explosionPacketIndex = packetScanIndex;
                                                       } catch (Throwable packetInspectionFailure) {
                                                          pendingThrowable = packetInspectionFailure;
-                                                         switch (OpaqueControlFlow.transformStateKey(controlState)) {
-                                                            case -2064849408:
-                                                               break label532;
-                                                            case -2009068134:
-                                                               break label535;
-                                                            case -1269728984:
-                                                               break label555;
-                                                            case 4473315:
-                                                               break label554;
-                                                            case 1100223160:
+                                                         switch (controlState) {
+                                                            case 137527895:
                                                                break label531;
-                                                            case 1121507003:
+                                                            case 1750801111:
                                                                break label533;
-                                                            case 1166652282:
-                                                               break label534;
                                                             default:
                                                                throw sneakyThrow(new IOException("Error in hash"));
                                                          }
@@ -1276,20 +1255,8 @@ public class Overtick extends ModuleBase {
                                                    packetScanIndex++;
                                                 } catch (Throwable scanIncrementFailure) {
                                                    pendingThrowable = scanIncrementFailure;
-                                                   switch (OpaqueControlFlow.transformStateKey(controlState)) {
-                                                      case -2064849408:
-                                                         break label532;
-                                                      case -2009068134:
-                                                         break label535;
-                                                      case -1269728984:
-                                                         break label555;
-                                                      case 4473315:
-                                                         break label554;
-                                                      case 1100223160:
-                                                         break label531;
-                                                      case 1121507003:
-                                                         break label533;
-                                                      case 1166652282:
+                                                   switch (controlState) {
+                                                      case 1219573359:
                                                          break label534;
                                                       default:
                                                          throw sneakyThrow(new IOException("Error in hash"));
@@ -1311,21 +1278,11 @@ public class Overtick extends ModuleBase {
                                                 break label536;
                                              } catch (Throwable explosionIndexFailure) {
                                                 pendingThrowable = explosionIndexFailure;
-                                                switch (OpaqueControlFlow.transformStateKey(controlState)) {
-                                                   case -2064849408:
-                                                      break label532;
-                                                   case -2009068134:
-                                                      break label535;
-                                                   case -1269728984:
+                                                switch (controlState) {
+                                                   case 378154789:
                                                       break;
-                                                   case 4473315:
+                                                   case 1611171900:
                                                       break label554;
-                                                   case 1100223160:
-                                                      break label531;
-                                                   case 1121507003:
-                                                      break label533;
-                                                   case 1166652282:
-                                                      break label534;
                                                    default:
                                                       throw sneakyThrow(new IOException("Error in hash"));
                                                 }
@@ -1352,8 +1309,6 @@ public class Overtick extends ModuleBase {
                               break label538;
                            }
 
-                           controlState = 242358402 ^ controlState;
-                           break label538;
                         }
 
                         controlState = 762099153;
@@ -1375,145 +1330,37 @@ public class Overtick extends ModuleBase {
                                              break label456;
                                           }
                                        } catch (Exception knockbackAccessFailure) {
-                                          controlState = switch (OpaqueControlFlow.transformStateKey(controlState)) {
-                                             case -788196552 -> 1053772553 ^ controlState;
-                                             case 1801825929 -> xorControlState(controlState, 159603903);
+                                          controlState = switch (controlState) {
+                                             case 438346343 -> 1053772553 ^ controlState;
+                                             case 762099153 -> xorControlState(controlState, 159603903);
                                              default -> throw sneakyThrow(new IOException("Error in hash"));
                                           };
 
-                                          label587: {
-                                             try {
-                                                // $VF: monitorexit
-                                                if (OpaqueControlFlow.transformStateKey(controlState) != 662653809) {
-                                                   break label587;
-                                                }
-
-                                                controlState ^= 999740648;
-                                             } catch (Throwable monitorExitFailure) {
-                                                pendingThrowable = monitorExitFailure;
-                                                switch (OpaqueControlFlow.transformStateKey(controlState)) {
-                                                   case -1095262285:
-                                                      controlState = 682420935 ^ controlState;
-                                                      break label538;
-                                                   case 662653809:
-                                                      controlState = xorControlState(controlState, 2073423967);
-                                                      break label538;
-                                                   default:
-                                                      throw new RuntimeException("Error in hash");
-                                                }
-                                             }
-
-                                             if (OpaqueControlFlow.transformStateKey(controlState) == -70652880) {
-                                                controlState = xorControlState(controlState, 110104763);
-
-                                                label317: {
-                                                   label316: {
-                                                      label315: {
-                                                         try {
-                                                            if (OpaqueControlFlow.transformSwitchKey(controlState) != 36953679) {
-                                                               throw null;
-                                                            }
-                                                         } catch (RuntimeException switchStateFailure) {
-                                                            switch (OpaqueControlFlow.transformStateKey(controlState)) {
-                                                               case -1606859608:
-                                                                  break label316;
-                                                               case -817272344:
-                                                                  break label315;
-                                                               default:
-                                                                  throw sneakyThrow(new IllegalAccessException("Error in hash"));
-                                                            }
-                                                         }
-
-                                                         try {
-                                                            throw new RuntimeException();
-                                                         } catch (RuntimeException syntheticRuntimeFailure) {
-                                                            switch (OpaqueControlFlow.transformStateKey(controlState)) {
-                                                               case -1606859608:
-                                                                  break label316;
-                                                               case -817272344:
-                                                                  break;
-                                                               default:
-                                                                  throw sneakyThrow(new IllegalAccessException("Error in hash"));
-                                                            }
-                                                         }
-                                                      }
-
-                                                      controlState = 62969653 ^ controlState;
-                                                      break label317;
-                                                   }
-
-                                                   controlState = 237949597 ^ controlState;
-                                                }
-
-                                                if (OpaqueControlFlow.transformStateKey(controlState) != -783298496) {
-                                                   do {
-                                                      while (OpaqueControlFlow.transformStateKey(controlState) != -783298496) {
-                                                      }
-                                                   } while (OpaqueControlFlow.transformStateKey(controlState) != (1368334852 ^ controlState));
-
-                                                   throw new RuntimeException("double");
-                                                }
-
-                                                controlState = xorControlState(controlState, 798820431);
-                                                break;
-                                             }
-
-                                             do {
-                                                while (OpaqueControlFlow.transformStateKey(controlState) != (1549740546 ^ controlState)) {
-                                                }
-                                             } while (
-                                                OpaqueControlFlow.transformStateKey(controlState) != (70197730 ^ controlState)
-                                                   || OpaqueControlFlow.transformStateKey(controlState) != 602577024
-                                                   || OpaqueControlFlow.transformStateKey(controlState) != (786856027 ^ controlState)
-                                                   || OpaqueControlFlow.transformStateKey(controlState) != (1530131260 ^ controlState)
-                                                   || OpaqueControlFlow.transformStateKey(controlState) != 377756833
-                                                   || OpaqueControlFlow.transformStateKey(controlState) != (975833797 ^ controlState)
-                                                   || OpaqueControlFlow.transformStateKey(controlState) != (1348992958 ^ controlState)
-                                                   || OpaqueControlFlow.transformStateKey(controlState) != (1192981940 ^ controlState)
-                                                   || OpaqueControlFlow.transformStateKey(controlState) != (672917414 ^ controlState)
-                                                   || OpaqueControlFlow.transformStateKey(controlState) != -788196552
-                                                   || OpaqueControlFlow.transformStateKey(controlState) != (1206091583 ^ controlState)
-                                                   || OpaqueControlFlow.transformStateKey(controlState) != (168858268 ^ controlState)
-                                                   || OpaqueControlFlow.transformStateKey(controlState) != (469852721 ^ controlState)
-                                                   || OpaqueControlFlow.transformStateKey(controlState) != 1801825929
-                                                   || OpaqueControlFlow.transformStateKey(controlState) != (816952289 ^ controlState)
-                                                   || OpaqueControlFlow.transformStateKey(controlState) != (1354172833 ^ controlState)
-                                                   || OpaqueControlFlow.transformStateKey(controlState) != -54565070
-                                                   || OpaqueControlFlow.transformStateKey(controlState) != (921091723 ^ controlState)
-                                             );
-
-                                             throw new RuntimeException();
+                                          try {
+                                             // $VF: monitorexit
+                                             controlState ^= 999740648;
+                                          } catch (Throwable monitorExitFailure) {
+                                             pendingThrowable = monitorExitFailure;
+                                             controlState = switch (controlState) {
+                                                case 619702638 -> xorControlState(controlState, 2073423967);
+                                                default -> throw new RuntimeException("Error in hash");
+                                             };
+                                             break label538;
                                           }
 
-                                          do {
-                                             while (OpaqueControlFlow.transformStateKey(controlState) != (930247249 ^ controlState)) {
-                                             }
-                                          } while (
-                                             OpaqueControlFlow.transformStateKey(controlState) != 662653809
-                                                || OpaqueControlFlow.transformStateKey(controlState) != (897749071 ^ controlState)
-                                                || OpaqueControlFlow.transformStateKey(controlState) != -1269728984
-                                                || OpaqueControlFlow.transformStateKey(controlState) != (1552778143 ^ controlState)
-                                                || OpaqueControlFlow.transformStateKey(controlState) != 141536867
-                                                || OpaqueControlFlow.transformStateKey(controlState) != (6944053 ^ controlState)
-                                                || OpaqueControlFlow.transformStateKey(controlState) != 1011239160
-                                                || OpaqueControlFlow.transformStateKey(controlState) != (1462596011 ^ controlState)
-                                                || OpaqueControlFlow.transformStateKey(controlState) != (1058880685 ^ controlState)
-                                                || OpaqueControlFlow.transformStateKey(controlState) != 1488918321
-                                                || OpaqueControlFlow.transformStateKey(controlState) != (1338681497 ^ controlState)
-                                                || OpaqueControlFlow.transformStateKey(controlState) != (514349971 ^ controlState)
-                                                || OpaqueControlFlow.transformStateKey(controlState) != 1121507003
-                                                || OpaqueControlFlow.transformStateKey(controlState) != (328787638 ^ controlState)
-                                          );
+                                          controlState = xorControlState(controlState, 110104763);
+                                          controlState ^= 62969653;
+                                          controlState = xorControlState(controlState, 798820431);
+                                          break;
 
-                                          throw sneakyThrow(new IOException("double"));
                                        } catch (Throwable knockbackHandlingFailure) {
                                           pendingThrowable = knockbackHandlingFailure;
-                                          switch (OpaqueControlFlow.transformStateKey(controlState)) {
-                                             case -862202365:
+                                          switch (controlState) {
+                                             case 2039708352:
                                                 break label460;
-                                             case -788196552:
+                                             case 438346343:
                                                 break label459;
-                                             case 1801825929:
+                                             case 762099153:
                                                 break label558;
                                              default:
                                                 throw sneakyThrow(new IllegalAccessException("Error in hash"));
@@ -1529,13 +1376,9 @@ public class Overtick extends ModuleBase {
                                        break label626;
                                     } catch (Throwable monitorReleaseFailure) {
                                        pendingThrowable = monitorReleaseFailure;
-                                       switch (OpaqueControlFlow.transformStateKey(controlState)) {
-                                          case -862202365:
+                                       switch (controlState) {
+                                          case 2039708352:
                                              break label460;
-                                          case -788196552:
-                                             break label459;
-                                          case 1801825929:
-                                             break label558;
                                           default:
                                              throw sneakyThrow(new IllegalAccessException("Error in hash"));
                                        }
@@ -1563,21 +1406,11 @@ public class Overtick extends ModuleBase {
                                                             controlState = 75322128;
                                                          } catch (Throwable keepAliveScanFailure) {
                                                             pendingThrowable = keepAliveScanFailure;
-                                                            switch (OpaqueControlFlow.transformStateKey(controlState)) {
-                                                               case -1255666645:
-                                                                  break label426;
-                                                               case -285681927:
-                                                                  break label423;
-                                                               case -67834687:
-                                                                  break label565;
-                                                               case 183346193:
+                                                            switch (controlState) {
+                                                               case 559789186:
                                                                   break label427;
-                                                               case 602577024:
+                                                               case 75322128:
                                                                   break label425;
-                                                               case 731279577:
-                                                                  break label588;
-                                                               case 772319928:
-                                                                  break label424;
                                                                default:
                                                                   throw sneakyThrow(new IllegalAccessException("Error in hash"));
                                                             }
@@ -1600,21 +1433,13 @@ public class Overtick extends ModuleBase {
                                                                      keepAlivePacketIndex = keepAliveScanIndex;
                                                                   } catch (Throwable keepAliveInspectionFailure) {
                                                                      pendingThrowable = keepAliveInspectionFailure;
-                                                                     switch (OpaqueControlFlow.transformStateKey(controlState)) {
-                                                                        case -1255666645:
-                                                                           break label426;
-                                                                        case -285681927:
-                                                                           break label423;
-                                                                        case -67834687:
-                                                                           break label565;
-                                                                        case 183346193:
-                                                                           break label427;
-                                                                        case 602577024:
+                                                                     switch (controlState) {
+                                                                        case 75322128:
                                                                            break label425;
-                                                                        case 731279577:
+                                                                        case 1065262488:
+                                                                           break label565;
+                                                                        case 628280859:
                                                                            break label588;
-                                                                        case 772319928:
-                                                                           break label424;
                                                                         default:
                                                                            throw sneakyThrow(new IllegalAccessException("Error in hash"));
                                                                      }
@@ -1636,20 +1461,8 @@ public class Overtick extends ModuleBase {
                                                                keepAliveScanIndex++;
                                                             } catch (Throwable keepAliveIncrementFailure) {
                                                                pendingThrowable = keepAliveIncrementFailure;
-                                                               switch (OpaqueControlFlow.transformStateKey(controlState)) {
-                                                                  case -1255666645:
-                                                                     break label426;
-                                                                  case -285681927:
-                                                                     break label423;
-                                                                  case -67834687:
-                                                                     break label565;
-                                                                  case 183346193:
-                                                                     break label427;
-                                                                  case 602577024:
-                                                                     break label425;
-                                                                  case 731279577:
-                                                                     break label588;
-                                                                  case 772319928:
+                                                               switch (controlState) {
+                                                                  case 96539991:
                                                                      break label424;
                                                                   default:
                                                                      throw sneakyThrow(new IllegalAccessException("Error in hash"));
@@ -1671,21 +1484,11 @@ public class Overtick extends ModuleBase {
                                                             break label428;
                                                          } catch (Throwable keepAliveIndexFailure) {
                                                             pendingThrowable = keepAliveIndexFailure;
-                                                            switch (OpaqueControlFlow.transformStateKey(controlState)) {
-                                                               case -1255666645:
+                                                            switch (controlState) {
+                                                               case 1990525317:
                                                                   break label426;
-                                                               case -285681927:
+                                                               case 1038031583:
                                                                   break label423;
-                                                               case -67834687:
-                                                                  break;
-                                                               case 183346193:
-                                                                  break label427;
-                                                               case 602577024:
-                                                                  break label425;
-                                                               case 731279577:
-                                                                  break label588;
-                                                               case 772319928:
-                                                                  break label424;
                                                                default:
                                                                   throw sneakyThrow(new IllegalAccessException("Error in hash"));
                                                             }
@@ -1779,14 +1582,14 @@ public class Overtick extends ModuleBase {
                      try {
                         Throwable throwableToRethrow = pendingThrowable;
                         // $VF: monitorexit
-                        if (OpaqueControlFlow.transformStateKey(controlState) == -70202998) {
+                        if (controlState == 1601837361) {
                            controlState ^= 2055586987;
                            throw throwableToRethrow;
                         }
                      } catch (Throwable outerMonitorExitFailure) {
                         pendingThrowable = outerMonitorExitFailure;
-                        switch (OpaqueControlFlow.transformStateKey(controlState)) {
-                           case -70202998:
+                        switch (controlState) {
+                           case 1601837361:
                               controlState ^= 0;
                               continue;
                            default:
@@ -1794,17 +1597,8 @@ public class Overtick extends ModuleBase {
                         }
                      }
 
-                     do {
-                        while (OpaqueControlFlow.transformStateKey(controlState) != -70202998) {
-                        }
-                     } while (
-                        OpaqueControlFlow.transformStateKey(controlState) != (473350627 ^ controlState)
-                           || OpaqueControlFlow.transformStateKey(controlState) != (1049847409 ^ controlState)
-                           || OpaqueControlFlow.transformStateKey(controlState) != 190310499
-                           || OpaqueControlFlow.transformStateKey(controlState) != (779021575 ^ controlState)
-                           || OpaqueControlFlow.transformStateKey(controlState) != 795760138
-                           || OpaqueControlFlow.transformStateKey(controlState) != (620226842 ^ controlState)
-                     );
+                     while (controlState != 1601837361) {
+                     }
 
                      throw sneakyThrow(new IllegalAccessException("double"));
                   }
@@ -1828,54 +1622,19 @@ public class Overtick extends ModuleBase {
          break;
       }
 
-      if (drainedPacketCount > (901050951 ^ controlState)) {
-         if (OpaqueControlFlow.transformStateKey(controlState) != -1381526983) {
-            do {
-               while (OpaqueControlFlow.transformStateKey(controlState) != -1381526983) {
-               }
-            } while (
-               OpaqueControlFlow.transformStateKey(controlState) != (599843302 ^ controlState)
-                  || OpaqueControlFlow.transformStateKey(controlState) != (547903655 ^ controlState)
-                  || OpaqueControlFlow.transformStateKey(controlState) != -1903672238
-                  || OpaqueControlFlow.transformStateKey(controlState) != (258494342 ^ controlState)
-            );
-
-            throw sneakyThrow(new IOException("double"));
-         } else {
+      if (controlState == 901050951) {
+         if (drainedPacketCount > 0) {
             controlState = 1271174998 ^ controlState;
             this.clearTrackedGhostEntityIds();
-            if (OpaqueControlFlow.transformStateKey(controlState) != -209508213) {
-               do {
-                  while (OpaqueControlFlow.transformStateKey(controlState) != -209508213) {
-                  }
-               } while (OpaqueControlFlow.transformStateKey(controlState) != (2082303098 ^ controlState));
-
-               throw new RuntimeException("double");
-            } else {
-               controlState = 477535409 ^ controlState;
-            }
+            controlState = 477535409 ^ controlState;
+         } else {
+            controlState = 1471286247 ^ controlState;
+            return;
          }
-      } else {
+      } else if (controlState == 880285017) {
          while (true) {
-            switch (OpaqueControlFlow.transformSwitchKey(controlState)) {
-               case 135176413:
-                  controlState = 1471286247 ^ controlState;
-                  return;
-               case 318400762:
-                  break;
-               case 320632900:
-               default:
-                  do {
-                     while (OpaqueControlFlow.transformStateKey(controlState) != (310742779 ^ controlState)) {
-                     }
-                  } while (OpaqueControlFlow.transformStateKey(controlState) != -442171469 || OpaqueControlFlow.transformStateKey(controlState) != (1891439371 ^ controlState));
-
-                  throw sneakyThrow(new IOException("double"));
-               case 966305521:
-                  return;
             }
          }
-      }
    }
 
    private void captureQueuedPacketState(Packet<?> packet) {

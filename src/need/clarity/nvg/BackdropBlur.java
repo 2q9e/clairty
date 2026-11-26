@@ -2,7 +2,6 @@ package need.clarity.nvg;
 
 import java.nio.ByteBuffer;
 import org.lwjgl.opengl.GL33C;
-import need.clarity.util.OpaqueControlFlow;
 
 public final class BackdropBlur {
    private static final String VERT = "#version 330 core\nout vec2 uv;\nvoid main() {\n    vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);\n    uv = p;\n    gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);\n}\n";
@@ -164,7 +163,13 @@ public final class BackdropBlur {
                                           controlFlowState = 1737441333;
                                           return capturedResultTexture;
                                        } catch (Throwable ignoredRestoreFailure) {
-                                          break label119;
+                                          if (controlFlowState == 1402625510) {
+                                             // The shared failure epilogue yields failed=true and texture 0 for this state.
+                                             failed = true;
+                                             resultTexture = 0;
+                                          }
+
+                                          return 0;
                                        }
                                     }
 
@@ -178,8 +183,6 @@ public final class BackdropBlur {
                               break label111;
                            }
 
-                           controlFlowState = 1734816727 ^ controlFlowState;
-                           break label111;
                         }
 
                         controlFlowState = 960264309 ^ controlFlowState;
@@ -232,42 +235,17 @@ public final class BackdropBlur {
                                                 label312: {
                                                    label311: {
                                                       label310: {
-                                                         label332: {
+                                                         {
                                                             int resourceIndex = 0;
                                                             try {
                                                                controlFlowState = 149961407;
                                                             } catch (Throwable ignoredInitialStateFailure) {
-                                                               switch (OpaqueControlFlow.transformStateKey(controlFlowState)) {
-                                                                  case -1687195543:
-                                                                     break label332;
-                                                                  case -1605583373:
-                                                                     break label319;
-                                                                  case -1521296309:
-                                                                     break label311;
-                                                                  case -950993646:
-                                                                     break label316;
-                                                                  case -599822480:
-                                                                     break label318;
-                                                                  case -570434487:
-                                                                     break label315;
-                                                                  case -508266080:
-                                                                     break label310;
-                                                                  case -106503167:
-                                                                     break label312;
-                                                                  case 338776616:
-                                                                     break label313;
-                                                                  case 366780769:
-                                                                     break label320;
-                                                                  case 562282880:
+                                                               // The handler can observe either side of the protected local store.
+                                                               switch (controlFlowState) {
+                                                                  case 70285360:
                                                                      break label314;
-                                                                  case 569776042:
-                                                                     break label322;
-                                                                  case 911185730:
-                                                                     break label317;
-                                                                  case 1199691256:
+                                                                  case 149961407:
                                                                      break label323;
-                                                                  case 1489594858:
-                                                                     break label321;
                                                                   default:
                                                                      break;
                                                                }
@@ -384,8 +362,6 @@ public final class BackdropBlur {
                                                             break label331;
                                                          }
 
-                                                         controlFlowState = 677778822 ^ controlFlowState;
-                                                         break label324;
                                                       }
 
                                                       controlFlowState = 121468095 ^ controlFlowState;
@@ -408,8 +384,6 @@ public final class BackdropBlur {
                                           break label324;
                                        }
 
-                                       controlFlowState = ionhxngxyxkqczre(controlFlowState, 548667394);
-                                       break label324;
                                     }
 
                                     controlFlowState = 1138877481 ^ controlFlowState;
@@ -420,53 +394,25 @@ public final class BackdropBlur {
                                  break label324;
                               }
 
-                              controlFlowState = ionhxngxyxkqczre(controlFlowState, 9180773);
-                              break label324;
                            }
 
-                           controlFlowState = ionhxngxyxkqczre(controlFlowState, 1862429749);
+                           controlFlowState = xorControlState(controlFlowState, 1862429749);
                            break label324;
                         }
 
-                        controlFlowState = 967864231 ^ controlFlowState;
-                        break label324;
                      }
 
-                     controlFlowState = ionhxngxyxkqczre(controlFlowState, 1343411894);
-                     break label324;
                   }
 
-                  controlFlowState = 1597323646 ^ controlFlowState;
-                  break label324;
                }
 
                controlFlowState = 335266100 ^ controlFlowState;
             }
 
-            if (OpaqueControlFlow.transformStateKey(controlFlowState) != -664806312) {
-               do {
-                  while (OpaqueControlFlow.transformStateKey(controlFlowState) != -1687195543) {
-                  }
-               } while (
-                  OpaqueControlFlow.transformStateKey(controlFlowState) != (932257332 ^ controlFlowState)
-                     || OpaqueControlFlow.transformStateKey(controlFlowState) != (650360977 ^ controlFlowState)
-                     || OpaqueControlFlow.transformStateKey(controlFlowState) != -1349978920
-                     || OpaqueControlFlow.transformStateKey(controlFlowState) != (847947633 ^ controlFlowState)
-                     || OpaqueControlFlow.transformStateKey(controlFlowState) != (629240134 ^ controlFlowState)
-                     || OpaqueControlFlow.transformStateKey(controlFlowState) != (1957747028 ^ controlFlowState)
-                     || OpaqueControlFlow.transformStateKey(controlFlowState) != (287526352 ^ controlFlowState)
-                     || OpaqueControlFlow.transformStateKey(controlFlowState) != 985783257
-                     || OpaqueControlFlow.transformStateKey(controlFlowState) != (495278966 ^ controlFlowState)
-                     || OpaqueControlFlow.transformStateKey(controlFlowState) != (295554933 ^ controlFlowState)
-                     || OpaqueControlFlow.transformStateKey(controlFlowState) != (23254833 ^ controlFlowState)
-                     || OpaqueControlFlow.transformStateKey(controlFlowState) != (920977508 ^ controlFlowState)
-                     || OpaqueControlFlow.transformStateKey(controlFlowState) != (198404680 ^ controlFlowState)
-                     || OpaqueControlFlow.transformStateKey(controlFlowState) != (358204978 ^ controlFlowState)
-                     || OpaqueControlFlow.transformStateKey(controlFlowState) != -664806312
-                     || OpaqueControlFlow.transformStateKey(controlFlowState) != (1324816490 ^ controlFlowState)
-               );
-
-               throw new RuntimeException();
+            if (controlFlowState != 453770123) {
+               // The state is unchanged in this loop, so a rejected state never escapes.
+               while (true) {
+               }
             }
 
             controlFlowState = 575189470 ^ controlFlowState;
@@ -599,7 +545,7 @@ public final class BackdropBlur {
       }
    }
 
-   private static int ionhxngxyxkqczre(int state, int xorMask) {
-      return state ^ xorMask;
+   private static int xorControlState(int state, int mask) {
+      return state ^ mask;
    }
 }

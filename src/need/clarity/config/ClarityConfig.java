@@ -28,7 +28,6 @@ import need.clarity.modules.ModuleBase;
 import need.clarity.modules.ModuleRegistry;
 import need.clarity.server.ClarityServer;
 import net.fabricmc.loader.api.FabricLoader;
-import need.clarity.util.OpaqueControlFlow;
 
 public class ClarityConfig {
    private static final Path CONFIG_PATH = FabricLoader.getInstance().getGameDir().resolve("clarity_config.json");
@@ -180,138 +179,18 @@ public class ClarityConfig {
       scheduleWrite();
    }
 
-   // $VF: Handled exception range with multiple entry points by splitting it
-   // $VF: Duplicated exception handlers to handle obfuscated exceptions
    public static int valuesHash(String moduleName) {
-      int controlState = 2133019628;
-      controlState = 180285566;
-
-      JsonElement moduleElement;
-      label131: {
-         label132: {
-            label133: {
-               label93: {
-                  label92: {
-                     try {
-                        moduleElement = current.get(moduleName);
-                        if (moduleElement != null) {
-                           controlState = 1161065547;
-                           if (moduleElement.isJsonObject()) {
-                              break label131;
-                           }
-
-                           controlState = 1350296811;
-                           break label92;
-                        }
-                     } catch (Exception moduleLookupFailure) {
-                        switch (OpaqueControlFlow.transformStateKey(controlState)) {
-                           case -2082527398:
-                              break label132;
-                           case 698589786:
-                              break label133;
-                           case 1442284528:
-                              break label93;
-                           default:
-                              throw new RuntimeException("Error in hash");
-                        }
-                     }
-
-                     controlState = 1350296811;
-                  }
-
-                  try {
-                     controlState = 1380596005;
-                     return 0;
-                  } catch (Exception missingModuleReturnFailure) {
-                     switch (OpaqueControlFlow.transformStateKey(controlState)) {
-                        case -2082527398:
-                           break label132;
-                        case 698589786:
-                           break label133;
-                        case 1442284528:
-                           break;
-                        default:
-                           throw new RuntimeException("Error in hash");
-                     }
-                  }
-               }
-
-               controlState = jdgaofisenufcjqh(controlState, 631634152);
-               return (byte)(790300822 ^ controlState);
-            }
-
-            controlState = jdgaofisenufcjqh(controlState, 1781497053);
-            return (byte)(790300822 ^ controlState);
+      try {
+         JsonElement moduleElement = current.get(moduleName);
+         if (moduleElement == null || !moduleElement.isJsonObject()) {
+            return 0;
          }
 
-         controlState = 2137058429 ^ controlState;
-         return (byte)(790300822 ^ controlState);
+         JsonElement valuesElement = moduleElement.getAsJsonObject().get("values");
+         return valuesElement == null ? 0 : valuesElement.hashCode();
+      } catch (Exception ignored) {
+         return 0;
       }
-
-      controlState = 2037304478;
-
-      label134: {
-         label135: {
-            int valuesHash;
-            label136: {
-               label104: {
-                  JsonElement valuesElement;
-                  try {
-                     valuesElement = moduleElement.getAsJsonObject().get("values");
-                     if (valuesElement == null) {
-                        controlState = 1544033237;
-                        valuesHash = 0;
-                        break label136;
-                     }
-                  } catch (Exception valuesLookupFailure) {
-                     switch (OpaqueControlFlow.transformStateKey(controlState)) {
-                        case -881433357:
-                           break label134;
-                        case -532635990:
-                           break label135;
-                        case 992744371:
-                           break label104;
-                        default:
-                           throw new RuntimeException("Error in hash");
-                     }
-                  }
-
-                  controlState = 1734705782;
-
-                  try {
-                     valuesHash = valuesElement.hashCode();
-                     controlState = 753318142;
-                     return valuesHash;
-                  } catch (Exception valuesHashFailure) {
-                     switch (OpaqueControlFlow.transformStateKey(controlState)) {
-                        case -881433357:
-                           break label134;
-                        case -532635990:
-                           break label135;
-                        case 992744371:
-                           break;
-                        default:
-                        throw new RuntimeException("Error in hash");
-                     }
-                  }
-               }
-
-               controlState = 1216252640 ^ controlState;
-               return (byte)(790300822 ^ controlState);
-            }
-
-            controlState = 1926358602;
-            controlState = 1986565690;
-            controlState = 753318142;
-            return valuesHash;
-         }
-
-         controlState = 1930632003 ^ controlState;
-         return (byte)(790300822 ^ controlState);
-      }
-
-      controlState = jdgaofisenufcjqh(controlState, 1450558472);
-      return (byte)(790300822 ^ controlState);
    }
 
    public static Object getSetting(String moduleName, String settingName) {
@@ -692,7 +571,4 @@ public class ClarityConfig {
       recentLayout = new HashMap<>();
    }
 
-   private static int jdgaofisenufcjqh(int firstValue, int secondValue) {
-      return firstValue ^ secondValue;
-   }
 }

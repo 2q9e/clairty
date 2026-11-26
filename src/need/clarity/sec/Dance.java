@@ -58,6 +58,7 @@ public final class Dance {
    }
 
    private static String apply(int operationCode, String input) {
+      // Preserve the transformed dispatch because server-supplied codes outside 0–7 can map to these cases too.
       switch (OpaqueControlFlow.transformSwitchKey(operationCode ^ 79565596)) {
          case 74593618:
             return input.toUpperCase();
