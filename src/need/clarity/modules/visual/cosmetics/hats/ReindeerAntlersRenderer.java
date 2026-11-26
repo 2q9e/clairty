@@ -172,13 +172,13 @@ public final class ReindeerAntlersRenderer implements need.clarity.modules.visua
             need.clarity.modules.visual.cosmetics.CosmeticColorSampler pointColorSampler = (colorProgress, radialProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
                need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(pointColor, 0.35 * pulseIntensity), 0.65 + 0.35 * pulseIntensity
             );
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, pointX, pointY, pointZ, pointTubeRadius, 5, 3, pointColorSampler);
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawSphere(renderContext, pointX, pointY, pointZ, pointTubeRadius, 5, 3, pointColorSampler);
          }
 
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler earColorSampler = (firstCoordinate, colorProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(primaryColor, 0.45), 0.8 + 0.3 * colorProgress
          );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.12, -0.005, -0.03, 0.05, 0.034, 0.05, 6, 3, earColorSampler);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawEllipsoid(renderContext, 0.12, -0.005, -0.03, 0.05, 0.034, 0.05, 6, 3, earColorSampler);
       }
 
       renderContext.setMirrorX(false);

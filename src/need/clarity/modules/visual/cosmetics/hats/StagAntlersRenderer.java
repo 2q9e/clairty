@@ -111,7 +111,7 @@ public final class StagAntlersRenderer implements need.clarity.modules.visual.co
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler antlerHighlightSampler = (highlightProgress, highlightShade) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(primaryColor, 0.45), 0.8 + 0.3 * highlightShade
          );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.12, -0.005, -0.03, 0.052, 0.036, 0.052, 8, 4, antlerHighlightSampler);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawEllipsoid(renderContext, 0.12, -0.005, -0.03, 0.052, 0.036, 0.052, 8, 4, antlerHighlightSampler);
       }
 
       renderContext.setMirrorX(false);

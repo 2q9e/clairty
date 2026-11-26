@@ -266,12 +266,12 @@ public final class CosmeticGeometry {
       }
    }
 
-   public static void a(CosmeticRenderContext context, double centerX, double centerY, double centerZ,
+   public static void drawSphere(CosmeticRenderContext context, double centerX, double centerY, double centerZ,
       double radius, int longitudeSegments, int latitudeSegments, CosmeticColorSampler colors) {
-      a(context, centerX, centerY, centerZ, radius, radius, radius, longitudeSegments, latitudeSegments, colors);
+      drawEllipsoid(context, centerX, centerY, centerZ, radius, radius, radius, longitudeSegments, latitudeSegments, colors);
    }
 
-   public static void a(CosmeticRenderContext context, double centerX, double centerY, double centerZ,
+   public static void drawEllipsoid(CosmeticRenderContext context, double centerX, double centerY, double centerZ,
       double radiusX, double radiusY, double radiusZ, int longitudeSegments, int latitudeSegments, CosmeticColorSampler colors) {
       for (int latitudeSegment = 0; latitudeSegment < latitudeSegments; latitudeSegment++) {
          double startV = (double)latitudeSegment / latitudeSegments;

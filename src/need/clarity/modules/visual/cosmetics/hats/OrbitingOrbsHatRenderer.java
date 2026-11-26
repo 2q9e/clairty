@@ -126,7 +126,7 @@ public final class OrbitingOrbsHatRenderer implements need.clarity.modules.visua
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler orbColorSampler = (angleProgress, widthProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(orbColor, 0.35), need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(orbColor, 0.65), widthProgress
          );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, orbX, orbY, orbZ, orbRadius, 8, 4, orbColorSampler);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawSphere(renderContext, orbX, orbY, orbZ, orbRadius, 8, 4, orbColorSampler);
          double haloX = firstOrbitPoint[0];
          double haloY = firstOrbitPoint[1];
          double haloZ = firstOrbitPoint[2];
@@ -134,7 +134,7 @@ public final class OrbitingOrbsHatRenderer implements need.clarity.modules.visua
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler orbHaloSampler = (angleProgress, widthProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(firstOrbColor, 0.3), 0.2
          );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, haloX, haloY, haloZ, haloRadius, 8, 4, orbHaloSampler);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawSphere(renderContext, haloX, haloY, haloZ, haloRadius, 8, 4, orbHaloSampler);
       }
 
       renderContext.popTransform();

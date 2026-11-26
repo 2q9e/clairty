@@ -128,7 +128,7 @@ public final class AuraOrbRenderer implements need.clarity.modules.visual.cosmet
 
             double orbRadius = 0.055 * orbPulseScale;
             int orbColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(firstTrailColor, 0.35);
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawSphere(
                renderContext,
                orbPosition[0],
                orbPosition[1],
@@ -152,7 +152,7 @@ public final class AuraOrbRenderer implements need.clarity.modules.visual.cosmet
             need.clarity.modules.visual.cosmetics.CosmeticColorSampler glowColorSampler = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
                (ignoredGlowPosition, shadeFactor) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(firstTrailColor, 0.3), glowOpacity), cameraVisibility
             );
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, orbX, orbY, orbZ, glowRadius, sphereLongitudeSegments, sphereRingSegments, glowColorSampler);
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawSphere(renderContext, orbX, orbY, orbZ, glowRadius, sphereLongitudeSegments, sphereRingSegments, glowColorSampler);
          }
       }
    }

@@ -143,7 +143,7 @@ public final class DoubleHaloRenderer implements need.clarity.modules.visual.cos
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler flareSampler = (ringProgress, verticalProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(softBeamColor, 0.35), need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(softBeamColor, 0.55), verticalProgress
          );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, beamTipX, beamTipY, beamTipZ, flareRadius, 6, 4, flareSampler);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawSphere(renderContext, beamTipX, beamTipY, beamTipZ, flareRadius, 6, 4, flareSampler);
       }
 
       renderContext.popTransform();

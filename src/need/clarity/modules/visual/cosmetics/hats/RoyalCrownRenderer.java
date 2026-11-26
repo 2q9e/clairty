@@ -180,7 +180,7 @@ public final class RoyalCrownRenderer implements need.clarity.modules.visual.cos
 
       double crownTopHeight = 0.31499999999999995;
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler baseColorSampler = (colorPosition, shade) -> HatMeshPrimitives.waveHighlightColor(primaryColor, colorPosition, 0.4 + 0.6 * shade, animationTime, 0.12);
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.0, crownTopHeight, 0.0, 0.036, 8, 4, baseColorSampler);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawSphere(renderContext, 0.0, crownTopHeight, 0.0, 0.036, 8, 4, baseColorSampler);
       HatMeshPrimitives.drawBillboardSpike(
          renderContext,
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.012, crownTopHeight + 0.022, 0.028),

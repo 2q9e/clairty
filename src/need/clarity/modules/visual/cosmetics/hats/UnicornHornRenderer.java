@@ -61,7 +61,7 @@ public final class UnicornHornRenderer implements need.clarity.modules.visual.co
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler glowSampler = (sampleAngle, sampleHeight) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.6), 0.35 + 0.25 * animationPulse
       );
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.0, 0.56, 0.0, glowRadius, 8, 4, glowSampler);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawSphere(renderContext, 0.0, 0.56, 0.0, glowRadius, 8, 4, glowSampler);
       double sparkleRotation = animationTime * this.renderSettings.spin() * 4.0;
 
       for (int sparkleIndex = 0; sparkleIndex < 3; sparkleIndex++) {

@@ -349,7 +349,7 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
             0.97 * visibility * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.distanceVisibility(cameraDirection, surfacePoint[0], surfacePoint[1], surfacePoint[2], groundOffset)
          );
       };
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.0, 0.0, 0.0, diskRadius, 12, 6, blackHoleSurfaceSampler);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawSphere(renderContext, 0.0, 0.0, 0.0, diskRadius, 12, 6, blackHoleSurfaceSampler);
       double cloudOpacity = 0.95 * visibility * groundVisibility;
       double cloudInnerRadius = 1.1 * diskRadius;
       double cloudOuterRadius = 1.3 * diskRadius;

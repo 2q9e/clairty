@@ -222,6 +222,6 @@ public final class AuraSwordRenderer implements need.clarity.modules.visual.cosm
          ),
          opacity
       );
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.0, -0.128, 0.0, 0.022, 5, 3, hiltColorSampler);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawSphere(context, 0.0, -0.128, 0.0, 0.022, 5, 3, hiltColorSampler);
    }
 }

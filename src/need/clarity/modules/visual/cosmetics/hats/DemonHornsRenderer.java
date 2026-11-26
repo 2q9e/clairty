@@ -89,7 +89,7 @@ public final class DemonHornsRenderer implements need.clarity.modules.visual.cos
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler hornTipSampler = (surfaceProgress, surfaceAngle) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.45), 0.5 + 0.3 * pulseStrength
       );
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, featureOriginX, featureOriginY, featureOriginZ, featureRadius, 8, 4, hornTipSampler);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawSphere(renderContext, featureOriginX, featureOriginY, featureOriginZ, featureRadius, 8, 4, hornTipSampler);
 
       for (int thornIndex = 0; thornIndex < 3; thornIndex++) {
          double thornProgress = need.clarity.modules.visual.cosmetics.hats.HatGeometryUtils.wrapUnitInterval(animationTime * 0.55 + thornIndex / 3.0 + hornSideIndex * 0.17);
@@ -102,7 +102,7 @@ public final class DemonHornsRenderer implements need.clarity.modules.visual.cos
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler thornSampler = (surfaceProgress, surfaceAngle) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.55), thornOpacity
          );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, featureOriginX, featureOriginY, featureOriginZ, featureRadius, 4, 2, thornSampler);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawSphere(renderContext, featureOriginX, featureOriginY, featureOriginZ, featureRadius, 4, 2, thornSampler);
       }
    }
 }

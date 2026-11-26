@@ -387,7 +387,7 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler beakColorSampler = (angleFraction, lengthProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(secondaryColor, primaryColor, 0.4 + 0.5 * lengthProgress), opacity
          );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.0, beakWidth, beakLength, beakRadiusX, beakRadiusY, beakRadiusZ, 6, 3, beakColorSampler);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawEllipsoid(renderContext, 0.0, beakWidth, beakLength, beakRadiusX, beakRadiusY, beakRadiusZ, 6, 3, beakColorSampler);
          double[] crestBase = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, bodyScale * 0.255, bodyScale * 0.565);
          double[] crestTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, bodyScale * 0.232, bodyScale * 0.675);
          double crestStemLength = bodyScale * 0.028;

@@ -380,7 +380,7 @@ public final class ShatterKillEffectRenderer implements need.clarity.modules.vis
                need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(baseColor, shadowColor, colorMix), sphereAlpha * (0.25 + 0.75 * Math.pow(colorMix, 1.5))
             );
          };
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.0, sphereCenterY, 0.0, radius, 8, 4, colorSampler);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawSphere(renderContext, 0.0, sphereCenterY, 0.0, radius, 8, 4, colorSampler);
       }
    }
 }

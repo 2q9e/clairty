@@ -67,7 +67,7 @@ public final class LaurelWreathRenderer implements need.clarity.modules.visual.c
       double ornamentY = 0.028;
       double ornamentZ = -0.272;
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler pendantColor = (unusedPosition, shade) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(secondaryColor, 0.75 + 0.35 * shade);
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.0, ornamentY, ornamentZ, 0.022, 5, 3, pendantColor);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawSphere(context, 0.0, ornamentY, ornamentZ, 0.022, 5, 3, pendantColor);
 
       for (byte sideSign = -1; sideSign <= 1; sideSign += 2) {
          double[][] branchPoints = new double[3][];
@@ -258,7 +258,7 @@ public final class LaurelWreathRenderer implements need.clarity.modules.visual.c
             double leafGlowY = leafCenter[1] + 0.01;
             double leafGlowZ = leafCenter[2] - leafDirection[2] * 0.016;
             need.clarity.modules.visual.cosmetics.CosmeticColorSampler glowColorSampler = (unusedColorParameter, shade) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(secondaryColor, currentGlowIntensity * (0.75 + 0.45 * shade));
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, leafGlowX, leafGlowY, leafGlowZ, 0.0125, 5, 3, glowColorSampler);
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawSphere(context, leafGlowX, leafGlowY, leafGlowZ, 0.0125, 5, 3, glowColorSampler);
          }
       }
    }

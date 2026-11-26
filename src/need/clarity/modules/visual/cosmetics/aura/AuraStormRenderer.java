@@ -165,7 +165,7 @@ public final class AuraStormRenderer implements need.clarity.modules.visual.cosm
                },
                visibility
             );
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, xOffset, height, zOffset, orbRadius, strandWidth, orbRadius, 7, 4, colorSampler);
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawEllipsoid(context, xOffset, height, zOffset, orbRadius, strandWidth, orbRadius, 7, 4, colorSampler);
          }
       }
    }

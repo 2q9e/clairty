@@ -217,7 +217,7 @@ final class HatMeshPrimitives {
       int highlightColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(baseColor, 0.62);
       int shadowColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(baseColor, 0.93);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler colorSampler = (u, v) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(highlightColor, shadowColor, v);
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, centerX, centerY, centerZ, radius, 5, 3, colorSampler);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawSphere(context, centerX, centerY, centerZ, radius, 5, 3, colorSampler);
    }
 
    static int waveHighlightColor(int baseColor, double angle, double verticalPosition, double animationTime, double phaseOffset) {

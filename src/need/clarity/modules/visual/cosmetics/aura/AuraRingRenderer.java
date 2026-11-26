@@ -140,11 +140,11 @@ public final class AuraRingRenderer implements need.clarity.modules.visual.cosme
             ),
             centerVisibility
          );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, ringRadius, centerX, centerY, centerRadius, 6, 3, centerGlowSampler);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawSphere(renderContext, ringRadius, centerX, centerY, centerRadius, 6, 3, centerGlowSampler);
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler centerCoreSampler = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
             (sideProgress, sideShade) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(ringBaseColor, 0.3), 0.2), centerVisibility
          );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, ringRadius, 0.0, 0.0, 0.06, 6, 3, centerCoreSampler);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawSphere(renderContext, ringRadius, 0.0, 0.0, 0.06, 6, 3, centerCoreSampler);
       }
    }
 }
