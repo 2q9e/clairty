@@ -1328,7 +1328,6 @@ public class Overtick extends ModuleBase {
                                              break label538;
                                           }
 
-                                          controlState = 901050951;
                                           break;
 
                                        } catch (Throwable knockbackHandlingFailure) {
@@ -1350,7 +1349,6 @@ public class Overtick extends ModuleBase {
 
                                     try {
                                        // $VF: monitorexit
-                                       controlState = 880285017;
                                        break label626;
                                     } catch (Throwable monitorReleaseFailure) {
                                        pendingThrowable = monitorReleaseFailure;
@@ -1561,31 +1559,18 @@ public class Overtick extends ModuleBase {
                   }
                }
 
-               controlState = 901050951;
                break;
             }
 
-            controlState = 901050951;
             break;
          }
 
-         controlState = 901050951;
          break;
       }
 
-      if (controlState == 901050951) {
-         if (drainedPacketCount > 0) {
-            controlState = 1271174998 ^ controlState;
-            this.clearTrackedGhostEntityIds();
-            controlState = 477535409 ^ controlState;
-         } else {
-            controlState = 1471286247 ^ controlState;
-            return;
-         }
-      } else if (controlState == 880285017) {
-         while (true) {
-            }
-         }
+      if (drainedPacketCount > 0) {
+         this.clearTrackedGhostEntityIds();
+      }
    }
 
    private void captureQueuedPacketState(Packet<?> packet) {
