@@ -280,8 +280,6 @@ public final class ShaderEspRenderer {
       }
    }
 
-   // $VF: Could not verify finally blocks. A semaphore variable has been added to preserve control flow.
-   // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
    private static void processCorpse() {
       if (pendingId != Integer.MIN_VALUE) {
          int entityId = pendingId;

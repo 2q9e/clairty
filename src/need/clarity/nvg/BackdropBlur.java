@@ -45,7 +45,6 @@ public final class BackdropBlur {
    // $VF: Duplicated exception handlers to handle obfuscated exceptions
    public static int capture(int sourceTexture, int sourceWidth, int sourceHeight, int requestedPassCount) {
       int controlFlowState = 646624334;
-      controlFlowState = 183550219;
       resultTexture = 0;
       if (!failed) {
          controlFlowState = 926078806;
@@ -59,8 +58,6 @@ public final class BackdropBlur {
                   label111: {
                      try {
                         if (!init()) {
-                           controlFlowState = 91947549;
-                           controlFlowState = 774603597;
                            return 0;
                         }
                      } catch (Throwable ignoredInitializationFailure) {
@@ -75,8 +72,6 @@ public final class BackdropBlur {
                         int targetWidth = Math.max(1, downscaledWidth);
                         int downscaledHeight = sourceHeight / 4;
                         if (!ensureTargets(targetWidth, Math.max(1, downscaledHeight))) {
-                           controlFlowState = 894933043;
-                           controlFlowState = 969196369;
                            return 0;
                         }
                      } catch (Throwable ignoredTargetAllocationFailure) {
@@ -152,9 +147,6 @@ public final class BackdropBlur {
                                        break label85;
                                     }
 
-                                    controlFlowState = 1712657644;
-                                    controlFlowState = 497826758;
-                                    controlFlowState = 1615491403;
                                  }
 
                                  controlFlowState = 1402625510;
@@ -167,12 +159,8 @@ public final class BackdropBlur {
                                     controlFlowState = 1737441333;
                                     return capturedResultTexture;
                                  } catch (Throwable ignoredRestoreFailure) {
-                                    if (controlFlowState == 1402625510) {
-                                       // The shared failure epilogue yields failed=true and texture 0 for this state.
-                                       failed = true;
-                                       resultTexture = 0;
-                                    }
-
+                                    failed = true;
+                                    resultTexture = 0;
                                     return 0;
                                  }
                               }
@@ -286,8 +274,6 @@ public final class BackdropBlur {
                                                                   break label311;
                                                                }
 
-                                                               controlFlowState = 315957435;
-                                                               controlFlowState = 2111482262;
                                                                controlFlowState = 149961407;
                                                             }
 
