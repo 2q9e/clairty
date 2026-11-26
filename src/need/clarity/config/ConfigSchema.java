@@ -26,97 +26,97 @@ public final class ConfigSchema {
    private static GuiData data() {
       try {
          return GuiData.get();
-      } catch (Throwable var1) {
+      } catch (Throwable ignoredGuiLookupFailure) {
          return null;
       }
    }
 
-   public static boolean defaultEnabled(String var0) {
-      if ("Click GUI".equals(var0)) {
+   public static boolean defaultEnabled(String moduleName) {
+      if ("Click GUI".equals(moduleName)) {
          return true;
       } else {
-         GuiData var3 = data();
-         boolean var10;
-         if (var3 != null && var3.defaultOn.contains(var0)) {
-            var10 = true;
+         GuiData guiData = data();
+         boolean enabledByDefault;
+         if (guiData != null && guiData.defaultOn.contains(moduleName)) {
+            enabledByDefault = true;
          } else {
-            var10 = false;
+            enabledByDefault = false;
          }
 
-         return var10;
+         return enabledByDefault;
       }
    }
 
-   public static JsonObject defaultModule(String var0) {
-      JsonObject var1 = new JsonObject();
-      var1.addProperty("enabled", defaultEnabled(var0));
-      JsonObject var15 = new JsonObject();
-      var1.add("values", var15);
-      var1.add("bind", JsonNull.INSTANCE);
-      var1.addProperty("bindMode", "toggle");
-      return var1;
+   public static JsonObject defaultModule(String moduleName) {
+      JsonObject moduleConfig = new JsonObject();
+      moduleConfig.addProperty("enabled", defaultEnabled(moduleName));
+      JsonObject emptyValues = new JsonObject();
+      moduleConfig.add("values", emptyValues);
+      moduleConfig.add("bind", JsonNull.INSTANCE);
+      moduleConfig.addProperty("bindMode", "toggle");
+      return moduleConfig;
    }
 
-   public static void normalizeRoot(JsonObject var0) {
-      if (var0 != null) {
-         normalizeModules(var0);
-         JsonElement var4 = var0.get("__profiles");
-         if (var4 != null) {
-            if (!var4.isJsonObject()) {
-               var0.remove("__profiles");
+   public static void normalizeRoot(JsonObject rootConfig) {
+      if (rootConfig != null) {
+         normalizeModules(rootConfig);
+         JsonElement profilesElement = rootConfig.get("__profiles");
+         if (profilesElement != null) {
+            if (!profilesElement.isJsonObject()) {
+               rootConfig.remove("__profiles");
             } else {
-               JsonObject var5 = var4.getAsJsonObject();
-               Set<String> var106 = var5.keySet();
+               JsonObject profilesObject = profilesElement.getAsJsonObject();
+               Set<String> profileNames = profilesObject.keySet();
 
-               for (String var7 : new ArrayList<>(var106)) {
-                  JsonElement var8 = var5.get(var7);
-                  if (!var7.isBlank() && var8 != null && var8.isJsonObject()) {
-                     normalizeSnapshot(var8.getAsJsonObject());
+               for (String profileName : new ArrayList<>(profileNames)) {
+                  JsonElement profileElement = profilesObject.get(profileName);
+                  if (!profileName.isBlank() && profileElement != null && profileElement.isJsonObject()) {
+                     normalizeSnapshot(profileElement.getAsJsonObject());
                   } else {
-                     var5.remove(var7);
+                     profilesObject.remove(profileName);
                   }
                }
             }
          }
 
-         JsonElement var111 = var0.get("__binds");
-         if (var111 != null) {
-            if (!var111.isJsonArray()) {
-               var0.remove("__binds");
+         JsonElement bindsElement = rootConfig.get("__binds");
+         if (bindsElement != null) {
+            if (!bindsElement.isJsonArray()) {
+               rootConfig.remove("__binds");
             } else {
-               JsonArray var65 = new JsonArray();
-               JsonArray var113 = var65;
+               JsonArray normalizedBindArray = new JsonArray();
+               JsonArray bindEntries = normalizedBindArray;
 
-               for (JsonElement var117 : var111.getAsJsonArray()) {
-                  if (var117.isJsonObject()) {
-                     JsonObject var118 = var117.getAsJsonObject();
-                     String var10 = str(var118.get("name"));
-                     if (var10 != null && !var10.isBlank()) {
-                        if (!(var118.get("binds") instanceof JsonObject)) {
-                           JsonObject var109 = new JsonObject();
-                           var118.add("binds", var109);
+               for (JsonElement bindEntry : bindsElement.getAsJsonArray()) {
+                  if (bindEntry.isJsonObject()) {
+                     JsonObject bindEntryObject = bindEntry.getAsJsonObject();
+                     String bindEntryName = str(bindEntryObject.get("name"));
+                     if (bindEntryName != null && !bindEntryName.isBlank()) {
+                        if (!(bindEntryObject.get("binds") instanceof JsonObject)) {
+                           JsonObject emptyBindObject = new JsonObject();
+                           bindEntryObject.add("binds", emptyBindObject);
                         }
 
-                        var113.add(var118);
+                        bindEntries.add(bindEntryObject);
                      }
                   }
                }
 
-               var0.add("__binds", var113);
+               rootConfig.add("__binds", bindEntries);
             }
          }
 
-         JsonElement var112 = var0.get("__serverProfiles");
-         if (var112 != null) {
-            if (!var112.isJsonObject()) {
-               var0.remove("__serverProfiles");
+         JsonElement serverProfilesElement = rootConfig.get("__serverProfiles");
+         if (serverProfilesElement != null) {
+            if (!serverProfilesElement.isJsonObject()) {
+               rootConfig.remove("__serverProfiles");
             } else {
-               JsonObject var114 = var112.getAsJsonObject();
-               Set<String> var108 = var114.keySet();
+               JsonObject serverProfilesObject = serverProfilesElement.getAsJsonObject();
+               Set<String> serverNames = serverProfilesObject.keySet();
 
-               for (String var9 : new ArrayList<>(var108)) {
-                  if (str(var114.get(var9)) == null) {
-                     var114.remove(var9);
+               for (String serverName : new ArrayList<>(serverNames)) {
+                  if (str(serverProfilesObject.get(serverName)) == null) {
+                     serverProfilesObject.remove(serverName);
                   }
                }
             }
@@ -124,216 +124,216 @@ public final class ConfigSchema {
       }
    }
 
-   public static void normalizeSnapshot(JsonObject var0) {
-      if (var0 != null) {
-         for (String var18 : NEVER_IN_SNAPSHOT) {
-            var0.remove(var18);
+   public static void normalizeSnapshot(JsonObject snapshot) {
+      if (snapshot != null) {
+         for (String reservedKey : NEVER_IN_SNAPSHOT) {
+            snapshot.remove(reservedKey);
          }
 
-         normalizeModules(var0);
+         normalizeModules(snapshot);
       }
    }
 
-   public static void normalizeModules(JsonObject var0) {
-      Set<String> var23 = var0.keySet();
+   public static void normalizeModules(JsonObject config) {
+      Set<String> moduleNames = config.keySet();
 
-      for (String var6 : new ArrayList<>(var23)) {
-         if (!var6.startsWith("__")) {
-            if (var6.isBlank()) {
-               var0.remove(var6);
+      for (String moduleName : new ArrayList<>(moduleNames)) {
+         if (!moduleName.startsWith("__")) {
+            if (moduleName.isBlank()) {
+               config.remove(moduleName);
             } else {
-               var0.add(var6, normalizeModule(var6, var0.get(var6)));
+               config.add(moduleName, normalizeModule(moduleName, config.get(moduleName)));
             }
          }
       }
    }
 
-   public static JsonObject normalizeModule(String var0, JsonElement var1) {
-      JsonObject var70;
-      if (var1 != null && var1.isJsonObject()) {
-         var70 = var1.getAsJsonObject();
+   public static JsonObject normalizeModule(String moduleName, JsonElement moduleElement) {
+      JsonObject moduleConfig;
+      if (moduleElement != null && moduleElement.isJsonObject()) {
+         moduleConfig = moduleElement.getAsJsonObject();
       } else {
-         JsonObject var43 = new JsonObject();
-         var70 = var43;
-         Boolean var71 = bool(var1);
-         if (var71 != null) {
-            var43.addProperty("enabled", var71);
+         JsonObject newModuleConfig = new JsonObject();
+         moduleConfig = newModuleConfig;
+         Boolean legacyEnabledValue = bool(moduleElement);
+         if (legacyEnabledValue != null) {
+            newModuleConfig.addProperty("enabled", legacyEnabledValue);
          }
       }
 
-      Boolean var6 = bool(var70.get("enabled"));
-      String var48 = "enabled";
-      boolean var60;
-      if (var6 != null) {
-         var60 = var6;
+      Boolean configuredEnabled = bool(moduleConfig.get("enabled"));
+      String enabledKey = "enabled";
+      boolean enabled;
+      if (configuredEnabled != null) {
+         enabled = configuredEnabled;
       } else {
-         var60 = defaultEnabled(var0);
+         enabled = defaultEnabled(moduleName);
       }
 
-      Boolean var61 = var60;
-      var70.addProperty(var48, var61);
-      JsonElement var7 = var70.get("values");
-      JsonObject var42;
-      if (var7 != null && var7.isJsonObject()) {
-         var42 = var7.getAsJsonObject();
+      Boolean enabledValue = enabled;
+      moduleConfig.addProperty(enabledKey, enabledValue);
+      JsonElement valuesElement = moduleConfig.get("values");
+      JsonObject valuesObject;
+      if (valuesElement != null && valuesElement.isJsonObject()) {
+         valuesObject = valuesElement.getAsJsonObject();
       } else {
-         var42 = new JsonObject();
+         valuesObject = new JsonObject();
       }
 
-      coerceValues(var0, var42);
-      var70.add("values", var42);
-      String var9 = str(var70.get("bind"));
-      if (var9 != null && !var9.isBlank() && !"null".equals(var9)) {
-         var70.addProperty("bind", var9);
+      coerceValues(moduleName, valuesObject);
+      moduleConfig.add("values", valuesObject);
+      String bind = str(moduleConfig.get("bind"));
+      if (bind != null && !bind.isBlank() && !"null".equals(bind)) {
+         moduleConfig.addProperty("bind", bind);
       } else {
-         var70.add("bind", JsonNull.INSTANCE);
+         moduleConfig.add("bind", JsonNull.INSTANCE);
       }
 
-      String var10000 = str(var70.get("bindMode"));
-      String var56 = "bindMode";
-      String var64 = "hold";
-      String var5 = var10000;
-      String var66;
-      if (var64.equals(var5)) {
-         var66 = "hold";
+      String requestedBindMode = str(moduleConfig.get("bindMode"));
+      String bindModeKey = "bindMode";
+      String holdBindMode = "hold";
+      String storedBindMode = requestedBindMode;
+      String normalizedBindMode;
+      if (holdBindMode.equals(storedBindMode)) {
+         normalizedBindMode = "hold";
       } else {
-         var66 = "toggle";
+         normalizedBindMode = "toggle";
       }
 
-      var70.addProperty(var56, var66);
-      return var70;
+      moduleConfig.addProperty(bindModeKey, normalizedBindMode);
+      return moduleConfig;
    }
 
-   private static void coerceValues(String var0, JsonObject var1) {
-      GuiData var5 = data();
-      GuiData$Module var90;
-      if (var5 == null) {
-         var90 = null;
+   private static void coerceValues(String moduleName, JsonObject valuesObject) {
+      GuiData guiData = data();
+      GuiData$Module moduleSettings;
+      if (guiData == null) {
+         moduleSettings = null;
       } else {
-         var90 = var5.modules.get(var0);
+         moduleSettings = guiData.modules.get(moduleName);
       }
 
-      HashMap var20 = new HashMap();
-      HashMap var7 = var20;
-      if (var90 != null) {
-         for (GuiData$Setting var119 : var90.settings) {
-            var7.put(var119.name, var119.type);
+      HashMap settingsMap = new HashMap();
+      HashMap settingTypesByName = settingsMap;
+      if (moduleSettings != null) {
+         for (GuiData$Setting setting : moduleSettings.settings) {
+            settingTypesByName.put(setting.name, setting.type);
          }
       }
 
-      Set<String> var106 = var1.keySet();
+      Set<String> settingNames = valuesObject.keySet();
 
-      for (String var9 : new ArrayList<>(var106)) {
-         JsonElement var10 = var1.get(var9);
-         if (var10 != null && !var10.isJsonNull()) {
-            String var11 = (String)var7.get(var9);
-            if (var11 != null) {
-               byte var13 = -1;
-               int var125 = var11.hashCode() ^ 1732918558;
-               switch (OpaqueControlFlow.transformSwitchKey(var125)) {
+      for (String settingName : new ArrayList<>(settingNames)) {
+         JsonElement settingValue = valuesObject.get(settingName);
+         if (settingValue != null && !settingValue.isJsonNull()) {
+            String settingType = (String)settingTypesByName.get(settingName);
+            if (settingType != null) {
+               byte settingKind = -1;
+               int switchKey = settingType.hashCode() ^ 1732918558;
+               switch (OpaqueControlFlow.transformSwitchKey(switchKey)) {
                   case 41840016:
-                     if (var11.equals("select")) {
-                        var13 = 2;
+                     if (settingType.equals("select")) {
+                        settingKind = 2;
                      }
                      break;
                   case 208161085:
-                     if (var11.equals("range")) {
-                        var13 = 0;
+                     if (settingType.equals("range")) {
+                        settingKind = 0;
                      }
                      break;
                   case 262500419:
-                     if (var11.equals("check")) {
-                        var13 = 1;
+                     if (settingType.equals("check")) {
+                        settingKind = 1;
                      }
                }
 
-               var125 = var13 ^ 1212206984;
-               switch (OpaqueControlFlow.transformSwitchKey(var125)) {
+               switchKey = settingKind ^ 1212206984;
+               switch (OpaqueControlFlow.transformSwitchKey(switchKey)) {
                   case 201185879:
-                     if (!var10.isJsonPrimitive()) {
-                        var1.remove(var9);
+                     if (!settingValue.isJsonPrimitive()) {
+                        valuesObject.remove(settingName);
                      } else {
-                        JsonPrimitive var14 = var10.getAsJsonPrimitive();
-                        if (!var14.isNumber()) {
+                        JsonPrimitive primitiveValue = settingValue.getAsJsonPrimitive();
+                        if (!primitiveValue.isNumber()) {
                            try {
-                              var1.addProperty(var9, Double.parseDouble(var14.getAsString().trim()));
-                           } catch (Exception var126) {
-                              var1.remove(var9);
+                              valuesObject.addProperty(settingName, Double.parseDouble(primitiveValue.getAsString().trim()));
+                           } catch (Exception ignoredNumberParseFailure) {
+                              valuesObject.remove(settingName);
                            }
                         }
                      }
                      break;
                   case 201185881:
-                     Boolean var120 = bool(var10);
-                     if (var120 == null) {
-                        var1.remove(var9);
+                     Boolean booleanValue = bool(settingValue);
+                     if (booleanValue == null) {
+                        valuesObject.remove(settingName);
                      } else {
-                        var1.addProperty(var9, var120);
+                        valuesObject.addProperty(settingName, booleanValue);
                      }
                      break;
                   case 201185883:
-                     if (!var10.isJsonPrimitive()) {
-                        var1.remove(var9);
-                     } else if (!var10.getAsJsonPrimitive().isString()) {
-                        var1.addProperty(var9, var10.getAsString());
+                     if (!settingValue.isJsonPrimitive()) {
+                        valuesObject.remove(settingName);
+                     } else if (!settingValue.getAsJsonPrimitive().isString()) {
+                        valuesObject.addProperty(settingName, settingValue.getAsString());
                      }
                }
             }
          } else {
-            var1.remove(var9);
+            valuesObject.remove(settingName);
          }
       }
    }
 
-   public static JsonObject snapshot(JsonObject var0, Collection<String> var1) {
-      JsonObject var2 = new JsonObject();
-      JsonObject var4 = var2;
+   public static JsonObject snapshot(JsonObject config, Collection<String> moduleNames) {
+      JsonObject newSnapshot = new JsonObject();
+      JsonObject snapshot = newSnapshot;
 
-      for (Entry var6 : var0.entrySet()) {
-         if (!((String)var6.getKey()).startsWith("__")) {
-            var4.add((String)var6.getKey(), ((JsonElement)var6.getValue()).deepCopy());
+      for (Entry moduleEntry : config.entrySet()) {
+         if (!((String)moduleEntry.getKey()).startsWith("__")) {
+            snapshot.add((String)moduleEntry.getKey(), ((JsonElement)moduleEntry.getValue()).deepCopy());
          }
       }
 
-      if (var1 != null) {
-         for (String var68 : var1) {
-            if (!var4.has(var68)) {
-               var4.add(var68, defaultModule(var68));
+      if (moduleNames != null) {
+         for (String moduleName : moduleNames) {
+            if (!snapshot.has(moduleName)) {
+               snapshot.add(moduleName, defaultModule(moduleName));
             }
          }
       }
 
-      for (String var8 : SNAPSHOT_EXTRAS) {
-         JsonElement var9 = var0.get(var8);
-         if (var9 != null && !var9.isJsonNull()) {
-            var4.add(var8, var9.deepCopy());
+      for (String extraKey : SNAPSHOT_EXTRAS) {
+         JsonElement extraValue = config.get(extraKey);
+         if (extraValue != null && !extraValue.isJsonNull()) {
+            snapshot.add(extraKey, extraValue.deepCopy());
          }
       }
 
-      normalizeSnapshot(var4);
-      return var4;
+      normalizeSnapshot(snapshot);
+      return snapshot;
    }
 
-   static Boolean bool(JsonElement var0) {
-      if (var0 != null && var0.isJsonPrimitive()) {
-         JsonPrimitive var5 = var0.getAsJsonPrimitive();
-         if (var5.isBoolean()) {
-            return var5.getAsBoolean();
-         } else if (var5.isNumber()) {
-            boolean var36;
-            if (var5.getAsDouble() != 0.0) {
-               var36 = true;
+   static Boolean bool(JsonElement element) {
+      if (element != null && element.isJsonPrimitive()) {
+         JsonPrimitive primitive = element.getAsJsonPrimitive();
+         if (primitive.isBoolean()) {
+            return primitive.getAsBoolean();
+         } else if (primitive.isNumber()) {
+            boolean booleanValue;
+            if (primitive.getAsDouble() != 0.0) {
+               booleanValue = true;
             } else {
-               var36 = false;
+               booleanValue = false;
             }
 
-            return var36;
+            return booleanValue;
          } else {
-            String var6 = var5.getAsString().trim();
-            if (var6.equalsIgnoreCase("true")) {
+            String textValue = primitive.getAsString().trim();
+            if (textValue.equalsIgnoreCase("true")) {
                return true;
             } else {
-               return var6.equalsIgnoreCase("false") ? false : null;
+               return textValue.equalsIgnoreCase("false") ? false : null;
             }
          }
       } else {
@@ -341,39 +341,39 @@ public final class ConfigSchema {
       }
    }
 
-   static String str(JsonElement var0) {
-      String var5;
-      if (var0 != null && var0.isJsonPrimitive()) {
-         var5 = var0.getAsString();
+   static String str(JsonElement element) {
+      String stringValue;
+      if (element != null && element.isJsonPrimitive()) {
+         stringValue = element.getAsString();
       } else {
-         var5 = null;
+         stringValue = null;
       }
 
-      return var5;
+      return stringValue;
    }
 
    static {
-      String[] var3 = new String[3];
-      String var2 = "__theme";
-      var3[0] = var2;
-      String var14 = "__customCapes";
-      var3[1] = var14;
-      String var15 = "__customSkins";
-      var3[2] = var15;
-      SNAPSHOT_EXTRAS = var3;
-      String[] var5 = new String[6];
-      String var16 = "__profiles";
-      var5[0] = var16;
-      String var17 = "__binds";
-      var5[1] = var17;
-      String var18 = "__serverProfiles";
-      var5[2] = var18;
-      String var19 = "__activeProfile";
-      var5[3] = var19;
-      String var20 = "__rev";
-      var5[4] = var20;
-      String var21 = "__webPrefs";
-      var5[5] = var21;
-      NEVER_IN_SNAPSHOT = var5;
+      String[] snapshotExtras = new String[3];
+      String themeKey = "__theme";
+      snapshotExtras[0] = themeKey;
+      String customCapesKey = "__customCapes";
+      snapshotExtras[1] = customCapesKey;
+      String customSkinsKey = "__customSkins";
+      snapshotExtras[2] = customSkinsKey;
+      SNAPSHOT_EXTRAS = snapshotExtras;
+      String[] neverInSnapshot = new String[6];
+      String profilesKey = "__profiles";
+      neverInSnapshot[0] = profilesKey;
+      String bindsKey = "__binds";
+      neverInSnapshot[1] = bindsKey;
+      String serverProfilesKey = "__serverProfiles";
+      neverInSnapshot[2] = serverProfilesKey;
+      String activeProfileKey = "__activeProfile";
+      neverInSnapshot[3] = activeProfileKey;
+      String revisionKey = "__rev";
+      neverInSnapshot[4] = revisionKey;
+      String webPreferencesKey = "__webPrefs";
+      neverInSnapshot[5] = webPreferencesKey;
+      NEVER_IN_SNAPSHOT = neverInSnapshot;
    }
 }
