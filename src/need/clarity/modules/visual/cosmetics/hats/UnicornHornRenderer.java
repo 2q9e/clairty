@@ -44,7 +44,7 @@ public final class UnicornHornRenderer implements need.clarity.modules.visual.co
             0.72 + 0.28 * stripeIntensity
          );
       };
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.0, 0.062, 0.56, 3, hornLength, hornWidth, 9, 12, hornColorSampler);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawTwistedCone(renderContext, 0.0, 0.062, 0.56, 3, hornLength, hornWidth, 9, 12, hornColorSampler);
       double[] lowerTailPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, -0.02, 0.0);
       double[] upperTailPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 0.05, 0.0);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler lowerAccentSampler = (sampleAngle, sampleHeight) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(

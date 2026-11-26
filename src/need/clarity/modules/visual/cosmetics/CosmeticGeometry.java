@@ -643,7 +643,7 @@ public final class CosmeticGeometry {
       drawEllipticalTubeAlongPath(context, path, referenceUp, radialRadiusAt, secondaryRadiusAt, amount -> 0.0, radialSegments, colors);
    }
 
-   public static void a(CosmeticRenderContext context, double centerY, double baseRadius, double verticalHeight,
+   public static void drawTwistedCone(CosmeticRenderContext context, double centerY, double baseRadius, double verticalHeight,
       int twistCount, double twistPhase, double waveAmplitude, int radialSegments, int heightSegments, CosmeticColorSampler colors) {
       for (int heightSegment = 0; heightSegment < heightSegments; heightSegment++) {
          double startV = (double)heightSegment / heightSegments;
