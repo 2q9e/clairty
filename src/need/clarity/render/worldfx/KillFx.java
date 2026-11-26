@@ -22,11 +22,11 @@ public final class KillFx {
    private KillFx() {
    }
 
-   public static int style(String var0) {
-      if (var0 != null) {
-         for (int var1 = 0; var1 < STYLES.length; var1++) {
-            if (STYLES[var1].equalsIgnoreCase(var0)) {
-               return var1;
+   public static int style(String requestedStyle) {
+      if (requestedStyle != null) {
+         for (int styleIndex = 0; styleIndex < STYLES.length; styleIndex++) {
+            if (STYLES[styleIndex].equalsIgnoreCase(requestedStyle)) {
+               return styleIndex;
             }
          }
       }
@@ -34,8 +34,8 @@ public final class KillFx {
       return -1;
    }
 
-   public static void spawn(int var0, double var1, double var3, double var5, float var7, float var8) {
-      kills.add(new KillFx$Kill(var0, var1, var3, var5, var7, var8, System.nanoTime(), counter++ * 0.6180339F % 1.0F));
+   public static void spawn(int style, double x, double y, double z, float width, float height) {
+      kills.add(new KillFx$Kill(style, x, y, z, width, height, System.nanoTime(), counter++ * 0.6180339F % 1.0F));
 
       while (kills.size() > 24) {
          kills.remove(0);
@@ -46,94 +46,94 @@ public final class KillFx {
       kills.clear();
    }
 
-   public static void render(float var0, float var1, boolean var2, boolean var3, float[] var4, float[] var5) {
-      long var6 = System.nanoTime();
-      kills.removeIf(var2x -> (var6 - var2x.t) / 1.0E9 > LIFE[var2x.style]);
+   public static void render(float scale, float opacity, boolean throughWalls, boolean naturalColors, float[] primaryColor, float[] secondaryColor) {
+      long currentTimeNanos = System.nanoTime();
+      kills.removeIf(killEffect -> (currentTimeNanos - killEffect.t) / 1.0E9 > LIFE[killEffect.style]);
       if (!kills.isEmpty()) {
-         Vec3 var8 = ClarityRenderUtils.getCameraPos();
+         Vec3 cameraPosition = ClarityRenderUtils.getCameraPos();
          WorldFx.axes(R, U, F);
-         float var9 = R[0];
-         float var10 = R[2];
-         float var11 = (float)Math.sqrt(var9 * var9 + var10 * var10);
-         if (var11 < 1.0E-4F) {
-            var9 = 1.0F;
-            var10 = 0.0F;
+         float rightX = R[0];
+         float rightZ = R[2];
+         float horizontalLength = (float)Math.sqrt(rightX * rightX + rightZ * rightZ);
+         if (horizontalLength < 1.0E-4F) {
+            rightX = 1.0F;
+            rightZ = 0.0F;
          } else {
-            var9 /= var11;
-            var10 /= var11;
+            rightX /= horizontalLength;
+            rightZ /= horizontalLength;
          }
 
-         float var12 = (float)(var6 / 1.0E9 % 3600.0);
+         float timeSeconds = (float)(currentTimeNanos / 1.0E9 % 3600.0);
 
-         for (int var13 = 0; var13 < STYLES.length; var13++) {
-            float[] var14 = var3 ? rgb(NATURAL[var13][0]) : var4;
-            float[] var15 = var3 ? rgb(NATURAL[var13][1]) : var5;
+         for (int styleIndex = 0; styleIndex < STYLES.length; styleIndex++) {
+            float[] stylePrimaryColor = naturalColors ? rgb(NATURAL[styleIndex][0]) : primaryColor;
+            float[] styleSecondaryColor = naturalColors ? rgb(NATURAL[styleIndex][1]) : secondaryColor;
             WorldFx.begin();
-            int var16 = 0;
+            int instanceCount = 0;
 
-            for (KillFx$Kill var18 : kills) {
-               if (var18.style == var13) {
-                  float var19 = (float)Math.min(1.0, (var6 - var18.t) / 1.0E9 / LIFE[var13]);
-                  float var20 = (float)(var18.x - var8.x);
-                  float var21 = (float)(var18.y - var8.y);
-                  float var22 = (float)(var18.z - var8.z);
-                  float var23 = var21 + var18.h * 0.5F;
-                  switch (var13) {
+            for (KillFx$Kill kill : kills) {
+               if (kill.style == styleIndex) {
+                  float progress = (float)Math.min(1.0, (currentTimeNanos - kill.t) / 1.0E9 / LIFE[styleIndex]);
+                  float relativeX = (float)(kill.x - cameraPosition.x);
+                  float relativeY = (float)(kill.y - cameraPosition.y);
+                  float relativeZ = (float)(kill.z - cameraPosition.z);
+                  float centerY = relativeY + kill.h * 0.5F;
+                  switch (styleIndex) {
                      case 0:
-                        bb(var20, var23, var22, 2.2F * var0, 1.3F, var14, var1, var19, 0, var18.seed);
-                        ground(var20, var21, var22, 4.0F * var0, 1.25F, var14, var1, var19, 1, var18.seed);
+                        bb(relativeX, centerY, relativeZ, 2.2F * scale, 1.3F, stylePrimaryColor, opacity, progress, 0, kill.seed);
+                        ground(relativeX, relativeY, relativeZ, 4.0F * scale, 1.25F, stylePrimaryColor, opacity, progress, 1, kill.seed);
                         break;
                      case 1:
-                        upright(var20, var21, var22, var9, var10, 1.6F * var0, 30.0F, var14, var1, var19, 0, var18.seed);
-                        ground(var20, var21, var22, 2.0F * var0, 1.25F, var14, var1, var19, 1, var18.seed);
+                        upright(relativeX, relativeY, relativeZ, rightX, rightZ, 1.6F * scale, 30.0F, stylePrimaryColor, opacity, progress, 0, kill.seed);
+                        ground(relativeX, relativeY, relativeZ, 2.0F * scale, 1.25F, stylePrimaryColor, opacity, progress, 1, kill.seed);
                         break;
                      case 2:
-                        upright(var20, var21, var22, var9, var10, 0.9F * var0, var18.h * 2.6F * var0, var14, var1, var19, 0, var18.seed);
+                        upright(relativeX, relativeY, relativeZ, rightX, rightZ, 0.9F * scale, kill.h * 2.6F * scale, stylePrimaryColor, opacity, progress, 0, kill.seed);
                         break;
                      case 3:
-                        bb(var20, var23, var22, 1.8F * var0, 1.2F, var14, var1, var19, 0, var18.seed);
+                        bb(relativeX, centerY, relativeZ, 1.8F * scale, 1.2F, stylePrimaryColor, opacity, progress, 0, kill.seed);
                         break;
                      case 4:
-                        upright(var20, var21, var22, var9, var10, 0.9F * var0, 24.0F, var14, var1, var19, 0, var18.seed);
-                        ground(var20, var21, var22, 1.3F * var0, 1.25F, var14, var1, var19, 1, var18.seed);
+                        upright(relativeX, relativeY, relativeZ, rightX, rightZ, 0.9F * scale, 24.0F, stylePrimaryColor, opacity, progress, 0, kill.seed);
+                        ground(relativeX, relativeY, relativeZ, 1.3F * scale, 1.25F, stylePrimaryColor, opacity, progress, 1, kill.seed);
                         break;
                      default:
-                        bb(var20, var23, var22, 1.4F * var0, 1.0F, var14, var1, var19, 0, var18.seed);
-                        if (var16 < 32) {
-                           int var25 = var16++;
-                           uBurst[var25 * 4] = var20;
-                           uBurst[var25 * 4 + 1] = var23;
-                           uBurst[var25 * 4 + 2] = var22;
-                           uBurst[var25 * 4 + 3] = (float)((var6 - var18.t) / 1.0E9);
-                           uInfo[var25 * 4] = var18.seed;
-                           uInfo[var25 * 4 + 1] = (0.8F + var18.w) * var0;
-                           uInfo[var25 * 4 + 2] = LIFE[var13];
+                        bb(relativeX, centerY, relativeZ, 1.4F * scale, 1.0F, stylePrimaryColor, opacity, progress, 0, kill.seed);
+                        if (instanceCount < 32) {
+                           int burstIndex = instanceCount++;
+                           uBurst[burstIndex * 4] = relativeX;
+                           uBurst[burstIndex * 4 + 1] = centerY;
+                           uBurst[burstIndex * 4 + 2] = relativeZ;
+                           uBurst[burstIndex * 4 + 3] = (float)((currentTimeNanos - kill.t) / 1.0E9);
+                           uInfo[burstIndex * 4] = kill.seed;
+                           uInfo[burstIndex * 4 + 1] = (0.8F + kill.w) * scale;
+                           uInfo[burstIndex * 4 + 2] = LIFE[styleIndex];
                         }
                   }
                }
             }
 
             if (!WorldFx.isEmpty()) {
-               int var28 = var13;
-               WorldFx.flush("killfx", var2, var3x -> {
-                  var3x.setUniform1f("uTime", var12);
-                  var3x.setUniform1i("uStyle", var28);
-                  var3x.setUniform3f("uColor2", var15[0], var15[1], var15[2]);
+               int activeStyle = styleIndex;
+               WorldFx.flush("killfx", throughWalls, program -> {
+                  program.setUniform1f("uTime", timeSeconds);
+                  program.setUniform1i("uStyle", activeStyle);
+                  program.setUniform3f("uColor2", styleSecondaryColor[0], styleSecondaryColor[1], styleSecondaryColor[2]);
                });
-               if (var16 > 0) {
-                  for (int var29 = var16; var29 < 32; var29++) {
-                     uBurst[var29 * 4 + 3] = 99.0F;
+               if (instanceCount > 0) {
+                  for (int paddingIndex = instanceCount; paddingIndex < 32; paddingIndex++) {
+                     uBurst[paddingIndex * 4 + 3] = 99.0F;
                   }
 
-                  WorldFx.drawInstanced("burst", var16 * 48, var2, 0, var3x -> {
-                     var3x.setUniform4fv("uBurst", uBurst);
-                     var3x.setUniform4fv("uInfo", uInfo);
-                     var3x.setUniform1i("uPer", 48);
-                     var3x.setUniform1i("uStyle", 3);
-                     var3x.setUniform1f("uSize", 1.5F * var0);
-                     var3x.setUniform3f("uColor1", var14[0], var14[1], var14[2]);
-                     var3x.setUniform3f("uColor2", var15[0], var15[1], var15[2]);
-                     var3x.setUniform1i("uNatural", 0);
+                  WorldFx.drawInstanced("burst", instanceCount * 48, throughWalls, 0, program -> {
+                     program.setUniform4fv("uBurst", uBurst);
+                     program.setUniform4fv("uInfo", uInfo);
+                     program.setUniform1i("uPer", 48);
+                     program.setUniform1i("uStyle", 3);
+                     program.setUniform1f("uSize", 1.5F * scale);
+                     program.setUniform3f("uColor1", stylePrimaryColor[0], stylePrimaryColor[1], stylePrimaryColor[2]);
+                     program.setUniform3f("uColor2", styleSecondaryColor[0], styleSecondaryColor[1], styleSecondaryColor[2]);
+                     program.setUniform1i("uNatural", 0);
                   });
                }
             }
@@ -141,106 +141,106 @@ public final class KillFx {
       }
    }
 
-   private static void bb(float var0, float var1, float var2, float var3, float var4, float[] var5, float var6, float var7, int var8, float var9) {
-      quad(var0, var1, var2, R[0], R[1], R[2], U[0], U[1], U[2], var3 * var4, var3 * var4, -var4, -var4, var4, var4, var5, var6, var7, var8 + var9 * 0.99F);
+   private static void bb(float centerX, float centerY, float centerZ, float size, float aspect, float[] color, float opacity, float progress, int effectPhase, float seed) {
+      quad(centerX, centerY, centerZ, R[0], R[1], R[2], U[0], U[1], U[2], size * aspect, size * aspect, -aspect, -aspect, aspect, aspect, color, opacity, progress, effectPhase + seed * 0.99F);
    }
 
-   private static void ground(float var0, float var1, float var2, float var3, float var4, float[] var5, float var6, float var7, int var8, float var9) {
+   private static void ground(float centerX, float centerY, float centerZ, float size, float aspect, float[] color, float opacity, float progress, int effectPhase, float seed) {
       quad(
-         var0,
-         var1 + 0.02F,
-         var2,
+         centerX,
+         centerY + 0.02F,
+         centerZ,
          1.0F,
          0.0F,
          0.0F,
          0.0F,
          0.0F,
          1.0F,
-         var3 * var4,
-         var3 * var4,
-         -var4,
-         -var4,
-         var4,
-         var4,
-         var5,
-         var6,
-         var7,
-         var8 + var9 * 0.99F
+         size * aspect,
+         size * aspect,
+         -aspect,
+         -aspect,
+         aspect,
+         aspect,
+         color,
+         opacity,
+         progress,
+         effectPhase + seed * 0.99F
       );
    }
 
    private static void upright(
-      float var0, float var1, float var2, float var3, float var4, float var5, float var6, float[] var7, float var8, float var9, int var10, float var11
+      float centerX, float centerY, float centerZ, float horizontalX, float horizontalZ, float width, float height, float[] color, float opacity, float progress, int effectPhase, float seed
    ) {
       quad(
-         var0,
-         var1 + var6 * 0.5F,
-         var2,
-         var3,
+         centerX,
+         centerY + height * 0.5F,
+         centerZ,
+         horizontalX,
          0.0F,
-         var4,
+         horizontalZ,
          0.0F,
          1.0F,
          0.0F,
-         var5,
-         var6 * 0.5F,
+         width,
+         height * 0.5F,
          -1.0F,
          0.0F,
          1.0F,
          1.0F,
-         var7,
-         var8,
-         var9,
-         var10 + var11 * 0.99F
+         color,
+         opacity,
+         progress,
+         effectPhase + seed * 0.99F
       );
    }
 
    private static void quad(
-      float var0,
-      float var1,
-      float var2,
-      float var3,
-      float var4,
-      float var5,
-      float var6,
-      float var7,
-      float var8,
-      float var9,
-      float var10,
-      float var11,
-      float var12,
-      float var13,
-      float var14,
-      float[] var15,
-      float var16,
-      float var17,
-      float var18
+      float centerX,
+      float centerY,
+      float centerZ,
+      float axisX,
+      float axisY,
+      float axisZ,
+      float upX,
+      float upY,
+      float upZ,
+      float horizontalScale,
+      float verticalScale,
+      float leftU,
+      float bottomV,
+      float rightU,
+      float topV,
+      float[] color,
+      float opacity,
+      float progress,
+      float effectPhase
    ) {
-      float[][] var19 = new float[][]{{var11, var12}, {var13, var12}, {var13, var14}, {var11, var14}};
-      float[][] var20 = new float[4][];
-      float var21 = (var11 + var13) * 0.5F;
-      float var22 = (var12 + var14) * 0.5F;
-      float var23 = (var13 - var11) * 0.5F;
-      float var24 = (var14 - var12) * 0.5F;
+      float[][] uvCorners = new float[][]{{leftU, bottomV}, {rightU, bottomV}, {rightU, topV}, {leftU, topV}};
+      float[][] vertexPositions = new float[4][];
+      float centerU = (leftU + rightU) * 0.5F;
+      float centerV = (bottomV + topV) * 0.5F;
+      float halfWidth = (rightU - leftU) * 0.5F;
+      float halfHeight = (topV - bottomV) * 0.5F;
 
-      for (int var25 = 0; var25 < 4; var25++) {
-         float var26 = (var19[var25][0] - var21) / var23;
-         float var27 = (var19[var25][1] - var22) / var24;
-         var20[var25] = new float[]{
-            var0 + var3 * var9 * var26 + var6 * var10 * var27,
-            var1 + var4 * var9 * var26 + var7 * var10 * var27,
-            var2 + var5 * var9 * var26 + var8 * var10 * var27
+      for (int vertexIndex = 0; vertexIndex < 4; vertexIndex++) {
+         float normalizedU = (uvCorners[vertexIndex][0] - centerU) / halfWidth;
+         float normalizedV = (uvCorners[vertexIndex][1] - centerV) / halfHeight;
+         vertexPositions[vertexIndex] = new float[]{
+            centerX + axisX * horizontalScale * normalizedU + upX * verticalScale * normalizedV,
+            centerY + axisY * horizontalScale * normalizedU + upY * verticalScale * normalizedV,
+            centerZ + axisZ * horizontalScale * normalizedU + upZ * verticalScale * normalizedV
          };
       }
 
-      int[] var30 = new int[]{0, 1, 2, 0, 2, 3};
+      int[] triangleIndices = new int[]{0, 1, 2, 0, 2, 3};
 
-      for (int var29 : var30) {
-         WorldFx.vertex(var20[var29][0], var20[var29][1], var20[var29][2], var19[var29][0], var19[var29][1], var15[0], var15[1], var15[2], var16, var17, var18);
+      for (int vertexIndex : triangleIndices) {
+         WorldFx.vertex(vertexPositions[vertexIndex][0], vertexPositions[vertexIndex][1], vertexPositions[vertexIndex][2], uvCorners[vertexIndex][0], uvCorners[vertexIndex][1], color[0], color[1], color[2], opacity, progress, effectPhase);
       }
    }
 
-   private static float[] rgb(int var0) {
-      return new float[]{(var0 >> 16 & 0xFF) / 255.0F, (var0 >> 8 & 0xFF) / 255.0F, (var0 & 0xFF) / 255.0F};
+   private static float[] rgb(int packedColor) {
+      return new float[]{(packedColor >> 16 & 0xFF) / 255.0F, (packedColor >> 8 & 0xFF) / 255.0F, (packedColor & 0xFF) / 255.0F};
    }
 }
