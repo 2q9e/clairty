@@ -354,23 +354,8 @@ public final class PayloadClient {
          }
 
          try {
-            if (response.statusCode() == 200) {
-               return true;
-            }
+            return response.statusCode() == 200;
          } catch (Throwable ignoredStatusCheckFailure) {
-            return false;
-         }
-
-         boolean fallbackReturnPrepared = false;
-         try {
-            boolean responseSuccessful = false;
-            fallbackReturnPrepared = true;
-            return responseSuccessful;
-         } catch (Throwable fallbackFailure) {
-            if (fallbackReturnPrepared) {
-               throw new RuntimeException("Error in hash");
-            }
-
             return false;
          }
       }
