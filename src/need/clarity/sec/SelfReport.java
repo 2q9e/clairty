@@ -21,211 +21,211 @@ public final class SelfReport {
    private SelfReport() {
    }
 
-   public static void send(PayloadClient var0, String var1) {
+   public static void send(PayloadClient payloadClient, String serverAddress) {
    }
 
-   private static String build(String var0) {
-      String var2 = "{";
-      StringBuilder var1 = new StringBuilder(var2);
-      field(var1, "hwid", var0, false);
-      field(var1, "user", JarIdentity.user, false);
-      field(var1, "build", CoreConfig.build(), false);
-      field(var1, "session", Telemetry.SESSION_ID, false);
-      field(var1, "kind", JarIdentity.kind, false);
-      field(var1, "os", System.getProperty("os.name", ""), false);
-      field(var1, "arch", System.getProperty("os.arch", ""), false);
-      field(var1, "javaVersion", System.getProperty("java.version", ""), false);
-      field(var1, "javaVm", System.getProperty("java.vm.name", "") + " " + System.getProperty("java.vm.version", ""), false);
-      field(var1, "jarHash", jarHash(), false);
-      ArrayList var23 = new ArrayList();
-      ArrayList var6 = var23;
+   private static String build(String hardwareId) {
+      String openingObject = "{";
+      StringBuilder json = new StringBuilder(openingObject);
+      field(json, "hwid", hardwareId, false);
+      field(json, "user", JarIdentity.user, false);
+      field(json, "build", CoreConfig.build(), false);
+      field(json, "session", Telemetry.SESSION_ID, false);
+      field(json, "kind", JarIdentity.kind, false);
+      field(json, "os", System.getProperty("os.name", ""), false);
+      field(json, "arch", System.getProperty("os.arch", ""), false);
+      field(json, "javaVersion", System.getProperty("java.version", ""), false);
+      field(json, "javaVm", System.getProperty("java.vm.name", "") + " " + System.getProperty("java.vm.version", ""), false);
+      field(json, "jarHash", jarHash(), false);
+      ArrayList runtimeArguments = new ArrayList();
+      ArrayList jvmArguments = runtimeArguments;
 
       try {
-         for (String var165 : ManagementFactory.getRuntimeMXBean().getInputArguments()) {
-            var6.add(var165);
+         for (String runtimeArgument : ManagementFactory.getRuntimeMXBean().getInputArguments()) {
+            jvmArguments.add(runtimeArgument);
          }
-      } catch (Throwable var171) {
+      } catch (Throwable ignoredRuntimeArgumentsFailure) {
       }
 
-      array(var1, "jvmArgs", var6);
-      ArrayList var30 = new ArrayList();
-      ArrayList var162 = var30;
+      array(json, "jvmArgs", jvmArguments);
+      ArrayList discoveredMods = new ArrayList();
+      ArrayList mods = discoveredMods;
 
       try {
-         Path var8 = FabricLoader.getInstance().getGameDir().resolve("mods");
-         if (Files.isDirectory(var8)) {
-            try (Stream var9 = Files.list(var8)) {
-               Stream var39 = var9.filter(var0x -> Files.isRegularFile(var0x));
+         Path modsDirectory = FabricLoader.getInstance().getGameDir().resolve("mods");
+         if (Files.isDirectory(modsDirectory)) {
+            try (Stream directoryEntries = Files.list(modsDirectory)) {
+               Stream jarCandidates = directoryEntries.filter(path -> Files.isRegularFile(path));
 
-               for (Path var11 : var39::iterator) {
-                  String var12 = var11.getFileName().toString();
-                  if (var12.endsWith(".jar") || var12.endsWith(".jar.disabled")) {
-                     var162.add(var12 + ":" + sha256(var11));
+               for (Path modFile : jarCandidates::iterator) {
+                  String modFileName = modFile.getFileName().toString();
+                  if (modFileName.endsWith(".jar") || modFileName.endsWith(".jar.disabled")) {
+                     mods.add(modFileName + ":" + sha256(modFile));
                   }
                }
             }
          }
-      } catch (Throwable var170) {
+      } catch (Throwable ignoredModsDirectoryFailure) {
       }
 
-      array(var1, "mods", var162);
-      number(var1, "modCount", var162.size());
-      array(var1, "nativeLibs", nativeLibs());
-      field(var1, "cpu", cpuModel(), false);
-      number(var1, "cores", Runtime.getRuntime().availableProcessors());
-      number(var1, "maxHeapMB", Runtime.getRuntime().maxMemory() / 1048576L);
-      var1.append('}');
-      return var1.toString();
+      array(json, "mods", mods);
+      number(json, "modCount", mods.size());
+      array(json, "nativeLibs", nativeLibs());
+      field(json, "cpu", cpuModel(), false);
+      number(json, "cores", Runtime.getRuntime().availableProcessors());
+      number(json, "maxHeapMB", Runtime.getRuntime().maxMemory() / 1048576L);
+      json.append('}');
+      return json.toString();
    }
 
    private static String jarHash() {
       try {
-         Path var3 = Path.of(SelfReport.class.getProtectionDomain().getCodeSource().getLocation().toURI());
-         return !Files.isRegularFile(var3) ? "" : sha256(var3);
-      } catch (Throwable var17) {
+         Path clientJarPath = Path.of(SelfReport.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+         return !Files.isRegularFile(clientJarPath) ? "" : sha256(clientJarPath);
+      } catch (Throwable ignoredCodeSourceFailure) {
          return "";
       }
    }
 
    private static List<String> nativeLibs() {
-      TreeSet var0 = new TreeSet();
-      TreeSet var2 = var0;
+      TreeSet nativeLibraryNames = new TreeSet();
+      TreeSet sortedLibraryNames = nativeLibraryNames;
 
       try {
-         Path var3 = Path.of("/proc/self/maps");
-         if (Files.exists(var3)) {
-            for (String var5 : Files.readAllLines(var3)) {
-               int var6 = var5.lastIndexOf(47);
-               if (var6 >= 0) {
-                  String var7 = var5.substring(var6 + 1).trim();
-                  int var8 = var7.indexOf(32);
-                  if (var8 >= 0) {
-                     var7 = var7.substring(0, var8);
+         Path processMapsPath = Path.of("/proc/self/maps");
+         if (Files.exists(processMapsPath)) {
+            for (String mappingLine : Files.readAllLines(processMapsPath)) {
+               int lastSlashIndex = mappingLine.lastIndexOf(47);
+               if (lastSlashIndex >= 0) {
+                  String mappedFileName = mappingLine.substring(lastSlashIndex + 1).trim();
+                  int firstSpaceIndex = mappedFileName.indexOf(32);
+                  if (firstSpaceIndex >= 0) {
+                     mappedFileName = mappedFileName.substring(0, firstSpaceIndex);
                   }
 
-                  if (var7.endsWith(".so") || var7.endsWith(".so.1") || var7.contains(".so.")) {
-                     var2.add(var7);
+                  if (mappedFileName.endsWith(".so") || mappedFileName.endsWith(".so.1") || mappedFileName.contains(".so.")) {
+                     sortedLibraryNames.add(mappedFileName);
                   }
                }
             }
          }
-      } catch (Throwable var57) {
+      } catch (Throwable ignoredProcessMapsFailure) {
       }
 
-      return new ArrayList<>(var2);
+      return new ArrayList<>(sortedLibraryNames);
    }
 
    private static String cpuModel() {
       try {
-         String var2 = "/proc/cpuinfo";
-         FileReader var1 = new FileReader(var2);
-         BufferedReader var0 = new BufferedReader(var1);
+         String cpuInfoPath = "/proc/cpuinfo";
+         FileReader fileReader = new FileReader(cpuInfoPath);
+         BufferedReader cpuInfoReader = new BufferedReader(fileReader);
 
-         String var6;
-         try (BufferedReader var3 = var0) {
-            String var8;
+         String cpuModel;
+         try (BufferedReader cpuInfoStream = cpuInfoReader) {
+            String cpuInfoLine;
             do {
-               var8 = var3.readLine();
-               if (var8 == null) {
+               cpuInfoLine = cpuInfoStream.readLine();
+               if (cpuInfoLine == null) {
                   return "";
                }
-            } while (!var8.startsWith("model name"));
+            } while (!cpuInfoLine.startsWith("model name"));
 
-            int var5 = var8.indexOf(58);
-            String var27;
-            if (var5 >= 0) {
-               var27 = var8.substring(var5 + 1).trim();
+            int modelNameSeparator = cpuInfoLine.indexOf(58);
+            String parsedCpuModel;
+            if (modelNameSeparator >= 0) {
+               parsedCpuModel = cpuInfoLine.substring(modelNameSeparator + 1).trim();
             } else {
-               var27 = var8.trim();
+               parsedCpuModel = cpuInfoLine.trim();
             }
 
-            var6 = var27;
+            cpuModel = parsedCpuModel;
          }
 
-         return var6;
-      } catch (Throwable var39) {
+         return cpuModel;
+      } catch (Throwable ignoredCpuInfoFailure) {
          return "";
       }
    }
 
-   private static String sha256(Path var0) {
+   private static String sha256(Path filePath) {
       try {
-         MessageDigest var7 = MessageDigest.getInstance("SHA-256");
+         MessageDigest digest = MessageDigest.getInstance("SHA-256");
 
-         try (InputStream var8 = Files.newInputStream(var0)) {
-            byte[] var9 = new byte[65536];
+         try (InputStream inputStream = Files.newInputStream(filePath)) {
+            byte[] buffer = new byte[65536];
 
             while (true) {
-               int var20 = var8.read(var9);
-               if (var20 <= 0) {
+               int bytesRead = inputStream.read(buffer);
+               if (bytesRead <= 0) {
                   break;
                }
 
-               var7.update(var9, 0, var20);
+               digest.update(buffer, 0, bytesRead);
             }
          }
 
-         byte[] var62 = var7.digest();
-         int var55 = var62.length * 2;
-         StringBuilder var25 = new StringBuilder(var55);
-         StringBuilder var63 = var25;
+         byte[] digestBytes = digest.digest();
+         int hexStringCapacity = digestBytes.length * 2;
+         StringBuilder hexStringBuilder = new StringBuilder(hexStringCapacity);
+         StringBuilder hexOutput = hexStringBuilder;
 
-         for (byte var10000 : var62) {
-            String var50 = "%02x";
-            Object[] var57 = new Object[1];
-            Byte var60 = var10000;
-            var57[0] = var60;
-            String var51 = String.format(var50, var57);
-            var63.append(var51);
+         for (byte digestByte : digestBytes) {
+            String hexFormat = "%02x";
+            Object[] formatArguments = new Object[1];
+            Byte boxedDigestByte = digestByte;
+            formatArguments[0] = boxedDigestByte;
+            String formattedByte = String.format(hexFormat, formatArguments);
+            hexOutput.append(formattedByte);
          }
 
-         return var63.toString();
-      } catch (Throwable var69) {
+         return hexOutput.toString();
+      } catch (Throwable ignoredDigestFailure) {
          return "";
       }
    }
 
-   private static void field(StringBuilder var0, String var1, String var2, boolean var3) {
-      comma(var0);
-      StringBuilder var9 = var0.append('"').append(esc(var1)).append("\":\"");
-      String var18;
-      if (var2 == null) {
-         var18 = "";
+   private static void field(StringBuilder json, String fieldName, String value, boolean ignoredFlag) {
+      comma(json);
+      StringBuilder fieldPrefix = json.append('"').append(esc(fieldName)).append("\":\"");
+      String fieldValue;
+      if (value == null) {
+         fieldValue = "";
       } else {
-         var18 = var2;
+         fieldValue = value;
       }
 
-      String var16 = esc(var18);
-      var9.append(var16).append('"');
+      String escapedValue = esc(fieldValue);
+      fieldPrefix.append(escapedValue).append('"');
    }
 
-   private static void number(StringBuilder var0, String var1, long var2) {
-      comma(var0);
-      var0.append('"').append(esc(var1)).append("\":").append(var2);
+   private static void number(StringBuilder json, String fieldName, long value) {
+      comma(json);
+      json.append('"').append(esc(fieldName)).append("\":").append(value);
    }
 
-   private static void array(StringBuilder var0, String var1, List<String> var2) {
-      comma(var0);
-      var0.append('"').append(esc(var1)).append("\":[");
+   private static void array(StringBuilder json, String fieldName, List<String> values) {
+      comma(json);
+      json.append('"').append(esc(fieldName)).append("\":[");
 
-      for (int var6 = 0; var6 < var2.size(); var6++) {
-         if (var6 > 0) {
-            var0.append(',');
+      for (int index = 0; index < values.size(); index++) {
+         if (index > 0) {
+            json.append(',');
          }
 
-         var0.append('"').append(esc((String)var2.get(var6))).append('"');
+         json.append('"').append(esc((String)values.get(index))).append('"');
       }
 
-      var0.append(']');
+      json.append(']');
    }
 
-   private static void comma(StringBuilder var0) {
-      if (var0.charAt(var0.length() - 1) != '{') {
-         var0.append(',');
+   private static void comma(StringBuilder json) {
+      if (json.charAt(json.length() - 1) != '{') {
+         json.append(',');
       }
    }
 
-   private static String esc(String var0) {
-      return var0 == null ? "" : var0.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t");
+   private static String esc(String value) {
+      return value == null ? "" : value.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t");
    }
 }

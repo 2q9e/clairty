@@ -17,284 +17,278 @@ public final class Fingerprint {
    private static volatile Map<String, Object> CACHED;
 
    public static Map<String, Object> collectRaw() {
-      Map var3 = stableSignals();
-      put(var3, "hwid", HWIDUtil.getHWID());
-      return var3;
+      Map signals = stableSignals();
+      put(signals, "hwid", HWIDUtil.getHWID());
+      return signals;
    }
 
    public static Map<String, Object> cachedRaw() {
-      Map var1 = CACHED;
-      if (var1 == null) {
-         var1 = collectRaw();
-         CACHED = var1;
+      Map cachedSignals = CACHED;
+      if (cachedSignals == null) {
+         cachedSignals = collectRaw();
+         CACHED = cachedSignals;
       }
 
-      return var1;
+      return cachedSignals;
    }
 
-   public static Map<String, Object> collect(String var0) {
-      LinkedHashMap var1 = new LinkedHashMap();
-      LinkedHashMap var3 = var1;
-      put(var1, "hwid", var0);
+   public static Map<String, Object> collect(String hardwareId) {
+      LinkedHashMap collectedSignals = new LinkedHashMap();
+      put(collectedSignals, "hwid", hardwareId);
 
-      for (Entry var5 : stableSignals().entrySet()) {
-         put(var3, (String)var5.getKey(), var5.getValue());
+      for (Entry signalEntry : stableSignals().entrySet()) {
+         put(collectedSignals, (String)signalEntry.getKey(), signalEntry.getValue());
       }
 
-      var3.put("env", volatileSignals());
-      var3.put("fp", hash(canonical(stableSignals())));
-      return var3;
+      collectedSignals.put("env", volatileSignals());
+      collectedSignals.put("fp", hash(canonical(stableSignals())));
+      return collectedSignals;
    }
 
    private static Map<String, Object> stableSignals() {
-      LinkedHashMap var0 = new LinkedHashMap();
-      put(var0, "os", sys("os.name"));
-      put(var0, "arch", sys("os.arch"));
-      var0.put("cores", safeInt(() -> Runtime.getRuntime().availableProcessors()));
-      var0.put("memTotalMB", memTotalMB());
-      var0.put("macs", macBundle());
-      put(var0, "dmiUuid", readFirst("/sys/class/dmi/id/product_uuid"));
-      put(var0, "dmiProduct", readFirst("/sys/class/dmi/id/product_name"));
-      put(var0, "dmiVendor", readFirst("/sys/class/dmi/id/sys_vendor"));
-      put(var0, "boardVendor", readFirst("/sys/class/dmi/id/board_vendor"));
-      put(var0, "boardName", readFirst("/sys/class/dmi/id/board_name"));
-      put(var0, "cpu", readFirst("/proc/cpuinfo", "model name"));
-      var0.put("cpuCount", safeInt(() -> (int)Fingerprint$FilesLines.count("/proc/cpuinfo", "processor")));
-      return var0;
+      LinkedHashMap signals = new LinkedHashMap();
+      put(signals, "os", sys("os.name"));
+      put(signals, "arch", sys("os.arch"));
+      signals.put("cores", safeInt(() -> Runtime.getRuntime().availableProcessors()));
+      signals.put("memTotalMB", memTotalMB());
+      signals.put("macs", macBundle());
+      put(signals, "dmiUuid", readFirst("/sys/class/dmi/id/product_uuid"));
+      put(signals, "dmiProduct", readFirst("/sys/class/dmi/id/product_name"));
+      put(signals, "dmiVendor", readFirst("/sys/class/dmi/id/sys_vendor"));
+      put(signals, "boardVendor", readFirst("/sys/class/dmi/id/board_vendor"));
+      put(signals, "boardName", readFirst("/sys/class/dmi/id/board_name"));
+      put(signals, "cpu", readFirst("/proc/cpuinfo", "model name"));
+      signals.put("cpuCount", safeInt(() -> (int)Fingerprint$FilesLines.count("/proc/cpuinfo", "processor")));
+      return signals;
    }
 
    private static Map<String, Object> volatileSignals() {
-      LinkedHashMap var0 = new LinkedHashMap();
-      put(var0, "java", sys("java.version") + " " + sys("java.vm.name") + " " + sys("java.vm.version"));
-      var0.put("maxHeapMB", safeLong(() -> Runtime.getRuntime().maxMemory() / 1048576L));
-      put(var0, "tz", TimeZone.getDefault().getID());
-      put(var0, "locale", Locale.getDefault().toString());
-      put(var0, "user", sys("user.name"));
-      put(var0, "home", sys("user.home"));
-      put(var0, "cwd", sys("user.dir"));
-      put(var0, "launchers", launcherHints());
-      return var0;
+      LinkedHashMap environmentSignals = new LinkedHashMap();
+      put(environmentSignals, "java", sys("java.version") + " " + sys("java.vm.name") + " " + sys("java.vm.version"));
+      environmentSignals.put("maxHeapMB", safeLong(() -> Runtime.getRuntime().maxMemory() / 1048576L));
+      put(environmentSignals, "tz", TimeZone.getDefault().getID());
+      put(environmentSignals, "locale", Locale.getDefault().toString());
+      put(environmentSignals, "user", sys("user.name"));
+      put(environmentSignals, "home", sys("user.home"));
+      put(environmentSignals, "cwd", sys("user.dir"));
+      put(environmentSignals, "launchers", launcherHints());
+      return environmentSignals;
    }
 
-   private static String canonical(Map<String, Object> var0) {
-      StringBuilder var1 = new StringBuilder();
-      StringBuilder var2 = var1;
+   private static String canonical(Map<String, Object> stableSignals) {
+      StringBuilder canonicalText = new StringBuilder();
 
-      for (Entry var4 : var0.entrySet()) {
-         var2.append((String)var4.getKey()).append('=').append(var4.getValue()).append(';');
+      for (Entry signalEntry : stableSignals.entrySet()) {
+         canonicalText.append((String)signalEntry.getKey()).append('=').append(signalEntry.getValue()).append(';');
       }
 
-      return var2.toString();
+      return canonicalText.toString();
    }
 
    private static String launcherHints() {
-      String[] var10 = new String[9];
-      String var2 = "FABRIC_LOADER";
-      var10[0] = var2;
-      String var40 = "MODRINTH";
-      var10[1] = var40;
-      String var41 = "CURSEFORGE";
-      var10[2] = var41;
-      String var42 = "PRISMLAUNCHER";
-      var10[3] = var42;
-      String var43 = "MULTIMC_HOME";
-      var10[4] = var43;
-      String var44 = "GDK_BACKEND";
-      var10[5] = var44;
-      String var45 = "LIQUIDLAUNCHER";
-      var10[6] = var45;
-      String var46 = "APPDATA";
-      var10[7] = var46;
-      String var47 = "XDG_DATA_HOME";
-      var10[8] = var47;
-      TreeSet var11 = new TreeSet();
-      TreeSet var4 = var11;
+      String[] environmentVariableNames = new String[9];
+      String fabricLoaderVariable = "FABRIC_LOADER";
+      environmentVariableNames[0] = fabricLoaderVariable;
+      String modrinthVariable = "MODRINTH";
+      environmentVariableNames[1] = modrinthVariable;
+      String curseForgeVariable = "CURSEFORGE";
+      environmentVariableNames[2] = curseForgeVariable;
+      String prismLauncherVariable = "PRISMLAUNCHER";
+      environmentVariableNames[3] = prismLauncherVariable;
+      String multiMcHomeVariable = "MULTIMC_HOME";
+      environmentVariableNames[4] = multiMcHomeVariable;
+      String graphicsBackendVariable = "GDK_BACKEND";
+      environmentVariableNames[5] = graphicsBackendVariable;
+      String liquidLauncherVariable = "LIQUIDLAUNCHER";
+      environmentVariableNames[6] = liquidLauncherVariable;
+      String appDataVariable = "APPDATA";
+      environmentVariableNames[7] = appDataVariable;
+      String xdgDataHomeVariable = "XDG_DATA_HOME";
+      environmentVariableNames[8] = xdgDataHomeVariable;
+      TreeSet launcherHints = new TreeSet();
 
-      for (String var8 : var10) {
-         String var9 = System.getenv(var8);
-         if (var9 != null && !var9.isBlank()) {
-            var4.add(var8);
+      for (String environmentVariableName : environmentVariableNames) {
+         String environmentVariableValue = System.getenv(environmentVariableName);
+         if (environmentVariableValue != null && !environmentVariableValue.isBlank()) {
+            launcherHints.add(environmentVariableName);
          }
       }
 
-      return String.join(",", var4);
+      return String.join(",", launcherHints);
    }
 
    private static String macBundle() {
-      TreeSet var0 = new TreeSet();
-      TreeSet var4 = var0;
+      TreeSet macAddresses = new TreeSet();
 
       try {
-         for (NetworkInterface var6 : Collections.list(NetworkInterface.getNetworkInterfaces())) {
+         for (NetworkInterface networkInterface : Collections.list(NetworkInterface.getNetworkInterfaces())) {
             try {
-               if (!var6.isLoopback() && !var6.isVirtual() && !var6.isPointToPoint() && !isVirtualName(var6.getName())) {
-                  byte[] var7 = var6.getHardwareAddress();
-                  if (var7 != null && var7.length != 0) {
-                     StringBuilder var38 = new StringBuilder();
-                     StringBuilder var8 = var38;
+               if (!networkInterface.isLoopback() && !networkInterface.isVirtual() && !networkInterface.isPointToPoint() && !isVirtualName(networkInterface.getName())) {
+                  byte[] hardwareAddress = networkInterface.getHardwareAddress();
+                  if (hardwareAddress != null && hardwareAddress.length != 0) {
+                     StringBuilder macAddress = new StringBuilder();
 
-                     for (byte var10000 : var7) {
-                        String var54 = "%02X";
-                        Object[] var58 = new Object[1];
-                        Byte var59 = var10000;
-                        var58[0] = var59;
-                        String var55 = String.format(var54, var58);
-                        var8.append(var55);
+                     for (byte addressByte : hardwareAddress) {
+                        String byteFormat = "%02X";
+                        Object[] formatArguments = new Object[1];
+                        Byte boxedAddressByte = addressByte;
+                        formatArguments[0] = boxedAddressByte;
+                        String formattedAddressByte = String.format(byteFormat, formatArguments);
+                        macAddress.append(formattedAddressByte);
                      }
 
-                     var4.add(var8.toString());
+                     macAddresses.add(macAddress.toString());
                   }
                }
-            } catch (Throwable var60) {
+            } catch (Throwable ignoredInterfaceFailure) {
             }
          }
-      } catch (Throwable var61) {
+      } catch (Throwable ignoredInterfaceEnumerationFailure) {
       }
 
-      return String.join("", var4);
+      return String.join("", macAddresses);
    }
 
-   private static boolean isVirtualName(String var0) {
-      if (var0 == null) {
+   private static boolean isVirtualName(String interfaceName) {
+      if (interfaceName == null) {
          return true;
       } else {
-         String var3 = var0.toLowerCase();
-         boolean var35;
-         if (!var3.startsWith("docker")
-            && !var3.startsWith("veth")
-            && !var3.startsWith("br-")
-            && !var3.startsWith("virbr")
-            && !var3.startsWith("tun")
-            && !var3.startsWith("tap")
-            && !var3.startsWith("wg")
-            && !var3.startsWith("zt")
-            && !var3.startsWith("tailscale")
-            && !var3.startsWith("utun")
-            && !var3.startsWith("vmnet")
-            && !var3.startsWith("vboxnet")
-            && !var3.startsWith("ham")
-            && !var3.startsWith("dummy")) {
-            var35 = false;
+         String normalizedInterfaceName = interfaceName.toLowerCase();
+         boolean virtualInterfaceName;
+         if (!normalizedInterfaceName.startsWith("docker")
+            && !normalizedInterfaceName.startsWith("veth")
+            && !normalizedInterfaceName.startsWith("br-")
+            && !normalizedInterfaceName.startsWith("virbr")
+            && !normalizedInterfaceName.startsWith("tun")
+            && !normalizedInterfaceName.startsWith("tap")
+            && !normalizedInterfaceName.startsWith("wg")
+            && !normalizedInterfaceName.startsWith("zt")
+            && !normalizedInterfaceName.startsWith("tailscale")
+            && !normalizedInterfaceName.startsWith("utun")
+            && !normalizedInterfaceName.startsWith("vmnet")
+            && !normalizedInterfaceName.startsWith("vboxnet")
+            && !normalizedInterfaceName.startsWith("ham")
+            && !normalizedInterfaceName.startsWith("dummy")) {
+            virtualInterfaceName = false;
          } else {
-            var35 = true;
+            virtualInterfaceName = true;
          }
 
-         return var35;
+         return virtualInterfaceName;
       }
    }
 
    private static long memTotalMB() {
       try {
-         for (String var4 : Fingerprint$FilesLines.read("/proc/meminfo")) {
-            if (var4.startsWith("MemTotal:")) {
-               String var5 = var4.replaceAll("[^0-9]", "").trim();
-               long var26;
-               if (var5.isEmpty()) {
-                  var26 = -1L;
+         for (String memoryInfoLine : Fingerprint$FilesLines.read("/proc/meminfo")) {
+            if (memoryInfoLine.startsWith("MemTotal:")) {
+               String totalMemoryText = memoryInfoLine.replaceAll("[^0-9]", "").trim();
+               long totalMemoryMegabytes;
+               if (totalMemoryText.isEmpty()) {
+                  totalMemoryMegabytes = -1L;
                } else {
-                  var26 = Long.parseLong(var5) / 1024L;
+                  totalMemoryMegabytes = Long.parseLong(totalMemoryText) / 1024L;
                }
 
-               return var26;
+               return totalMemoryMegabytes;
             }
          }
-      } catch (Throwable var28) {
+      } catch (Throwable ignoredMemoryReadFailure) {
       }
 
       return -1L;
    }
 
-   private static String readFirst(String var0) {
-      return readFirst(var0, null);
+   private static String readFirst(String filePath) {
+      return readFirst(filePath, null);
    }
 
-   private static String readFirst(String var0, String var1) {
+   private static String readFirst(String filePath, String requiredLineMarker) {
       try {
-         FileReader var3 = new FileReader(var0);
-         BufferedReader var2 = new BufferedReader(var3);
+         FileReader fileReader = new FileReader(filePath);
+         BufferedReader bufferedReader = new BufferedReader(fileReader);
 
-         String var8;
-         try (BufferedReader var5 = var2) {
-            String var10;
+         String matchedValue;
+         try (BufferedReader reader = bufferedReader) {
+            String line;
             do {
-               var10 = var5.readLine();
-               if (var10 == null) {
+               line = reader.readLine();
+               if (line == null) {
                   return "";
                }
 
-               if (var1 == null) {
-                  return var10.trim();
+               if (requiredLineMarker == null) {
+                  return line.trim();
                }
-            } while (!var10.contains(var1));
+            } while (!line.contains(requiredLineMarker));
 
-            int var44 = var10.indexOf(58);
-            String var34;
-            if (var44 >= 0) {
-               var34 = var10.substring(var44 + 1).trim();
+            int colonIndex = line.indexOf(58);
+            String extractedValue;
+            if (colonIndex >= 0) {
+               extractedValue = line.substring(colonIndex + 1).trim();
             } else {
-               var34 = var10.trim();
+               extractedValue = line.trim();
             }
 
-            var8 = var34;
+            matchedValue = extractedValue;
          }
 
-         return var8;
-      } catch (Throwable var47) {
+         return matchedValue;
+      } catch (Throwable ignoredFileReadFailure) {
          return "";
       }
    }
 
-   private static String sys(String var0) {
+   private static String sys(String propertyName) {
       try {
-         return String.valueOf(System.getProperty(var0, ""));
-      } catch (Throwable var6) {
+         return String.valueOf(System.getProperty(propertyName, ""));
+      } catch (Throwable ignoredPropertyReadFailure) {
          return "";
       }
    }
 
-   private static void put(Map<String, Object> var0, String var1, Object var2) {
-      Object var7;
-      if (var2 == null) {
-         var7 = "";
+   private static void put(Map<String, Object> destination, String key, Object value) {
+      Object storedValue;
+      if (value == null) {
+         storedValue = "";
       } else {
-         var7 = var2;
+         storedValue = value;
       }
 
-      var0.put(var1, var7);
+      destination.put(key, storedValue);
    }
 
-   private static int safeInt(Fingerprint$IntSupplier var0) {
+   private static int safeInt(Fingerprint$IntSupplier supplier) {
       try {
-         return var0.get();
-      } catch (Throwable var4) {
+         return supplier.get();
+      } catch (Throwable ignoredSupplierFailure) {
          return -1;
       }
    }
 
-   private static long safeLong(Fingerprint$LongSupplier var0) {
+   private static long safeLong(Fingerprint$LongSupplier supplier) {
       try {
-         return var0.get();
-      } catch (Throwable var5) {
+         return supplier.get();
+      } catch (Throwable ignoredSupplierFailure) {
          return -1L;
       }
    }
 
-   private static String hash(String var0) {
-      if (var0 != null && !var0.isEmpty()) {
+   private static String hash(String value) {
+      if (value != null && !value.isEmpty()) {
          try {
-            byte[] var7 = MessageDigest.getInstance("SHA-256").digest(var0.getBytes("UTF-8"));
-            StringBuilder var15 = new StringBuilder();
-            StringBuilder var8 = var15;
+            byte[] digest = MessageDigest.getInstance("SHA-256").digest(value.getBytes("UTF-8"));
+            StringBuilder hashPrefix = new StringBuilder();
 
-            for (int var9 = 0; var9 < 8; var9++) {
-               Object[] var30 = new Object[1];
-               Byte var32 = var7[var9];
-               var30[0] = var32;
-               var8.append(String.format("%02x", var30));
+            for (int digestByteIndex = 0; digestByteIndex < 8; digestByteIndex++) {
+               Object[] formatArguments = new Object[1];
+               Byte digestByte = digest[digestByteIndex];
+               formatArguments[0] = digestByte;
+               hashPrefix.append(String.format("%02x", formatArguments));
             }
 
-            return var8.toString();
-         } catch (Throwable var33) {
+            return hashPrefix.toString();
+         } catch (Throwable ignoredHashFailure) {
             return "";
          }
       } else {
