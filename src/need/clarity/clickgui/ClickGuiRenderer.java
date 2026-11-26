@@ -51,47 +51,47 @@ public final class ClickGuiRenderer {
       sceneValid = false;
    }
 
-   public static void captureScene(ClickGui var0) {
+   public static void captureScene(ClickGui clickGui) {
       if (!failed) {
-         RenderTarget var2 = Minecraft.getInstance().getMainRenderTarget();
-         if (var2 != null && var2.width > 0 && var2.height > 0) {
-            if (!var0.wantsScene()) {
+         RenderTarget mainRenderTarget = Minecraft.getInstance().getMainRenderTarget();
+         if (mainRenderTarget != null && mainRenderTarget.width > 0 && mainRenderTarget.height > 0) {
+            if (!clickGui.wantsScene()) {
                sceneValid = false;
             } else {
                try {
-                  try (RawGlState var3 = RawGlState.capture()) {
-                     int var4 = RawFramebufferUtil.getColorTextureId(var2);
-                     int var5;
-                     int var6;
-                     int var7;
-                     if (var0.blur() <= 0) {
-                        var5 = var4;
-                        var6 = var2.width;
-                        var7 = var2.height;
+                  try (RawGlState rawGlState = RawGlState.capture()) {
+                     int mainColorTexture = RawFramebufferUtil.getColorTextureId(mainRenderTarget);
+                     int sourceTexture;
+                     int sourceWidth;
+                     int sourceHeight;
+                     if (clickGui.blur() <= 0) {
+                        sourceTexture = mainColorTexture;
+                        sourceWidth = mainRenderTarget.width;
+                        sourceHeight = mainRenderTarget.height;
                      } else {
-                        var5 = BackdropBlur.capture(var4, var2.width, var2.height, var0.blur());
-                        var6 = BackdropBlur.width();
-                        var7 = BackdropBlur.height();
+                        sourceTexture = BackdropBlur.capture(mainColorTexture, mainRenderTarget.width, mainRenderTarget.height, clickGui.blur());
+                        sourceWidth = BackdropBlur.width();
+                        sourceHeight = BackdropBlur.height();
                      }
 
-                     if (var5 != 0) {
-                        if (!ensureSceneCopy(var6, var7)) {
+                     if (sourceTexture != 0) {
+                        if (!ensureSceneCopy(sourceWidth, sourceHeight)) {
                            sceneValid = false;
                            return;
                         }
 
                         GL33C.glBindFramebuffer(36008, sceneReadFbo);
-                        GL33C.glFramebufferTexture2D(36008, 36064, 3553, var5, 0);
+                        GL33C.glFramebufferTexture2D(36008, 36064, 3553, sourceTexture, 0);
                         GL33C.glBindFramebuffer(36009, sceneCopyFbo);
                         GL33C.glDisable(3089);
-                        GL33C.glBlitFramebuffer(0, 0, var6, var7, 0, 0, var6, var7, 16384, 9728);
+                        GL33C.glBlitFramebuffer(0, 0, sourceWidth, sourceHeight, 0, 0, sourceWidth, sourceHeight, 16384, 9728);
                         sceneValid = true;
                         return;
                      }
 
                      sceneValid = false;
                   }
-               } catch (Throwable var10) {
+               } catch (Throwable ignoredCaptureFailure) {
                   sceneValid = false;
                }
             }
@@ -99,8 +99,8 @@ public final class ClickGuiRenderer {
       }
    }
 
-   private static boolean ensureSceneCopy(int var0, int var1) {
-      if (sceneCopyFbo != 0 && sceneW == var0 && sceneH == var1) {
+   private static boolean ensureSceneCopy(int width, int height) {
+      if (sceneCopyFbo != 0 && sceneW == width && sceneH == height) {
          return true;
       } else {
          if (sceneCopyTex == 0) {
@@ -118,7 +118,7 @@ public final class ClickGuiRenderer {
          GL33C.glActiveTexture(33984);
          GL33C.glBindBuffer(35052, 0);
          GL33C.glBindTexture(3553, sceneCopyTex);
-         GL33C.glTexImage2D(3553, 0, 32856, var0, var1, 0, 6408, 5121, (ByteBuffer)null);
+         GL33C.glTexImage2D(3553, 0, 32856, width, height, 0, 6408, 5121, (ByteBuffer)null);
          GL33C.glTexParameteri(3553, 10241, 9729);
          GL33C.glTexParameteri(3553, 10240, 9729);
          GL33C.glTexParameteri(3553, 10242, 33071);
@@ -131,33 +131,33 @@ public final class ClickGuiRenderer {
             sceneW = 0;
             return false;
          } else {
-            sceneW = var0;
-            sceneH = var1;
+            sceneW = width;
+            sceneH = height;
             return true;
          }
       }
    }
 
-   public static float designScale(ClickGui var0) {
-      Minecraft var1 = Minecraft.getInstance();
-      float var2 = Math.max(1, var1.getWindow().getHeight());
-      return Math.max(0.55F, Math.min(2.4F, var2 / 900.0F)) * Math.max(0.5F, Math.min(1.6F, var0.scale()));
+   public static float designScale(ClickGui clickGui) {
+      Minecraft minecraftClient = Minecraft.getInstance();
+      float screenHeight = Math.max(1, minecraftClient.getWindow().getHeight());
+      return Math.max(0.55F, Math.min(2.4F, screenHeight / 900.0F)) * Math.max(0.5F, Math.min(1.6F, clickGui.scale()));
    }
 
-   public static void render(GuiGraphics var0, ClickGui var1) {
+   public static void render(GuiGraphics guiGraphics, ClickGui clickGui) {
       if (!failed) {
-         Minecraft var2 = Minecraft.getInstance();
-         int var3 = var2.getWindow().getWidth();
-         int var4 = var2.getWindow().getHeight();
-         if (var3 > 0 && var4 > 0) {
-            try (RawGlState var5 = RawGlState.capture()) {
-               ensure(var2, var3, var4);
-               int var6 = sceneValid ? sceneCopyTex : 0;
-               canvas.setGlassSource(var6, sceneW, sceneH);
-               canvas.setCrisp(var1.crispText());
-               float var7 = designScale(var1);
-               if (var1.snapshotRequest() != 0) {
-                  boolean var8 = false;
+         Minecraft minecraftClient = Minecraft.getInstance();
+         int screenWidth = minecraftClient.getWindow().getWidth();
+         int screenHeight = minecraftClient.getWindow().getHeight();
+         if (screenWidth > 0 && screenHeight > 0) {
+            try (RawGlState rawGlState = RawGlState.capture()) {
+               ensure(minecraftClient, screenWidth, screenHeight);
+               int glassSceneTexture = sceneValid ? sceneCopyTex : 0;
+               canvas.setGlassSource(glassSceneTexture, sceneW, sceneH);
+               canvas.setCrisp(clickGui.crispText());
+               float designScale = designScale(clickGui);
+               if (clickGui.snapshotRequest() != 0) {
+                  boolean snapshotSucceeded = false;
 
                   try {
                      NanoVGGL3.nvgluBindFramebuffer(vg, snapFb);
@@ -171,16 +171,16 @@ public final class ClickGuiRenderer {
                      NanoVG.nvgBeginFrame(vg, fbW, fbH, 1.0F);
                      canvas.begin(fbW, fbH);
                      NanoVG.nvgSave(vg);
-                     NanoVG.nvgScale(vg, var7, var7);
-                     var1.renderSnapshot(canvas, var3 / var7, var4 / var7);
+                     NanoVG.nvgScale(vg, designScale, designScale);
+                     clickGui.renderSnapshot(canvas, screenWidth / designScale, screenHeight / designScale);
                      NanoVG.nvgRestore(vg);
                      NanoVG.nvgEndFrame(vg);
                      canvas.setSnapshot(snapFb.texture(), fbW, fbH);
-                     var8 = true;
-                  } catch (Throwable var10) {
+                     snapshotSucceeded = true;
+                  } catch (Throwable ignoredSnapshotFailure) {
                   }
 
-                  var1.snapshotTaken(var8);
+                  clickGui.snapshotTaken(snapshotSucceeded);
                }
 
                NanoVGGL3.nvgluBindFramebuffer(vg, fb);
@@ -199,65 +199,65 @@ public final class ClickGuiRenderer {
                GL33C.glPixelStorei(3316, 0);
                GL33C.glPixelStorei(3315, 0);
 
-               for (int var14 = 0; var14 < 4; var14++) {
-                  GL33C.glBindSampler(var14, 0);
+               for (int samplerIndex = 0; samplerIndex < 4; samplerIndex++) {
+                  GL33C.glBindSampler(samplerIndex, 0);
                }
 
                GL33C.glActiveTexture(33984);
-               if (var1.backgroundOn()) {
-                  drawBackground(var1, var6, var3, var4);
+               if (clickGui.backgroundOn()) {
+                  drawBackground(clickGui, glassSceneTexture, screenWidth, screenHeight);
                }
 
                NanoVG.nvgBeginFrame(vg, fbW, fbH, 1.0F);
                canvas.begin(fbW, fbH);
                NanoVG.nvgSave(vg);
-               NanoVG.nvgScale(vg, var7, var7);
-               var1.render(canvas, var3 / var7, var4 / var7, System.nanoTime());
+               NanoVG.nvgScale(vg, designScale, designScale);
+               clickGui.render(canvas, screenWidth / designScale, screenHeight / designScale, System.nanoTime());
                NanoVG.nvgRestore(vg);
                NanoVG.nvgEndFrame(vg);
-            } catch (Throwable var12) {
+            } catch (Throwable ignoredRenderFailure) {
                failed = true;
                return;
             }
 
-            float var13 = var2.getWindow().getGuiScale();
-            var0.pose().pushMatrix();
-            var0.pose().scale(1.0F / var13, 1.0F / var13);
-            var0.blit(RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA, OVERLAY_ID, 0, 0, 0.0F, fbH, fbW, fbH, fbW, -fbH, fbW, fbH);
-            var0.pose().popMatrix();
+            float guiScale = minecraftClient.getWindow().getGuiScale();
+            guiGraphics.pose().pushMatrix();
+            guiGraphics.pose().scale(1.0F / guiScale, 1.0F / guiScale);
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA, OVERLAY_ID, 0, 0, 0.0F, fbH, fbW, fbH, fbW, -fbH, fbW, fbH);
+            guiGraphics.pose().popMatrix();
          }
       }
    }
 
-   private static void drawBackground(ClickGui var0, int var1, int var2, int var3) {
+   private static void drawBackground(ClickGui clickGui, int sceneTexture, int screenWidth, int screenHeight) {
       if (!bgFailed) {
          try {
             if (bgShader == null) {
                bgShader = new Shader("clickgui", "bg");
             }
-         } catch (Exception var8) {
+         } catch (Exception ignoredShaderInitializationFailure) {
             bgFailed = true;
             return;
          }
 
          GL33C.glDisable(3042);
          GL33C.glActiveTexture(33984);
-         GL33C.glBindTexture(3553, var1);
+         GL33C.glBindTexture(3553, sceneTexture);
          bgShader.bind();
          bgShader.setUniform1i("uScene", 0);
          bgShader.setUniform1f("uTime", (float)((System.nanoTime() - START) / 1.0E9 % 3600.0));
-         bgShader.setUniform1f("uOpen", var0.openProgress());
-         bgShader.setUniform1f("uAspect", (float)var2 / var3);
-         bgShader.setUniform1f("uDim", var0.backgroundDim());
-         bgShader.setUniform1i("uHasScene", var1 != 0 && !var0.blurWindowOnly() ? 1 : 0);
-         int var4 = var0.bgAccent();
-         int var5 = var0.bgAccent2();
-         bgShader.setUniform3f("uAccent", (var4 >> 16 & 0xFF) / 255.0F, (var4 >> 8 & 0xFF) / 255.0F, (var4 & 0xFF) / 255.0F);
-         bgShader.setUniform3f("uAccent2", (var5 >> 16 & 0xFF) / 255.0F, (var5 >> 8 & 0xFF) / 255.0F, (var5 & 0xFF) / 255.0F);
-         Shader var10000 = bgShader;
-         String var6 = var0.background();
+         bgShader.setUniform1f("uOpen", clickGui.openProgress());
+         bgShader.setUniform1f("uAspect", (float)screenWidth / screenHeight);
+         bgShader.setUniform1f("uDim", clickGui.backgroundDim());
+         bgShader.setUniform1i("uHasScene", sceneTexture != 0 && !clickGui.blurWindowOnly() ? 1 : 0);
+         int accentRgb = clickGui.bgAccent();
+         int secondaryAccentRgb = clickGui.bgAccent2();
+         bgShader.setUniform3f("uAccent", (accentRgb >> 16 & 0xFF) / 255.0F, (accentRgb >> 8 & 0xFF) / 255.0F, (accentRgb & 0xFF) / 255.0F);
+         bgShader.setUniform3f("uAccent2", (secondaryAccentRgb >> 16 & 0xFF) / 255.0F, (secondaryAccentRgb >> 8 & 0xFF) / 255.0F, (secondaryAccentRgb & 0xFF) / 255.0F);
+         Shader backgroundShader = bgShader;
+         String backgroundStyle = clickGui.background();
 
-         var10000.setUniform1i("uStyle", switch (var6) {
+         backgroundShader.setUniform1i("uStyle", switch (backgroundStyle) {
             case "Nebula" -> 1;
             case "Waves" -> 2;
             case "Solid" -> 3;
@@ -280,7 +280,7 @@ public final class ClickGuiRenderer {
       }
    }
 
-   private static void ensure(Minecraft var0, int var1, int var2) {
+   private static void ensure(Minecraft minecraftClient, int width, int height) {
       if (vg == 0L) {
          vg = NanoVGGL3.nvgCreate(3);
          if (vg == 0L) {
@@ -291,7 +291,7 @@ public final class ClickGuiRenderer {
          canvas = new NvgCanvas(vg);
       }
 
-      if (fb == null || fbW != var1 || fbH != var2) {
+      if (fb == null || fbW != width || fbH != height) {
          if (fb != null) {
             NanoVGGL3.nvgluDeleteFramebuffer(vg, fb);
             fb = null;
@@ -303,20 +303,20 @@ public final class ClickGuiRenderer {
          }
 
          canvas.forgetImages();
-         fb = NanoVGGL3.nvgluCreateFramebuffer(vg, var1, var2, 0);
+         fb = NanoVGGL3.nvgluCreateFramebuffer(vg, width, height, 0);
          if (fb == null) {
             throw new IllegalStateException("nvgluCreateFramebuffer failed");
          } else {
-            snapFb = NanoVGGL3.nvgluCreateFramebuffer(vg, var1, var2, 0);
+            snapFb = NanoVGGL3.nvgluCreateFramebuffer(vg, width, height, 0);
             if (snapFb == null) {
                throw new IllegalStateException("nvgluCreateFramebuffer (snapshot) failed");
             } else {
-               fbW = var1;
-               fbH = var2;
-               ClickGuiRenderer$BridgeGlTexture var3 = new ClickGuiRenderer$BridgeGlTexture(fb.texture(), fbW, fbH);
-               GpuTextureView var4 = RenderSystem.getDevice().createTextureView(var3);
-               GpuSampler var5 = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
-               var0.getTextureManager().register(OVERLAY_ID, new ClickGuiRenderer$BridgeTexture(var3, var4, var5));
+               fbW = width;
+               fbH = height;
+               ClickGuiRenderer$BridgeGlTexture bridgeGlTexture = new ClickGuiRenderer$BridgeGlTexture(fb.texture(), fbW, fbH);
+               GpuTextureView textureView = RenderSystem.getDevice().createTextureView(bridgeGlTexture);
+               GpuSampler sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
+               minecraftClient.getTextureManager().register(OVERLAY_ID, new ClickGuiRenderer$BridgeTexture(bridgeGlTexture, textureView, sampler));
             }
          }
       }
