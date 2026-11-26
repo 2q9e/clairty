@@ -145,7 +145,7 @@ public final class CosmeticGeometry {
       }
    }
 
-   public static void a(CosmeticRenderContext context, double y, int segmentCount, double firstRadius, double secondRadius, double startAngle, CosmeticColorSampler colors) {
+   public static void drawStarburstDisk(CosmeticRenderContext context, double y, int segmentCount, double firstRadius, double secondRadius, double startAngle, CosmeticColorSampler colors) {
       int triangleCount = segmentCount * 2;
       double[] center = vector3(0.0, y, 0.0);
 

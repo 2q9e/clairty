@@ -87,7 +87,7 @@ public final class UnicornHornRenderer implements need.clarity.modules.visual.co
                double sparkleTubeRadius = sparkleWidth * 0.22;
                double sparkleTubeAngle = Math.PI / 4;
                need.clarity.modules.visual.cosmetics.CosmeticColorSampler sparkleSampler = need.clarity.modules.visual.cosmetics.CosmeticGeometry.constantColorSampler(sparkleColor);
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.0, 4, sparkleWidth, sparkleTubeRadius, sparkleTubeAngle, sparkleSampler);
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawStarburstDisk(renderContext, 0.0, 4, sparkleWidth, sparkleTubeRadius, sparkleTubeAngle, sparkleSampler);
                renderContext.popTransform();
             }
          }
