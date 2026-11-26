@@ -130,7 +130,7 @@ public final class ScanFx {
 
             while (scanIterator.hasNext()) {
                ScanFx$Scan scan = scanIterator.next();
-               float scanProgress = (float)(currentTimeNanos - scan.t) / 1.0E9F * scan.speed;
+               float scanProgress = (float)(currentTimeNanos - scan.createdAtNanos) / 1.0E9F * scan.speed;
                if (scanProgress > scan.range + 8.0F) {
                   scanIterator.remove();
                } else {
@@ -138,11 +138,11 @@ public final class ScanFx {
                   float scanOffsetX = (float)(scan.x - cameraPosition.x);
                   float scanOffsetY = (float)(scan.y - cameraPosition.y);
                   float scanOffsetZ = (float)(scan.z - cameraPosition.z);
-                  int firstVisibleBlock = lowerBound(scan.dist, scan.n, scanProgress - 8.0F);
+                  int firstVisibleBlock = lowerBound(scan.dist, scan.blockCount, scanProgress - 8.0F);
                   int renderedBlockCount = 0;
 
                   for (int blockIndex = firstVisibleBlock;
-                     blockIndex < scan.n
+                     blockIndex < scan.blockCount
                         && scan.dist[blockIndex] <= scanProgress + 1.2F
                         && renderedBlockCount < MAX_DRAWN
                         && !(scan.dist[blockIndex] > scan.range);

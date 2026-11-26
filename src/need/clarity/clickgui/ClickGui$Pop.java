@@ -9,8 +9,8 @@ final class ClickGui$Pop {
    final boolean color;
    float x;
    float y;
-   float w;
-   float h;
+   float width;
+   float height;
    List<String> options;
    String current;
    Consumer<String> pick;

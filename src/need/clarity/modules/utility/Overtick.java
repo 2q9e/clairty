@@ -90,8 +90,6 @@ public class Overtick extends ModuleBase {
    private static final int QUEUE_COMBAT_EVENTS_MASK = 16384;
    private static final Map<Class<?>, Integer> PACKET_CLASSIFICATIONS;
    private final List<QueuedPacket> queuedPackets;
-   private static final int A = 6;
-   private static final float B = 6.0F;
    private final Object ghostStateLock;
    private final Map<Integer, GhostRenderSnapshot> ghostSnapshots;
    private final Map<Integer, double[]> ghostPositionsById;
@@ -2233,8 +2231,8 @@ public class Overtick extends ModuleBase {
       }
    }
 
-   public void addGhostRenderStates(LevelRenderState param1, float param2) {
-      if (!this.isEnabled() || !this.ghostEntitiesEnabled() || !this.ghostRenderingActive || param1 == null) {
+   public void addGhostRenderStates(LevelRenderState levelRenderState, float partialTick) {
+      if (!this.isEnabled() || !this.ghostEntitiesEnabled() || !this.ghostRenderingActive || levelRenderState == null) {
          return;
       }
 
@@ -2258,7 +2256,7 @@ public class Overtick extends ModuleBase {
       double cameraY = 0.0;
       double cameraZ = 0.0;
       try {
-         net.minecraft.client.renderer.state.CameraRenderState cameraState = param1.cameraRenderState;
+         net.minecraft.client.renderer.state.CameraRenderState cameraState = levelRenderState.cameraRenderState;
          if (cameraState != null && cameraState.pos != null) {
             cameraX = cameraState.pos.x;
             cameraY = cameraState.pos.y;
@@ -2277,7 +2275,7 @@ public class Overtick extends ModuleBase {
          GhostRenderSnapshot ghost = entry.getValue();
          EntityRenderState renderState;
          try {
-            renderState = dispatcher.extractEntity(entity, param2);
+            renderState = dispatcher.extractEntity(entity, partialTick);
          } catch (Exception ignored) {
             continue;
          }
@@ -2287,9 +2285,9 @@ public class Overtick extends ModuleBase {
          }
 
          try {
-            double x = Mth.lerp((double)param2, ghost.previousX, ghost.posX);
-            double y = Mth.lerp((double)param2, ghost.previousY, ghost.posY);
-            double ghostZ = Mth.lerp((double)param2, ghost.previousZ, ghost.posZ);
+            double x = Mth.lerp((double)partialTick, ghost.previousX, ghost.posX);
+            double y = Mth.lerp((double)partialTick, ghost.previousY, ghost.posY);
+            double ghostZ = Mth.lerp((double)partialTick, ghost.previousZ, ghost.posZ);
             renderState.x = x;
             renderState.y = y;
             renderState.z = ghostZ;
@@ -2311,12 +2309,12 @@ public class Overtick extends ModuleBase {
             if (renderState instanceof net.minecraft.client.renderer.entity.state.LivingEntityRenderState livingState) {
                livingState.isInvisible = false;
                livingState.isInvisibleToPlayer = false;
-               livingState.bodyRot = Mth.rotLerp(param2, ghost.previousBodyYaw, ghost.bodyYaw);
-               livingState.yRot = Mth.wrapDegrees(Mth.rotLerp(param2, ghost.previousHeadYaw, ghost.headYaw) - livingState.bodyRot);
-               livingState.xRot = Mth.lerp(param2, ghost.previousXRot, ghost.xRot);
-               livingState.walkAnimationPos = ghost.walkAnimation.position(param2);
-               livingState.walkAnimationSpeed = ghost.walkAnimation.speed(param2);
-               livingState.ageInTicks = (float)ghost.tickCount + param2;
+               livingState.bodyRot = Mth.rotLerp(partialTick, ghost.previousBodyYaw, ghost.bodyYaw);
+               livingState.yRot = Mth.wrapDegrees(Mth.rotLerp(partialTick, ghost.previousHeadYaw, ghost.headYaw) - livingState.bodyRot);
+               livingState.xRot = Mth.lerp(partialTick, ghost.previousXRot, ghost.xRot);
+               livingState.walkAnimationPos = ghost.walkAnimation.position(partialTick);
+               livingState.walkAnimationSpeed = ghost.walkAnimation.speed(partialTick);
+               livingState.ageInTicks = (float)ghost.tickCount + partialTick;
                livingState.hasRedOverlay = ghost.hurtTime > 0;
             }
 
@@ -2335,11 +2333,11 @@ public class Overtick extends ModuleBase {
                   attackProgress += 1.0F;
                }
 
-               armedState.attackTime = ghost.previousAttackProgress + attackProgress * param2;
+               armedState.attackTime = ghost.previousAttackProgress + attackProgress * partialTick;
             }
 
             currentGhostStates.add(renderState);
-            param1.entityRenderStates.add(renderState);
+            levelRenderState.entityRenderStates.add(renderState);
          } catch (Exception ignored) {
          }
       }

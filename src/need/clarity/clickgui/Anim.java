@@ -21,20 +21,20 @@ public final class Anim {
 
    public float to(String key, float targetValue, float responseRate) {
       Anim$Val value = this.vals.computeIfAbsent(key, animationKey -> new Anim$Val());
-      if (!value.init) {
-         value.v = targetValue;
-         value.init = true;
+      if (!value.initialized) {
+         value.currentValue = targetValue;
+         value.initialized = true;
          return targetValue;
       } else {
          float interpolationAmount = 1.0F - (float)Math.exp(-responseRate * this.speed * this.dt);
-         value.v = value.v + (targetValue - value.v) * interpolationAmount;
-         if (Math.abs(targetValue - value.v) < 0.001F) {
-            value.v = targetValue;
+         value.currentValue = value.currentValue + (targetValue - value.currentValue) * interpolationAmount;
+         if (Math.abs(targetValue - value.currentValue) < 0.001F) {
+            value.currentValue = targetValue;
          } else {
             this.active = true;
          }
 
-         return value.v;
+         return value.currentValue;
       }
    }
 
@@ -42,8 +42,8 @@ public final class Anim {
       Anim$Val value = this.vals.get(key);
       if (value == null) {
          value = new Anim$Val();
-         value.v = startValue;
-         value.init = true;
+         value.currentValue = startValue;
+         value.initialized = true;
          this.vals.put(key, value);
       }
 
@@ -52,9 +52,9 @@ public final class Anim {
 
    public float spring(String key, float targetValue, float springStrength, float damping) {
       Anim$Val value = this.vals.computeIfAbsent(key, animationKey -> new Anim$Val());
-      if (!value.init) {
-         value.v = targetValue;
-         value.init = true;
+      if (!value.initialized) {
+         value.currentValue = targetValue;
+         value.initialized = true;
          return targetValue;
       } else {
          float scaledDeltaTime = this.dt * this.speed;
@@ -62,27 +62,27 @@ public final class Anim {
          float substepDuration = scaledDeltaTime / substepCount;
 
          for (int stepIndex = 0; stepIndex < substepCount; stepIndex++) {
-            float acceleration = (targetValue - value.v) * springStrength - value.vel * damping;
-            value.vel += acceleration * substepDuration;
-            value.v = value.v + value.vel * substepDuration;
+            float acceleration = (targetValue - value.currentValue) * springStrength - value.velocity * damping;
+            value.velocity += acceleration * substepDuration;
+            value.currentValue = value.currentValue + value.velocity * substepDuration;
          }
 
-         if (Math.abs(targetValue - value.v) < 0.001F && Math.abs(value.vel) < 0.001F) {
-            value.v = targetValue;
-            value.vel = 0.0F;
+         if (Math.abs(targetValue - value.currentValue) < 0.001F && Math.abs(value.velocity) < 0.001F) {
+            value.currentValue = targetValue;
+            value.velocity = 0.0F;
          } else {
             this.active = true;
          }
 
-         return value.v;
+         return value.currentValue;
       }
    }
 
    public void set(String key, float value) {
       Anim$Val animationValue = this.vals.computeIfAbsent(key, animationKey -> new Anim$Val());
-      animationValue.v = value;
-      animationValue.vel = 0.0F;
-      animationValue.init = true;
+      animationValue.currentValue = value;
+      animationValue.velocity = 0.0F;
+      animationValue.initialized = true;
    }
 
    public void reset(String key) {

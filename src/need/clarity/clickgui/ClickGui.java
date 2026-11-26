@@ -1552,10 +1552,10 @@ public final class ClickGui {
             popup.options = options;
             popup.current = selectedValue;
             popup.pick = onSelect;
-            popup.w = Math.max(width, 170.0F);
-            popup.x = x + width - popup.w;
+            popup.width = Math.max(width, 170.0F);
+            popup.x = x + width - popup.width;
             float popupHeight = Math.min(options.size(), 9) * 28 + 10 + (options.size() > 9 ? 36 : 0);
-            popup.h = popupHeight;
+            popup.height = popupHeight;
             float popupY = this.windowY + this.windowHeight - (buttonY + buttonHeight + 6.0F);
             popup.y = !(popupY > popupHeight) && !(buttonY - this.windowY < popupHeight) ? buttonY - 6.0F - popupHeight : buttonY + buttonHeight + 6.0F;
             int selectedIndex = options.indexOf(selectedValue);
@@ -1590,10 +1590,10 @@ public final class ClickGui {
             ClickGui$Pop popup = new ClickGui$Pop(this, controlId, true);
             popup.module = moduleName;
             popup.key = setting.name;
-            popup.w = 236.0F;
-            popup.h = 282.0F;
-            popup.x = swatchX + swatchWidth - popup.w;
-            popup.y = centerY + 16.0F + popup.h < this.windowY + this.windowHeight - 8.0F ? centerY + 16.0F : centerY - 16.0F - popup.h;
+            popup.width = 236.0F;
+            popup.height = 282.0F;
+            popup.x = swatchX + swatchWidth - popup.width;
+            popup.y = centerY + 16.0F + popup.height < this.windowY + this.windowHeight - 8.0F ? centerY + 16.0F : centerY - 16.0F - popup.height;
             popup.hsv = Theme.rgbToHsv(color);
             popup.filter.set(Theme.toHex(color));
             this.popup = popup;
@@ -1748,17 +1748,17 @@ public final class ClickGui {
       this.layer = 1;
       this.noClip();
       canvas.save();
-      float popupCenterX = popup.x + popup.w / 2.0F;
+      float popupCenterX = popup.x + popup.width / 2.0F;
       float popupTop = popup.y;
       canvas.alpha(Math.min(1.0F, openProgress * 1.4F));
       canvas.translate(popupCenterX, popupTop);
       canvas.scale(0.92F + 0.08F * openProgress);
       canvas.translate(-popupCenterX, -popupTop + (1.0F - openProgress) * -6.0F);
-      canvas.shadow(popup.x, popup.y + 8.0F, popup.w, popup.h, 12.0F, 30.0F, Theme.withAlpha(-16777216, 0.55F));
-      canvas.glass(popup.x, popup.y, popup.w, popup.h, 12.0F, 1.0F);
-      canvas.rect(popup.x, popup.y, popup.w, popup.h, 12.0F, Theme.withAlpha(Theme.mix(this.activeTheme.surface, this.activeTheme.bg, 0.3F), 0.94F));
-      canvas.stroke(popup.x, popup.y, popup.w, popup.h, 12.0F, 1.0F, Theme.withAlpha(this.activeTheme.accent, 0.45F));
-      this.hit(popup.x, popup.y, popup.w, popup.h, () -> {}, () -> {});
+      canvas.shadow(popup.x, popup.y + 8.0F, popup.width, popup.height, 12.0F, 30.0F, Theme.withAlpha(-16777216, 0.55F));
+      canvas.glass(popup.x, popup.y, popup.width, popup.height, 12.0F, 1.0F);
+      canvas.rect(popup.x, popup.y, popup.width, popup.height, 12.0F, Theme.withAlpha(Theme.mix(this.activeTheme.surface, this.activeTheme.bg, 0.3F), 0.94F));
+      canvas.stroke(popup.x, popup.y, popup.width, popup.height, 12.0F, 1.0F, Theme.withAlpha(this.activeTheme.accent, 0.45F));
+      this.hit(popup.x, popup.y, popup.width, popup.height, () -> {}, () -> {});
       if (popup.color) {
          this.drawColorPop(canvas, popup);
       } else {
@@ -1775,7 +1775,7 @@ public final class ClickGui {
       if (options.size() > 9) {
          float filterX = popup.x + 8.0F;
          float filterY = popup.y + 8.0F;
-         float filterWidth = popup.w - 16.0F;
+         float filterWidth = popup.width - 16.0F;
          canvas.rect(filterX, filterY, filterWidth, 26.0F, 8.0F, Theme.withAlpha(this.activeTheme.bg, 0.6F));
          Icons.draw(canvas, "search", filterX + 13.0F, filterY + 13.0F, 11.0F, this.activeTheme.muted);
          String filterText = popup.filter.text;
@@ -1800,17 +1800,17 @@ public final class ClickGui {
          }
       }
 
-      float listHeight = popup.y + popup.h - 5.0F - listTop;
+      float listHeight = popup.y + popup.height - 5.0F - listTop;
       float scrollRange = Math.max(0.0F, options.size() * 28 - listHeight);
       popup.scrollT = Math.max(0.0F, Math.min(scrollRange, popup.scrollT));
       popup.scrollY = popup.scrollY + (popup.scrollT - popup.scrollY) * 0.35F;
       canvas.save();
-      canvas.scissor(popup.x, listTop, popup.w, listHeight);
+      canvas.scissor(popup.x, listTop, popup.width, listHeight);
       float previousClipX = this.clipX;
       float previousClipY = this.clipY;
       float previousClipWidth = this.clipW;
       float previousClipHeight = this.clipH;
-      this.clip(popup.x, listTop, popup.w, listHeight);
+      this.clip(popup.x, listTop, popup.width, listHeight);
       float optionY = listTop - popup.scrollY;
       int optionIndex = 0;
 
@@ -1818,16 +1818,16 @@ public final class ClickGui {
          if (optionY + 28.0F >= listTop && optionY <= listTop + listHeight) {
             boolean selected = optionValue.equals(popup.current);
             float appearProgress = Anim.easeOutCubic(((this.elapsedTimeSeconds - popup.openedAt) * this.animationSpeed() - optionIndex * 0.012F) / 0.2F);
-            float hoverProgress = this.animation.to("po:" + popup.id + "/" + optionValue, this.containsPoint(popup.x + 5.0F, optionY, popup.w - 10.0F, 28.0F) ? 1.0F : 0.0F, 20.0F);
+            float hoverProgress = this.animation.to("po:" + popup.id + "/" + optionValue, this.containsPoint(popup.x + 5.0F, optionY, popup.width - 10.0F, 28.0F) ? 1.0F : 0.0F, 20.0F);
             canvas.save();
             canvas.alpha(appearProgress);
             canvas.translate(0.0F, (1.0F - appearProgress) * 4.0F);
             if (selected) {
-               canvas.rect(popup.x + 5.0F, optionY + 2.0F, popup.w - 10.0F, 24.0F, 7.0F, Theme.withAlpha(this.activeTheme.accent, 0.2F));
+               canvas.rect(popup.x + 5.0F, optionY + 2.0F, popup.width - 10.0F, 24.0F, 7.0F, Theme.withAlpha(this.activeTheme.accent, 0.2F));
             }
 
             if (hoverProgress > 0.01F) {
-               canvas.rect(popup.x + 5.0F, optionY + 2.0F, popup.w - 10.0F, 24.0F, 7.0F, Theme.withAlpha(this.activeTheme.text, 0.07F * hoverProgress));
+               canvas.rect(popup.x + 5.0F, optionY + 2.0F, popup.width - 10.0F, 24.0F, 7.0F, Theme.withAlpha(this.activeTheme.text, 0.07F * hoverProgress));
             }
 
             canvas.text(
@@ -1837,14 +1837,14 @@ public final class ClickGui {
                optionY + 14.0F,
                17,
                selected ? this.activeTheme.text : Theme.mix(this.activeTheme.muted, this.activeTheme.text, 0.4F + 0.6F * hoverProgress),
-               this.ellipsize(canvas, "inter-med", 12.0F, display(optionValue), popup.w - 48.0F)
+               this.ellipsize(canvas, "inter-med", 12.0F, display(optionValue), popup.width - 48.0F)
             );
             if (selected) {
-               Icons.draw(canvas, "check", popup.x + popup.w - 20.0F, optionY + 14.0F, 12.0F, this.activeTheme.accent);
+               Icons.draw(canvas, "check", popup.x + popup.width - 20.0F, optionY + 14.0F, 12.0F, this.activeTheme.accent);
             }
 
             canvas.restore();
-            this.hit(popup.x + 5.0F, optionY, popup.w - 10.0F, 28.0F, () -> {
+            this.hit(popup.x + 5.0F, optionY, popup.width - 10.0F, 28.0F, () -> {
                popup.pick.accept(optionValue);
                this.popup = null;
                this.focused = null;
@@ -1862,18 +1862,18 @@ public final class ClickGui {
       canvas.restore();
       if (scrollRange > 0.0F) {
          float scrollbarHeight = Math.max(20.0F, listHeight * listHeight / (listHeight + scrollRange));
-         canvas.rect(popup.x + popup.w - 5.0F, listTop + (listHeight - scrollbarHeight) * (popup.scrollY / scrollRange), 3.0F, scrollbarHeight, 1.5F, Theme.withAlpha(this.activeTheme.text, 0.25F));
+         canvas.rect(popup.x + popup.width - 5.0F, listTop + (listHeight - scrollbarHeight) * (popup.scrollY / scrollRange), 3.0F, scrollbarHeight, 1.5F, Theme.withAlpha(this.activeTheme.text, 0.25F));
       }
 
       if (options.isEmpty()) {
-         canvas.text("inter", 11.5F, popup.x + popup.w / 2.0F, listTop + 20.0F, 18, this.activeTheme.muted, "No matches");
+         canvas.text("inter", 11.5F, popup.x + popup.width / 2.0F, listTop + 20.0F, 18, this.activeTheme.muted, "No matches");
       }
    }
 
    private void drawColorPop(Canvas canvas, ClickGui$Pop popup) {
       float pickerX = popup.x + 14.0F;
       float pickerY = popup.y + 14.0F;
-      float pickerWidth = popup.w - 28.0F;
+      float pickerWidth = popup.width - 28.0F;
       float[] hsv = popup.hsv;
       int hueColor = 0xFF000000 | Theme.hsvToRgb(hsv[0], 1.0F, 1.0F);
       float saturationValueHeight = 130.0F;
@@ -1973,7 +1973,7 @@ public final class ClickGui {
    }
 
    private boolean isInsidePopup(float x, float y) {
-      return this.popup != null && x >= this.popup.x && y >= this.popup.y && x <= this.popup.x + this.popup.w && y <= this.popup.y + this.popup.h;
+      return this.popup != null && x >= this.popup.x && y >= this.popup.y && x <= this.popup.x + this.popup.width && y <= this.popup.y + this.popup.height;
    }
 
    private float drawThemes(Canvas canvas, float x, float y, float width, float animationProgress) {

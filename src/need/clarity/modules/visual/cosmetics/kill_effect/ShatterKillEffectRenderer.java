@@ -1,19 +1,19 @@
 package need.clarity.modules.visual.cosmetics.kill_effect;
 
 public final class ShatterKillEffectRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
-   public static final int a = 72;
-   public static final int b = 30;
-   public static final int c = 7;
-   public static final int d = 4;
-   public static final int e = 20;
-   public static final int f = 8;
-   public static final int g = 4;
-   public static final int h = 542;
-   static final double i = 2.2;
-   private static final double j = 0.1;
-   private static final double k = 0.36;
-   private static final double l = 1.8;
-   private static final double m = 1.2;
+   public static final int MAX_BLOCK_COUNT = 72;
+   public static final int SPARK_COUNT = 30;
+   public static final int GROUND_STREAK_COUNT = 7;
+   public static final int MAX_BOUNCE_COUNT = 4;
+   public static final int GROUND_HALO_SEGMENT_COUNT = 20;
+   public static final int FLASH_SPHERE_LONGITUDE_SEGMENT_COUNT = 8;
+   public static final int FLASH_SPHERE_LATITUDE_SEGMENT_COUNT = 4;
+   public static final int TRIANGLE_COUNT = 542;
+   static final double EXPLOSION_SPEED_BASE = 2.2;
+   private static final double EFFECT_START_DELAY = 0.1;
+   private static final double BOUNCE_DAMPING_FACTOR = 0.36;
+   private static final double HORIZONTAL_DECAY_RATE = 1.8;
+   private static final double SPARK_HORIZONTAL_DECAY_RATE = 1.2;
    private final KillEffectSettings settings;
 
    public ShatterKillEffectRenderer() {
@@ -32,7 +32,7 @@ public final class ShatterKillEffectRenderer implements need.clarity.modules.vis
          int columnCount = Math.max(2, roundedWidth);
          int roundedHeight = (int)Math.round(height / cellSize);
          int rowCount = Math.max(2, roundedHeight);
-         if (columnCount * columnCount * rowCount <= 72) {
+         if (columnCount * columnCount * rowCount <= MAX_BLOCK_COUNT) {
             return new int[]{columnCount, rowCount};
          }
 
@@ -52,9 +52,9 @@ public final class ShatterKillEffectRenderer implements need.clarity.modules.vis
       if (!(progress >= 1.0)) {
          double effectAlpha = need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(age / 0.03) * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((progress - 0.58) / 0.42));
          if (!(effectAlpha < 0.004)) {
-            double explosionSpeed = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.clamp(2.2 / lifetime, 0.5, 2.5);
+            double explosionSpeed = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.clamp(EXPLOSION_SPEED_BASE / lifetime, 0.5, 2.5);
             double scaledAge = age * explosionSpeed;
-            double delayedAge = Math.max(0.0, scaledAge - 0.1);
+            double delayedAge = Math.max(0.0, scaledAge - EFFECT_START_DELAY);
             double widthScale = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.clamp(Math.pow(height / 1.8, 0.45), 0.6, 2.2);
             double gravity = 13.0 * widthScale;
             KillEffectGroundFunction groundFunction = this.settings.ground();
@@ -68,10 +68,10 @@ public final class ShatterKillEffectRenderer implements need.clarity.modules.vis
             double[] transform = renderContext.getCameraPositionInLocalSpace();
             double baseAngle = need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(this.settings.seed() * 41 + 7) * (Math.PI * 2);
             double flashAlpha;
-            if (scaledAge < 0.1) {
-               flashAlpha = need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(scaledAge / 0.1);
+            if (scaledAge < EFFECT_START_DELAY) {
+               flashAlpha = need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(scaledAge / EFFECT_START_DELAY);
             } else {
-               flashAlpha = 1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((scaledAge - 0.1) / 0.35);
+               flashAlpha = 1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((scaledAge - EFFECT_START_DELAY) / 0.35);
             }
 
             this.drawGroundHalo(renderContext, groundFunction, widthScale, delayedAge, effectAlpha);
@@ -92,7 +92,7 @@ public final class ShatterKillEffectRenderer implements need.clarity.modules.vis
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler colorSampler = (radialPosition, samplePosition) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(shadowColor, baseColor, samplePosition), ringAlpha * Math.pow(1.0 - samplePosition, 1.3)
          );
-         need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.drawGroundDisk(renderContext, groundFunction, 0.03, ringRadius, 20, colorSampler);
+         need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.drawGroundDisk(renderContext, groundFunction, 0.03, ringRadius, GROUND_HALO_SEGMENT_COUNT, colorSampler);
       }
    }
 
@@ -105,7 +105,7 @@ public final class ShatterKillEffectRenderer implements need.clarity.modules.vis
             int baseColor = renderContext.primaryColor;
             double colorMix = need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(progress / 0.5);
 
-            for (int streakIndex = 0; streakIndex < 7; streakIndex++) {
+            for (int streakIndex = 0; streakIndex < GROUND_STREAK_COUNT; streakIndex++) {
                int randomSeed = this.settings.seed() * 89 + streakIndex * 23;
                double angle = baseAngle + (Math.PI * 2) * (streakIndex + 0.35 * (need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(randomSeed + 1) - 0.5)) / 7.0;
                double streakLength = (0.9 + 1.4 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(randomSeed + 2)) * widthScale * expansion;
@@ -159,10 +159,10 @@ public final class ShatterKillEffectRenderer implements need.clarity.modules.vis
       if (elapsedTime <= apexTime) {
          return Math.max(0.0, initialHeight + initialVelocity * elapsedTime - 0.5 * gravity * elapsedTime * elapsedTime);
       } else {
-         double reboundVelocity = -(initialVelocity - gravity * apexTime) * 0.36;
+         double reboundVelocity = -(initialVelocity - gravity * apexTime) * BOUNCE_DAMPING_FACTOR;
          double timeSinceBounce = elapsedTime - apexTime;
 
-         for (int bounceIndex = 0; bounceIndex < 4; bounceIndex++) {
+         for (int bounceIndex = 0; bounceIndex < MAX_BOUNCE_COUNT; bounceIndex++) {
             if (reboundVelocity < 0.5) {
                return 0.0;
             }
@@ -173,7 +173,7 @@ public final class ShatterKillEffectRenderer implements need.clarity.modules.vis
             }
 
             timeSinceBounce -= bounceDuration;
-            reboundVelocity *= 0.36;
+            reboundVelocity *= BOUNCE_DAMPING_FACTOR;
          }
 
          return 0.0;
@@ -235,13 +235,13 @@ public final class ShatterKillEffectRenderer implements need.clarity.modules.vis
                double verticalSpeed = (2.6 + 3.4 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(randomSeed + 3) + 2.0 * heightOffset / height) * widthScale;
                double velocityX = horizontalSpeed * Math.cos(directionAngle);
                double velocityZ = horizontalSpeed * Math.sin(directionAngle);
-               double travelTime = (1.0 - Math.exp(-1.8 * timeSinceExplosion)) / 1.8;
+               double travelTime = (1.0 - Math.exp(-HORIZONTAL_DECAY_RATE * timeSinceExplosion)) / HORIZONTAL_DECAY_RATE;
                double currentX = initialX + velocityX * travelTime;
                double currentZ = initialZ + velocityZ * travelTime;
                double relativeHeight = initialY - baseCubeSize;
                double apexTime = timeToApex(relativeHeight, verticalSpeed, gravity);
-               double decayFactor = Math.exp(-1.8 * apexTime);
-               double travelToApex = (1.0 - decayFactor) / 1.8;
+               double decayFactor = Math.exp(-HORIZONTAL_DECAY_RATE * apexTime);
+               double travelToApex = (1.0 - decayFactor) / HORIZONTAL_DECAY_RATE;
                double initialGroundHeight = groundFunction.at(initialX + velocityX * travelToApex, initialZ + velocityZ * travelToApex);
                double launchHeight = Math.max(0.0, relativeHeight - initialGroundHeight);
                double currentY;
@@ -320,7 +320,7 @@ public final class ShatterKillEffectRenderer implements need.clarity.modules.vis
             int primaryColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(renderContext.secondaryColor, 0.7), 0.95 * sparkAlpha);
             int secondaryColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(renderContext.primaryColor, 0.55 * sparkAlpha);
 
-            for (int sparkIndex = 0; sparkIndex < 30; sparkIndex++) {
+            for (int sparkIndex = 0; sparkIndex < SPARK_COUNT; sparkIndex++) {
                int randomSeed = this.settings.seed() * 337 + sparkIndex * 29;
                double initialX = (need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(randomSeed + 1) - 0.5) * width * 0.8;
                double initialHeight = height * (0.2 + 0.7 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(randomSeed + 2));
@@ -331,7 +331,7 @@ public final class ShatterKillEffectRenderer implements need.clarity.modules.vis
                double velocityX = speed * Math.cos(elevation) * Math.cos(azimuth);
                double velocityZ = speed * Math.cos(elevation) * Math.sin(azimuth);
                double verticalSpeed = speed * Math.sin(elevation) + 1.0 * widthScale;
-               double travelTime = (1.0 - Math.exp(-1.2 * age)) / 1.2;
+               double travelTime = (1.0 - Math.exp(-SPARK_HORIZONTAL_DECAY_RATE * age)) / SPARK_HORIZONTAL_DECAY_RATE;
                double currentX = initialX + velocityX * travelTime;
                double currentZ = horizontalOffsetZ + velocityZ * travelTime;
                double currentY = Math.max(initialHeight + verticalSpeed * age - 0.5 * gravity * age * age, groundFunction.at(currentX, currentZ) + 0.03);
@@ -380,7 +380,16 @@ public final class ShatterKillEffectRenderer implements need.clarity.modules.vis
                need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(baseColor, shadowColor, colorMix), sphereAlpha * (0.25 + 0.75 * Math.pow(colorMix, 1.5))
             );
          };
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawSphere(renderContext, 0.0, sphereCenterY, 0.0, radius, 8, 4, colorSampler);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawSphere(
+            renderContext,
+            0.0,
+            sphereCenterY,
+            0.0,
+            radius,
+            FLASH_SPHERE_LONGITUDE_SEGMENT_COUNT,
+            FLASH_SPHERE_LATITUDE_SEGMENT_COUNT,
+            colorSampler
+         );
       }
    }
 }

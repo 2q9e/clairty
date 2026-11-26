@@ -1,9 +1,9 @@
 package need.clarity.modules.visual.cosmetics.aura;
 
 final class AuraGeometryUtils {
-   static final double a = Math.PI * 2;
-   private static final double b = 0.3;
-   private static final double c = 0.85;
+   private static final double FULL_CIRCLE_RADIANS = Math.PI * 2;
+   private static final double VISIBILITY_FADE_START_DISTANCE = 0.3;
+   private static final double VISIBILITY_FADE_END_DISTANCE = 0.85;
 
    private AuraGeometryUtils() {
    }
@@ -15,7 +15,10 @@ final class AuraGeometryUtils {
          double deltaX = cameraPosition[0] - pointX;
          double deltaY = cameraPosition[1] - pointY;
          double deltaZ = cameraPosition[2] - pointZ;
-         return need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((Math.sqrt(deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ) * distanceScale - 0.3) / 0.55);
+         return need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(
+            (Math.sqrt(deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ) * distanceScale - VISIBILITY_FADE_START_DISTANCE)
+               / (VISIBILITY_FADE_END_DISTANCE - VISIBILITY_FADE_START_DISTANCE)
+         );
       }
    }
 
@@ -86,8 +89,8 @@ final class AuraGeometryUtils {
       double[] centerPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(centerX, ringY, centerZ);
 
       for (int segmentIndex = 0; segmentIndex < segmentCount; segmentIndex++) {
-         double segmentStartAngle = startAngle + (Math.PI * 2) * segmentIndex / segmentCount;
-         double segmentEndAngle = startAngle + (Math.PI * 2) * (segmentIndex + 1) / segmentCount;
+         double segmentStartAngle = startAngle + FULL_CIRCLE_RADIANS * segmentIndex / segmentCount;
+         double segmentEndAngle = startAngle + FULL_CIRCLE_RADIANS * (segmentIndex + 1) / segmentCount;
       renderContext.drawTriangle(
             centerPoint,
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(centerX + radius * Math.cos(segmentStartAngle), ringY, centerZ + radius * Math.sin(segmentStartAngle)),

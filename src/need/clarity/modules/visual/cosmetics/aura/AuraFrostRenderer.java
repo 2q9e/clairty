@@ -1,9 +1,9 @@
 package need.clarity.modules.visual.cosmetics.aura;
 
 public final class AuraFrostRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
-   public static final int a = 12907007;
-   public static final int b = 4033791;
-   public static final int c = 432;
+   public static final int DEFAULT_PRIMARY_COLOR = 12907007;
+   public static final int DEFAULT_SECONDARY_COLOR = 4033791;
+   public static final int TRIANGLE_COUNT = 432;
    private static final int CRYSTAL_COUNT = 9;
    private static final int FLOATING_SHARD_COUNT = 7;
    private static final int FROST_MOTE_COUNT = 20;

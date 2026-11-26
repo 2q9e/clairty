@@ -1,9 +1,9 @@
 package need.clarity.modules.visual.cosmetics.aura;
 
 public final class AuraFlameRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
-   public static final int a = 16761395;
-   public static final int b = 16726802;
-   public static final int c = 412;
+   public static final int DEFAULT_PRIMARY_COLOR = 16761395;
+   public static final int DEFAULT_SECONDARY_COLOR = 16726802;
+   public static final int TRIANGLE_COUNT = 412;
    private static final int FLAME_COUNT = 10;
    private static final int WISP_COUNT = 10;
    private static final int EMBER_COUNT = 16;

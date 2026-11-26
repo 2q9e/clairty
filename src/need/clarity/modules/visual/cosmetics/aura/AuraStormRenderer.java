@@ -1,9 +1,9 @@
 package need.clarity.modules.visual.cosmetics.aura;
 
 public final class AuraStormRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
-   public static final int a = 13624319;
-   public static final int b = 5661583;
-   public static final int c = 384;
+   public static final int DEFAULT_PRIMARY_COLOR = 13624319;
+   public static final int DEFAULT_SECONDARY_COLOR = 5661583;
+   public static final int TRIANGLE_COUNT = 384;
    private static final int PLASMA_ORB_COUNT = 7;
    private static final int LIGHTNING_TRAIL_COUNT = 30;
    private static final int EXPANDING_RING_COUNT = 5;

@@ -43,7 +43,7 @@ public final class CorpseFx {
          corpses.remove(0);
       }
 
-      if (availableSlot.fbo == 0 || availableSlot.w != width || availableSlot.h != height) {
+      if (availableSlot.fbo == 0 || availableSlot.width != width || availableSlot.height != height) {
          if (availableSlot.tex == 0) {
             availableSlot.tex = GL11.glGenTextures();
          }
@@ -69,8 +69,8 @@ public final class CorpseFx {
          GL30.glBindFramebuffer(36160, availableSlot.fbo);
          GL30.glFramebufferTexture2D(36160, 36064, 3553, availableSlot.tex, 0);
          GL30.glBindFramebuffer(36160, previousFramebuffer);
-         availableSlot.w = width;
-         availableSlot.h = height;
+         availableSlot.width = width;
+         availableSlot.height = height;
       }
 
       return availableSlot;
@@ -137,9 +137,9 @@ public final class CorpseFx {
          double height = corpse.box[3];
 
          for (int axis = 0; axis < 3; axis++) {
-            corpse.o[axis] = corpse.anchor[axis] + cameraRight[axis] * (centerX - width / 2.0) + cameraUp[axis] * (centerY - height / 2.0);
-            corpse.u[axis] = cameraRight[axis] * width;
-            corpse.v[axis] = cameraUp[axis] * height;
+            corpse.origin[axis] = corpse.anchor[axis] + cameraRight[axis] * (centerX - width / 2.0) + cameraUp[axis] * (centerY - height / 2.0);
+            corpse.horizontalAxis[axis] = cameraRight[axis] * width;
+            corpse.verticalAxis[axis] = cameraUp[axis] * height;
          }
       }
    }
@@ -150,13 +150,13 @@ public final class CorpseFx {
 
    public static void render(float[] color1, float[] color2, boolean renderDepth) {
       long currentTimeNanos = System.nanoTime();
-      corpses.removeIf(corpse -> (currentTimeNanos - corpse.t) / 1.0E9 > 2.1F);
+      corpses.removeIf(corpse -> (currentTimeNanos - corpse.createdAtNanos) / 1.0E9 > 2.1F);
       if (!corpses.isEmpty()) {
          Vec3 cameraPosition = ClarityRenderUtils.getCameraPos();
          float shaderTime = (float)(currentTimeNanos / 1.0E9 % 3600.0);
 
          for (CorpseFx$Corpse corpse : corpses) {
-            float ageSeconds = (float)((currentTimeNanos - corpse.t) / 1.0E9);
+            float ageSeconds = (float)((currentTimeNanos - corpse.createdAtNanos) / 1.0E9);
             place(corpse);
             WorldFx.begin();
             emit(corpse, ageSeconds, cameraPosition);
@@ -173,8 +173,8 @@ public final class CorpseFx {
    }
 
    private static void emit(CorpseFx$Corpse corpse, float ageSeconds, Vec3 cameraPosition) {
-      double[] horizontalAxis = corpse.u;
-      double[] verticalAxis = corpse.v;
+      double[] horizontalAxis = corpse.horizontalAxis;
+      double[] verticalAxis = corpse.verticalAxis;
       double[] surfaceNormal = norm(cross(horizontalAxis, verticalAxis));
       double cutElapsed = Math.max(0.0F, ageSeconds - 0.32F);
       float fadeAlpha = (float)(1.0 - smooth(1.75, 2.1F, ageSeconds));
@@ -431,8 +431,8 @@ public final class CorpseFx {
       double[] worldStart = toWorld(corpse, startCoordinates);
       double[] worldEnd = toWorld(corpse, endCoordinates);
       double[] streakDirection = sub(worldEnd, worldStart);
-      double[] surfaceNormal = norm(cross(corpse.u, corpse.v));
-      double[] widthOffset = mul(norm(cross(streakDirection, surfaceNormal)), width * Math.sqrt(dot(corpse.u, corpse.u)));
+      double[] surfaceNormal = norm(cross(corpse.horizontalAxis, corpse.verticalAxis));
+      double[] widthOffset = mul(norm(cross(streakDirection, surfaceNormal)), width * Math.sqrt(dot(corpse.horizontalAxis, corpse.horizontalAxis)));
       double[] normalOffset = mul(surfaceNormal, -0.03);
       double[][] quadVertices = new double[][]{
          add(sub(worldStart, widthOffset), normalOffset),
@@ -460,7 +460,7 @@ public final class CorpseFx {
    }
 
    private static double[] toWorld(CorpseFx$Corpse corpse, double[] textureCoordinates) {
-      return add(add(corpse.o, mul(corpse.u, textureCoordinates[0])), mul(corpse.v, textureCoordinates[1]));
+      return add(add(corpse.origin, mul(corpse.horizontalAxis, textureCoordinates[0])), mul(corpse.verticalAxis, textureCoordinates[1]));
    }
 
    private static double[][] clip(double[][] polygon, double[] normal, double[] center, int side) {

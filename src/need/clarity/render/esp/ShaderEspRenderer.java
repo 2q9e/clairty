@@ -192,7 +192,7 @@ public final class ShaderEspRenderer {
 
                         GlStateManager._disableScissorTest();
                         GL30.glBindFramebuffer(36009, mask.fbo);
-                        GL30.glBlitFramebuffer(0, 0, outlineTarget.width, outlineTarget.height, 0, 0, mask.w, mask.h, 16384, 9728);
+                        GL30.glBlitFramebuffer(0, 0, outlineTarget.width, outlineTarget.height, 0, 0, mask.width, mask.height, 16384, 9728);
                         maskFrame = frame;
                         return;
                      }
@@ -479,7 +479,7 @@ public final class ShaderEspRenderer {
          downShader.bind();
          downShader.setUniform1i("Mask", 0);
          downShader.setUniform3f("uSkip", 0.99607843F, 0.0F, 0.99607843F);
-         downShader.setUniform2f("srcTexel", 1.0F / mask.w, 1.0F / mask.h);
+         downShader.setUniform2f("srcTexel", 1.0F / mask.width, 1.0F / mask.height);
          downShader.setUniform1f("spread", downsampleFactor == 2 ? 0.5F : 1.0F);
          ShaderHelper.drawFullScreenQuad();
          downShader.unbind();
@@ -499,7 +499,7 @@ public final class ShaderEspRenderer {
             }
 
             GL30.glBindFramebuffer(36009, blurredSceneTarget.fbo);
-            GL30.glBlitFramebuffer(0, 0, width, height, 0, 0, blurredSceneTarget.w, blurredSceneTarget.h, 16384, 9729);
+            GL30.glBlitFramebuffer(0, 0, width, height, 0, 0, blurredSceneTarget.width, blurredSceneTarget.height, 16384, 9729);
             if (sceneBlurStrength / sceneDownsampleFactor > 0.3F) {
                blur(blurredSceneTarget, sceneScratchTarget, sceneBlurStrength / sceneDownsampleFactor);
             }
@@ -561,11 +561,11 @@ public final class ShaderEspRenderer {
       blurShader.setUniform1f("sigma", blurRadius);
       target(scratchTarget);
       bind(2, sourceTarget.tex);
-      blurShader.setUniform2f("direction", 1.0F / sourceTarget.w, 0.0F);
+      blurShader.setUniform2f("direction", 1.0F / sourceTarget.width, 0.0F);
       ShaderHelper.drawFullScreenQuad();
       target(sourceTarget);
       bind(2, scratchTarget.tex);
-      blurShader.setUniform2f("direction", 0.0F, 1.0F / scratchTarget.h);
+      blurShader.setUniform2f("direction", 0.0F, 1.0F / scratchTarget.height);
       ShaderHelper.drawFullScreenQuad();
       blurShader.unbind();
    }
@@ -609,7 +609,7 @@ public final class ShaderEspRenderer {
    private static void target(ShaderEspRenderer$Target renderTarget) {
       GL30.glBindFramebuffer(36160, renderTarget.fbo);
       GL11.glDrawBuffer(36064);
-      GlStateManager._viewport(0, 0, renderTarget.w, renderTarget.h);
+      GlStateManager._viewport(0, 0, renderTarget.width, renderTarget.height);
    }
 
    private static void bind(int textureUnit, int textureId) {
@@ -622,7 +622,7 @@ public final class ShaderEspRenderer {
    private static boolean ensure(ShaderEspRenderer$Target renderTarget, int width, int height, boolean floatingPoint) {
       width = Math.max(1, width);
       height = Math.max(1, height);
-      if (renderTarget.fbo != 0 && renderTarget.w == width && renderTarget.h == height) {
+      if (renderTarget.fbo != 0 && renderTarget.width == width && renderTarget.height == height) {
          return true;
       } else {
          if (renderTarget.tex == 0) {
@@ -656,8 +656,8 @@ public final class ShaderEspRenderer {
          GL30.glFramebufferTexture2D(36160, 36064, 3553, renderTarget.tex, 0);
          boolean framebufferComplete = GL30.glCheckFramebufferStatus(36160) == 36053;
          GL30.glBindFramebuffer(36160, previousFramebuffer);
-         renderTarget.w = framebufferComplete ? width : 0;
-         renderTarget.h = framebufferComplete ? height : 0;
+         renderTarget.width = framebufferComplete ? width : 0;
+         renderTarget.height = framebufferComplete ? height : 0;
          if (!framebufferComplete) {
          }
 

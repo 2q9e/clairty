@@ -7,7 +7,7 @@ import need.clarity.modules.visual.cosmetics.CosmeticRenderer;
 import need.clarity.modules.visual.cosmetics.CosmeticRenderContext;
 
 public final class AuraCircleRenderer implements CosmeticRenderer {
-   public static final int a = 446;
+   public static final int TRIANGLE_COUNT = 446;
 
    private static final double RING_THICKNESS = 0.03;
    private static final double CORE_HEIGHT = 0.003;

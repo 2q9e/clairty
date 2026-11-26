@@ -6,9 +6,9 @@ import need.clarity.modules.visual.cosmetics.CosmeticGeometry;
 import need.clarity.modules.visual.cosmetics.CosmeticRenderContext;
 
 public final class AuraVoidRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
-   public static final int a = 13073919;
-   public static final int b = 3805050;
-   public static final int c = 360;
+   public static final int DEFAULT_PRIMARY_COLOR = 13073919;
+   public static final int DEFAULT_SECONDARY_COLOR = 3805050;
+   public static final int TRIANGLE_COUNT = 360;
    private static final int CORE_SPIRAL_COUNT = 4;
    private static final int CORE_SPIRAL_SEGMENT_COUNT = 8;
    private static final int VOID_STRAND_COUNT = 6;

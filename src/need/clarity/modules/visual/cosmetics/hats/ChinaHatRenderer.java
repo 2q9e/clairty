@@ -9,8 +9,8 @@ public final class ChinaHatRenderer implements need.clarity.modules.visual.cosme
    static final int CONE_SEGMENT_COUNT = 40;
    static final double BRIM_RADIUS = 0.012;
    private final HatRenderSettings settings;
-   public boolean h = true;
-   public boolean i = true;
+   public boolean renderBrim = true;
+   public boolean renderUnderside = true;
 
    public ChinaHatRenderer() {
       this(HatRenderSettings.defaults());
@@ -67,7 +67,7 @@ public final class ChinaHatRenderer implements need.clarity.modules.visual.cosme
          interpolatePaletteColor(paletteAngleDegreesFromProgress(angularProgress), paletteColors), primaryColorValue + (secondaryColorValue - primaryColorValue) * heightProgress
       );
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawVerticalCone(renderContext, 0.0, 0.65, 0.3, 40, topSurfaceColorSampler, false);
-      if (this.i) {
+      if (this.renderUnderside) {
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler undersideColorSampler = (angularProgress, heightProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(interpolatePaletteColor(paletteAngleDegreesFromProgress(angularProgress), paletteColors), 1.0 - 0.75 * (1.0 - heightProgress)),
             primaryColorValue + (secondaryColorValue - primaryColorValue) * heightProgress
@@ -75,7 +75,7 @@ public final class ChinaHatRenderer implements need.clarity.modules.visual.cosme
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawVerticalCone(renderContext, -0.0015, 0.6474, 0.3, 40, undersideColorSampler, false);
       }
 
-      if (this.h) {
+      if (this.renderBrim) {
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler brimColorSampler = (angularProgress, heightProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(interpolatePaletteColor(paletteAngleDegreesFromProgress(angularProgress), paletteColors), 0.5), 1.0
          );

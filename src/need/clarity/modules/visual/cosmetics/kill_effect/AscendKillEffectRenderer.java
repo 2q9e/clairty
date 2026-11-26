@@ -1,16 +1,16 @@
 package need.clarity.modules.visual.cosmetics.kill_effect;
 
 public final class AscendKillEffectRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
-   public static final int a = 16763213;
-   public static final int b = 16774876;
-   static final int c = 4;
-   static final int d = 24;
-   static final int e = 14;
-   static final int f = 12;
-   static final int g = 20;
-   static final int h = 24;
-   static final int i = 16;
-   public static final int j = 456;
+   public static final int PRIMARY_COLOR = 16763213;
+   public static final int SECONDARY_COLOR = 16774876;
+   static final int STAGE_COUNT = 4;
+   static final int STAGE_RING_SEGMENT_COUNT = 24;
+   static final int CONTOUR_SEGMENT_COUNT = 14;
+   static final int CENTRAL_PLUME_SEGMENT_COUNT = 12;
+   static final int ORBIT_PARTICLE_COUNT = 20;
+   static final int GROUND_RING_SEGMENT_COUNT = 24;
+   static final int OUTER_GLOW_SEGMENT_COUNT = 16;
+   public static final int TRIANGLE_COUNT = 456;
    static final double[] STAGE_BASE_HEIGHTS;
    static final double[] STAGE_TOP_HEIGHTS;
    private final KillEffectSettings settings;
@@ -99,7 +99,7 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
          this.drawGroundRings(context, groundFunction, effectRadius, ageProgress, secondaryColor, primaryColor);
          double plumeTopY = groundY;
 
-         for (int stageIndex = 0; stageIndex < 4; stageIndex++) {
+         for (int stageIndex = 0; stageIndex < STAGE_COUNT; stageIndex++) {
             double stageProgress = stageProgress(stageIndex, ageProgress);
             double stageActivation = stageActivationProgress(stageIndex, ageProgress)
                * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((stageProgress - 0.45) / 0.55));
@@ -220,7 +220,7 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
             brightness
          );
       };
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawHorizontalRing(context, 0.0, outerRadius, plumeOuterRadius, 24, plumeColorSampler);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawHorizontalRing(context, 0.0, outerRadius, plumeOuterRadius, STAGE_RING_SEGMENT_COUNT, plumeColorSampler);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler ringColorSampler = (angleProgress, radialProgress) -> {
          double sampleRadius = innerRadius + radialProgress * (outerRadius - innerRadius);
          double angle = angleProgress * (Math.PI * 2);
@@ -236,7 +236,7 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
          );
          return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(color, brightness);
       };
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawHorizontalRing(context, 0.0, innerRadius, outerRadius, 24, ringColorSampler);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawHorizontalRing(context, 0.0, innerRadius, outerRadius, STAGE_RING_SEGMENT_COUNT, ringColorSampler);
       double spokeRadius = radius + 0.4 * plumeBaseWidth;
       double innerRingOffset = -innerRingWidth;
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler spokeColorSampler = (angleProgress, radialProgress) -> {
@@ -252,7 +252,7 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
          return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(color, brightness);
       };
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawFrustum(
-         context, innerRingOffset, innerRingWidth, spokeRadius, spokeRadius, 24, spokeColorSampler, false, false
+         context, innerRingOffset, innerRingWidth, spokeRadius, spokeRadius, STAGE_RING_SEGMENT_COUNT, spokeColorSampler, false, false
       );
       double surfaceOrientationFade = 1.0
          - context.getCameraAlignment(
@@ -265,10 +265,10 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
       if (contourOpacity > 0.01 && plumeTopOffset > 0.05) {
          double[][] basis = createBasisFromNormal(transform);
          double contourRadius = Math.min(1.05 * radius, plumeTopOffset);
-         double[][] contourVertices = new double[15][];
+         double[][] contourVertices = new double[CONTOUR_SEGMENT_COUNT + 1][];
 
-         for (int vertexIndex = 0; vertexIndex <= 14; vertexIndex++) {
-            double angle = vertexIndex % 14 / 14.0 * (Math.PI * 2);
+         for (int vertexIndex = 0; vertexIndex <= CONTOUR_SEGMENT_COUNT; vertexIndex++) {
+            double angle = vertexIndex % CONTOUR_SEGMENT_COUNT / (double)CONTOUR_SEGMENT_COUNT * (Math.PI * 2);
             double firstOffset = Math.cos(angle) * contourRadius;
             double secondOffset = Math.sin(angle) * contourRadius;
             contourVertices[vertexIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(
@@ -282,7 +282,7 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
          int transparentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(primaryColor, 0.0);
          double[] origin = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 0.0, 0.0);
 
-         for (int segmentIndex = 0; segmentIndex < 14; segmentIndex++) {
+         for (int segmentIndex = 0; segmentIndex < CONTOUR_SEGMENT_COUNT; segmentIndex++) {
             context.drawTriangle(origin, contourVertices[segmentIndex], contourVertices[segmentIndex + 1], contourColor, transparentColor, transparentColor);
          }
       }
@@ -316,7 +316,7 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler plumeColorSampler = (angleProgress, heightProgress) ->
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(plumeCoreColor, plumeEdgeColor, heightProgress);
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawFrustum(
-            context, plumeBaseY, plumeTopY, plumeBaseRadius, plumeTopRadius, 12, plumeColorSampler, false, false
+            context, plumeBaseY, plumeTopY, plumeBaseRadius, plumeTopRadius, CENTRAL_PLUME_SEGMENT_COUNT, plumeColorSampler, false, false
          );
       }
    }
@@ -344,7 +344,7 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
             return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(color, opacity);
          };
          need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.drawGroundAnnulus(
-            context, groundFunction, 0.04, ringInnerRadius, ringOuterRadius, 24, groundRingColorSampler
+            context, groundFunction, 0.04, ringInnerRadius, ringOuterRadius, GROUND_RING_SEGMENT_COUNT, groundRingColorSampler
          );
          double outerGlowRadius = 1.25 * effectRadius;
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler outerGlowColorSampler = (angleProgress, radialProgress) ->
@@ -353,7 +353,7 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
                0.34 * groundRingOpacity * Math.pow(1.0 - radialProgress, 1.4)
             );
          need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.drawGroundDisk(
-            context, groundFunction, 0.03, outerGlowRadius, 16, outerGlowColorSampler
+            context, groundFunction, 0.03, outerGlowRadius, OUTER_GLOW_SEGMENT_COUNT, outerGlowColorSampler
          );
       }
    }
@@ -373,9 +373,9 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
          Math.sqrt(effectRadius / 0.67), 0.6, 3.5
       );
 
-      for (int particleIndex = 0; particleIndex < 20; particleIndex++) {
+      for (int particleIndex = 0; particleIndex < ORBIT_PARTICLE_COUNT; particleIndex++) {
          int seed = this.settings.seed() * 53 + particleIndex * 17;
-         int stageIndex = particleIndex % 4;
+         int stageIndex = particleIndex % STAGE_COUNT;
          double particleAge = stageProgress(stageIndex, ageProgress)
             - (0.03 + 0.3 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(seed + 1));
          if (!(particleAge <= 0.0)) {
@@ -452,7 +452,7 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
    }
 
    static {
-      double[] stageBaseHeights = new double[4];
+      double[] stageBaseHeights = new double[STAGE_COUNT];
       double firstStageBaseHeight = 0.8;
       stageBaseHeights[0] = firstStageBaseHeight;
       double secondStageBaseHeight = 0.64;
@@ -462,7 +462,7 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
       double fourthStageBaseHeight = 0.32;
       stageBaseHeights[3] = fourthStageBaseHeight;
       STAGE_BASE_HEIGHTS = stageBaseHeights;
-      double[] stageTopHeights = new double[4];
+      double[] stageTopHeights = new double[STAGE_COUNT];
       double firstStageTopHeight = 3.0;
       stageTopHeights[0] = firstStageTopHeight;
       double secondStageTopHeight = 2.83;

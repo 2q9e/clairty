@@ -13,8 +13,8 @@ import javax.sound.sampled.Mixer.Info;
 public final class BeatAnalyzer {
    public static final int BANDS = 32;
    public static final String DESKTOP = "Desktop Audio";
-   private static final int N = 1024;
-   private static final int HOP = 512;
+   private static final int FFT_WINDOW_SIZE = 1024;
+   private static final int SAMPLE_HOP_SIZE = 512;
    private static final float RATE = 44100.0F;
    private static final String[] LOOPBACK_HINTS = new String[]{
       "monitor", "stereo mix", "loopback", "what u hear", "wave out", "cable output", "blackhole", "soundflower", "mix"
@@ -118,14 +118,14 @@ public final class BeatAnalyzer {
                }
 
                int channelCount = pulseCapture != null ? 2 : audioLine.getFormat().getChannels();
-               byte[] audioBuffer = new byte[1024 * channelCount];
-               float[] sampleWindow = new float[1024];
-               float[] fftReal = new float[1024];
-               float[] fftImaginary = new float[1024];
-               float[] windowCoefficients = new float[1024];
+               byte[] audioBuffer = new byte[SAMPLE_HOP_SIZE * 2 * channelCount];
+               float[] sampleWindow = new float[FFT_WINDOW_SIZE];
+               float[] fftReal = new float[FFT_WINDOW_SIZE];
+               float[] fftImaginary = new float[FFT_WINDOW_SIZE];
+               float[] windowCoefficients = new float[FFT_WINDOW_SIZE];
 
-               for (int windowIndex = 0; windowIndex < 1024; windowIndex++) {
-                  windowCoefficients[windowIndex] = (float)(0.5 - 0.5 * Math.cos((Math.PI * 2) * windowIndex / 1023.0));
+               for (int windowIndex = 0; windowIndex < FFT_WINDOW_SIZE; windowIndex++) {
+                  windowCoefficients[windowIndex] = (float)(0.5 - 0.5 * Math.cos((Math.PI * 2) * windowIndex / (FFT_WINDOW_SIZE - 1.0)));
                }
 
                float[] bandMagnitudePeaks = new float[32];
@@ -156,7 +156,7 @@ public final class BeatAnalyzer {
 
                   if (bytesRead > 0) {
                      int newSampleCount = bytesRead / (2 * channelCount);
-                     System.arraycopy(sampleWindow, newSampleCount, sampleWindow, 0, 1024 - newSampleCount);
+                     System.arraycopy(sampleWindow, newSampleCount, sampleWindow, 0, FFT_WINDOW_SIZE - newSampleCount);
 
                      for (int sampleIndex = 0; sampleIndex < newSampleCount; sampleIndex++) {
                         float mixedSample = 0.0F;
@@ -166,12 +166,12 @@ public final class BeatAnalyzer {
                            mixedSample += (short)(audioBuffer[sampleByteOffset + 1] << 8 | audioBuffer[sampleByteOffset] & 255) / 32768.0F;
                         }
 
-                        sampleWindow[1024 - newSampleCount + sampleIndex] = mixedSample / channelCount;
+                        sampleWindow[FFT_WINDOW_SIZE - newSampleCount + sampleIndex] = mixedSample / channelCount;
                      }
 
-                     samplesCollected = Math.min(1024, samplesCollected + newSampleCount);
-                     if (samplesCollected >= 1024) {
-                        for (int coefficientIndex = 0; coefficientIndex < 1024; coefficientIndex++) {
+                     samplesCollected = Math.min(FFT_WINDOW_SIZE, samplesCollected + newSampleCount);
+                     if (samplesCollected >= FFT_WINDOW_SIZE) {
+                        for (int coefficientIndex = 0; coefficientIndex < FFT_WINDOW_SIZE; coefficientIndex++) {
                            fftReal[coefficientIndex] = sampleWindow[coefficientIndex] * windowCoefficients[coefficientIndex];
                            fftImaginary[coefficientIndex] = 0.0F;
                         }
@@ -183,11 +183,11 @@ public final class BeatAnalyzer {
                         for (int bandIndex = 0; bandIndex < 32; bandIndex++) {
                            double lowerFrequency = 40.0 * Math.pow(400.0, bandIndex / 32.0);
                            double upperFrequency = 40.0 * Math.pow(400.0, (bandIndex + 1) / 32.0);
-                           int lowerBin = Math.max(1, (int)(lowerFrequency * 1024.0 / 44100.0));
-                           int upperBin = Math.max(lowerBin + 1, (int)(upperFrequency * 1024.0 / 44100.0));
+                           int lowerBin = Math.max(1, (int)(lowerFrequency * FFT_WINDOW_SIZE / 44100.0));
+                           int upperBin = Math.max(lowerBin + 1, (int)(upperFrequency * FFT_WINDOW_SIZE / 44100.0));
                            float maxMagnitudeSquared = 0.0F;
 
-                           for (int frequencyBin = lowerBin; frequencyBin < upperBin && frequencyBin < 512; frequencyBin++) {
+                           for (int frequencyBin = lowerBin; frequencyBin < upperBin && frequencyBin < FFT_WINDOW_SIZE / 2; frequencyBin++) {
                               maxMagnitudeSquared = Math.max(maxMagnitudeSquared, fftReal[frequencyBin] * fftReal[frequencyBin] + fftImaginary[frequencyBin] * fftImaginary[frequencyBin]);
                            }
 

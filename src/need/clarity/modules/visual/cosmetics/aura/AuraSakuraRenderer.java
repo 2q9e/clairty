@@ -1,9 +1,9 @@
 package need.clarity.modules.visual.cosmetics.aura;
 
 public final class AuraSakuraRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
-   public static final int a = 16763103;
-   public static final int b = 16735902;
-   public static final int c = 284;
+   public static final int DEFAULT_PRIMARY_COLOR = 16763103;
+   public static final int DEFAULT_SECONDARY_COLOR = 16735902;
+   public static final int TRIANGLE_COUNT = 284;
    private static final int FLOWER_COUNT = 2;
    private static final int PETAL_COUNT = 22;
    private static final int BLOSSOM_COUNT = 4;

@@ -169,7 +169,7 @@ public final class GpuFx {
 
    public static void renderBursts(int styleIndex, int requestedParticlesPerBurst, float particleSize, float[] primaryColor, float[] secondaryColor, boolean naturalColor, boolean renderThroughWalls) {
       long renderTimeNanos = System.nanoTime();
-      bursts.removeIf(burstToExpire -> (renderTimeNanos - burstToExpire.t) / 1.0E9 > burstToExpire.life);
+      bursts.removeIf(burstToExpire -> (renderTimeNanos - burstToExpire.createdAtNanos) / 1.0E9 > burstToExpire.life);
       if (!bursts.isEmpty()) {
          Vec3 cameraPosition = ClarityRenderUtils.getCameraPos();
          int burstCount = bursts.size();
@@ -181,7 +181,7 @@ public final class GpuFx {
             uBurst[burstIndex * 4] = (float)(burst.x - cameraPosition.x);
             uBurst[burstIndex * 4 + 1] = (float)(burst.y - cameraPosition.y);
             uBurst[burstIndex * 4 + 2] = (float)(burst.z - cameraPosition.z);
-            uBurst[burstIndex * 4 + 3] = (float)((renderTimeNanos - burst.t) / 1.0E9);
+            uBurst[burstIndex * 4 + 3] = (float)((renderTimeNanos - burst.createdAtNanos) / 1.0E9);
             uInfo[burstIndex * 4] = burst.seed;
             uInfo[burstIndex * 4 + 1] = burst.scale;
             uInfo[burstIndex * 4 + 2] = burst.life;

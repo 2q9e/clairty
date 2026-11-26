@@ -4,7 +4,7 @@ import java.util.function.DoubleUnaryOperator;
 
 public final class FoxEarsRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
    private static final double TWO_PI = Math.PI * 2;
-   private static final int b = -15331057;
+   private static final int INNER_EAR_PATCH_COLOR = -15331057;
    private final HatRenderSettings settings;
 
    public FoxEarsRenderer() {
@@ -68,7 +68,7 @@ public final class FoxEarsRenderer implements need.clarity.modules.visual.cosmet
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler outerEarColorSampler = (angularProgress, surfaceProgress) -> {
          double innerPatchBlend = need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((surfaceProgress - 0.58) / 0.22);
          return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(primaryColor, -15331057, innerPatchBlend),
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(primaryColor, INNER_EAR_PATCH_COLOR, innerPatchBlend),
             0.86 + 0.14 * Math.cos(angularProgress * (Math.PI * 2))
          );
       };

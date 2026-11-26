@@ -25,8 +25,8 @@ import org.lwjgl.system.MemoryUtil;
 public final class ShaderCapes {
    public static final String[] IDS = new String[]{"clarity_aurora", "clarity_nebula", "clarity_flow", "clarity_circuit", "clarity_prism"};
    public static final Identifier TEX_ID = Identifier.fromNamespaceAndPath("clarity", "capes/shader_cape");
-   private static final int W = 512;
-   private static final int H = 256;
+   private static final int CAPE_TEXTURE_WIDTH = 512;
+   private static final int CAPE_TEXTURE_HEIGHT = 256;
    private static volatile int style = -1;
    private static int program = 0;
    private static int vao = 0;
@@ -92,7 +92,7 @@ public final class ShaderCapes {
 
          GL30.glBindFramebuffer(36160, fbo);
          GL11.glDrawBuffer(36064);
-         GlStateManager._viewport(0, 0, 512, 256);
+         GlStateManager._viewport(0, 0, CAPE_TEXTURE_WIDTH, CAPE_TEXTURE_HEIGHT);
          GlStateManager._disableScissorTest();
          GlStateManager._disableDepthTest();
          GlStateManager._disableBlend();
@@ -105,7 +105,7 @@ public final class ShaderCapes {
          GL20.glUseProgram(program);
          int primaryAccentRgb = ThemeColors.getAccentRgb();
          int secondaryAccentRgb = ThemeColors.getAccent2Rgb();
-         GL20.glUniform2f(locRes, 512.0F, 256.0F);
+         GL20.glUniform2f(locRes, CAPE_TEXTURE_WIDTH, CAPE_TEXTURE_HEIGHT);
          GL20.glUniform1f(locTime, (float)((frameTimestamp - START) / 1.0E9 % 3600.0));
          GL20.glUniform1i(locStyle, style);
          GL20.glUniform3f(locA, (primaryAccentRgb >> 16 & 0xFF) / 255.0F, (primaryAccentRgb >> 8 & 0xFF) / 255.0F, (primaryAccentRgb & 0xFF) / 255.0F);
@@ -147,7 +147,7 @@ public final class ShaderCapes {
          GL11.glTexParameteri(3553, 33085, 0);
          int previousPixelUnpackBuffer = GL11.glGetInteger(35055);
          GL15.glBindBuffer(35052, 0);
-         GL11.glTexImage2D(3553, 0, 32856, 512, 256, 0, 6408, 5121, (ByteBuffer)null);
+         GL11.glTexImage2D(3553, 0, 32856, CAPE_TEXTURE_WIDTH, CAPE_TEXTURE_HEIGHT, 0, 6408, 5121, (ByteBuffer)null);
          GL15.glBindBuffer(35052, previousPixelUnpackBuffer);
          fbo = GL30.glGenFramebuffers();
          GL30.glBindFramebuffer(36160, fbo);

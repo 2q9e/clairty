@@ -1,9 +1,9 @@
 package need.clarity.clickgui;
 
 final class Anim$Val {
-   float v;
-   float vel;
-   boolean init;
+   float currentValue;
+   float velocity;
+   boolean initialized;
 
    Anim$Val() {
    }

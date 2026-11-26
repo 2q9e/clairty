@@ -1,10 +1,9 @@
 package need.clarity.modules.visual.cosmetics.kill_effect;
 
 final class KillEffectGeometry {
-   static final double a = Math.PI * 2;
-   static final double b = 0.03;
-   private static final double c = 0.3;
-   private static final double d = 0.85;
+   private static final double FULL_CIRCLE_RADIANS = Math.PI * 2;
+   private static final double VISIBILITY_FADE_START_DISTANCE = 0.3;
+   private static final double VISIBILITY_FADE_END_DISTANCE = 0.85;
 
    private KillEffectGeometry() {
    }
@@ -16,7 +15,10 @@ final class KillEffectGeometry {
          double offsetX = referencePosition[0] - pointX;
          double offsetY = referencePosition[1] - pointY;
          double offsetZ = referencePosition[2] - pointZ;
-         return need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((Math.sqrt(offsetX * offsetX + offsetY * offsetY + offsetZ * offsetZ) * distanceScale - 0.3) / 0.55);
+         return need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(
+            (Math.sqrt(offsetX * offsetX + offsetY * offsetY + offsetZ * offsetZ) * distanceScale - VISIBILITY_FADE_START_DISTANCE)
+               / (VISIBILITY_FADE_END_DISTANCE - VISIBILITY_FADE_START_DISTANCE)
+         );
       }
    }
 
@@ -49,7 +51,7 @@ final class KillEffectGeometry {
          double[][] outerRingPoints = new double[segmentCount + 1][];
 
          for (int pointIndex = 0; pointIndex <= segmentCount; pointIndex++) {
-            double angleRadians = (double)(pointIndex % segmentCount) / segmentCount * (Math.PI * 2);
+            double angleRadians = (double)(pointIndex % segmentCount) / segmentCount * FULL_CIRCLE_RADIANS;
             double angleCosine = Math.cos(angleRadians);
             double angleSine = Math.sin(angleRadians);
             innerRingPoints[pointIndex] = pointOnGround(ground, heightOffset, innerRadius * angleCosine, innerRadius * angleSine);
@@ -79,7 +81,7 @@ final class KillEffectGeometry {
          double[][] circlePoints = new double[segmentCount + 1][];
 
          for (int pointIndex = 0; pointIndex <= segmentCount; pointIndex++) {
-            double angleRadians = (double)(pointIndex % segmentCount) / segmentCount * (Math.PI * 2);
+            double angleRadians = (double)(pointIndex % segmentCount) / segmentCount * FULL_CIRCLE_RADIANS;
             circlePoints[pointIndex] = pointOnGround(ground, heightOffset, radius * Math.cos(angleRadians), radius * Math.sin(angleRadians));
          }
 

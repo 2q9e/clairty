@@ -48,7 +48,7 @@ public final class KillFx {
 
    public static void render(float scale, float opacity, boolean throughWalls, boolean naturalColors, float[] primaryColor, float[] secondaryColor) {
       long currentTimeNanos = System.nanoTime();
-      kills.removeIf(killEffect -> (currentTimeNanos - killEffect.t) / 1.0E9 > LIFE[killEffect.style]);
+      kills.removeIf(killEffect -> (currentTimeNanos - killEffect.createdAtNanos) / 1.0E9 > LIFE[killEffect.style]);
       if (!kills.isEmpty()) {
          Vec3 cameraPosition = ClarityRenderUtils.getCameraPos();
          WorldFx.axes(RIGHT_AXIS, UP_AXIS, FORWARD_AXIS);
@@ -73,11 +73,11 @@ public final class KillFx {
 
             for (KillFx$Kill kill : kills) {
                if (kill.style == styleIndex) {
-                  float progress = (float)Math.min(1.0, (currentTimeNanos - kill.t) / 1.0E9 / LIFE[styleIndex]);
+                  float progress = (float)Math.min(1.0, (currentTimeNanos - kill.createdAtNanos) / 1.0E9 / LIFE[styleIndex]);
                   float relativeX = (float)(kill.x - cameraPosition.x);
                   float relativeY = (float)(kill.y - cameraPosition.y);
                   float relativeZ = (float)(kill.z - cameraPosition.z);
-                  float centerY = relativeY + kill.h * 0.5F;
+                  float centerY = relativeY + kill.height * 0.5F;
                   switch (styleIndex) {
                      case 0:
                         bb(relativeX, centerY, relativeZ, 2.2F * scale, 1.3F, stylePrimaryColor, opacity, progress, 0, kill.seed);
@@ -88,7 +88,7 @@ public final class KillFx {
                         ground(relativeX, relativeY, relativeZ, 2.0F * scale, 1.25F, stylePrimaryColor, opacity, progress, 1, kill.seed);
                         break;
                      case 2:
-                        upright(relativeX, relativeY, relativeZ, rightX, rightZ, 0.9F * scale, kill.h * 2.6F * scale, stylePrimaryColor, opacity, progress, 0, kill.seed);
+                        upright(relativeX, relativeY, relativeZ, rightX, rightZ, 0.9F * scale, kill.height * 2.6F * scale, stylePrimaryColor, opacity, progress, 0, kill.seed);
                         break;
                      case 3:
                         bb(relativeX, centerY, relativeZ, 1.8F * scale, 1.2F, stylePrimaryColor, opacity, progress, 0, kill.seed);
@@ -104,9 +104,9 @@ public final class KillFx {
                            uBurst[burstIndex * 4] = relativeX;
                            uBurst[burstIndex * 4 + 1] = centerY;
                            uBurst[burstIndex * 4 + 2] = relativeZ;
-                           uBurst[burstIndex * 4 + 3] = (float)((currentTimeNanos - kill.t) / 1.0E9);
+                           uBurst[burstIndex * 4 + 3] = (float)((currentTimeNanos - kill.createdAtNanos) / 1.0E9);
                            uInfo[burstIndex * 4] = kill.seed;
-                           uInfo[burstIndex * 4 + 1] = (0.8F + kill.w) * scale;
+                           uInfo[burstIndex * 4 + 1] = (0.8F + kill.width) * scale;
                            uInfo[burstIndex * 4 + 2] = LIFE[styleIndex];
                         }
                   }

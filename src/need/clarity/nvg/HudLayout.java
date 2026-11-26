@@ -109,8 +109,8 @@ public final class HudLayout {
          HudLayout$Rect bounds = RECTS.computeIfAbsent(elementName, ignored -> new HudLayout$Rect());
          bounds.x = x;
          bounds.y = y;
-         bounds.w = width;
-         bounds.h = height;
+         bounds.width = width;
+         bounds.height = height;
          bounds.frame = renderFrame;
       }
    }
@@ -198,9 +198,9 @@ public final class HudLayout {
          HudLayout$Rect bounds = entry.getValue();
          if (bounds.frame == renderFrame
             && cursorX >= bounds.x
-            && cursorX <= bounds.x + bounds.w
+            && cursorX <= bounds.x + bounds.width
             && cursorY >= bounds.y
-            && cursorY <= bounds.y + bounds.h) {
+            && cursorY <= bounds.y + bounds.height) {
             pickedElement = entry.getKey();
          }
       }
@@ -215,24 +215,24 @@ public final class HudLayout {
          if (draggedElement != null && cursorPosition != null) {
             HudLayout$Rect draggedBounds = RECTS.get(draggedElement);
             if (draggedBounds != null && draggedBounds.frame == renderFrame) {
-               float elementX = clamp(cursorPosition[0] - dragOffsetX, 0.0F, Math.max(0.0F, canvasWidth - draggedBounds.w));
-               float elementY = clamp(cursorPosition[1] - dragOffsetY, 0.0F, Math.max(0.0F, canvasHeight - draggedBounds.h));
+               float elementX = clamp(cursorPosition[0] - dragOffsetX, 0.0F, Math.max(0.0F, canvasWidth - draggedBounds.width));
+               float elementY = clamp(cursorPosition[1] - dragOffsetY, 0.0F, Math.max(0.0F, canvasHeight - draggedBounds.height));
                float elementGridStep = gridStep(draggedElement);
                if (gridEnabled) {
-                  elementX = snapAxis(elementX, draggedBounds.w, canvasWidth, elementGridStep);
-                  elementY = snapAxis(elementY, draggedBounds.h, canvasHeight, elementGridStep);
+                  elementX = snapAxis(elementX, draggedBounds.width, canvasWidth, elementGridStep);
+                  elementY = snapAxis(elementY, draggedBounds.height, canvasHeight, elementGridStep);
                }
 
                float centerSnapThreshold = gridEnabled ? 5.0F : 10.0F;
 
                snappedToCenter = false;
-               float centerDistance = Math.abs(elementX + draggedBounds.w * 0.5F - canvasWidth * 0.5F);
+               float centerDistance = Math.abs(elementX + draggedBounds.width * 0.5F - canvasWidth * 0.5F);
                if (centerDistance <= centerSnapThreshold) {
-                  elementX = (canvasWidth - draggedBounds.w) * 0.5F;
+                  elementX = (canvasWidth - draggedBounds.width) * 0.5F;
                   snappedToCenter = true;
                }
 
-               apply(draggedElement, elementX, elementY, draggedBounds.w, draggedBounds.h, canvasWidth, canvasHeight, snappedToCenter);
+               apply(draggedElement, elementX, elementY, draggedBounds.width, draggedBounds.height, canvasWidth, canvasHeight, snappedToCenter);
                draggedBounds.x = elementX;
                draggedBounds.y = elementY;
             }
@@ -264,8 +264,8 @@ public final class HudLayout {
                float outlinePadding = 2.0F;
                float outlineX = bounds.x - outlinePadding;
                float outlineY = bounds.y - outlinePadding;
-               float outlineWidth = bounds.w + outlinePadding * 2.0F;
-               float outlineHeight = bounds.h + outlinePadding * 2.0F;
+               float outlineWidth = bounds.width + outlinePadding * 2.0F;
+               float outlineHeight = bounds.height + outlinePadding * 2.0F;
                float outlineCornerRadius = 6.0F;
                float fillAlpha;
                if (isDragged) {

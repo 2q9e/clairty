@@ -1,19 +1,19 @@
 package need.clarity.modules.visual.cosmetics.kill_effect;
 
 public final class LightningStrikeKillEffectRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
-   public static final int a = 7314431;
-   public static final int b = 15135487;
-   static final int c = 17;
-   static final int d = 5;
-   static final int e = 6;
-   static final int f = 9;
-   static final int g = 4;
-   static final int h = 24;
-   static final int i = 20;
-   static final int j = 16;
-   static final int k = 12;
-   static final int l = 10;
-   public static final int m = 347;
+   public static final int PRIMARY_COLOR = 7314431;
+   public static final int SECONDARY_COLOR = 15135487;
+   static final int STRIKE_PATH_POINT_COUNT = 17;
+   static final int BRANCH_COUNT = 5;
+   static final int BRANCH_PATH_POINT_COUNT = 6;
+   static final int GROUND_ARC_COUNT = 9;
+   static final int GROUND_ARC_POINT_COUNT = 4;
+   static final int RISING_FLARE_SEGMENT_COUNT = 24;
+   static final int GROUND_GLOW_SEGMENT_COUNT = 20;
+   static final int GROUND_SHOCKWAVE_SEGMENT_COUNT = 16;
+   static final int CENTRAL_STRIKE_COLUMN_SEGMENT_COUNT = 12;
+   static final int SPARK_COUNT = 10;
+   public static final int TRIANGLE_COUNT = 347;
    private final KillEffectSettings settings;
 
    public LightningStrikeKillEffectRenderer() {
@@ -137,7 +137,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
          double[] startPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(startX, startY, startZ);
          double[] endPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, groundLevel + 0.03, 0.0);
          double jitterAmplitude = 0.62 * (0.8 + 0.2 * spread);
-         double[][] strikePoints = buildJitteredStrikePath(startPoint, endPoint, 17, jitterAmplitude, primarySeed, seed);
+         double[][] strikePoints = buildJitteredStrikePath(startPoint, endPoint, STRIKE_PATH_POINT_COUNT, jitterAmplitude, primarySeed, seed);
          double[] strikeOpacitySamples = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.visibilitySamplesAlongPath(surfaceOrigin, strikePoints, timeScale);
          double[] sideVector = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(1.0, 0.0, 0.0);
          double[] forwardVector = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 0.0, 1.0);
@@ -178,7 +178,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
       double[] surfaceOrigin,
       double timeScale
    ) {
-      for (int branchIndex = 0; branchIndex < 5; branchIndex++) {
+      for (int branchIndex = 0; branchIndex < BRANCH_COUNT; branchIndex++) {
          int branchSeed = this.settings.seed() * 43 + branchIndex * 19;
          if (!(need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(seed + branchIndex * 31 + 5) > 0.8)) {
             int pathIndexOffset = 2 * branchIndex;
@@ -204,7 +204,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
             double jitterAmplitude = 0.3 * branchLength / 3.0;
             int primaryBranchSeed = this.settings.seed() * 5 + branchIndex * 101;
             int secondaryBranchSeed = seed + branchIndex * 7919;
-            double[][] branchPoints = buildJitteredStrikePath(branchStart, branchEnd, 6, jitterAmplitude, primaryBranchSeed, secondaryBranchSeed);
+            double[][] branchPoints = buildJitteredStrikePath(branchStart, branchEnd, BRANCH_PATH_POINT_COUNT, jitterAmplitude, primaryBranchSeed, secondaryBranchSeed);
             double[] sideVector = need.clarity.modules.visual.cosmetics.CosmeticGeometry.normalize(
                need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(direction, need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 1.0, 0.0))
             );
@@ -231,7 +231,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler colorSampler = (samplePosition, distanceAlongRing) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
             glowColor, opacity * Math.pow(1.0 - distanceAlongRing, 0.8)
          );
-         need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.drawGroundDisk(context, groundFunction, innerRadius, outerRadius, 20, colorSampler);
+         need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.drawGroundDisk(context, groundFunction, innerRadius, outerRadius, GROUND_GLOW_SEGMENT_COUNT, colorSampler);
       }
    }
 
@@ -247,7 +247,17 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler colorSampler = (samplePosition, distanceAlongRing) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(secondaryColor, primaryColor, distanceAlongRing), opacity * Math.pow(1.0 - distanceAlongRing, 1.2)
          );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawFrustum(context, innerRadius, height, horizontalRadius, verticalRadius, 12, colorSampler, false, false);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawFrustum(
+            context,
+            innerRadius,
+            height,
+            horizontalRadius,
+            verticalRadius,
+            CENTRAL_STRIKE_COLUMN_SEGMENT_COUNT,
+            colorSampler,
+            false,
+            false
+         );
       }
    }
 
@@ -268,7 +278,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
             double flareOpacity = opacity * colorFade;
             return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(flareColor, flareOpacity);
          };
-         need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.drawGroundAnnulus(context, groundFunction, thickness, innerRadius, outerRadius, 24, colorSampler);
+         need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.drawGroundAnnulus(context, groundFunction, thickness, innerRadius, outerRadius, RISING_FLARE_SEGMENT_COUNT, colorSampler);
       }
    }
 
@@ -281,18 +291,18 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
          double arcExpansion = 1.0 - Math.pow(1.0 - Math.min(1.0, age / 0.1), 2.0);
          int primaryColor = context.primaryColor;
 
-         for (int arcIndex = 0; arcIndex < 9; arcIndex++) {
+         for (int arcIndex = 0; arcIndex < GROUND_ARC_COUNT; arcIndex++) {
             int arcSeed = this.settings.seed() * 29 + arcIndex * 13;
-            double arcAngle = rotation + (Math.PI * 2) * (arcIndex + 0.4 * (need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(arcSeed + 1) - 0.5)) / 9.0;
+            double arcAngle = rotation + (Math.PI * 2) * (arcIndex + 0.4 * (need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(arcSeed + 1) - 0.5)) / GROUND_ARC_COUNT;
             double arcRadius = (1.3 + 1.7 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(arcSeed + 2)) * scale * arcExpansion;
             double cosAngle = Math.cos(arcAngle);
             double sinAngle = Math.sin(arcAngle);
-            double[] xOffsets = new double[4];
-            double[] zOffsets = new double[4];
-            double[] widths = new double[4];
+            double[] xOffsets = new double[GROUND_ARC_POINT_COUNT];
+            double[] zOffsets = new double[GROUND_ARC_POINT_COUNT];
+            double[] widths = new double[GROUND_ARC_POINT_COUNT];
 
-            for (int pointIndex = 0; pointIndex < 4; pointIndex++) {
-               double distanceAlongArc = arcRadius * pointIndex / 3.0;
+            for (int pointIndex = 0; pointIndex < GROUND_ARC_POINT_COUNT; pointIndex++) {
+               double distanceAlongArc = arcRadius * pointIndex / (GROUND_ARC_POINT_COUNT - 1.0);
                double jitterOffset;
                if (pointIndex == 0) {
                   jitterOffset = 0.0;
@@ -302,7 +312,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
 
                xOffsets[pointIndex] = distanceAlongArc * cosAngle - jitterOffset * sinAngle;
                zOffsets[pointIndex] = distanceAlongArc * sinAngle + jitterOffset * cosAngle;
-               widths[pointIndex] = 0.085 * scale * (1.0 - 0.7 * pointIndex / 3.0);
+               widths[pointIndex] = 0.085 * scale * (1.0 - 0.7 * pointIndex / (GROUND_ARC_POINT_COUNT - 1.0));
             }
 
             need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.drawGroundRibbon(
@@ -328,7 +338,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler colorSampler = (samplePosition, distanceAlongRing) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(color, highlightColor, distanceAlongRing), opacity * Math.pow(1.0 - distanceAlongRing, 1.2)
          );
-         need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.drawGroundDisk(context, groundFunction, 0.06, radius, 16, colorSampler);
+         need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.drawGroundDisk(context, groundFunction, 0.06, radius, GROUND_SHOCKWAVE_SEGMENT_COUNT, colorSampler);
       }
    }
 
@@ -344,7 +354,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
       double[] opacitySamples,
       double timeScale
    ) {
-      for (int sparkIndex = 0; sparkIndex < 10; sparkIndex++) {
+      for (int sparkIndex = 0; sparkIndex < SPARK_COUNT; sparkIndex++) {
          int sparkSeed = this.settings.seed() * 53 + sparkIndex * 13;
          double rawSparkDelay = 0.06 + 0.3 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(sparkSeed + 1);
          double sparkDuration = 0.5 + 0.7 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(sparkSeed + 2);

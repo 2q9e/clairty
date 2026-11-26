@@ -6,10 +6,10 @@ final class ScanFx$Scan {
    final double z;
    final float range;
    final float speed;
-   final long t;
+   final long createdAtNanos;
    final float[] bx;
    final float[] dist;
-   final int n;
+   final int blockCount;
 
    ScanFx$Scan(
       double originX,
@@ -27,9 +27,9 @@ final class ScanFx$Scan {
       this.z = originZ;
       this.range = range;
       this.speed = speed;
-      this.t = createdAtNanos;
+      this.createdAtNanos = createdAtNanos;
       this.bx = packedBoundsAndFaces;
       this.dist = blockDistances;
-      this.n = blockCount;
+      this.blockCount = blockCount;
    }
 }

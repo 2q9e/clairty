@@ -1,24 +1,24 @@
 package need.clarity.modules.visual.cosmetics.kill_effect;
 
 public final class BlackHoleKillEffectRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
-   public static final int a = 10837247;
-   public static final int b = 16760952;
-   private static final int d = 12;
-   private static final int e = 6;
-   private static final int f = 32;
-   private static final int g = 4;
-   private static final int h = 20;
-   private static final int i = 20;
-   private static final int j = 28;
-   private static final int k = 16;
-   private static final int l = 2;
-   private static final int m = 24;
-   private static final int n = 24;
-   private static final int o = 8;
-   private static final int p = 6;
-   private static final int q = 14;
-   private static final int r = 20;
-   public static final int c = 500;
+   public static final int PRIMARY_COLOR = 10837247;
+   public static final int SECONDARY_COLOR = 16760952;
+   private static final int BLACK_HOLE_SPHERE_LONGITUDE_SEGMENT_COUNT = 12;
+   private static final int SPIRAL_ARM_COUNT = 6;
+   private static final int DISK_SEGMENT_COUNT = 32;
+   private static final int ACCRETION_ARM_COUNT = 4;
+   private static final int GROUND_DISK_SEGMENT_COUNT = 20;
+   private static final int ACCRETION_ARM_POINT_COUNT = 20;
+   private static final int CLOUD_RING_SEGMENT_COUNT = 28;
+   private static final int INNER_DISK_SEGMENT_COUNT = 16;
+   private static final int DISK_SURFACE_LAYER_COUNT = 2;
+   private static final int ACCRETION_RING_SEGMENT_COUNT = 24;
+   private static final int BURST_RING_SEGMENT_COUNT = 24;
+   private static final int BURST_PARTICLE_COUNT = 8;
+   private static final int BLACK_HOLE_SPHERE_LATITUDE_SEGMENT_COUNT = 6;
+   private static final int SPIRAL_PATH_SEGMENT_COUNT = 14;
+   private static final int PARTICLE_STREAM_COUNT = 20;
+   public static final int TRIANGLE_COUNT = 500;
    private final KillEffectSettings settings;
 
    public BlackHoleKillEffectRenderer() {
@@ -165,18 +165,18 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
          brightPrimaryRgb, groundAlpha * Math.pow(1.0 - radialFraction, 0.8)
       );
       need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.drawGroundDisk(
-         renderContext, groundFunction, innerRadius, outerRadius, 20, groundColorSampler
+         renderContext, groundFunction, innerRadius, outerRadius, GROUND_DISK_SEGMENT_COUNT, groundColorSampler
       );
       double spiralAlpha = 0.5 * visibility;
 
-      for (int spiral = 0; spiral < 6; spiral++) {
-         double startAngle = rotationOffset + (Math.PI * 2) * spiral / 6.0;
-         double[] spiralX = new double[15];
-         double[] spiralZ = new double[15];
-         double[] spiralWidth = new double[15];
+      for (int spiral = 0; spiral < SPIRAL_ARM_COUNT; spiral++) {
+         double startAngle = rotationOffset + (Math.PI * 2) * spiral / SPIRAL_ARM_COUNT;
+         double[] spiralX = new double[SPIRAL_PATH_SEGMENT_COUNT + 1];
+         double[] spiralZ = new double[SPIRAL_PATH_SEGMENT_COUNT + 1];
+         double[] spiralWidth = new double[SPIRAL_PATH_SEGMENT_COUNT + 1];
 
-         for (int point = 0; point <= 14; point++) {
-            double progress = point / 14.0;
+         for (int point = 0; point <= SPIRAL_PATH_SEGMENT_COUNT; point++) {
+            double progress = point / (double)SPIRAL_PATH_SEGMENT_COUNT;
             double radius = 3.6 * blackHoleRadius * formationProgress * (1.0 - 0.9 * progress);
             double angle = startAngle + rotationDirection * (phase * 0.8 + progress * 2.2 * Math.PI);
             spiralX[point] = radius * Math.cos(angle);
@@ -224,9 +224,9 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
       renderContext.translate(orientationBasis[2][0] * diskTranslation, orientationBasis[2][1] * diskTranslation, orientationBasis[2][2] * diskTranslation);
       double diskRadiusOffset = 3.2 * diskRadius;
 
-      for (int diskSegment = 0; diskSegment < 16; diskSegment++) {
-         double segmentStartFraction = diskSegment / 16.0;
-         double segmentEndFraction = (diskSegment + 1) / 16.0;
+      for (int diskSegment = 0; diskSegment < INNER_DISK_SEGMENT_COUNT; diskSegment++) {
+         double segmentStartFraction = diskSegment / (double)INNER_DISK_SEGMENT_COUNT;
+         double segmentEndFraction = (diskSegment + 1) / (double)INNER_DISK_SEGMENT_COUNT;
          double[] diskCenter = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 0.0, 0.0);
          double segmentStartAngle = segmentStartFraction * (Math.PI * 2);
          double[] innerDiskPoint = pointOnPlane(diskBasis, segmentStartAngle, diskRadiusOffset);
@@ -250,7 +250,7 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
             need.clarity.modules.visual.cosmetics.CosmeticColorSampler ringColorSampler = (angleFraction, radialFraction) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
                primaryRgb, ringOpacity * (1.0 - Math.abs(2.0 * radialFraction - 1.0))
             );
-            drawBlackHoleAnnulus(renderContext, orientationBasis, ringInnerRadius, ringOuterRadius, 24, ringColorSampler);
+            drawBlackHoleAnnulus(renderContext, orientationBasis, ringInnerRadius, ringOuterRadius, ACCRETION_RING_SEGMENT_COUNT, ringColorSampler);
          }
       }
 
@@ -264,8 +264,8 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
       double outerLayerFraction = 1.0;
       diskLayerFractions[2] = outerLayerFraction;
       double[] layerFractions = diskLayerFractions;
-      double[][][] diskLayerPoints = new double[3][33][];
-      int[][] diskLayerColors = new int[3][33];
+      double[][][] diskLayerPoints = new double[3][DISK_SEGMENT_COUNT + 1][];
+      int[][] diskLayerColors = new int[3][DISK_SEGMENT_COUNT + 1];
       double diskRipplePhase = rotationOffset * 1.7;
 
       for (int layerIndex = 0; layerIndex < 3; layerIndex++) {
@@ -289,8 +289,8 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
 
          double layerAlpha = layerOpacity;
 
-         for (int layerSegment = 0; layerSegment <= 32; layerSegment++) {
-            double segmentAngle = layerSegment % 32 / 32.0 * (Math.PI * 2);
+         for (int layerSegment = 0; layerSegment <= DISK_SEGMENT_COUNT; layerSegment++) {
+            double segmentAngle = layerSegment % DISK_SEGMENT_COUNT / (double)DISK_SEGMENT_COUNT * (Math.PI * 2);
             diskLayerPoints[layerIndex][layerSegment] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(layerRadius * Math.cos(segmentAngle), 0.0, layerRadius * Math.sin(segmentAngle));
             double rippleAmount = 0.5 + 0.5 * Math.sin(2.0 * segmentAngle - rotationDirection * phase * (8.0 / (0.5 + layerFractions[layerIndex])) + 5.0 * layerFractions[layerIndex]);
             double waveModulation = 0.72 + 0.28 * Math.cos(segmentAngle - diskRipplePhase);
@@ -308,9 +308,9 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
          }
       }
 
-      boolean[] backFacingSegments = new boolean[32];
+      boolean[] backFacingSegments = new boolean[DISK_SEGMENT_COUNT];
 
-      for (byte segmentIndex = 0; segmentIndex < 32; segmentIndex += 1) {
+      for (byte segmentIndex = 0; segmentIndex < DISK_SEGMENT_COUNT; segmentIndex += 1) {
          if (cameraDirection == null) {
             backFacingSegments[segmentIndex] = true;
          } else {
@@ -349,7 +349,16 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
             0.97 * visibility * need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.distanceVisibility(cameraDirection, surfacePoint[0], surfacePoint[1], surfacePoint[2], groundOffset)
          );
       };
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawSphere(renderContext, 0.0, 0.0, 0.0, diskRadius, 12, 6, blackHoleSurfaceSampler);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawSphere(
+         renderContext,
+         0.0,
+         0.0,
+         0.0,
+         diskRadius,
+         BLACK_HOLE_SPHERE_LONGITUDE_SEGMENT_COUNT,
+         BLACK_HOLE_SPHERE_LATITUDE_SEGMENT_COUNT,
+         blackHoleSurfaceSampler
+      );
       double cloudOpacity = 0.95 * visibility * groundVisibility;
       double cloudInnerRadius = 1.1 * diskRadius;
       double cloudOuterRadius = 1.3 * diskRadius;
@@ -362,7 +371,7 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
          double sampledCloudOpacity = cloudOpacityAtSample * cloudFlicker;
          return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(cloudRgb, sampledCloudOpacity);
       };
-      drawBlackHoleAnnulus(renderContext, orientationBasis, cloudInnerRadius, cloudOuterRadius, 28, cloudColorSampler);
+      drawBlackHoleAnnulus(renderContext, orientationBasis, cloudInnerRadius, cloudOuterRadius, CLOUD_RING_SEGMENT_COUNT, cloudColorSampler);
       this.renderJets(renderContext, cameraDirection, blackHoleRadius, diskRadius, phase, animationProgress, visibility, groundVisibility, false);
       this.drawDiskLayerSurface(renderContext, diskLayerPoints, diskLayerColors, backFacingSegments, false);
       this.renderAccretionArms(
@@ -396,9 +405,9 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
    }
 
    private void drawDiskLayerSurface(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double[][][] layerPoints, int[][] layerColors, boolean[] backFacingSegments, boolean backFacingPass) {
-      for (int segment = 0; segment < 32; segment++) {
+      for (int segment = 0; segment < DISK_SEGMENT_COUNT; segment++) {
          if (backFacingSegments[segment] == backFacingPass) {
-            for (int layerIndex = 0; layerIndex < 2; layerIndex++) {
+            for (int layerIndex = 0; layerIndex < DISK_SURFACE_LAYER_COUNT; layerIndex++) {
                renderContext.drawQuad(
                   layerPoints[layerIndex][segment],
                   layerPoints[layerIndex + 1][segment],
@@ -491,27 +500,27 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
       int dimSecondaryRgb,
       int primaryRgb
    ) {
-      for (int armIndex = 0; armIndex < 4; armIndex++) {
-         double armStartAngle = rotationOffset + (Math.PI * 2) * armIndex / 4.0;
-         double[][] armCenterline = new double[21][];
+      for (int armIndex = 0; armIndex < ACCRETION_ARM_COUNT; armIndex++) {
+         double armStartAngle = rotationOffset + (Math.PI * 2) * armIndex / ACCRETION_ARM_COUNT;
+         double[][] armCenterline = new double[ACCRETION_ARM_POINT_COUNT + 1][];
 
-         for (int pointIndex = 0; pointIndex <= 20; pointIndex++) {
-            double progress = pointIndex / 20.0;
+         for (int pointIndex = 0; pointIndex <= ACCRETION_ARM_POINT_COUNT; pointIndex++) {
+            double progress = pointIndex / (double)ACCRETION_ARM_POINT_COUNT;
             double radius = outerRingRadius * 1.9 + (innerRingRadius * 1.02 - outerRingRadius * 1.9) * progress;
             double angle = armStartAngle + rotationDirection * (phase * 1.1 + 8.168140899333462 * Math.pow(progress, 0.85));
             armCenterline[pointIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(radius * Math.cos(angle), 0.0, radius * Math.sin(angle));
          }
 
-         double[][] positiveEdge = new double[21][];
-         double[][] negativeEdge = new double[21][];
-         int[] vertexColors = new int[21];
+         double[][] positiveEdge = new double[ACCRETION_ARM_POINT_COUNT + 1][];
+         double[][] negativeEdge = new double[ACCRETION_ARM_POINT_COUNT + 1][];
+         int[] vertexColors = new int[ACCRETION_ARM_POINT_COUNT + 1];
 
-         for (int vertexIndex = 0; vertexIndex <= 20; vertexIndex++) {
+         for (int vertexIndex = 0; vertexIndex <= ACCRETION_ARM_POINT_COUNT; vertexIndex++) {
             double[] centerlinePoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.normalizedTangentAt(armCenterline, vertexIndex);
             double[] upDirection = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 1.0, 0.0);
             double[] tangentDirection = centerlinePoint;
             double[] outwardDirection = need.clarity.modules.visual.cosmetics.CosmeticGeometry.normalize(need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(upDirection, tangentDirection));
-            double progressAlongArm = vertexIndex / 20.0;
+            double progressAlongArm = vertexIndex / (double)ACCRETION_ARM_POINT_COUNT;
             double halfWidth = 0.05 * blackHoleRadius * (1.0 - 0.5 * progressAlongArm) * (0.6 + 0.4 * rampAnimation(progressAlongArm));
             positiveEdge[vertexIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(armCenterline[vertexIndex][0] + outwardDirection[0] * halfWidth, armCenterline[vertexIndex][1], armCenterline[vertexIndex][2] + outwardDirection[2] * halfWidth);
             negativeEdge[vertexIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(armCenterline[vertexIndex][0] - outwardDirection[0] * halfWidth, armCenterline[vertexIndex][1], armCenterline[vertexIndex][2] - outwardDirection[2] * halfWidth);
@@ -525,7 +534,7 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
             vertexColors[vertexIndex] = vertexColor;
          }
 
-         for (byte armSegment = 0; armSegment < 20; armSegment += 1) {
+         for (byte armSegment = 0; armSegment < ACCRETION_ARM_POINT_COUNT; armSegment += 1) {
             renderContext.drawQuad(positiveEdge[armSegment], negativeEdge[armSegment], negativeEdge[armSegment + 1], positiveEdge[armSegment + 1], vertexColors[armSegment], vertexColors[armSegment], vertexColors[armSegment + 1], vertexColors[armSegment + 1]);
          }
       }
@@ -548,7 +557,7 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
       int dimSecondaryRgb,
       int primaryRgb
    ) {
-      for (int particleIndex = 0; particleIndex < 20; particleIndex++) {
+      for (int particleIndex = 0; particleIndex < PARTICLE_STREAM_COUNT; particleIndex++) {
          int randomSeed = this.settings.seed() * 97 + particleIndex * 19;
          double angularSpeed = 0.35 + 0.45 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(randomSeed + 1);
          double phaseOffset = need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(randomSeed + 2);
@@ -601,9 +610,9 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
             need.clarity.modules.visual.cosmetics.CosmeticColorSampler burstColorSampler = (angleFraction, radialFraction) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
                need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(primaryRgb, darkSecondaryRgb, 1.0 - Math.abs(2.0 * radialFraction - 1.0)), burstOpacity * (1.0 - 0.5 * Math.abs(2.0 * radialFraction - 1.0))
             );
-            drawBlackHoleAnnulus(renderContext, orientationBasis, burstInnerRadius, burstOuterRadius, 24, burstColorSampler);
+            drawBlackHoleAnnulus(renderContext, orientationBasis, burstInnerRadius, burstOuterRadius, BURST_RING_SEGMENT_COUNT, burstColorSampler);
 
-            for (int burstParticle = 0; burstParticle < 8; burstParticle++) {
+            for (int burstParticle = 0; burstParticle < BURST_PARTICLE_COUNT; burstParticle++) {
                int randomSeed = this.settings.seed() * 83 + burstParticle * 31;
                double azimuth = need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(randomSeed + 1) * (Math.PI * 2);
                double elevation = Math.asin(2.0 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(randomSeed + 2) - 1.0);

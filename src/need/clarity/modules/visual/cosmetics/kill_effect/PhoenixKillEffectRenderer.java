@@ -3,33 +3,32 @@ package need.clarity.modules.visual.cosmetics.kill_effect;
 import java.util.function.DoubleUnaryOperator;
 
 public final class PhoenixKillEffectRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
-   public static final int a = 16738842;
-   public static final int b = 16773280;
-   public static final int c = 7;
-   static final int d = 6;
-   static final int e = 5;
-   static final int f = 5;
-   static final int g = 4;
-   static final int h = 6;
-   static final int i = 3;
-   static final int j = 4;
-   static final int k = 3;
-   static final int l = 2;
-   static final int m = 7;
-   static final int n = 8;
-   static final int o = 7;
-   static final int p = 6;
-   static final int q = 3;
-   static final int r = 4;
-   static final int s = 16;
-   static final int t = 28;
-   static final int u = 16;
-   static final int v = 14;
-   static final int w = 14;
-   static final int x = 22;
-   static final int y = 8;
-   private static final int A = 59;
-   public static final int z = 386;
+   public static final int PRIMARY_COLOR = 16738842;
+   public static final int SECONDARY_COLOR = 16773280;
+   public static final int FEATHER_PATH_SEGMENT_COUNT = 7;
+   static final int BODY_TUBE_SEGMENT_COUNT = 6;
+   static final int BODY_CENTERLINE_POINT_COUNT = 5;
+   static final int NECK_TUBE_SEGMENT_COUNT = 5;
+   static final int NECK_CENTERLINE_POINT_COUNT = 4;
+   static final int BEAK_LONGITUDE_SEGMENT_COUNT = 6;
+   static final int BEAK_LATITUDE_SEGMENT_COUNT = 3;
+   static final int CREST_TUBE_SEGMENT_COUNT = 4;
+   static final int VECTOR_COMPONENT_COUNT = 3;
+   static final int BASE_ORBIT_COUNT = 2;
+   static final int TAIL_FEATHER_COUNT = 7;
+   static final int FEATHER_PATH_POINT_COUNT = 8;
+   static final int INNER_WING_FEATHER_COUNT = 7;
+   static final int ACCENT_FEATHER_COUNT = 6;
+   static final int CREST_COUNT = 3;
+   static final int WING_TUBE_SEGMENT_COUNT = 4;
+   static final int GROUND_RING_SEGMENT_COUNT = 16;
+   static final int WAVE_RING_SEGMENT_COUNT = 28;
+   static final int GROUND_PULSE_SEGMENT_COUNT = 16;
+   static final int GROUND_GLOW_SEGMENT_COUNT = 14;
+   static final int FLAME_RING_SEGMENT_COUNT = 14;
+   static final int EMBER_COUNT = 22;
+   static final int SPARK_COUNT = 8;
+   public static final int TRIANGLE_COUNT = 386;
    private final KillEffectSettings settings;
 
    public static int orbitCount(int seed) {
@@ -40,7 +39,7 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
          branch = 1;
       }
 
-      return 2 + branch;
+      return BASE_ORBIT_COUNT + branch;
    }
 
    public static double bodyBobAtProgress(double progress, int seed) {
@@ -58,7 +57,7 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
    }
 
    private static double[] offsetVector(double[] origin, double[] direction, double distance) {
-      double[] result = new double[3];
+      double[] result = new double[VECTOR_COMPONENT_COUNT];
       double x = origin[0] + direction[0] * distance;
       result[0] = x;
       double y = origin[1] + direction[1] * distance;
@@ -69,7 +68,7 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
    }
 
    private static double[] weightedVectorSum(double[] firstVector, double firstWeight, double[] secondVector, double secondWeight) {
-      double[] result = new double[3];
+      double[] result = new double[VECTOR_COMPONENT_COUNT];
       double x = firstVector[0] * firstWeight + secondVector[0] * secondWeight;
       result[0] = x;
       double y = firstVector[1] * firstWeight + secondVector[1] * secondWeight;
@@ -85,7 +84,7 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
       if (length < 1.0E-9) {
          normalized = fallback;
       } else {
-         normalized = new double[3];
+         normalized = new double[VECTOR_COMPONENT_COUNT];
          double x = vector[0] / length;
          normalized[0] = x;
          double y = vector[1] / length;
@@ -346,10 +345,10 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
 
    private void drawPhoenixBody(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double bodyScale, double opacity, int primaryColor, int secondaryColor, int accentColor, double[] renderDirection, double renderScale) {
       if (!(opacity < 0.01)) {
-         double[][] bodyCenterline = new double[5][];
+         double[][] bodyCenterline = new double[BODY_CENTERLINE_POINT_COUNT][];
 
-         for (int bodyPointIndex = 0; bodyPointIndex < 5; bodyPointIndex++) {
-            double bodyProgress = bodyPointIndex / 4.0;
+         for (int bodyPointIndex = 0; bodyPointIndex < BODY_CENTERLINE_POINT_COUNT; bodyPointIndex++) {
+            double bodyProgress = bodyPointIndex / (BODY_CENTERLINE_POINT_COUNT - 1.0);
             bodyCenterline[bodyPointIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, bodyScale * (0.02 + 0.03 * Math.sin(Math.PI * bodyProgress)), bodyScale * (-0.32 + 0.62 * bodyProgress));
          }
 
@@ -364,8 +363,8 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
             double highlightPosition = highlightBase + highlight;
             return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(bodyColor, primaryColor, highlightPosition), opacity * 0.92);
          };
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawTubeAlongPath(renderContext, bodyCenterline, bodyWidthProfile, 6, bodyColorSampler, true, true);
-         double[][] neckCenterline = new double[4][];
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawTubeAlongPath(renderContext, bodyCenterline, bodyWidthProfile, BODY_TUBE_SEGMENT_COUNT, bodyColorSampler, true, true);
+         double[][] neckCenterline = new double[NECK_CENTERLINE_POINT_COUNT][];
          double[] neckPoint0 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, bodyScale * 0.03, bodyScale * 0.27);
          neckCenterline[0] = neckPoint0;
          double[] neckPoint1 = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, bodyScale * 0.11, bodyScale * 0.36);
@@ -378,7 +377,7 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler neckColorSampler = (angleFraction, lengthProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(secondaryColor, primaryColor, 0.35 + 0.4 * lengthProgress), opacity * 0.92
          );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawTubeAlongPath(renderContext, neckCenterline, bodyWidthProfile, 5, neckColorSampler, false, false);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawTubeAlongPath(renderContext, neckCenterline, bodyWidthProfile, NECK_TUBE_SEGMENT_COUNT, neckColorSampler, false, false);
          double beakWidth = bodyScale * 0.26;
          double beakLength = bodyScale * 0.52;
          double beakRadiusX = bodyScale * 0.058;
@@ -387,16 +386,27 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler beakColorSampler = (angleFraction, lengthProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(secondaryColor, primaryColor, 0.4 + 0.5 * lengthProgress), opacity
          );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawEllipsoid(renderContext, 0.0, beakWidth, beakLength, beakRadiusX, beakRadiusY, beakRadiusZ, 6, 3, beakColorSampler);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawEllipsoid(
+            renderContext,
+            0.0,
+            beakWidth,
+            beakLength,
+            beakRadiusX,
+            beakRadiusY,
+            beakRadiusZ,
+            BEAK_LONGITUDE_SEGMENT_COUNT,
+            BEAK_LATITUDE_SEGMENT_COUNT,
+            beakColorSampler
+         );
          double[] crestBase = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, bodyScale * 0.255, bodyScale * 0.565);
          double[] crestTip = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, bodyScale * 0.232, bodyScale * 0.675);
          double crestStemLength = bodyScale * 0.028;
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler crestColorSampler = (angleFraction, lengthProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(secondaryColor, accentColor, 0.25 + 0.5 * lengthProgress), opacity
          );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawConeSegment(renderContext, crestBase, crestTip, crestStemLength, 4, crestColorSampler);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawConeSegment(renderContext, crestBase, crestTip, crestStemLength, CREST_TUBE_SEGMENT_COUNT, crestColorSampler);
 
-         for (byte crestIndex = 0; crestIndex < 3; crestIndex += 1) {
+         for (byte crestIndex = 0; crestIndex < CREST_COUNT; crestIndex += 1) {
             double[] crestDirection = normalizeOr(
                need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(Math.sin((crestIndex - 1) * 0.3) * 0.5, 0.55, -0.8),
                need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 0.0, -1.0)
@@ -436,17 +446,17 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
    ) {
       double[] featherOrigin = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, bodyHeight * 0.01, bodyHeight * -0.3);
 
-      for (int featherIndex = 0; featherIndex < 7; featherIndex++) {
+      for (int featherIndex = 0; featherIndex < TAIL_FEATHER_COUNT; featherIndex++) {
          int randomSeed = this.settings.seed() * 73 + featherIndex * 11;
          double featherOffset = featherIndex - 3.0;
          double featherAngle = featherOffset * 0.13;
          double lengthVariation = this.seededOscillation(randomSeed, ageProgress);
          double widthVariation = this.seededOscillation(randomSeed + 5, ageProgress);
          double featherLength = bodyHeight * featherSpread * (1.3 - 0.22 * Math.abs(featherOffset)) * (0.88 + 0.12 * lengthVariation);
-         double[][] featherPath = new double[8][];
+         double[][] featherPath = new double[FEATHER_PATH_POINT_COUNT][];
 
-         for (int pathPointIndex = 0; pathPointIndex <= 7; pathPointIndex++) {
-            double pathProgress = pathPointIndex / 7.0;
+         for (int pathPointIndex = 0; pathPointIndex < FEATHER_PATH_POINT_COUNT; pathPointIndex++) {
+            double pathProgress = pathPointIndex / (double)FEATHER_PATH_SEGMENT_COUNT;
             double horizontalWave = 0.1 * featherLength * pathProgress * Math.sin(8.168140899333462 * pathProgress - ageProgress * 5.0 + featherIndex * 0.9);
             double verticalWave = 0.08 * featherLength * pathProgress * Math.sin((Math.PI * 11.0 / 5.0) * pathProgress - ageProgress * 4.0 + featherIndex * 0.7) - 0.15 * featherLength * pathProgress * pathProgress;
             double pathX = featherOrigin[0] + Math.sin(featherAngle) * featherLength * pathProgress;
@@ -566,11 +576,11 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler wingColorSampler = (angleFraction, featherProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(shadowColor, secondaryColor, 0.5 * featherProgress), opacity * 0.9 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(wingSpread / 0.6)
          );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawTubeAlongPath(renderContext, wingCenterline, wingWidthProfile, 4, wingColorSampler, false, false);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawTubeAlongPath(renderContext, wingCenterline, wingWidthProfile, WING_TUBE_SEGMENT_COUNT, wingColorSampler, false, false);
          double wingProgress = 0.12 + 0.88 * riseProgress;
 
-         for (int featherIndex = 0; featherIndex < 7; featherIndex++) {
-            double featherProgress = featherIndex / 6.0;
+         for (int featherIndex = 0; featherIndex < INNER_WING_FEATHER_COUNT; featherIndex++) {
+            double featherProgress = featherIndex / (INNER_WING_FEATHER_COUNT - 1.0);
             sinPitch = this.seededOscillation(featherSeed + featherIndex * 7 + 100, elapsedAge);
             double featherAngle = (1.32 - 0.22 * featherProgress) * wingProgress;
             double[] featherDirection = weightedVectorSum(wingForward, Math.cos(featherAngle), wingUp, Math.sin(featherAngle));
@@ -603,8 +613,8 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
             drawTaperedRibbon(renderContext, outerFeatherStart, outerFeatherDirection, outerFeatherLength, outerFeatherWidth, outerFeatherSide, wingSide, outerFeatherCurve, 3, outerFeatherOpacity, wingSpread, shadowColor, secondaryColor, primaryColor, renderDirection, renderScale);
          }
 
-         for (byte accentFeatherIndex = 0; accentFeatherIndex < 6; accentFeatherIndex += 1) {
-            double accentFeatherProgress = accentFeatherIndex / 5.0;
+         for (byte accentFeatherIndex = 0; accentFeatherIndex < ACCENT_FEATHER_COUNT; accentFeatherIndex += 1) {
+            double accentFeatherProgress = accentFeatherIndex / (ACCENT_FEATHER_COUNT - 1.0);
             double accentFeatherAngle = (1.32 - 0.22 * accentFeatherProgress) * wingProgress;
             double[] accentFeatherDirection = weightedVectorSum(wingForward, Math.cos(accentFeatherAngle), wingUp, Math.sin(accentFeatherAngle));
             double[] accentFeatherStart = offsetVector(offsetVector(wingRoot, wingForward, innerFeatherLength * (0.1 + 0.8 * accentFeatherProgress)), wingSide, 0.012 * bodyScale);
@@ -626,7 +636,7 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler ringColorSampler = (angle, radialProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
             ringColor, ringOpacity * Math.pow(1.0 - radialProgress, 0.8)
          );
-         need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.drawGroundDisk(renderContext, groundFunction, innerRadius, outerRadius, 16, ringColorSampler);
+         need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.drawGroundDisk(renderContext, groundFunction, innerRadius, outerRadius, GROUND_RING_SEGMENT_COUNT, ringColorSampler);
       }
 
       if (ageProgress < 0.1) {
@@ -637,7 +647,7 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
             need.clarity.modules.visual.cosmetics.CosmeticColorSampler pulseColorSampler = (angle, radialProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
                need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(primaryColor, shadowColor, radialProgress), pulseOpacity * Math.pow(1.0 - radialProgress, 1.1)
             );
-            need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.drawGroundDisk(renderContext, groundFunction, 0.06, pulseRadius, 16, pulseColorSampler);
+            need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.drawGroundDisk(renderContext, groundFunction, 0.06, pulseRadius, GROUND_PULSE_SEGMENT_COUNT, pulseColorSampler);
          }
       }
 
@@ -652,7 +662,7 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
             double waveFade = Math.pow(Math.max(0.0, 1.0 - Math.abs(radialProgress - 0.7) / 0.7), 1.1);
             return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(shadowColor, secondaryColor, 0.2 + 0.8 * radialProgress), waveOpacity * waveFade);
          };
-         need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.drawGroundAnnulus(renderContext, groundFunction, 0.04, waveInnerRadius, waveOuterRadius, 28, waveColorSampler);
+         need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.drawGroundAnnulus(renderContext, groundFunction, 0.04, waveInnerRadius, waveOuterRadius, WAVE_RING_SEGMENT_COUNT, waveColorSampler);
       }
    }
 
@@ -669,7 +679,7 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler glowColorSampler = (angle, radialProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(startColor, endColor, Math.pow(radialProgress, 0.7)), opacity * Math.pow(1.0 - radialProgress, 1.3)
          );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawHorizontalDisk(renderContext, surfaceY, glowRadius, 14, glowColorSampler);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawHorizontalDisk(renderContext, surfaceY, glowRadius, GROUND_GLOW_SEGMENT_COUNT, glowColorSampler);
          renderContext.popTransform();
       }
    }
@@ -691,17 +701,17 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
          double ringHeight = Math.min(0.95 * effectScale, position[1] - groundLevel - 0.05);
          if (!(ringHeight < 0.05)) {
             double[] ringCenter = offsetVector(position, facingDirection, -0.12 * Math.min(effectScale, ringHeight));
-            double[][] ringPoints = new double[15][];
+            double[][] ringPoints = new double[FLAME_RING_SEGMENT_COUNT + 1][];
 
-            for (int pointIndex = 0; pointIndex <= 14; pointIndex++) {
-               double angle = pointIndex % 14 / 14.0 * (Math.PI * 2);
+            for (int pointIndex = 0; pointIndex <= FLAME_RING_SEGMENT_COUNT; pointIndex++) {
+               double angle = pointIndex % FLAME_RING_SEGMENT_COUNT / (double)FLAME_RING_SEGMENT_COUNT * (Math.PI * 2);
                ringPoints[pointIndex] = offsetVector(offsetVector(ringCenter, radialAxis, Math.cos(angle) * ringHeight), tangentAxis, Math.sin(angle) * ringHeight);
             }
 
             int ringColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(innerColor, ringOpacity);
             int transparentColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(outerColor, 0.0);
 
-            for (int segmentIndex = 0; segmentIndex < 14; segmentIndex++) {
+            for (int segmentIndex = 0; segmentIndex < FLAME_RING_SEGMENT_COUNT; segmentIndex++) {
                renderContext.drawTriangle(ringCenter, ringPoints[segmentIndex], ringPoints[segmentIndex + 1], ringColor, transparentColor, transparentColor);
             }
          }
@@ -722,7 +732,7 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
    ) {
       double particleBaseSize = effectScale * 0.024;
 
-      for (int particleIndex = 0; particleIndex < 22; particleIndex++) {
+      for (int particleIndex = 0; particleIndex < EMBER_COUNT; particleIndex++) {
          int particleSeed = this.settings.seed() * 83 + particleIndex * 13;
          double spawnProgress = 0.03 + 0.62 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(particleSeed + 1);
          double lifetime = 0.2 + 0.25 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(particleSeed + 2);
@@ -777,7 +787,7 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
          }
       }
 
-      for (byte sparkIndex = 0; sparkIndex < 8; sparkIndex += 1) {
+      for (byte sparkIndex = 0; sparkIndex < SPARK_COUNT; sparkIndex += 1) {
          int sparkSeed = this.settings.seed() * 89 + sparkIndex * 19;
          double sparkSpawnProgress = 0.1 + 0.55 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(sparkSeed + 1);
          double sparkLifetime = 0.25 + 0.2 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(sparkSeed + 2);
