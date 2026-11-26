@@ -14,9 +14,9 @@ public final class CosmeticFx {
    private static final int NU = 12;
    private static final int NV = 12;
    private static final double HAT_PAD = 1.35;
-   private static final float[] gx = new float[169];
-   private static final float[] gy = new float[gx.length];
-   private static final float[] gz = new float[gx.length];
+   private static final float[] cameraRelativeVertexX = new float[169];
+   private static final float[] cameraRelativeVertexY = new float[cameraRelativeVertexX.length];
+   private static final float[] cameraRelativeVertexZ = new float[cameraRelativeVertexX.length];
    private static final WingRenderSink MAPPER = new WingRenderSink((firstVertex, secondVertex, thirdVertex, fourthVertex, firstColor, secondColor, thirdColor, fourthColor) -> {}, 0, 0, 1.0, 0.0, false);
 
    private CosmeticFx() {
@@ -63,9 +63,9 @@ public final class CosmeticFx {
                double localZ = wingScale * (0.22 * u * u + 0.04 * u * (v - 0.62));
                double[] worldPosition = MAPPER.transformPosition(new double[]{localX, localY, localZ});
                int vertexIndex = gridRow * 13 + gridColumn;
-               gx[vertexIndex] = (float)(worldPosition[0] - cameraPosition.x);
-               gy[vertexIndex] = (float)(worldPosition[1] - cameraPosition.y);
-               gz[vertexIndex] = (float)(worldPosition[2] - cameraPosition.z);
+               cameraRelativeVertexX[vertexIndex] = (float)(worldPosition[0] - cameraPosition.x);
+               cameraRelativeVertexY[vertexIndex] = (float)(worldPosition[1] - cameraPosition.y);
+               cameraRelativeVertexZ[vertexIndex] = (float)(worldPosition[2] - cameraPosition.z);
             }
          }
 
@@ -79,12 +79,12 @@ public final class CosmeticFx {
                float topRightU = (float)(-0.1 + 1.35 * (cellColumn + 1) / 12.0);
                float topV = (float)(-0.45 + 1.73 * cellRow / 12.0);
                float bottomV = (float)(-0.45 + 1.73 * (cellRow + 1) / 12.0);
-               v(topLeftIndex, topLeftU, topV, primaryColor, opacity, sideIndex);
-               v(topRightIndex, topRightU, topV, primaryColor, opacity, sideIndex);
-               v(bottomRightIndex, topRightU, bottomV, primaryColor, opacity, sideIndex);
-               v(topLeftIndex, topLeftU, topV, primaryColor, opacity, sideIndex);
-               v(bottomRightIndex, topRightU, bottomV, primaryColor, opacity, sideIndex);
-               v(bottomLeftIndex, topLeftU, bottomV, primaryColor, opacity, sideIndex);
+               emitWingVertex(topLeftIndex, topLeftU, topV, primaryColor, opacity, sideIndex);
+               emitWingVertex(topRightIndex, topRightU, topV, primaryColor, opacity, sideIndex);
+               emitWingVertex(bottomRightIndex, topRightU, bottomV, primaryColor, opacity, sideIndex);
+               emitWingVertex(topLeftIndex, topLeftU, topV, primaryColor, opacity, sideIndex);
+               emitWingVertex(bottomRightIndex, topRightU, bottomV, primaryColor, opacity, sideIndex);
+               emitWingVertex(bottomLeftIndex, topLeftU, bottomV, primaryColor, opacity, sideIndex);
             }
          }
       }
@@ -92,8 +92,8 @@ public final class CosmeticFx {
       flush("wings", throughWalls, styleIndex, secondaryColor, animationTime, 0.0F);
    }
 
-   private static void v(int vertexIndex, float u, float v, float[] color, float opacity, int wingSide) {
-      WorldFx.vertex(gx[vertexIndex], gy[vertexIndex], gz[vertexIndex], u, v, color[0], color[1], color[2], opacity, wingSide, 0.37F);
+   private static void emitWingVertex(int vertexIndex, float u, float v, float[] color, float opacity, int wingSide) {
+      WorldFx.vertex(cameraRelativeVertexX[vertexIndex], cameraRelativeVertexY[vertexIndex], cameraRelativeVertexZ[vertexIndex], u, v, color[0], color[1], color[2], opacity, wingSide, 0.37F);
    }
 
    public static void hat(

@@ -17,55 +17,55 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 public class Wings extends ModuleBase {
-   public static Wings a;
-   private static final double b = 0.1;
-   private static final double c = 0.18;
-   private final WorldRenderEvent$Listener d = this::a;
-   private boolean e = false;
-   private long f = 0L;
-   private double g = 0.0;
-   private double h = 0.0;
-   private final long i = System.nanoTime();
+   public static Wings instance;
+   private static final double BASE_FLAP_ANGLE = 0.1;
+   private static final double BASE_FOLD_ANGLE = 0.18;
+   private final WorldRenderEvent$Listener renderListener = this::renderWings;
+   private boolean renderListenerRegistered = false;
+   private long lastRenderTimestampNanos = 0L;
+   private double flapPhaseRadians = 0.0;
+   private double flapAmplitude = 0.0;
+   private final long animationStartTimestampNanos = System.nanoTime();
 
    public Wings() {
       super("Wings", "Visual");
-      a = this;
+      instance = this;
       if (this.isEnabled()) {
-         this.a();
+         this.registerRenderListener();
       }
    }
 
    @Override
    public void onEnable() {
-      this.a();
+      this.registerRenderListener();
    }
 
    @Override
    public void onDisable() {
-      this.b();
+      this.unregisterRenderListener();
    }
 
-   private void a() {
-      if (!this.e) {
-         this.e = true;
-         WorldRenderEvent.register(this.d);
+   private void registerRenderListener() {
+      if (!this.renderListenerRegistered) {
+         this.renderListenerRegistered = true;
+         WorldRenderEvent.register(this.renderListener);
       }
    }
 
-   private void b() {
-      if (this.e) {
-         this.e = false;
-         WorldRenderEvent.unregister(this.d);
+   private void unregisterRenderListener() {
+      if (this.renderListenerRegistered) {
+         this.renderListenerRegistered = false;
+         WorldRenderEvent.unregister(this.renderListener);
       }
    }
 
-   private void a(PoseStack poseStack, float partialTick) {
+   private void renderWings(PoseStack poseStack, float partialTick) {
       if (this.isEnabled()) {
          Minecraft minecraftClient = Minecraft.getInstance();
          if (minecraftClient != null && minecraftClient.level != null && minecraftClient.player != null) {
             boolean renderThroughWalls = this.getSetting("Through Walls", false);
             float renderScale = this.getSetting("Scale", 1.0F);
-            float opacity = a(this.getSetting("Opacity", 0.85F));
+            float opacity = clampAlpha(this.getSetting("Opacity", 0.85F));
             boolean animate = this.getSetting("Animate", true);
             float flapSpeed = this.getSetting("Flap Speed", 1.0F);
             float verticalOffset = this.getSetting("Y Offset", 0.0F);
@@ -93,14 +93,14 @@ public class Wings extends ModuleBase {
 
             long currentTimeNanos = System.nanoTime();
             double deltaSeconds;
-            if (this.f == 0L) {
+            if (this.lastRenderTimestampNanos == 0L) {
                deltaSeconds = 0.016;
             } else {
-               deltaSeconds = Math.min(0.1, (currentTimeNanos - this.f) / 1.0E9);
+               deltaSeconds = Math.min(0.1, (currentTimeNanos - this.lastRenderTimestampNanos) / 1.0E9);
             }
 
-            this.f = currentTimeNanos;
-            double elapsedSeconds = (currentTimeNanos - this.i) / 1.0E9;
+            this.lastRenderTimestampNanos = currentTimeNanos;
+            double elapsedSeconds = (currentTimeNanos - this.animationStartTimestampNanos) / 1.0E9;
             double flapAngle = 0.1;
             double wingFold = 0.18;
             if (animate) {
@@ -128,17 +128,17 @@ public class Wings extends ModuleBase {
 
                double flapSpeedMultiplier = flapSpeed;
                double effectiveFlapSpeed = flapCyclesPerSecond * flapSpeedMultiplier;
-               double smoothedFlapAmplitude = this.h + (targetFlapAmplitude - this.h) * Math.min(1.0, deltaSeconds * 6.0);
-               this.h = smoothedFlapAmplitude;
-               double nextFlapPhase = this.g + deltaSeconds * effectiveFlapSpeed * Math.PI * 2.0;
-               this.g = nextFlapPhase;
-               if (this.g > 1000000.0) {
-                  double wrappedFlapPhase = this.g - 1000000.0;
-                  this.g = wrappedFlapPhase;
+               double smoothedFlapAmplitude = this.flapAmplitude + (targetFlapAmplitude - this.flapAmplitude) * Math.min(1.0, deltaSeconds * 6.0);
+               this.flapAmplitude = smoothedFlapAmplitude;
+               double nextFlapPhase = this.flapPhaseRadians + deltaSeconds * effectiveFlapSpeed * Math.PI * 2.0;
+               this.flapPhaseRadians = nextFlapPhase;
+               if (this.flapPhaseRadians > 1000000.0) {
+                  double wrappedFlapPhase = this.flapPhaseRadians - 1000000.0;
+                  this.flapPhaseRadians = wrappedFlapPhase;
                }
 
-               flapAngle = 0.1 + this.h * Math.sin(this.g);
-               wingFold = Math.max(0.0, 0.18 - this.h * 0.35 * (0.5 + 0.5 * Math.sin(this.g)));
+               flapAngle = BASE_FLAP_ANGLE + this.flapAmplitude * Math.sin(this.flapPhaseRadians);
+               wingFold = Math.max(0.0, BASE_FOLD_ANGLE - this.flapAmplitude * 0.35 * (0.5 + 0.5 * Math.sin(this.flapPhaseRadians)));
             }
 
             int wingStyleIndex = CosmeticFx.wingStyle(this.getSetting("Style", "Angel"));
@@ -169,13 +169,13 @@ public class Wings extends ModuleBase {
                float animationRotation = (float)(elapsedSeconds % 3600.0);
                CosmeticFx.wings(wingStyleIndex, anchorPosition, negativeBackAnchorXAxisX, negativeBackAnchorXAxisZ, backAnchorZAxisX, backAnchorZAxisZ, wingScale, flapAngle, wingFold, primaryColorComponents, secondaryColorComponents, opacity, renderThroughWalls, animationRotation);
             } else {
-               this.a(poseStack, player, interpolatedPosition, partialTick, wingStyle, renderScale, primaryColor, secondaryColor, opacity, visibilityMode, animate, elapsedSeconds, flapAngle, wingFold, verticalOffset);
+               this.renderCustomWingStyle(poseStack, player, interpolatedPosition, partialTick, wingStyle, renderScale, primaryColor, secondaryColor, opacity, visibilityMode, animate, elapsedSeconds, flapAngle, wingFold, verticalOffset);
             }
          }
       }
    }
 
-   private void a(
+   private void renderCustomWingStyle(
       PoseStack poseStack,
       Player player,
       Vec3 interpolatedPosition,
@@ -223,7 +223,7 @@ public class Wings extends ModuleBase {
       cosmeticBatch.end();
    }
 
-   private static float a(float value) {
+   private static float clampAlpha(float value) {
       float clampedValue;
       if (value < 0.0F) {
          clampedValue = 0.0F;

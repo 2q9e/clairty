@@ -8,9 +8,9 @@ public final class ShapeFx {
       "Plasma Ring", "Reticle", "Vortex", "Energy Shield", "Marker", "Triangle Slice", "Reaper", "Shatter Lock"
    };
    public static final String[] AURA = new String[]{"Plasma Shield", "Flame Aura", "Galaxy Ring", "Spirit Orbs", "Rising Sparks"};
-   private static final float[] R = new float[3];
-   private static final float[] U = new float[3];
-   private static final float[] F = new float[3];
+   private static final float[] RIGHT_AXIS = new float[3];
+   private static final float[] UP_AXIS = new float[3];
+   private static final float[] FORWARD_AXIS = new float[3];
    private static float alpha = 1.0F;
 
    private ShapeFx() {
@@ -44,7 +44,7 @@ public final class ShapeFx {
       boolean throughWalls
    ) {
       Vec3 cameraPosition = ClarityRenderUtils.getCameraPos();
-      WorldFx.axes(R, U, F);
+      WorldFx.axes(RIGHT_AXIS, UP_AXIS, FORWARD_AXIS);
       float relativeX = (float)(worldX - cameraPosition.x);
       float relativeY = (float)(worldY - cameraPosition.y);
       float relativeZ = (float)(worldZ - cameraPosition.z);
@@ -57,7 +57,7 @@ public final class ShapeFx {
             break;
          case 1:
             float reticleScale = shapeSize * 0.62F * 1.3F * (1.0F + (1.0F - introProgress) * 0.8F);
-            quad(relativeX, relativeY + targetHeight * 0.5F, relativeZ, R[0], R[1], R[2], U[0], U[1], U[2], reticleScale, reticleScale, -1.3F, -1.3F, 1.3F, 1.3F, primaryColor);
+            quad(relativeX, relativeY + targetHeight * 0.5F, relativeZ, RIGHT_AXIS[0], RIGHT_AXIS[1], RIGHT_AXIS[2], UP_AXIS[0], UP_AXIS[1], UP_AXIS[2], reticleScale, reticleScale, -1.3F, -1.3F, 1.3F, 1.3F, primaryColor);
             break;
          case 2:
             float ringRadius = targetWidth * 0.85F + 0.1F;
@@ -83,16 +83,16 @@ public final class ShapeFx {
             break;
          case 3:
             float shieldScale = shapeSize * 0.62F;
-            quad(relativeX, relativeY + targetHeight * 0.5F, relativeZ, R[0], R[1], R[2], U[0], U[1], U[2], shieldScale, shieldScale, -1.0F, -1.0F, 1.0F, 1.0F, primaryColor);
+            quad(relativeX, relativeY + targetHeight * 0.5F, relativeZ, RIGHT_AXIS[0], RIGHT_AXIS[1], RIGHT_AXIS[2], UP_AXIS[0], UP_AXIS[1], UP_AXIS[2], shieldScale, shieldScale, -1.0F, -1.0F, 1.0F, 1.0F, primaryColor);
             break;
          case 4:
             float markerScale = 0.364F;
-            quad(relativeX, relativeY + targetHeight + 0.55F, relativeZ, R[0], R[1], R[2], U[0], U[1], U[2], markerScale, markerScale, -1.3F, -1.3F, 1.3F, 1.3F, primaryColor);
+            quad(relativeX, relativeY + targetHeight + 0.55F, relativeZ, RIGHT_AXIS[0], RIGHT_AXIS[1], RIGHT_AXIS[2], UP_AXIS[0], UP_AXIS[1], UP_AXIS[2], markerScale, markerScale, -1.3F, -1.3F, 1.3F, 1.3F, primaryColor);
             break;
          case 5:
          case 6:
-            float rightAxisX = R[0];
-            float rightAxisZ = R[2];
+            float rightAxisX = RIGHT_AXIS[0];
+            float rightAxisZ = RIGHT_AXIS[2];
             float rightAxisLength = (float)Math.sqrt(rightAxisX * rightAxisX + rightAxisZ * rightAxisZ);
             if (rightAxisLength < 1.0E-4F) {
                rightAxisX = 1.0F;
@@ -102,8 +102,8 @@ public final class ShapeFx {
                rightAxisZ /= rightAxisLength;
             }
 
-            float forwardAxisX = F[0];
-            float forwardAxisZ = F[2];
+            float forwardAxisX = FORWARD_AXIS[0];
+            float forwardAxisZ = FORWARD_AXIS[2];
             float forwardAxisLength = (float)Math.sqrt(forwardAxisX * forwardAxisX + forwardAxisZ * forwardAxisZ);
             if (forwardAxisLength < 1.0E-4F) {
                forwardAxisX = 0.0F;
@@ -121,7 +121,7 @@ public final class ShapeFx {
             break;
          case 7:
             float reaperScale = shapeSize * 0.62F * 1.3F;
-            quad(relativeX, relativeY + targetHeight * 0.5F, relativeZ, R[0], R[1], R[2], U[0], U[1], U[2], reaperScale, reaperScale, -1.3F, -1.3F, 1.3F, 1.3F, primaryColor);
+            quad(relativeX, relativeY + targetHeight * 0.5F, relativeZ, RIGHT_AXIS[0], RIGHT_AXIS[1], RIGHT_AXIS[2], UP_AXIS[0], UP_AXIS[1], UP_AXIS[2], reaperScale, reaperScale, -1.3F, -1.3F, 1.3F, 1.3F, primaryColor);
       }
 
       WorldFx.flush("target", throughWalls, shader -> {
@@ -150,7 +150,7 @@ public final class ShapeFx {
    ) {
       if (style != 3 && style != 4) {
          Vec3 cameraPosition = ClarityRenderUtils.getCameraPos();
-         WorldFx.axes(R, U, F);
+         WorldFx.axes(RIGHT_AXIS, UP_AXIS, FORWARD_AXIS);
          float relativeX = (float)(worldX - cameraPosition.x);
          float relativeY = (float)(worldY - cameraPosition.y);
          float relativeZ = (float)(worldZ - cameraPosition.z);
@@ -160,11 +160,11 @@ public final class ShapeFx {
          switch (style) {
             case 0:
                float shieldScale = 1.05F * scale;
-               quad(relativeX, relativeY + entityHeight * 0.5F, relativeZ, R[0], R[1], R[2], U[0], U[1], U[2], shieldScale, shieldScale, -1.0F, -1.0F, 1.0F, 1.0F, shapeColor);
+               quad(relativeX, relativeY + entityHeight * 0.5F, relativeZ, RIGHT_AXIS[0], RIGHT_AXIS[1], RIGHT_AXIS[2], UP_AXIS[0], UP_AXIS[1], UP_AXIS[2], shieldScale, shieldScale, -1.0F, -1.0F, 1.0F, 1.0F, shapeColor);
                break;
             case 1:
-               float flameAxisX = R[0];
-               float flameAxisZ = R[2];
+               float flameAxisX = RIGHT_AXIS[0];
+               float flameAxisZ = RIGHT_AXIS[2];
                float flameAxisLength = (float)Math.sqrt(flameAxisX * flameAxisX + flameAxisZ * flameAxisZ);
                if (flameAxisLength < 1.0E-4F) {
                   flameAxisX = 1.0F;

@@ -200,9 +200,9 @@ public final class PayloadClient {
 
       try {
          StringBuilder requestBody = new StringBuilder("{\"session\":true,\"token\":");
-         requestBody.append(q(this.token));
+         requestBody.append(quoteJsonString(this.token));
          if (this.clientPub != null && this.clientPub.length == 32) {
-            requestBody.append(",\"kx\":").append(q(Base64.getEncoder().encodeToString(this.clientPub)));
+            requestBody.append(",\"kx\":").append(quoteJsonString(Base64.getEncoder().encodeToString(this.clientPub)));
          }
          requestBody.append('}');
 
@@ -247,8 +247,8 @@ public final class PayloadClient {
          try {
             String jsonPrefix = "{\"hwid\":";
             StringBuilder jsonBuilder = new StringBuilder(jsonPrefix);
-            String quotedHardwareId = q(hardwareId);
-            StringBuilder requestBodyBuilder = jsonBuilder.append(quotedHardwareId).append(",\"build\":").append(q(buildId)).append(",\"nonce\":").append(q(nonce)).append(",\"signals\":{");
+            String quotedHardwareId = quoteJsonString(hardwareId);
+            StringBuilder requestBodyBuilder = jsonBuilder.append(quotedHardwareId).append(",\"build\":").append(quoteJsonString(buildId)).append(",\"nonce\":").append(quoteJsonString(nonce)).append(",\"signals\":{");
             boolean firstSignal = true;
 
             for (Entry signalEntry : signals.entrySet()) {
@@ -257,7 +257,7 @@ public final class PayloadClient {
                }
 
                firstSignal = false;
-               requestBodyBuilder.append(q((String)signalEntry.getKey())).append(':').append(q(String.valueOf(signalEntry.getValue())));
+               requestBodyBuilder.append(quoteJsonString((String)signalEntry.getKey())).append(':').append(quoteJsonString(String.valueOf(signalEntry.getValue())));
             }
 
             requestBodyBuilder.append("}}");
@@ -353,13 +353,13 @@ public final class PayloadClient {
                                  label82: {
                                     try {
                                        String requestBody = "{\"hwid\":"
-                                          + q(hardwareId)
+                                          + quoteJsonString(hardwareId)
                                           + ",\"build\":"
-                                          + q(buildId)
+                                          + quoteJsonString(buildId)
                                           + ",\"nonce\":"
-                                          + q(nonce)
+                                          + quoteJsonString(nonce)
                                           + ",\"response\":"
-                                          + q(responseToken)
+                                          + quoteJsonString(responseToken)
                                           + ",\"ms\":"
                                           + elapsedMillis
                                           + "}";
@@ -608,7 +608,7 @@ public final class PayloadClient {
       return URLEncoder.encode(normalizedValue, charset);
    }
 
-   private static String q(String value) {
+   private static String quoteJsonString(String value) {
       return "\"" + String.valueOf(value).replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
    }
 

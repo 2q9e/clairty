@@ -12,9 +12,9 @@ import net.minecraft.world.phys.Vec3;
 public final class CrystalRenderer {
    public static final String CRYSTAL = "crystal";
    public static final String POP = "crystalpop";
-   private static final float[] R = new float[3];
-   private static final float[] U = new float[3];
-   private static final float[] F = new float[3];
+   private static final float[] RIGHT_AXIS = new float[3];
+   private static final float[] UP_AXIS = new float[3];
+   private static final float[] FORWARD_AXIS = new float[3];
    private static final long START = System.nanoTime();
 
    private CrystalRenderer() {
@@ -22,7 +22,7 @@ public final class CrystalRenderer {
 
    public static void draw(CrystalView crystalView, long currentTimeNanos) {
       Vec3 cameraPosition = ClarityRenderUtils.getCameraPos();
-      WorldFx.axes(R, U, F);
+      WorldFx.axes(RIGHT_AXIS, UP_AXIS, FORWARD_AXIS);
       float elapsedTimeSeconds = (float)((currentTimeNanos - START) / 1.0E9 % 3600.0);
       float[] primaryColor = new float[3];
       float[] secondaryColor = new float[3];
@@ -165,8 +165,8 @@ public final class CrystalRenderer {
                (float)(popSample.visualX - cameraPosition.x),
                (float)(popSample.visualY - cameraPosition.y),
                (float)(popSample.visualZ - cameraPosition.z),
-               R,
-               U,
+               RIGHT_AXIS,
+               UP_AXIS,
                3.2F * popSize * crystalSize,
                popProgress,
                popSample.hueOffset
@@ -195,7 +195,7 @@ public final class CrystalRenderer {
    }
 
    private static void billboard(float x, float y, float z, float billboardRadius, float rotationRadians, float dissolveProgress, float crystalScale, float opacity, float hueSeed) {
-      quadRaw(x, y, z, R, U, billboardRadius, rotationRadians, dissolveProgress, crystalScale, opacity, billboardRadius, hueSeed);
+      quadRaw(x, y, z, RIGHT_AXIS, UP_AXIS, billboardRadius, rotationRadians, dissolveProgress, crystalScale, opacity, billboardRadius, hueSeed);
    }
 
    private static void quad(float x, float y, float z, float[] rightAxis, float[] upAxis, float quadSize, float shaderAuxiliaryX, float shaderAuxiliaryY) {

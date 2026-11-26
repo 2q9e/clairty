@@ -10,32 +10,32 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.world.phys.Vec3;
 
 public final class ClarityRenderUtils$OrderedBatch implements CosmeticSink {
-   private static float[] pos = new float[12288];
-   private static int[] col = new int[4096];
-   private static long[] keys = new long[1024];
-   private final BufferSource vcp;
+   private static float[] positionBuffer = new float[12288];
+   private static int[] colorBuffer = new int[4096];
+   private static long[] sortKeyBuffer = new long[1024];
+   private final BufferSource bufferSource;
    private final RenderType type;
-   private final VertexConsumer vc;
+   private final VertexConsumer vertexConsumer;
    private final Pose pose;
-   private final Vec3 cam = ClarityRenderUtils.getCameraPos();
-   private int n;
+   private final Vec3 cameraPosition = ClarityRenderUtils.getCameraPos();
+   private int quadCount;
 
    ClarityRenderUtils$OrderedBatch(PoseStack poseStack, int renderLayerId) {
-      this.vcp = ClarityRenderUtils.getVCP();
+      this.bufferSource = ClarityRenderUtils.getVCP();
       this.type = ClarityRenderUtils.orderedType(renderLayerId);
-      this.vc = this.vcp.getBuffer(this.type);
+      this.vertexConsumer = this.bufferSource.getBuffer(this.type);
       this.pose = poseStack.last();
    }
 
    @Override
    public void quad(double[] pointA, double[] pointB, double[] pointC, double[] pointD, int colorA, int colorB, int colorC, int colorD) {
-      if (this.n == keys.length) {
-         keys = Arrays.copyOf(keys, this.n * 2);
-         pos = Arrays.copyOf(pos, this.n * 24);
-         col = Arrays.copyOf(col, this.n * 8);
+      if (this.quadCount == sortKeyBuffer.length) {
+         sortKeyBuffer = Arrays.copyOf(sortKeyBuffer, this.quadCount * 2);
+         positionBuffer = Arrays.copyOf(positionBuffer, this.quadCount * 24);
+         colorBuffer = Arrays.copyOf(colorBuffer, this.quadCount * 8);
       }
 
-      int positionOffset = this.n * 12;
+      int positionOffset = this.quadCount * 12;
       double relativeXSum = 0.0;
       double relativeYSum = 0.0;
       double relativeZSum = 0.0;
@@ -52,12 +52,12 @@ public final class ClarityRenderUtils$OrderedBatch implements CosmeticSink {
             vertexPosition = pointD;
          }
 
-         float relativeX = (float)(vertexPosition[0] - this.cam.x);
-         float relativeY = (float)(vertexPosition[1] - this.cam.y);
-         float relativeZ = (float)(vertexPosition[2] - this.cam.z);
-         pos[positionOffset + vertexIndex * 3] = relativeX;
-         pos[positionOffset + vertexIndex * 3 + 1] = relativeY;
-         pos[positionOffset + vertexIndex * 3 + 2] = relativeZ;
+         float relativeX = (float)(vertexPosition[0] - this.cameraPosition.x);
+         float relativeY = (float)(vertexPosition[1] - this.cameraPosition.y);
+         float relativeZ = (float)(vertexPosition[2] - this.cameraPosition.z);
+         positionBuffer[positionOffset + vertexIndex * 3] = relativeX;
+         positionBuffer[positionOffset + vertexIndex * 3 + 1] = relativeY;
+         positionBuffer[positionOffset + vertexIndex * 3 + 2] = relativeZ;
          relativeXSum += relativeX;
          relativeYSum += relativeY;
          relativeZSum += relativeZ;
@@ -66,43 +66,43 @@ public final class ClarityRenderUtils$OrderedBatch implements CosmeticSink {
       double relativeCenterX = relativeXSum * 0.25;
       double relativeCenterY = relativeYSum * 0.25;
       double relativeCenterZ = relativeZSum * 0.25;
-      int colorOffset = this.n * 4;
-      col[colorOffset] = colorA;
-      col[colorOffset + 1] = colorB;
-      col[colorOffset + 2] = colorC;
-      col[colorOffset + 3] = colorD;
+      int colorOffset = this.quadCount * 4;
+      colorBuffer[colorOffset] = colorA;
+      colorBuffer[colorOffset + 1] = colorB;
+      colorBuffer[colorOffset + 2] = colorC;
+      colorBuffer[colorOffset + 3] = colorD;
       float cameraDistanceSquared = (float)(relativeCenterX * relativeCenterX + relativeCenterY * relativeCenterY + relativeCenterZ * relativeCenterZ);
-      long[] sortKeys = keys;
-      int sortKeyIndex = this.n;
-      long sortKey = (long)Float.floatToIntBits(cameraDistanceSquared) << 32 | this.n;
+      long[] sortKeys = sortKeyBuffer;
+      int sortKeyIndex = this.quadCount;
+      long sortKey = (long)Float.floatToIntBits(cameraDistanceSquared) << 32 | this.quadCount;
       sortKeys[sortKeyIndex] = sortKey;
-      int nextQuadCount = this.n + 1;
-      this.n = nextQuadCount;
+      int nextQuadCount = this.quadCount + 1;
+      this.quadCount = nextQuadCount;
    }
 
    public void nextLayer() {
-      if (this.n != 0) {
-         int quadCount = this.n;
-         Arrays.sort(keys, 0, quadCount);
+      if (this.quadCount != 0) {
+         int quadCount = this.quadCount;
+         Arrays.sort(sortKeyBuffer, 0, quadCount);
 
-         for (int sortedKeyIndex = this.n - 1; sortedKeyIndex >= 0; sortedKeyIndex += -1) {
-            int quadIndex = (int)(keys[sortedKeyIndex] & 4294967295L);
+         for (int sortedKeyIndex = this.quadCount - 1; sortedKeyIndex >= 0; sortedKeyIndex += -1) {
+            int quadIndex = (int)(sortKeyBuffer[sortedKeyIndex] & 4294967295L);
             int positionOffset = quadIndex * 12;
             int colorOffset = quadIndex * 4;
 
             for (int vertexIndex = 0; vertexIndex < 4; vertexIndex++) {
-               this.vc
-                  .addVertex(this.pose, pos[positionOffset + vertexIndex * 3], pos[positionOffset + vertexIndex * 3 + 1], pos[positionOffset + vertexIndex * 3 + 2])
-                  .setColor(ClarityRenderUtils.anim(col[colorOffset + vertexIndex]));
+               this.vertexConsumer
+                  .addVertex(this.pose, positionBuffer[positionOffset + vertexIndex * 3], positionBuffer[positionOffset + vertexIndex * 3 + 1], positionBuffer[positionOffset + vertexIndex * 3 + 2])
+                  .setColor(ClarityRenderUtils.anim(colorBuffer[colorOffset + vertexIndex]));
             }
          }
 
-         this.n = 0;
+         this.quadCount = 0;
       }
    }
 
    public void end() {
       this.nextLayer();
-      this.vcp.endBatch(this.type);
+      this.bufferSource.endBatch(this.type);
    }
 }

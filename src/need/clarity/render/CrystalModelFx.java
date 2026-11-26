@@ -19,7 +19,7 @@ public final class CrystalModelFx {
    private static final Identifier TEXTURE = Identifier.withDefaultNamespace("textures/entity/end_crystal/end_crystal.png");
    private static EndCrystalModel model;
    private static final EndCrystalRenderState STATE = new EndCrystalRenderState();
-   private static final Vector3f V = new Vector3f();
+   private static final Vector3f transformedVertex = new Vector3f();
    private static final float[][] LOCAL_UV = new float[][]{{0.0F, 0.0F}, {1.0F, 0.0F}, {1.0F, 1.0F}, {0.0F, 1.0F}};
 
    private CrystalModelFx() {
@@ -70,13 +70,13 @@ public final class CrystalModelFx {
                      if (vertices.length == 4) {
                         for (int vertexIndex : new int[]{0, 1, 2, 0, 2, 3}) {
                            Vertex vertex = vertices[vertexIndex];
-                           V.set(
+                           transformedVertex.set(
                               (cubeCenterX + (vertex.x() - cubeCenterX) * modelScale) / 16.0F,
                               (cubeCenterY + (vertex.y() - cubeCenterY) * modelScale) / 16.0F,
                               (cubeCenterZ + (vertex.z() - cubeCenterZ) * modelScale) / 16.0F
                            );
-                           poseMatrix.transformPosition(V);
-                           WorldFx.vertex(V.x, V.y, V.z, LOCAL_UV[vertexIndex][0], LOCAL_UV[vertexIndex][1], vertex.u(), vertex.v(), partLayer, opacity, 0.0F, hueOffset);
+                           poseMatrix.transformPosition(transformedVertex);
+                           WorldFx.vertex(transformedVertex.x, transformedVertex.y, transformedVertex.z, LOCAL_UV[vertexIndex][0], LOCAL_UV[vertexIndex][1], vertex.u(), vertex.v(), partLayer, opacity, 0.0F, hueOffset);
                         }
                      }
                   }

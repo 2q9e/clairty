@@ -4,14 +4,14 @@ import need.clarity.api.Hooks;
 import need.clarity.modules.ModuleBase;
 
 public class AntiPowderSnow extends ModuleBase {
-   public static AntiPowderSnow a;
+   public static AntiPowderSnow instance;
 
    public AntiPowderSnow() {
       super("Anti Powder Snow", "Movement");
-      a = this;
+      instance = this;
       Hooks.bool0("AntiPowderSnow.enabled", () -> {
          boolean moduleEnabled;
-         if (a != null && a.isEnabled()) {
+         if (instance != null && instance.isEnabled()) {
             moduleEnabled = true;
          } else {
             moduleEnabled = false;

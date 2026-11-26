@@ -5,11 +5,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 
 public class TrueSight extends ModuleBase {
-   public static TrueSight a;
+   public static TrueSight instance;
 
    public TrueSight() {
       super("True Sight", "Visual");
-      a = this;
+      instance = this;
    }
 
    @Override

@@ -21,44 +21,44 @@ import net.minecraft.world.phys.Vec3;
 import need.clarity.util.OpaqueControlFlow;
 
 public class Hats extends ModuleBase {
-   public static Hats a;
-   private final WorldRenderEvent$Listener b = this::a;
-   private boolean c = false;
-   private final long d = System.nanoTime();
+   public static Hats instance;
+   private final WorldRenderEvent$Listener renderListener = this::renderHat;
+   private boolean renderListenerRegistered = false;
+   private final long animationStartTimeNanos = System.nanoTime();
 
    public Hats() {
       super("Hats", "Visual");
-      a = this;
+      instance = this;
       if (this.isEnabled()) {
-         this.a();
+         this.registerRenderListener();
       }
    }
 
    @Override
    public void onEnable() {
-      this.a();
+      this.registerRenderListener();
    }
 
    @Override
    public void onDisable() {
-      this.b();
+      this.unregisterRenderListener();
    }
 
-   private void a() {
-      if (!this.c) {
-         this.c = true;
-         WorldRenderEvent.register(this.b);
+   private void registerRenderListener() {
+      if (!this.renderListenerRegistered) {
+         this.renderListenerRegistered = true;
+         WorldRenderEvent.register(this.renderListener);
       }
    }
 
-   private void b() {
-      if (this.c) {
-         this.c = false;
-         WorldRenderEvent.unregister(this.b);
+   private void unregisterRenderListener() {
+      if (this.renderListenerRegistered) {
+         this.renderListenerRegistered = false;
+         WorldRenderEvent.unregister(this.renderListener);
       }
    }
 
-   private void a(PoseStack poseStack, float partialTick) {
+   private void renderHat(PoseStack poseStack, float partialTick) {
       if (this.isEnabled()) {
          Minecraft minecraftClient = Minecraft.getInstance();
          if (minecraftClient != null && minecraftClient.level != null && minecraftClient.player != null) {
@@ -75,7 +75,7 @@ public class Hats extends ModuleBase {
                int hatStyleIndex = CosmeticFx.hatStyle(hatName);
                need.clarity.modules.visual.cosmetics.hats.HatStyle hatStyle = need.clarity.modules.visual.cosmetics.hats.HatStyle.findByDisplayName(hatName);
                float renderScale = this.getSetting("Scale", 1.0F);
-               float opacity = a(this.getSetting("Opacity", 1.0F));
+               float opacity = clampAlpha(this.getSetting("Opacity", 1.0F));
                float heightOffset = this.getSetting("Height", 0.0F);
                boolean animate = this.getSetting("Animate", true);
                boolean renderThroughWalls = this.getSetting("Through Walls", false);
@@ -83,9 +83,9 @@ public class Hats extends ModuleBase {
                boolean bobEnabled = this.getSetting("Bob", true);
                int primaryColor = ThemeColors.resolveRgb(this.getSetting("Color", ""), -8090, false) & 16777215;
                int secondaryColor = ThemeColors.resolveRgb(this.getSetting("Second Color", ""), -26052, true) & 16777215;
-               int[] configuredColors = this.c();
-               double centerAlpha = a(this.getSetting("Center Alpha", 1.0F));
-               double edgeAlpha = a(this.getSetting("Edge Alpha", 0.4F));
+               int[] configuredColors = this.getConfiguredColors();
+               double centerAlpha = clampAlpha(this.getSetting("Center Alpha", 1.0F));
+               double edgeAlpha = clampAlpha(this.getSetting("Edge Alpha", 0.4F));
                double rotationSpeed = this.getSetting("Rotation Speed", -0.2F).floatValue();
                double configuredSpin = this.getSetting("Spin", 0.15F).floatValue();
                boolean hasHeadEquipment;
@@ -149,7 +149,7 @@ public class Hats extends ModuleBase {
                CosmeticAnchor cosmeticAnchor = CosmeticAnchor.HEAD;
                CosmeticTransform cosmeticTransform = cosmeticAnchor.createTransform(entityRenderPose).withOffsetTranslation(0.0, 0.234 + heightOffset, 0.0);
                if (hatStyleIndex >= 0) {
-                  double animationElapsedSeconds = (System.nanoTime() - this.d) / 1.0E9;
+                  double animationElapsedSeconds = (System.nanoTime() - this.animationStartTimeNanos) / 1.0E9;
                   double hatScale = renderScale;
                   float[] primaryColorComponents = CosmeticFx.rgb(primaryColor);
                   float[] secondaryColorComponents = CosmeticFx.rgb(secondaryColor);
@@ -185,7 +185,7 @@ public class Hats extends ModuleBase {
                      visibilityMode = defaultVisibilityMode;
                   }
 
-                  double animationElapsedSeconds = (System.nanoTime() - this.d) / 1.0E9;
+                  double animationElapsedSeconds = (System.nanoTime() - this.animationStartTimeNanos) / 1.0E9;
                   ClarityRenderUtils$CosmeticBatch cosmeticBatch = ClarityRenderUtils.beginCosmetics(poseStack, visibilityMode);
                   double contextOpacity = opacity;
                   double contextAnimationTime = animationElapsedSeconds;
@@ -210,7 +210,7 @@ public class Hats extends ModuleBase {
       }
    }
 
-   private int[] c() {
+   private int[] getConfiguredColors() {
       if (!"Custom".equals(this.getSetting("Color Mode", "Sync"))) {
          int[] colors = new int[1];
          int defaultColor = ThemeColors.resolveArgb("", -16714844, false);
@@ -242,34 +242,34 @@ public class Hats extends ModuleBase {
          switch (OpaqueControlFlow.transformSwitchKey(transformedColorCountVariant)) {
             case 221613107:
                colors = new int[2];
-               int firstDuoColor = this.a("Color 1", "#FFE96B", false);
+               int firstDuoColor = this.resolveConfiguredColor("Color 1", "#FFE96B", false);
                colors[0] = firstDuoColor;
-               int secondDuoColor = this.a("Color 2", "#3B5B30", true);
+               int secondDuoColor = this.resolveConfiguredColor("Color 2", "#3B5B30", true);
                colors[1] = secondDuoColor;
                break;
             case 221613113:
                colors = new int[3];
-               int firstTripleColor = this.a("Color 1", "#FFE96B", false);
+               int firstTripleColor = this.resolveConfiguredColor("Color 1", "#FFE96B", false);
                colors[0] = firstTripleColor;
-               int secondTripleColor = this.a("Color 2", "#3B5B30", true);
+               int secondTripleColor = this.resolveConfiguredColor("Color 2", "#3B5B30", true);
                colors[1] = secondTripleColor;
-               int thirdTripleColor = this.a("Color 3", "#9A4676", false);
+               int thirdTripleColor = this.resolveConfiguredColor("Color 3", "#9A4676", false);
                colors[2] = thirdTripleColor;
                break;
             case 221613117:
                colors = new int[1];
-               int onlyColor = this.a("Color 1", "#FFE96B", false);
+               int onlyColor = this.resolveConfiguredColor("Color 1", "#FFE96B", false);
                colors[0] = onlyColor;
                break;
             default:
                colors = new int[4];
-               int firstQuartetColor = this.a("Color 1", "#FFE96B", false);
+               int firstQuartetColor = this.resolveConfiguredColor("Color 1", "#FFE96B", false);
                colors[0] = firstQuartetColor;
-               int secondQuartetColor = this.a("Color 2", "#3B5B30", true);
+               int secondQuartetColor = this.resolveConfiguredColor("Color 2", "#3B5B30", true);
                colors[1] = secondQuartetColor;
-               int thirdQuartetColor = this.a("Color 3", "#9A4676", false);
+               int thirdQuartetColor = this.resolveConfiguredColor("Color 3", "#9A4676", false);
                colors[2] = thirdQuartetColor;
-               int fourthQuartetColor = this.a("Color 4", "#F9B9EB", true);
+               int fourthQuartetColor = this.resolveConfiguredColor("Color 4", "#F9B9EB", true);
                colors[3] = fourthQuartetColor;
          }
 
@@ -277,11 +277,11 @@ public class Hats extends ModuleBase {
       }
    }
 
-   private int a(String settingName, String defaultColor, boolean useAlternateAlpha) {
+   private int resolveConfiguredColor(String settingName, String defaultColor, boolean useAlternateAlpha) {
       return ThemeColors.resolveArgb(this.getSetting(settingName, defaultColor), -16714844, useAlternateAlpha);
    }
 
-   private static float a(float alpha) {
+   private static float clampAlpha(float alpha) {
       float clampedAlpha;
       if (alpha < 0.0F) {
          clampedAlpha = 0.0F;

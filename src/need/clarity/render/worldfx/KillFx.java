@@ -13,9 +13,9 @@ public final class KillFx {
    };
    private static final List<KillFx$Kill> kills = new ArrayList<>();
    private static int counter = 0;
-   private static final float[] R = new float[3];
-   private static final float[] U = new float[3];
-   private static final float[] F = new float[3];
+   private static final float[] RIGHT_AXIS = new float[3];
+   private static final float[] UP_AXIS = new float[3];
+   private static final float[] FORWARD_AXIS = new float[3];
    private static final float[] uBurst = new float[128];
    private static final float[] uInfo = new float[128];
 
@@ -51,9 +51,9 @@ public final class KillFx {
       kills.removeIf(killEffect -> (currentTimeNanos - killEffect.t) / 1.0E9 > LIFE[killEffect.style]);
       if (!kills.isEmpty()) {
          Vec3 cameraPosition = ClarityRenderUtils.getCameraPos();
-         WorldFx.axes(R, U, F);
-         float rightX = R[0];
-         float rightZ = R[2];
+         WorldFx.axes(RIGHT_AXIS, UP_AXIS, FORWARD_AXIS);
+         float rightX = RIGHT_AXIS[0];
+         float rightZ = RIGHT_AXIS[2];
          float horizontalLength = (float)Math.sqrt(rightX * rightX + rightZ * rightZ);
          if (horizontalLength < 1.0E-4F) {
             rightX = 1.0F;
@@ -142,7 +142,7 @@ public final class KillFx {
    }
 
    private static void bb(float centerX, float centerY, float centerZ, float size, float aspect, float[] color, float opacity, float progress, int effectPhase, float seed) {
-      quad(centerX, centerY, centerZ, R[0], R[1], R[2], U[0], U[1], U[2], size * aspect, size * aspect, -aspect, -aspect, aspect, aspect, color, opacity, progress, effectPhase + seed * 0.99F);
+      quad(centerX, centerY, centerZ, RIGHT_AXIS[0], RIGHT_AXIS[1], RIGHT_AXIS[2], UP_AXIS[0], UP_AXIS[1], UP_AXIS[2], size * aspect, size * aspect, -aspect, -aspect, aspect, aspect, color, opacity, progress, effectPhase + seed * 0.99F);
    }
 
    private static void ground(float centerX, float centerY, float centerZ, float size, float aspect, float[] color, float opacity, float progress, int effectPhase, float seed) {

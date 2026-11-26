@@ -15,11 +15,11 @@ public final class SelfCheck {
       return true;
    }
 
-   private static String q(String value) {
-      return "\"" + esc(value) + "\"";
+   private static String quoteJsonString(String value) {
+      return "\"" + escapeJsonString(value) + "\"";
    }
 
-   private static String esc(String value) {
+   private static String escapeJsonString(String value) {
       return value == null ? "" : value.replace("\\", "\\\\").replace("\"", "\\\"");
    }
 }
