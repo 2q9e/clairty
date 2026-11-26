@@ -88,206 +88,149 @@ public final class BeatAnalyzer {
       }
    }
 
-   // $VF: Could not verify finally blocks. A semaphore variable has been added to preserve control flow.
-   // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
    private static void loop(String requestedDeviceName) {
       TargetDataLine audioLine = null;
       PulseCapture pulseCapture = null;
-      boolean cleanupPending = false /* VF: Semaphore variable */;
 
-      label428: {
-         label429: {
-            try {
-               cleanupPending = true;
-               boolean useDesktopCapture = requestedDeviceName.isEmpty() || requestedDeviceName.equalsIgnoreCase("auto") || requestedDeviceName.equalsIgnoreCase("Desktop Audio");
-               if (useDesktopCapture) {
-                  pulseCapture = PulseCapture.open("@DEFAULT_MONITOR@", 44100, 2, 2048);
-                  if (pulseCapture != null) {
-                     deviceName = "Desktop Audio (what your speakers play)";
-                  }
+      try {
+         try {
+            boolean useDesktopCapture = requestedDeviceName.isEmpty() || requestedDeviceName.equalsIgnoreCase("auto") || requestedDeviceName.equalsIgnoreCase("Desktop Audio");
+            if (useDesktopCapture) {
+               pulseCapture = PulseCapture.open("@DEFAULT_MONITOR@", 44100, 2, 2048);
+               if (pulseCapture != null) {
+                  deviceName = "Desktop Audio (what your speakers play)";
+               }
+            }
+
+            if (pulseCapture == null) {
+               audioLine = open(requestedDeviceName.equalsIgnoreCase("Desktop Audio") ? "" : requestedDeviceName);
+            }
+
+            if (pulseCapture == null && audioLine == null) {
+               return;
+            }
+
+            int channelCount = pulseCapture != null ? 2 : audioLine.getFormat().getChannels();
+            byte[] audioBuffer = new byte[SAMPLE_HOP_SIZE * 2 * channelCount];
+            float[] sampleWindow = new float[FFT_WINDOW_SIZE];
+            float[] fftReal = new float[FFT_WINDOW_SIZE];
+            float[] fftImaginary = new float[FFT_WINDOW_SIZE];
+            float[] windowCoefficients = new float[FFT_WINDOW_SIZE];
+
+            for (int windowIndex = 0; windowIndex < FFT_WINDOW_SIZE; windowIndex++) {
+               windowCoefficients[windowIndex] = (float)(0.5 - 0.5 * Math.cos((Math.PI * 2) * windowIndex / (FFT_WINDOW_SIZE - 1.0)));
+            }
+
+            float[] bandMagnitudePeaks = new float[32];
+            Arrays.fill(bandMagnitudePeaks, 0.001F);
+            float lowFrequencyAverage = 0.0F;
+            float lowFrequencyPeak = 0.001F;
+            long lastBeatTime = 0L;
+            int samplesCollected = 0;
+            hasAudio = true;
+
+            while (running) {
+               if (Thread.currentThread().isInterrupted()) {
+                  break;
                }
 
-               if (pulseCapture == null) {
-                  audioLine = open(requestedDeviceName.equalsIgnoreCase("Desktop Audio") ? "" : requestedDeviceName);
+               int bytesRead;
+               if (pulseCapture != null) {
+                  bytesRead = pulseCapture.read(audioBuffer) ? audioBuffer.length : -1;
+               } else {
+                  bytesRead = audioLine.read(audioBuffer, 0, audioBuffer.length);
                }
 
-               if (pulseCapture == null && audioLine == null) {
-                  cleanupPending = false;
-                  break label428;
+               if (bytesRead < 0) {
+                  break;
                }
 
-               int channelCount = pulseCapture != null ? 2 : audioLine.getFormat().getChannels();
-               byte[] audioBuffer = new byte[SAMPLE_HOP_SIZE * 2 * channelCount];
-               float[] sampleWindow = new float[FFT_WINDOW_SIZE];
-               float[] fftReal = new float[FFT_WINDOW_SIZE];
-               float[] fftImaginary = new float[FFT_WINDOW_SIZE];
-               float[] windowCoefficients = new float[FFT_WINDOW_SIZE];
+               if (bytesRead > 0) {
+                  int newSampleCount = bytesRead / (2 * channelCount);
+                  System.arraycopy(sampleWindow, newSampleCount, sampleWindow, 0, FFT_WINDOW_SIZE - newSampleCount);
 
-               for (int windowIndex = 0; windowIndex < FFT_WINDOW_SIZE; windowIndex++) {
-                  windowCoefficients[windowIndex] = (float)(0.5 - 0.5 * Math.cos((Math.PI * 2) * windowIndex / (FFT_WINDOW_SIZE - 1.0)));
-               }
+                  for (int sampleIndex = 0; sampleIndex < newSampleCount; sampleIndex++) {
+                     float mixedSample = 0.0F;
 
-               float[] bandMagnitudePeaks = new float[32];
-               Arrays.fill(bandMagnitudePeaks, 0.001F);
-               float lowFrequencyAverage = 0.0F;
-               float lowFrequencyPeak = 0.001F;
-               long lastBeatTime = 0L;
-               int samplesCollected = 0;
-               hasAudio = true;
-
-               while (running) {
-                  if (Thread.currentThread().isInterrupted()) {
-                     cleanupPending = false;
-                     break label429;
-                  }
-
-                  int bytesRead;
-                  if (pulseCapture != null) {
-                     bytesRead = pulseCapture.read(audioBuffer) ? audioBuffer.length : -1;
-                  } else {
-                     bytesRead = audioLine.read(audioBuffer, 0, audioBuffer.length);
-                  }
-
-                  if (bytesRead < 0) {
-                     cleanupPending = false;
-                     break label429;
-                  }
-
-                  if (bytesRead > 0) {
-                     int newSampleCount = bytesRead / (2 * channelCount);
-                     System.arraycopy(sampleWindow, newSampleCount, sampleWindow, 0, FFT_WINDOW_SIZE - newSampleCount);
-
-                     for (int sampleIndex = 0; sampleIndex < newSampleCount; sampleIndex++) {
-                        float mixedSample = 0.0F;
-
-                        for (int channelIndex = 0; channelIndex < channelCount; channelIndex++) {
-                           int sampleByteOffset = (sampleIndex * channelCount + channelIndex) * 2;
-                           mixedSample += (short)(audioBuffer[sampleByteOffset + 1] << 8 | audioBuffer[sampleByteOffset] & 255) / 32768.0F;
-                        }
-
-                        sampleWindow[FFT_WINDOW_SIZE - newSampleCount + sampleIndex] = mixedSample / channelCount;
+                     for (int channelIndex = 0; channelIndex < channelCount; channelIndex++) {
+                        int sampleByteOffset = (sampleIndex * channelCount + channelIndex) * 2;
+                        mixedSample += (short)(audioBuffer[sampleByteOffset + 1] << 8 | audioBuffer[sampleByteOffset] & 255) / 32768.0F;
                      }
 
-                     samplesCollected = Math.min(FFT_WINDOW_SIZE, samplesCollected + newSampleCount);
-                     if (samplesCollected >= FFT_WINDOW_SIZE) {
-                        for (int coefficientIndex = 0; coefficientIndex < FFT_WINDOW_SIZE; coefficientIndex++) {
-                           fftReal[coefficientIndex] = sampleWindow[coefficientIndex] * windowCoefficients[coefficientIndex];
-                           fftImaginary[coefficientIndex] = 0.0F;
+                     sampleWindow[FFT_WINDOW_SIZE - newSampleCount + sampleIndex] = mixedSample / channelCount;
+                  }
+
+                  samplesCollected = Math.min(FFT_WINDOW_SIZE, samplesCollected + newSampleCount);
+                  if (samplesCollected >= FFT_WINDOW_SIZE) {
+                     for (int coefficientIndex = 0; coefficientIndex < FFT_WINDOW_SIZE; coefficientIndex++) {
+                        fftReal[coefficientIndex] = sampleWindow[coefficientIndex] * windowCoefficients[coefficientIndex];
+                        fftImaginary[coefficientIndex] = 0.0F;
+                     }
+
+                     fft(fftReal, fftImaginary);
+                     float[] normalizedBands = new float[32];
+                     float lowFrequencyEnergy = 0.0F;
+
+                     for (int bandIndex = 0; bandIndex < 32; bandIndex++) {
+                        double lowerFrequency = 40.0 * Math.pow(400.0, bandIndex / 32.0);
+                        double upperFrequency = 40.0 * Math.pow(400.0, (bandIndex + 1) / 32.0);
+                        int lowerBin = Math.max(1, (int)(lowerFrequency * FFT_WINDOW_SIZE / 44100.0));
+                        int upperBin = Math.max(lowerBin + 1, (int)(upperFrequency * FFT_WINDOW_SIZE / 44100.0));
+                        float maxMagnitudeSquared = 0.0F;
+
+                        for (int frequencyBin = lowerBin; frequencyBin < upperBin && frequencyBin < FFT_WINDOW_SIZE / 2; frequencyBin++) {
+                           maxMagnitudeSquared = Math.max(maxMagnitudeSquared, fftReal[frequencyBin] * fftReal[frequencyBin] + fftImaginary[frequencyBin] * fftImaginary[frequencyBin]);
                         }
 
-                        fft(fftReal, fftImaginary);
-                        float[] normalizedBands = new float[32];
-                        float lowFrequencyEnergy = 0.0F;
+                        float bandMagnitude = (float)Math.sqrt(maxMagnitudeSquared);
+                        bandMagnitudePeaks[bandIndex] = Math.max(Math.max(bandMagnitude, 0.05F), bandMagnitudePeaks[bandIndex] * 0.9985F);
+                        float normalizedMagnitude = bandMagnitude / Math.max(bandMagnitudePeaks[bandIndex], 1.0E-4F);
+                        normalizedBands[bandIndex] = (float)Math.pow(Math.min(1.0F, normalizedMagnitude), 0.8) * Math.min(1.0F, bandMagnitudePeaks[bandIndex] * 400.0F);
+                        if (upperFrequency < 160.0) {
+                           lowFrequencyEnergy += bandMagnitude;
+                        }
+                     }
 
+                     float currentSensitivity = sensitivity;
+                     synchronized (bands) {
                         for (int bandIndex = 0; bandIndex < 32; bandIndex++) {
-                           double lowerFrequency = 40.0 * Math.pow(400.0, bandIndex / 32.0);
-                           double upperFrequency = 40.0 * Math.pow(400.0, (bandIndex + 1) / 32.0);
-                           int lowerBin = Math.max(1, (int)(lowerFrequency * FFT_WINDOW_SIZE / 44100.0));
-                           int upperBin = Math.max(lowerBin + 1, (int)(upperFrequency * FFT_WINDOW_SIZE / 44100.0));
-                           float maxMagnitudeSquared = 0.0F;
-
-                           for (int frequencyBin = lowerBin; frequencyBin < upperBin && frequencyBin < FFT_WINDOW_SIZE / 2; frequencyBin++) {
-                              maxMagnitudeSquared = Math.max(maxMagnitudeSquared, fftReal[frequencyBin] * fftReal[frequencyBin] + fftImaginary[frequencyBin] * fftImaginary[frequencyBin]);
-                           }
-
-                           float bandMagnitude = (float)Math.sqrt(maxMagnitudeSquared);
-                           bandMagnitudePeaks[bandIndex] = Math.max(Math.max(bandMagnitude, 0.05F), bandMagnitudePeaks[bandIndex] * 0.9985F);
-                           float normalizedMagnitude = bandMagnitude / Math.max(bandMagnitudePeaks[bandIndex], 1.0E-4F);
-                           normalizedBands[bandIndex] = (float)Math.pow(Math.min(1.0F, normalizedMagnitude), 0.8) * Math.min(1.0F, bandMagnitudePeaks[bandIndex] * 400.0F);
-                           if (upperFrequency < 160.0) {
-                              lowFrequencyEnergy += bandMagnitude;
-                           }
+                           float sensitivityAdjustedBand = Math.min(1.0F, normalizedBands[bandIndex] * currentSensitivity);
+                           bands[bandIndex] = sensitivityAdjustedBand > bands[bandIndex] ? bands[bandIndex] + (sensitivityAdjustedBand - bands[bandIndex]) * 0.65F : bands[bandIndex] * 0.82F;
+                           peaks[bandIndex] = Math.max(bands[bandIndex], peaks[bandIndex] - 0.012F);
                         }
+                     }
 
-                        float currentSensitivity = sensitivity;
-                        synchronized (bands) {
-                           for (int bandIndex = 0; bandIndex < 32; bandIndex++) {
-                              float sensitivityAdjustedBand = Math.min(1.0F, normalizedBands[bandIndex] * currentSensitivity);
-                              bands[bandIndex] = sensitivityAdjustedBand > bands[bandIndex] ? bands[bandIndex] + (sensitivityAdjustedBand - bands[bandIndex]) * 0.65F : bands[bandIndex] * 0.82F;
-                              peaks[bandIndex] = Math.max(bands[bandIndex], peaks[bandIndex] - 0.012F);
-                           }
-                        }
-
-                        lowFrequencyPeak = Math.max(lowFrequencyEnergy, lowFrequencyPeak * 0.999F);
-                        lowFrequencyAverage = lowFrequencyAverage * 0.94F + lowFrequencyEnergy * 0.06F;
-                        float bassRatio = lowFrequencyEnergy / Math.max(lowFrequencyPeak, 1.0E-4F);
-                        bass = bass * 0.7F + Math.min(1.0F, bassRatio * currentSensitivity) * 0.3F;
-                        long currentTimeNanos = System.nanoTime();
-                        if (lowFrequencyEnergy > 0.8F && lowFrequencyEnergy > lowFrequencyAverage * (1.35F / Math.max(0.3F, currentSensitivity)) && bassRatio > 0.3F && currentTimeNanos - lastBeatTime > 180000000L) {
-                           lastBeatTime = currentTimeNanos;
-                           synchronized (beatTimes) {
-                              beatTimes[beatIndex] = currentTimeNanos;
-                              beatIndex = (beatIndex + 1) % 4;
-                           }
+                     lowFrequencyPeak = Math.max(lowFrequencyEnergy, lowFrequencyPeak * 0.999F);
+                     lowFrequencyAverage = lowFrequencyAverage * 0.94F + lowFrequencyEnergy * 0.06F;
+                     float bassRatio = lowFrequencyEnergy / Math.max(lowFrequencyPeak, 1.0E-4F);
+                     bass = bass * 0.7F + Math.min(1.0F, bassRatio * currentSensitivity) * 0.3F;
+                     long currentTimeNanos = System.nanoTime();
+                     if (lowFrequencyEnergy > 0.8F && lowFrequencyEnergy > lowFrequencyAverage * (1.35F / Math.max(0.3F, currentSensitivity)) && bassRatio > 0.3F && currentTimeNanos - lastBeatTime > 180000000L) {
+                        lastBeatTime = currentTimeNanos;
+                        synchronized (beatTimes) {
+                           beatTimes[beatIndex] = currentTimeNanos;
+                           beatIndex = (beatIndex + 1) % 4;
                         }
                      }
                   }
                }
-
-               cleanupPending = false;
-               break label429;
-            } catch (Throwable ignoredAudioFailure) {
-               cleanupPending = false;
-            } finally {
-               if (cleanupPending) {
-                  hasAudio = false;
-                  if (audioLine != null) {
-                     try {
-                        audioLine.stop();
-                        audioLine.close();
-                     } catch (Throwable ignoredCleanupFailure) {
-                     }
-                  }
-
-                  if (pulseCapture != null) {
-                     pulseCapture.close();
-                  }
-               }
             }
 
-            hasAudio = false;
-            if (audioLine != null) {
-               try {
-                  audioLine.stop();
-                  audioLine.close();
-               } catch (Throwable ignoredFallbackStopFailure) {
-               }
-            }
-
-            if (pulseCapture != null) {
-               pulseCapture.close();
-            }
-
-            return;
+         } catch (Throwable ignoredAudioFailure) {
          }
-
+      } finally {
          hasAudio = false;
          if (audioLine != null) {
             try {
                audioLine.stop();
                audioLine.close();
-            } catch (Throwable ignoredReturnStopFailure) {
+            } catch (Throwable ignoredAudioLineCleanupFailure) {
             }
          }
 
          if (pulseCapture != null) {
             pulseCapture.close();
          }
-
-         return;
-      }
-
-      hasAudio = false;
-      if (audioLine != null) {
-         try {
-            audioLine.stop();
-            audioLine.close();
-         } catch (Throwable ignoredFinalStopFailure) {
-         }
-      }
-
-      if (pulseCapture != null) {
-         pulseCapture.close();
       }
    }
 
