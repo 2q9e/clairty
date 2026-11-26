@@ -14,6 +14,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.util.HexFormat;
 import java.util.Locale;
@@ -254,7 +255,7 @@ public final class Updater {
             try {
                Minecraft minecraftClient = Minecraft.getInstance();
                if (minecraftClient != null && minecraftClient.player != null) {
-                  minecraftClient.player.sendSystemMessage(Component.literal("[Clarity] Update installed (" + installedBuildId + "), restart to apply."));
+                  minecraftClient.player.displayClientMessage(Component.literal("[Clarity] Update installed (" + installedBuildId + "), restart to apply."), false);
                   return;
                }
             } catch (Throwable notificationError) {
@@ -406,7 +407,7 @@ public final class Updater {
       }
    }
 
-   private static String sha256(Path file) {
+   private static String sha256(Path file) throws IOException, NoSuchAlgorithmException {
       byte[] fileBytes = Files.readAllBytes(file);
       return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(fileBytes));
    }

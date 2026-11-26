@@ -17,7 +17,7 @@ import need.clarity.util.HWIDUtil;
 public final class SetupMode {
    public static void run() {
       try {
-         Map rawFingerprintSignals = Fingerprint.cachedRaw();
+         Map<String, Object> rawFingerprintSignals = Fingerprint.cachedRaw();
          String requestPrefix = "{\"user\":\"";
          StringBuilder requestBody = new StringBuilder(requestPrefix);
          String escapedUser = esc(JarIdentity.user);
@@ -35,7 +35,7 @@ public final class SetupMode {
             .append("\",\"signals\":{");
          boolean firstSignal = true;
 
-         for (Entry signalEntry : rawFingerprintSignals.entrySet()) {
+         for (Entry<String, Object> signalEntry : rawFingerprintSignals.entrySet()) {
             if (!firstSignal) {
                bodyBuilder.append(',');
             }

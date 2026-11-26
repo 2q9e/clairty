@@ -20,7 +20,7 @@ public final class ImageParticles {
    public static final String GLOW = "particle_glow";
    public static final String SNOWFLAKE = "particle_snowflake";
    private static final int MAX = 3000;
-   private static final List<ImageParticles$P> LIST;
+   private static final List<Particle> LIST = new ArrayList<>();
    private static final WorldRenderEvent$Listener LISTENER = ImageParticles::onRender;
    private static boolean registered = false;
    private static long lastNanos = 0L;
@@ -60,7 +60,7 @@ public final class ImageParticles {
             WorldRenderEvent.register(LISTENER);
          }
 
-         ImageParticles$P particle = new ImageParticles$P();
+         Particle particle = new Particle();
          particle.x = x;
          particle.y = y;
          particle.z = z;
@@ -102,7 +102,7 @@ public final class ImageParticles {
             }
 
             for (int particleIndex = LIST.size() - 1; particleIndex >= 0; particleIndex += -1) {
-               ImageParticles$P particle = LIST.get(particleIndex);
+               Particle particle = LIST.get(particleIndex);
                float updatedAge = particle.age + simulationDeltaSeconds;
                particle.age = updatedAge;
                if (particle.age >= particle.life) {
@@ -124,20 +124,20 @@ public final class ImageParticles {
 
             if (!LIST.isEmpty()) {
                Vec3 cameraPosition = ClarityRenderUtils.getCameraPos();
-               Map<String, List<ImageParticles$P>> particlesByTexture = new HashMap<>();
+               Map<String, List<Particle>> particlesByTexture = new HashMap<>();
 
-               for (ImageParticles$P particleEntry : LIST) {
+               for (Particle particleEntry : LIST) {
                   particlesByTexture.computeIfAbsent(particleEntry.textureKey, textureKey -> new ArrayList<>()).add(particleEntry);
                }
 
-               for (Entry<String, List<ImageParticles$P>> textureEntry : particlesByTexture.entrySet()) {
+               for (Entry<String, List<Particle>> textureEntry : particlesByTexture.entrySet()) {
                   Identifier textureIdentifier = FxTextures.get(textureEntry.getKey());
                   if (textureIdentifier != null) {
-                     List<ImageParticles$P> texturedParticles = textureEntry.getValue();
-                     texturedParticles.sort(Comparator.comparingDouble((ImageParticles$P particle) -> -distSq(particle, cameraPosition)));
+                     List<Particle> texturedParticles = textureEntry.getValue();
+                     texturedParticles.sort(Comparator.comparingDouble((Particle particle) -> -distSq(particle, cameraPosition)));
                      ClarityRenderUtils$TexBatch textureBatch = ClarityRenderUtils.beginTextured(poseStack, textureIdentifier);
 
-                     for (ImageParticles$P particle : texturedParticles) {
+                     for (Particle particle : texturedParticles) {
                         float fadeInAlpha = Math.min(1.0F, particle.age / 0.15F);
                         float fadeOutAlpha = Math.min(1.0F, (particle.life - particle.age) / (particle.life * 0.35F));
                         float minimumAlpha = 0.0F;
@@ -163,15 +163,26 @@ public final class ImageParticles {
       }
    }
 
-   private static double distSq(ImageParticles$P particle, Vec3 cameraPosition) {
+   private static double distSq(Particle particle, Vec3 cameraPosition) {
       double deltaX = particle.x - cameraPosition.x;
       double deltaY = particle.y - cameraPosition.y;
       double deltaZ = particle.z - cameraPosition.z;
       return deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ;
    }
 
-   static {
-      ArrayList particles = new ArrayList();
-      LIST = particles;
+   private static final class Particle {
+      double x;
+      double y;
+      double z;
+      double velocityX;
+      double velocityY;
+      double velocityZ;
+      float age;
+      float life;
+      float size;
+      float gravity;
+      int rgb;
+      String textureKey;
+      boolean collide;
    }
 }

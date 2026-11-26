@@ -1,6 +1,7 @@
 package need.clarity.sec;
 
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
@@ -18,7 +19,7 @@ final class Diag$TeeStream extends OutputStream {
    }
 
    @Override
-   public void write(int value) {
+   public void write(int value) throws IOException {
       byte[] singleByte = new byte[1];
       byte byteValue = (byte)value;
       singleByte[0] = byteValue;
@@ -26,7 +27,7 @@ final class Diag$TeeStream extends OutputStream {
    }
 
    @Override
-   public void write(byte[] bytes, int offset, int length) {
+   public void write(byte[] bytes, int offset, int length) throws IOException {
       this.delegateOutputStream.write(bytes, offset, length);
       String completeText = null;
       ByteArrayOutputStream lineBuffer = this.pendingLineBytes;
@@ -69,7 +70,7 @@ final class Diag$TeeStream extends OutputStream {
    }
 
    @Override
-   public void flush() {
+   public void flush() throws IOException {
       this.delegateOutputStream.flush();
    }
 }

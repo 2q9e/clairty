@@ -23,9 +23,9 @@ public class CoreLoader extends ClassLoader {
    }
 
    @Override
-   protected Class<?> findClass(String className) {
+   protected Class<?> findClass(String className) throws ClassNotFoundException {
       try {
-         PayloadClient$Blob payloadBlob = this.client.fetch(className, this.hwid, this.build);
+         PayloadClient.Blob payloadBlob = this.client.fetch(className, this.hwid, this.build);
          byte[] classBytes = null;
          if (NativeVault.available()) {
             try {

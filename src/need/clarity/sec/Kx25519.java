@@ -1,6 +1,7 @@
 package need.clarity.sec;
 
 import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
 import java.security.KeyFactory;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
@@ -109,7 +110,7 @@ public final class Kx25519 {
       }
    }
 
-   private static byte[] hkdf32(byte[] inputKeyMaterial, byte[] salt, String info) {
+   private static byte[] hkdf32(byte[] inputKeyMaterial, byte[] salt, String info) throws GeneralSecurityException {
       Mac hmac = Mac.getInstance("HmacSHA256");
       byte[] effectiveSalt;
       if (salt != null && salt.length != 0) {
@@ -130,7 +131,7 @@ public final class Kx25519 {
       return hmac.doFinal();
    }
 
-   private static PublicKey parsePublic(byte[] rawPublicKey) {
+   private static PublicKey parsePublic(byte[] rawPublicKey) throws GeneralSecurityException {
       KeyFactory keyFactory = KeyFactory.getInstance("XDH");
       byte[] encodedPublicKey = prefix(SPKI_PREFIX, rawPublicKey);
       X509EncodedKeySpec publicKeySpec = new X509EncodedKeySpec(encodedPublicKey);

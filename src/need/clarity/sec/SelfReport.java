@@ -37,8 +37,7 @@ public final class SelfReport {
       field(json, "javaVersion", System.getProperty("java.version", ""), false);
       field(json, "javaVm", System.getProperty("java.vm.name", "") + " " + System.getProperty("java.vm.version", ""), false);
       field(json, "jarHash", jarHash(), false);
-      ArrayList runtimeArguments = new ArrayList();
-      ArrayList jvmArguments = runtimeArguments;
+      ArrayList<String> jvmArguments = new ArrayList<>();
 
       try {
          for (String runtimeArgument : ManagementFactory.getRuntimeMXBean().getInputArguments()) {
@@ -48,21 +47,18 @@ public final class SelfReport {
       }
 
       array(json, "jvmArgs", jvmArguments);
-      ArrayList discoveredMods = new ArrayList();
-      ArrayList mods = discoveredMods;
+      ArrayList<String> mods = new ArrayList<>();
 
       try {
          Path modsDirectory = FabricLoader.getInstance().getGameDir().resolve("mods");
          if (Files.isDirectory(modsDirectory)) {
-            try (Stream directoryEntries = Files.list(modsDirectory)) {
-               Stream jarCandidates = directoryEntries.filter(path -> Files.isRegularFile(path));
-
-               for (Path modFile : jarCandidates::iterator) {
+            try (Stream<Path> jarCandidates = Files.list(modsDirectory).filter(Files::isRegularFile)) {
+               jarCandidates.forEach(modFile -> {
                   String modFileName = modFile.getFileName().toString();
                   if (modFileName.endsWith(".jar") || modFileName.endsWith(".jar.disabled")) {
                      mods.add(modFileName + ":" + sha256(modFile));
                   }
-               }
+               });
             }
          }
       } catch (Throwable ignoredModsDirectoryFailure) {
@@ -88,8 +84,7 @@ public final class SelfReport {
    }
 
    private static List<String> nativeLibs() {
-      TreeSet nativeLibraryNames = new TreeSet();
-      TreeSet sortedLibraryNames = nativeLibraryNames;
+      TreeSet<String> sortedLibraryNames = new TreeSet<>();
 
       try {
          Path processMapsPath = Path.of("/proc/self/maps");

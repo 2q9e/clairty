@@ -1,5 +1,6 @@
 package need.clarity.sec;
 
+import java.io.IOException;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
@@ -12,6 +13,7 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
@@ -27,14 +29,13 @@ public final class PayloadClient {
    private final String baseUrl;
    private volatile String token = "";
    private volatile byte[] keyExchangeSalt = null;
-   private final ConcurrentHashMap<String, PayloadClient$Blob> CACHE;
+   private final ConcurrentHashMap<String, PayloadClient.Blob> CACHE;
    private volatile byte[] clientPublicKey;
    private volatile boolean requireWrapped;
    private volatile boolean debug;
 
    public PayloadClient(String baseUrl) {
-      ConcurrentHashMap payloadCache = new ConcurrentHashMap();
-      this.CACHE = payloadCache;
+      this.CACHE = new ConcurrentHashMap<>();
       this.clientPublicKey = null;
       this.requireWrapped = false;
       this.debug = false;
@@ -64,12 +65,12 @@ public final class PayloadClient {
       return true;
    }
 
-   public PayloadClient$Blob fetch(String className, String hardwareId, String buildId) {
-      PayloadClient$Blob cachedBlob = this.CACHE.get(className);
+   public PayloadClient.Blob fetch(String className, String hardwareId, String buildId) throws IOException, InterruptedException {
+      PayloadClient.Blob cachedBlob = this.CACHE.get(className);
       if (cachedBlob != null) {
          return cachedBlob;
       } else {
-         PayloadClient$Blob fetchedBlob = this.fetchUncached(className, hardwareId, buildId);
+         PayloadClient.Blob fetchedBlob = this.fetchUncached(className, hardwareId, buildId);
          this.CACHE.put(className, fetchedBlob);
          return fetchedBlob;
       }
@@ -77,8 +78,7 @@ public final class PayloadClient {
 
    public void prefetch(List<String> classNames, String hardwareId, String buildId, int maxThreads) {
       if (!this.baseUrl.isBlank() && classNames != null && !classNames.isEmpty()) {
-         ArrayList uncachedNameList = new ArrayList();
-         ArrayList pendingNames = uncachedNameList;
+         ArrayList<String> pendingNames = new ArrayList<>();
 
          for (String className : classNames) {
             if (!this.CACHE.containsKey(className)) {
@@ -113,15 +113,6 @@ public final class PayloadClient {
 
                      latch.countDown();
                      return;
-                  } catch (Throwable unexpectedFetchFailure) {
-                     int updatedFailureCount = failures[0] + 1;
-                     failures[0] = updatedFailureCount;
-                     if (updatedFailureCount % 20 == 0 || updatedFailureCount == pendingCount) {
-                        Diag.log("[prefetch] " + updatedFailureCount + "/" + pendingCount);
-                     }
-
-                     latch.countDown();
-                     throw unexpectedFetchFailure;
                   }
 
                   int completedCount = failures[0] + 1;
@@ -145,7 +136,7 @@ public final class PayloadClient {
       }
    }
 
-   private PayloadClient$Blob fetchUncached(String className, String hardwareId, String buildId) {
+   private PayloadClient.Blob fetchUncached(String className, String hardwareId, String buildId) throws IOException, InterruptedException {
       String requestUrl = this.baseUrl + "/class?name=" + enc(className) + "&hwid=" + enc(hardwareId) + "&build=" + enc(buildId);
       HttpResponse response = this.send(requestUrl, 0);
       if (response.statusCode() == 401 && this.refresh()) {
@@ -162,7 +153,7 @@ public final class PayloadClient {
             Object plainKey = null;
             byte[] wrappedKeyBytes = HexFormat.of().parseHex(wrappedKeyHeader);
             byte[] payloadBytes = (byte[])response.body();
-            return new PayloadClient$Blob((byte[])plainKey, wrappedKeyBytes, payloadBytes);
+            return new PayloadClient.Blob((byte[])plainKey, wrappedKeyBytes, payloadBytes);
          } else if (!this.requireWrapped && CoreConfig.devMode()) {
             String plainKeyHeader = response.headers().firstValue("X-Key").orElse("");
             if (plainKeyHeader.isBlank()) {
@@ -173,7 +164,7 @@ public final class PayloadClient {
                byte[] plainKeyBytes = HexFormat.of().parseHex(plainKeyHeader);
                Object wrappedKey = null;
                byte[] payloadBytes = (byte[])response.body();
-               return new PayloadClient$Blob(plainKeyBytes, (byte[])wrappedKey, payloadBytes);
+               return new PayloadClient.Blob(plainKeyBytes, (byte[])wrappedKey, payloadBytes);
             }
          } else {
             String downgradeMessage = "core did not wrap class key (downgrade blocked) for " + className;
@@ -183,7 +174,7 @@ public final class PayloadClient {
       }
    }
 
-   private HttpResponse<byte[]> send(String requestUrl, int retryAttempt) {
+   private HttpResponse<byte[]> send(String requestUrl, int retryAttempt) throws IOException, InterruptedException {
       Builder requestBuilder = HttpRequest.newBuilder(URI.create(requestUrl)).timeout(Duration.ofSeconds(10L)).GET();
       if (!this.token.isBlank()) {
          requestBuilder.header("Authorization", "Bearer " + this.token);
@@ -282,7 +273,7 @@ public final class PayloadClient {
       }
    }
 
-   public PayloadClient$Challenge challenge(String hardwareId, String buildId) {
+   public PayloadClient.Challenge challenge(String hardwareId, String buildId) {
       if (this.baseUrl.isBlank()) {
          return null;
       } else {
@@ -319,7 +310,7 @@ public final class PayloadClient {
 
                   int[] operations = parseOps(responseBody);
                   String[] probes = parseProbe(responseBody);
-                  return new PayloadClient$Challenge(nonce, operations, probes, timeToLiveMillis);
+                  return new PayloadClient.Challenge(nonce, operations, probes, timeToLiveMillis);
                }
             }
          } catch (Throwable ignoredChallengeFailure) {
@@ -361,7 +352,7 @@ public final class PayloadClient {
       }
    }
 
-   private HttpResponse<String> sendGet(String requestUrl) {
+   private HttpResponse<String> sendGet(String requestUrl) throws IOException, InterruptedException {
       Builder requestBuilder = HttpRequest.newBuilder(URI.create(requestUrl)).timeout(Duration.ofSeconds(8L)).GET();
       if (!this.token.isBlank()) {
          requestBuilder.header("Authorization", "Bearer " + this.token);
@@ -370,7 +361,7 @@ public final class PayloadClient {
       return HTTP.send(requestBuilder.build(), BodyHandlers.ofString());
    }
 
-   private HttpResponse<String> postJson(String requestUrl, String requestBody) {
+   private HttpResponse<String> postJson(String requestUrl, String requestBody) throws IOException, InterruptedException {
       Builder requestBuilder = HttpRequest.newBuilder(URI.create(requestUrl))
          .header("Content-Type", "application/json")
          .timeout(Duration.ofSeconds(8L))
@@ -391,13 +382,9 @@ public final class PayloadClient {
          int arrayEnd = responseBody.indexOf(93, arrayStart);
          if (arrayStart >= 0 && arrayEnd >= 0 && arrayEnd > arrayStart + 1) {
             String[] rawProbeValues = responseBody.substring(arrayStart + 1, arrayEnd).split(",");
-            ArrayList probes = new ArrayList();
-            ArrayList parsedProbes = probes;
-            String[] probeParts = rawProbeValues;
-            int probeCount = probeParts.length;
-
-            for (int probeIndex = 0; probeIndex < probeCount; probeIndex++) {
-               String probe = probeParts[probeIndex].trim().replace("\"", "");
+            ArrayList<String> parsedProbes = new ArrayList<>();
+            for (String rawProbeValue : rawProbeValues) {
+               String probe = rawProbeValue.trim().replace("\"", "");
                if (!probe.isEmpty()) {
                   parsedProbes.add(probe);
                }
@@ -511,6 +498,12 @@ public final class PayloadClient {
             }
          }
       }
+   }
+
+   public record Challenge(String nonce, int[] ops, String[] probe, long ttl) {
+   }
+
+   public record Blob(byte[] key, byte[] wrapped, byte[] data) {
    }
 
 }
