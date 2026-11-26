@@ -27,8 +27,6 @@ public final class ShockwaveKillEffectRenderer implements need.clarity.modules.v
       int segmentCount = this.settings.segmentCount();
       double effectSize = this.settings.reach();
       KillEffectGroundFunction groundFunction = this.settings.ground();
-      double unusedValue = Math.PI * 2;
-      unusedValue = 0.03;
       double effectScale = KillEffectGeometry.clamp(effectSize / 5.0, 0.6, 3.0);
       double shockwaveRadius = effectSize * (1.0 - Math.pow(1.0 - ageProgress, 2.2));
       double fadeProgress = Math.pow(1.0 - ageProgress, 1.15)

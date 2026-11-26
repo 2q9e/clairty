@@ -208,8 +208,6 @@ public final class SkyShaderRenderer {
                   boolean renderSucceeded = true;
                   return true;
                }
-
-               boolean unusedProgramCheck = false;
             }
 
             return false;

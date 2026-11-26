@@ -644,7 +644,6 @@ final class WingMeshBuilder {
       double featherAngle5 = -32.0;
       featherAngles[5] = featherAngle5;
       double[][] wingRoots = new double[6][];
-      double[][] unusedWingRootArray = new double[6][];
       int accentColor = WingGeometry.withAlpha(WingGeometry.scaleBrightness(primaryColor, 0.55), 0.6);
       int bodyColor = WingGeometry.withAlpha(primaryColor, 0.84);
       double[] bodyRoot = WingGeometry.point(0.06, 0.04, 0.02);

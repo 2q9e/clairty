@@ -136,7 +136,6 @@ public final class CosmeticFx {
          case 2:
             double[] crownBaseCenter = transform.transformPosition(0.0, -0.05 * scale, 0.0);
             double crownRadius = 0.25 * scale;
-            byte unusedSegmentCount = 24;
 
             for (int segmentIndex = 0; segmentIndex < 24; segmentIndex++) {
                double segmentAngle = (Math.PI * 2) * segmentIndex / 24;

@@ -102,9 +102,7 @@ public class Overtick extends ModuleBase {
    private long flowReleaseStartedAtMillis;
    private long firstQueuedPacketAtMillis;
    private int flowReleaseSpeedOverride;
-   private boolean unusedReleaseFlag;
    private int lastAttackedEntityId;
-   private int unusedCounter;
    private boolean tickReleaseActive;
    private int tickReleaseCounter;
    private boolean upDownReleaseActive;
@@ -161,9 +159,7 @@ public class Overtick extends ModuleBase {
       this.flowReleaseStartedAtMillis = 0L;
       this.firstQueuedPacketAtMillis = 0L;
       this.flowReleaseSpeedOverride = 0;
-      this.unusedReleaseFlag = false;
       this.lastAttackedEntityId = -1;
-      this.unusedCounter = 0;
       this.tickReleaseActive = false;
       this.tickReleaseCounter = 0;
       this.upDownReleaseActive = false;
@@ -371,7 +367,6 @@ public class Overtick extends ModuleBase {
       this.flowReleaseStartedAtMillis = 0L;
       this.firstQueuedPacketAtMillis = 0L;
       this.flowReleaseSpeedOverride = 0;
-      this.unusedReleaseFlag = false;
       this.lastAttackedEntityId = -1;
       this.steadyReleaseActive = false;
       this.upDownReleaseActive = false;
@@ -423,7 +418,6 @@ public class Overtick extends ModuleBase {
       this.flowReleaseActive = false;
       this.steadyReleaseActive = false;
       this.flowReleaseSpeedOverride = 0;
-      this.unusedReleaseFlag = false;
       this.disabling = false;
    }
 
@@ -673,7 +667,6 @@ public class Overtick extends ModuleBase {
             if ("Flow".equals(mode)) {
                this.flowReleaseActive = false;
                this.flowReleaseSpeedOverride = 0;
-               this.unusedReleaseFlag = false;
             }
 
             if ("Steady".equals(mode)) {
@@ -1070,7 +1063,6 @@ public class Overtick extends ModuleBase {
       this.upDownReleaseActive = false;
       this.flowReleaseActive = false;
       this.flowReleaseSpeedOverride = 0;
-      this.unusedReleaseFlag = false;
       this.steadyReleaseActive = false;
       this.processingQueuedPackets = true;
       for (QueuedPacket queuedPacket : packetsToDispatch) {
