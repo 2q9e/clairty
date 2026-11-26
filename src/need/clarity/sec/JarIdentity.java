@@ -18,8 +18,6 @@ public final class JarIdentity {
    private JarIdentity() {
    }
 
-   // $VF: Handled exception range with multiple entry points by splitting it
-   // $VF: Duplicated exception handlers to handle obfuscated exceptions
    public static void load() {
       Path jarPath;
       try {
@@ -31,53 +29,38 @@ public final class JarIdentity {
          return;
       }
 
-      label81: {
-         Throwable archiveReadFailure;
+      try {
+         File jarFile = jarPath.toFile();
+         ZipFile archive = new ZipFile(jarFile);
+
          try {
-            label83: {
-               File jarFile = jarPath.toFile();
-               ZipFile openedArchive = new ZipFile(jarFile);
-               ZipFile archive = openedArchive;
-
-               try {
-                  ZipEntry manifestEntry = archive.getEntry("META-INF/CLARITY.MANIFEST");
-                  if (manifestEntry != null) {
-                     byte[] manifestBytes = archive.getInputStream(manifestEntry).readAllBytes();
-                     Charset utf8 = StandardCharsets.UTF_8;
-                     String manifestText = new String(manifestBytes, utf8);
-                     manifest = manifestText;
-                  }
-
-                  ZipEntry signatureEntry = archive.getEntry("META-INF/CLARITY.SIG");
-                  if (signatureEntry != null) {
-                     byte[] signatureBytes = archive.getInputStream(signatureEntry).readAllBytes();
-                     Charset utf8 = StandardCharsets.UTF_8;
-                     String signatureText = new String(signatureBytes, utf8);
-                     signature = signatureText.trim();
-                  }
-               } catch (Throwable archiveFailure) {
-                  archiveReadFailure = archiveFailure;
-
-                  try {
-                     archive.close();
-                  } catch (Throwable archiveCloseFailure) {
-                     archiveFailure.addSuppressed(archiveCloseFailure);
-                  }
-                  break label83;
-               }
-
-               openedArchive.close();
-               break label81;
+            ZipEntry manifestEntry = archive.getEntry("META-INF/CLARITY.MANIFEST");
+            if (manifestEntry != null) {
+               byte[] manifestBytes = archive.getInputStream(manifestEntry).readAllBytes();
+               Charset utf8 = StandardCharsets.UTF_8;
+               String manifestText = new String(manifestBytes, utf8);
+               manifest = manifestText;
             }
-         } catch (Throwable archiveOpenFailure) {
+
+            ZipEntry signatureEntry = archive.getEntry("META-INF/CLARITY.SIG");
+            if (signatureEntry != null) {
+               byte[] signatureBytes = archive.getInputStream(signatureEntry).readAllBytes();
+               Charset utf8 = StandardCharsets.UTF_8;
+               String signatureText = new String(signatureBytes, utf8);
+               signature = signatureText.trim();
+            }
+         } catch (Throwable archiveFailure) {
+            try {
+               archive.close();
+            } catch (Throwable archiveCloseFailure) {
+               archiveFailure.addSuppressed(archiveCloseFailure);
+            }
             return;
          }
 
-         try {
-            throw archiveReadFailure;
-         } catch (Throwable archiveFailure) {
-            return;
-         }
+         archive.close();
+      } catch (Throwable archiveFailure) {
+         return;
       }
 
       try {

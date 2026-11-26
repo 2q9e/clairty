@@ -26,43 +26,33 @@ final class Fingerprint$FilesLines {
       ArrayList lines = new ArrayList();
       ArrayList resultLines = lines;
 
-      Throwable deferredFailure;
       try {
-         label49: {
-            FileReader fileReader = new FileReader(filePath);
-            BufferedReader bufferedReader = new BufferedReader(fileReader);
-            BufferedReader readerToClose = bufferedReader;
+         FileReader fileReader = new FileReader(filePath);
+         BufferedReader bufferedReader = new BufferedReader(fileReader);
+         BufferedReader readerToClose = bufferedReader;
 
+         try {
+            while (true) {
+               String lineText = readerToClose.readLine();
+               if (lineText == null) {
+                  break;
+               }
+
+               resultLines.add(lineText);
+            }
+         } catch (Throwable lineReadFailure) {
             try {
-               while (true) {
-                  String lineText = readerToClose.readLine();
-                  if (lineText == null) {
-                     break;
-                  }
-
-                  resultLines.add(lineText);
-               }
-            } catch (Throwable lineReadFailure) {
-               deferredFailure = lineReadFailure;
-
-               try {
-                  readerToClose.close();
-               } catch (Throwable readerCloseFailure) {
-                  lineReadFailure.addSuppressed(readerCloseFailure);
-               }
-               break label49;
+               readerToClose.close();
+            } catch (Throwable readerCloseFailure) {
+               lineReadFailure.addSuppressed(readerCloseFailure);
             }
 
-            readerToClose.close();
-            return resultLines;
+            throw lineReadFailure;
          }
-      } catch (Throwable fileReadFailure) {
-         return resultLines;
-      }
 
-      try {
-         throw deferredFailure;
-      } catch (Throwable deferredReadFailure) {
+         readerToClose.close();
+         return resultLines;
+      } catch (Throwable fileReadFailure) {
          return resultLines;
       }
    }

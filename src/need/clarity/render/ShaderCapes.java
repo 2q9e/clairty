@@ -204,18 +204,14 @@ public final class ShaderCapes {
 
       try {
          MemoryStack memoryStack = MemoryStack.stackPush();
-
-         label217: {
-            int logoTextureId;
-            try {
-               IntBuffer imageWidth = memoryStack.mallocInt(1);
-               IntBuffer imageHeight = memoryStack.mallocInt(1);
-               IntBuffer imageChannels = memoryStack.mallocInt(1);
-               ByteBuffer decodedImage = STBImage.stbi_load_from_memory(imageBuffer, imageWidth, imageHeight, imageChannels, 4);
-               if (decodedImage == null) {
-                  break label217;
-               }
-
+         int logoTextureId = 0;
+         ByteBuffer decodedImage = null;
+         try {
+            IntBuffer imageWidth = memoryStack.mallocInt(1);
+            IntBuffer imageHeight = memoryStack.mallocInt(1);
+            IntBuffer imageChannels = memoryStack.mallocInt(1);
+            decodedImage = STBImage.stbi_load_from_memory(imageBuffer, imageWidth, imageHeight, imageChannels, 4);
+            if (decodedImage != null) {
                try {
                   int textureId = GL11.glGenTextures();
                   GlStateManager._activeTexture(33984);
@@ -239,30 +235,24 @@ public final class ShaderCapes {
                } finally {
                   STBImage.stbi_image_free(decodedImage);
                }
-            } catch (Throwable textureUploadFailure) {
-               if (memoryStack != null) {
-                  try {
-                     memoryStack.close();
-                  } catch (Throwable memoryStackCloseFailure) {
-                     textureUploadFailure.addSuppressed(memoryStackCloseFailure);
-                  }
-               }
-
-               throw textureUploadFailure;
             }
-
+         } catch (Throwable textureUploadFailure) {
             if (memoryStack != null) {
-               memoryStack.close();
+               try {
+                  memoryStack.close();
+               } catch (Throwable memoryStackCloseFailure) {
+                  textureUploadFailure.addSuppressed(memoryStackCloseFailure);
+               }
             }
 
-            return logoTextureId;
+            throw textureUploadFailure;
          }
 
          if (memoryStack != null) {
             memoryStack.close();
          }
 
-         return 0;
+         return logoTextureId;
       } finally {
          MemoryUtil.memFree(imageBuffer);
       }
