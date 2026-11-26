@@ -1328,9 +1328,7 @@ public class Overtick extends ModuleBase {
                                              break label538;
                                           }
 
-                                          controlState = xorControlState(controlState, 110104763);
-                                          controlState ^= 62969653;
-                                          controlState = xorControlState(controlState, 798820431);
+                                          controlState = 901050951;
                                           break;
 
                                        } catch (Throwable knockbackHandlingFailure) {
