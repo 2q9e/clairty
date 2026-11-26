@@ -145,7 +145,7 @@ public final class LightPillarRenderer implements need.clarity.modules.visual.co
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler coreColorSampler = (angularProgress, verticalProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.25 * (1.0 - verticalProgress)), 0.62 * Math.pow(1.0 - verticalProgress, 1.1) * coreAnimationIntensity * effectIntensity
       );
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, coreBottomY, outerCoreRadius, CORE_SEGMENT_COUNT, coreColorSampler);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawHorizontalDisk(context, coreBottomY, outerCoreRadius, CORE_SEGMENT_COUNT, coreColorSampler);
 
       for (int beamIndex = 0; beamIndex < 2; beamIndex++) {
          double beamProgress;

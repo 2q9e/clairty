@@ -102,7 +102,7 @@ public final class AuraCircleRenderer implements CosmeticRenderer {
          CosmeticColorUtils.blendArgb(context.secondaryColor, context.primaryColor, progress),
          alpha * Math.pow(1.0 - progress, 1.3)
       );
-      CosmeticGeometry.a(context, RING_THICKNESS, outerRadius, RING_SEGMENT_COUNT, colorSampler);
+      CosmeticGeometry.drawHorizontalDisk(context, RING_THICKNESS, outerRadius, RING_SEGMENT_COUNT, colorSampler);
    }
 
    private static CosmeticColorSampler createDirectionalColorSampler(

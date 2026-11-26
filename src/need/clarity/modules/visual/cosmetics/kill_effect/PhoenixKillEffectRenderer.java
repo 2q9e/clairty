@@ -669,7 +669,7 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler glowColorSampler = (angle, radialProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(startColor, endColor, Math.pow(radialProgress, 0.7)), opacity * Math.pow(1.0 - radialProgress, 1.3)
          );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, surfaceY, glowRadius, 14, glowColorSampler);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawHorizontalDisk(renderContext, surfaceY, glowRadius, 14, glowColorSampler);
          renderContext.popTransform();
       }
    }

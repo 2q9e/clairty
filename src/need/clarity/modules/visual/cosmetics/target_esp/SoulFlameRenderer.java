@@ -167,7 +167,7 @@ public final class SoulFlameRenderer implements need.clarity.modules.visual.cosm
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(primaryFlameColor, secondaryFlameColor, v),
          0.5 * Math.pow(1.0 - v, 1.2) * pulseOpacity * opacity
       );
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawHorizontalDisk(
          context,
          flameY,
          glowRadius,

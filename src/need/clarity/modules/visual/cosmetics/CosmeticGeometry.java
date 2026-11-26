@@ -128,7 +128,7 @@ public final class CosmeticGeometry {
       }
    }
 
-   public static void a(CosmeticRenderContext context, double y, double radius, int segmentCount, CosmeticColorSampler colors) {
+   public static void drawHorizontalDisk(CosmeticRenderContext context, double y, double radius, int segmentCount, CosmeticColorSampler colors) {
       double[] center = vector3(0.0, y, 0.0);
 
       for (int segment = 0; segment < segmentCount; segment++) {

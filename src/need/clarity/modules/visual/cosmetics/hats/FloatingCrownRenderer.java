@@ -68,7 +68,7 @@ public final class FloatingCrownRenderer implements need.clarity.modules.visual.
          ),
          0.3 * Math.pow(1.0 - shade, 1.4) * brightnessPulse
       );
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.008, 0.27, 24, innerBandColor);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawHorizontalDisk(context, 0.008, 0.27, 24, innerBandColor);
 
       for (int orbitIndex = 0; orbitIndex < 2; orbitIndex++) {
          double orbitProgress = a(animationTime * 0.45 + orbitIndex * 0.5);

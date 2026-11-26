@@ -63,7 +63,7 @@ public final class AuraVoidRenderer implements need.clarity.modules.visual.cosme
          CosmeticColorUtils.blendArgb(dimCoreColor, brightCoreColor, radialProgress * radialProgress),
          0.88 * (1.0 - CosmeticGeometry.smoothStep((radialProgress - 0.72) / 0.28))
       );
-      CosmeticGeometry.a(context, coreRingThickness, outerRingRadius, 24, coreSampler);
+      CosmeticGeometry.drawHorizontalDisk(context, coreRingThickness, outerRingRadius, 24, coreSampler);
 
       double firstWispInnerRadius = coreRadius * 0.8;
       double firstWispOuterRadius = coreRadius * 0.9;
