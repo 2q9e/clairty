@@ -4,7 +4,6 @@ import java.util.Locale;
 import need.clarity.api.Hooks;
 import need.clarity.modules.ModuleBase;
 import need.clarity.util.ThemeColors;
-import need.clarity.util.OpaqueControlFlow;
 
 public class SkyShaders extends ModuleBase {
    public static final String[] PRESETS;
@@ -119,110 +118,25 @@ public class SkyShaders extends ModuleBase {
          resolutionName = "Full";
       }
 
-      byte resolutionIndex = -1;
-      int transformedResolutionHash = resolutionName.hashCode() ^ 1342100621;
-      switch (OpaqueControlFlow.transformSwitchKey(transformedResolutionHash)) {
-         case 184287417:
-            if (resolutionName.equals("50%")) {
-               resolutionIndex = 1;
-            }
-            break;
-         case 184315141:
-            if (resolutionName.equals("75%")) {
-               resolutionIndex = 0;
-            }
-      }
-
-      transformedResolutionHash = resolutionIndex ^ 1307755805;
-
-      return switch (OpaqueControlFlow.transformSwitchKey(transformedResolutionHash)) {
-         case 117837844 -> 0.5F;
-         case 117837850 -> 0.75F;
+      return switch (resolutionName) {
+         case "50%" -> 0.5F;
+         case "75%" -> 0.75F;
          default -> 1.0F;
       };
    }
 
    private static int[] presetRgbColors(String presetName) {
-      byte presetIndex = -1;
-      int transformedPresetHash = presetName.hashCode() ^ 1149849940;
-      switch (OpaqueControlFlow.transformSwitchKey(transformedPresetHash)) {
-         case 13505753:
-            if (presetName.equals("Galaxy")) {
-               presetIndex = 0;
-            }
-            break;
-         case 84423905:
-            if (presetName.equals("Black Hole")) {
-               presetIndex = 1;
-            }
-            break;
-         case 88645449:
-            if (presetName.equals("Synthwave")) {
-               presetIndex = 4;
-            }
-            break;
-         case 182392028:
-            if (presetName.equals("Dreamscape")) {
-               presetIndex = 6;
-            }
-            break;
-         case 204049367:
-            if (presetName.equals("Prism")) {
-               presetIndex = 7;
-            }
-            break;
-         case 235709583:
-            if (presetName.equals("Blood Moon")) {
-               presetIndex = 5;
-            }
-            break;
-         case 253316194:
-            if (presetName.equals("Thunderstorm")) {
-               presetIndex = 2;
-            }
-            break;
-         case 265769451:
-            if (presetName.equals("Nebula")) {
-               presetIndex = 3;
-            }
-      }
-
-      transformedPresetHash = presetIndex ^ 1837867307;
-      int[] presetColors;
-      switch (OpaqueControlFlow.transformSwitchKey(transformedPresetHash)) {
-         case 71230900:
-            presetColors = new int[]{13227775, 5923712};
-            break;
-         case 71230902:
-            presetColors = new int[]{16727450, 3065343};
-            break;
-         case 71230912:
-            presetColors = new int[]{16722541, 383464};
-            break;
-         case 71230914:
-            presetColors = new int[]{16726831, 5900810};
-            break;
-         case 71230920:
-            presetColors = new int[]{16763274, 9413375};
-            break;
-         case 71230922:
-            presetColors = new int[]{16767392, 16738847};
-            break;
-         case 71230924:
-            presetColors = new int[]{8300543, 16757703};
-            break;
-         case 71230926:
-            presetColors = new int[2];
-            int primaryAccentRgb = ThemeColors.getAccentRgb();
-            presetColors[0] = primaryAccentRgb;
-            int secondaryAccentRgb = ThemeColors.getAccent2Rgb();
-            presetColors[1] = secondaryAccentRgb;
-            break;
-         default:
-            presetColors = new int[]{2883464, 9063935};
-      }
-
-      return presetColors;
+      return switch (presetName) {
+         case "Galaxy" -> new int[]{16763274, 9413375};
+         case "Black Hole" -> new int[]{16767392, 16738847};
+         case "Thunderstorm" -> new int[]{13227775, 5923712};
+         case "Nebula" -> new int[]{16727450, 3065343};
+         case "Synthwave" -> new int[]{16722541, 383464};
+         case "Blood Moon" -> new int[]{16726831, 5900810};
+         case "Dreamscape" -> new int[]{8300543, 16757703};
+         case "Prism" -> new int[]{ThemeColors.getAccentRgb(), ThemeColors.getAccent2Rgb()};
+         default -> new int[]{2883464, 9063935};
+      };
    }
 
    public static float[][] colors() {
@@ -250,61 +164,15 @@ public class SkyShaders extends ModuleBase {
    }
 
    public static float[] horizon(String presetName, float[] primaryColor, float[] secondaryColor) {
-      byte presetIndex = -1;
-      int transformedPresetHash = presetName.hashCode() ^ 1480215748;
-      switch (OpaqueControlFlow.transformSwitchKey(transformedPresetHash)) {
-         case 58911341:
-            if (presetName.equals("Prism")) {
-               presetIndex = 7;
-            }
-            break;
-         case 79459062:
-            if (presetName.equals("Dreamscape")) {
-               presetIndex = 6;
-            }
-            break;
-         case 100976512:
-            if (presetName.equals("Synthwave")) {
-               presetIndex = 4;
-            }
-            break;
-         case 107331845:
-            if (presetName.equals("Blood Moon")) {
-               presetIndex = 5;
-            }
-            break;
-         case 138716584:
-            if (presetName.equals("Thunderstorm")) {
-               presetIndex = 2;
-            }
-            break;
-         case 145492881:
-            if (presetName.equals("Nebula")) {
-               presetIndex = 3;
-            }
-            break;
-         case 179236131:
-            if (presetName.equals("Galaxy")) {
-               presetIndex = 0;
-            }
-            break;
-         case 245584155:
-            if (presetName.equals("Black Hole")) {
-               presetIndex = 1;
-            }
-      }
-
-      transformedPresetHash = presetIndex ^ 1898611887;
-
-      return switch (OpaqueControlFlow.transformSwitchKey(transformedPresetHash)) {
-         case 188878881 -> scaleColor(primaryColor, 0.8F);
-         case 188878883 -> scaleColor(secondaryColor, 0.8F);
-         case 188878885 -> scaleColor(secondaryColor, 0.45F);
-         case 188878887 -> blendColor(rgbToColorComponents(789014), blendColor(primaryColor, secondaryColor, 0.5F), 0.08F);
-         case 188878893 -> blendColor(secondaryColor, rgbToColorComponents(16769216), 0.25F);
-         case 188878895 -> blendColor(rgbToColorComponents(460815), blendColor(primaryColor, secondaryColor, 0.5F), 0.14F);
-         case 188878905 -> blendColor(rgbToColorComponents(790300), secondaryColor, 0.1F);
-         case 188878907 -> blendColor(rgbToColorComponents(657936), secondaryColor, 0.06F);
+      return switch (presetName) {
+         case "Galaxy" -> blendColor(rgbToColorComponents(790300), secondaryColor, 0.1F);
+         case "Black Hole" -> blendColor(rgbToColorComponents(657936), secondaryColor, 0.06F);
+         case "Thunderstorm" -> scaleColor(secondaryColor, 0.45F);
+         case "Nebula" -> blendColor(rgbToColorComponents(789014), blendColor(primaryColor, secondaryColor, 0.5F), 0.08F);
+         case "Synthwave" -> scaleColor(primaryColor, 0.8F);
+         case "Blood Moon" -> scaleColor(secondaryColor, 0.8F);
+         case "Dreamscape" -> blendColor(secondaryColor, rgbToColorComponents(16769216), 0.25F);
+         case "Prism" -> blendColor(rgbToColorComponents(460815), blendColor(primaryColor, secondaryColor, 0.5F), 0.14F);
          default -> blendColor(rgbToColorComponents(726562), primaryColor, 0.08F);
       };
    }

@@ -7,7 +7,6 @@ import need.clarity.modules.visual.Animations;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
-import need.clarity.util.OpaqueControlFlow;
 
 public final class AnimationsRenderer {
    private static long lastNanos = 0L;
@@ -56,65 +55,35 @@ public final class AnimationsRenderer {
                applyEngine(poseStack, handDirection, modeLabel, swingProgress, animationStrength);
                return true;
             } else {
-               byte modeIndex = -1;
-               int transformedModeHash = modeLabel.hashCode() ^ 142262795;
-               switch (OpaqueControlFlow.transformSwitchKey(transformedModeHash)) {
-                  case 192476288:
-                     if (modeLabel.equals("Mode 2")) {
-                        modeIndex = 1;
-                     }
-                     break;
-                  case 192476290:
-                     if (modeLabel.equals("Mode 3")) {
-                        modeIndex = 2;
-                     }
-                     break;
-                  case 192476294:
-                     if (modeLabel.equals("Mode 1")) {
-                        modeIndex = 0;
-                     }
-                     break;
-                  case 192476300:
-                     if (modeLabel.equals("Mode 4")) {
-                        modeIndex = 3;
-                     }
-                     break;
-                  case 192476414:
-                     if (modeLabel.equals("Mode 5")) {
-                        modeIndex = 4;
-                     }
-               }
-
-               int transformedModeIndex = modeIndex ^ 990378470;
-               switch (OpaqueControlFlow.transformSwitchKey(transformedModeIndex)) {
-                  case 39800610:
-                     applyEquipOffset(poseStack, arm);
-                     poseStack.mulPose(Axis.XP.rotationDegrees(swingProgress * -360.0F));
-                     break;
-                  case 39800616:
-                     applyEquipOffset(poseStack, arm);
-                     poseStack.mulPose(Axis.XP.rotationDegrees(50.0F));
-                     poseStack.mulPose(Axis.YP.rotationDegrees(handDirection * -60.0F));
-                     poseStack.mulPose(Axis.ZP.rotationDegrees(handDirection * (110.0F + animationStrength * swingCurve)));
-                     break;
-                  case 39800618:
+               switch (modeLabel) {
+                  case "Mode 1":
                      applyEquipOffset(poseStack, arm);
                      poseStack.mulPose(Axis.YP.rotationDegrees(handDirection * (45.0F + swingOscillation * -20.0F)));
                      poseStack.mulPose(Axis.ZP.rotationDegrees(handDirection * swingCurve * -20.0F));
                      poseStack.mulPose(Axis.XP.rotationDegrees(swingCurve * -80.0F));
                      poseStack.mulPose(Axis.YP.rotationDegrees(handDirection * -45.0F));
                      break;
-                  case 39800620:
+                  case "Mode 2":
+                     applyEquipOffset(poseStack, arm);
+                     poseStack.mulPose(Axis.XP.rotationDegrees(50.0F));
+                     poseStack.mulPose(Axis.YP.rotationDegrees(handDirection * -60.0F));
+                     poseStack.mulPose(Axis.ZP.rotationDegrees(handDirection * (110.0F + animationStrength * swingCurve)));
+                     break;
+                  case "Mode 3":
+                     applyEquipOffset(poseStack, arm);
+                     poseStack.mulPose(Axis.XP.rotationDegrees(50.0F));
+                     poseStack.mulPose(Axis.YP.rotationDegrees(handDirection * (-30.0F * (1.0F - swingCurve) - 30.0F + (animationStrength - 20.0F) * swingCurve)));
+                     poseStack.mulPose(Axis.ZP.rotationDegrees(handDirection * 110.0F));
+                     break;
+                  case "Mode 4":
                      applyEquipOffset(poseStack, arm);
                      poseStack.mulPose(Axis.YP.rotationDegrees(handDirection * 90.0F));
                      poseStack.mulPose(Axis.ZP.rotationDegrees(handDirection * -30.0F));
                      poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F - animationStrength * swingOscillation + 10.0F));
                      break;
-                  case 39800622:
+                  case "Mode 5":
                      applyEquipOffset(poseStack, arm);
-                     poseStack.mulPose(Axis.XP.rotationDegrees(50.0F));
-                     poseStack.mulPose(Axis.YP.rotationDegrees(handDirection * (-30.0F * (1.0F - swingCurve) - 30.0F + (animationStrength - 20.0F) * swingCurve)));
-                     poseStack.mulPose(Axis.ZP.rotationDegrees(handDirection * 110.0F));
+                     poseStack.mulPose(Axis.XP.rotationDegrees(swingProgress * -360.0F));
                      break;
                   default:
                      return false;

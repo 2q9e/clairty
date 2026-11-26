@@ -1,7 +1,5 @@
 package need.clarity.modules.visual.wings;
 
-import need.clarity.util.OpaqueControlFlow;
-
 public enum WingStyle {
    ANGEL("Angel", 0.6),
    DRAGON("Dragon", 0.64),
@@ -33,31 +31,17 @@ public enum WingStyle {
    }
 
    public void render(WingRenderSink sink) {
-      switch (OpaqueControlFlow.transformSwitchKey(this.ordinal() ^ 1946538353)) {
-         case 13316553:
-            need.clarity.modules.visual.wings.WingMeshBuilder.buildPhoenixWings(sink);
-            break;
-         case 13316555:
-            need.clarity.modules.visual.wings.WingMeshBuilder.buildButterflyWings(sink);
-            break;
-         case 13316556:
-            need.clarity.modules.visual.wings.WingMeshBuilder.buildDragonWings(sink);
-            break;
-         case 13316559:
-            need.clarity.modules.visual.wings.WingMeshBuilder.buildAngelWings(sink);
-            break;
-         case 13316561:
-            need.clarity.modules.visual.wings.WingMeshBuilder.buildClassicWings(sink);
-            break;
-         case 13316563:
-            need.clarity.modules.visual.wings.WingMeshBuilder.buildFairyWings(sink);
-            break;
-         case 13316565:
-            need.clarity.modules.visual.wings.WingMeshBuilder.buildCyberWings(sink);
-            break;
-         case 13316567:
-            need.clarity.modules.visual.wings.WingMeshBuilder.buildCrystalWings(sink);
-      }
+      switch (this) {
+         case PHOENIX -> WingMeshBuilder.buildPhoenixWings(sink);
+         case BUTTERFLY -> WingMeshBuilder.buildButterflyWings(sink);
+         case DRAGON -> WingMeshBuilder.buildDragonWings(sink);
+         case ANGEL -> WingMeshBuilder.buildAngelWings(sink);
+         case CLASSIC -> WingMeshBuilder.buildClassicWings(sink);
+         case FAIRY -> WingMeshBuilder.buildFairyWings(sink);
+         case CYBER -> WingMeshBuilder.buildCyberWings(sink);
+         case CRYSTAL -> WingMeshBuilder.buildCrystalWings(sink);
+         default -> { }
+   }
    }
 
 }

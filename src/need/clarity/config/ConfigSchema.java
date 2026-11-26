@@ -13,7 +13,6 @@ import java.util.Map.Entry;
 import need.clarity.clickgui.GuiData;
 import need.clarity.clickgui.GuiData$Module;
 import need.clarity.clickgui.GuiData$Setting;
-import need.clarity.util.OpaqueControlFlow;
 
 public final class ConfigSchema {
    public static final String GUI_MODULE = "Click GUI";
@@ -228,28 +227,8 @@ public final class ConfigSchema {
          if (settingValue != null && !settingValue.isJsonNull()) {
             String settingType = (String)settingTypesByName.get(settingName);
             if (settingType != null) {
-               byte settingKind = -1;
-               int switchKey = settingType.hashCode() ^ 1732918558;
-               switch (OpaqueControlFlow.transformSwitchKey(switchKey)) {
-                  case 41840016:
-                     if (settingType.equals("select")) {
-                        settingKind = 2;
-                     }
-                     break;
-                  case 208161085:
-                     if (settingType.equals("range")) {
-                        settingKind = 0;
-                     }
-                     break;
-                  case 262500419:
-                     if (settingType.equals("check")) {
-                        settingKind = 1;
-                     }
-               }
-
-               switchKey = settingKind ^ 1212206984;
-               switch (OpaqueControlFlow.transformSwitchKey(switchKey)) {
-                  case 201185879:
+               switch (settingType) {
+                  case "range":
                      if (!settingValue.isJsonPrimitive()) {
                         valuesObject.remove(settingName);
                      } else {
@@ -263,7 +242,7 @@ public final class ConfigSchema {
                         }
                      }
                      break;
-                  case 201185881:
+                  case "check":
                      Boolean booleanValue = bool(settingValue);
                      if (booleanValue == null) {
                         valuesObject.remove(settingName);
@@ -271,7 +250,7 @@ public final class ConfigSchema {
                         valuesObject.addProperty(settingName, booleanValue);
                      }
                      break;
-                  case 201185883:
+                  case "select":
                      if (!settingValue.isJsonPrimitive()) {
                         valuesObject.remove(settingName);
                      } else if (!settingValue.getAsJsonPrimitive().isString()) {

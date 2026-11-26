@@ -18,7 +18,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.phys.Vec3;
-import need.clarity.util.OpaqueControlFlow;
 
 public class Hats extends ModuleBase {
    public static Hats instance;
@@ -218,62 +217,24 @@ public class Hats extends ModuleBase {
          return colors;
       } else {
          String colorCount = this.getSetting("Color Count", "Quartet");
-         byte colorCountVariant = -1;
-         int transformedColorCountHash = colorCount.hashCode() ^ 1897650355;
-         switch (OpaqueControlFlow.transformSwitchKey(transformedColorCountHash)) {
-            case 186879129:
-               if (colorCount.equals("Duo")) {
-                  colorCountVariant = 1;
-               }
-               break;
-            case 190581592:
-               if (colorCount.equals("Triple")) {
-                  colorCountVariant = 2;
-               }
-               break;
-            case 191227055:
-               if (colorCount.equals("Solo")) {
-                  colorCountVariant = 0;
-               }
-         }
-
-         int transformedColorCountVariant = colorCountVariant ^ 1361317637;
-         int[] colors;
-         switch (OpaqueControlFlow.transformSwitchKey(transformedColorCountVariant)) {
-            case 221613107:
-               colors = new int[2];
-               int firstDuoColor = this.resolveConfiguredColor("Color 1", "#FFE96B", false);
-               colors[0] = firstDuoColor;
-               int secondDuoColor = this.resolveConfiguredColor("Color 2", "#3B5B30", true);
-               colors[1] = secondDuoColor;
-               break;
-            case 221613113:
-               colors = new int[3];
-               int firstTripleColor = this.resolveConfiguredColor("Color 1", "#FFE96B", false);
-               colors[0] = firstTripleColor;
-               int secondTripleColor = this.resolveConfiguredColor("Color 2", "#3B5B30", true);
-               colors[1] = secondTripleColor;
-               int thirdTripleColor = this.resolveConfiguredColor("Color 3", "#9A4676", false);
-               colors[2] = thirdTripleColor;
-               break;
-            case 221613117:
-               colors = new int[1];
-               int onlyColor = this.resolveConfiguredColor("Color 1", "#FFE96B", false);
-               colors[0] = onlyColor;
-               break;
-            default:
-               colors = new int[4];
-               int firstQuartetColor = this.resolveConfiguredColor("Color 1", "#FFE96B", false);
-               colors[0] = firstQuartetColor;
-               int secondQuartetColor = this.resolveConfiguredColor("Color 2", "#3B5B30", true);
-               colors[1] = secondQuartetColor;
-               int thirdQuartetColor = this.resolveConfiguredColor("Color 3", "#9A4676", false);
-               colors[2] = thirdQuartetColor;
-               int fourthQuartetColor = this.resolveConfiguredColor("Color 4", "#F9B9EB", true);
-               colors[3] = fourthQuartetColor;
-         }
-
-         return colors;
+         return switch (colorCount) {
+            case "Duo" -> new int[]{
+               this.resolveConfiguredColor("Color 1", "#FFE96B", false),
+               this.resolveConfiguredColor("Color 2", "#3B5B30", true)
+            };
+            case "Triple" -> new int[]{
+               this.resolveConfiguredColor("Color 1", "#FFE96B", false),
+               this.resolveConfiguredColor("Color 2", "#3B5B30", true),
+               this.resolveConfiguredColor("Color 3", "#9A4676", false)
+            };
+            case "Solo" -> new int[]{this.resolveConfiguredColor("Color 1", "#FFE96B", false)};
+            default -> new int[]{
+               this.resolveConfiguredColor("Color 1", "#FFE96B", false),
+               this.resolveConfiguredColor("Color 2", "#3B5B30", true),
+               this.resolveConfiguredColor("Color 3", "#9A4676", false),
+               this.resolveConfiguredColor("Color 4", "#F9B9EB", true)
+            };
+         };
       }
    }
 

@@ -15,7 +15,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
-import need.clarity.util.OpaqueControlFlow;
 
 public final class ImageParticles {
    public static final String GLOW = "particle_glow";
@@ -33,25 +32,9 @@ public final class ImageParticles {
       if (settingName == null) {
          return null;
       } else {
-         byte textureVariant = -1;
-         int transformedVariantKey = settingName.hashCode() ^ 584832346;
-         switch (OpaqueControlFlow.transformSwitchKey(transformedVariantKey)) {
-            case 62774918:
-               if (settingName.equals("Image Snowflake")) {
-                  textureVariant = 1;
-               }
-               break;
-            case 188819280:
-               if (settingName.equals("Image Glow")) {
-                  textureVariant = 0;
-               }
-         }
-
-         transformedVariantKey = textureVariant ^ 1596617821;
-
-         return switch (OpaqueControlFlow.transformSwitchKey(transformedVariantKey)) {
-            case 140648024 -> "particle_snowflake";
-            case 140648030 -> "particle_glow";
+         return switch (settingName) {
+            case "Image Snowflake" -> SNOWFLAKE;
+            case "Image Glow" -> GLOW;
             default -> null;
          };
       }

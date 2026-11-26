@@ -1,6 +1,5 @@
 package need.clarity.modules.visual.player_model;
 
-import need.clarity.util.OpaqueControlFlow;
 
 public final class PlayerModelGeometry {
    private static final int PRIMARY_ORANGE_COLOR = -423139;
@@ -175,10 +174,10 @@ public final class PlayerModelGeometry {
    static PlayerModelMesh meshForPart(int partIndex) {
       PlayerModelMesh[] meshes = getMeshes();
 
-      return switch (OpaqueControlFlow.transformSwitchKey(partIndex ^ 1892807309)) {
-         case 177648928 -> meshes[BODY_MESH_INDEX];
-         case 177648930, 177648932 -> meshes[ARM_MESH_INDEX];
-         case 177648958 -> meshes[HEAD_MESH_INDEX];
+      return switch (partIndex) {
+         case BODY_PART_INDEX -> meshes[BODY_MESH_INDEX];
+         case HEAD_PART_INDEX -> meshes[HEAD_MESH_INDEX];
+         case RIGHT_ARM_PART_INDEX, LEFT_ARM_PART_INDEX -> meshes[ARM_MESH_INDEX];
          default -> meshes[LEG_MESH_INDEX];
       };
    }

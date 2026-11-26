@@ -6,7 +6,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.scores.PlayerTeam;
-import need.clarity.util.OpaqueControlFlow;
 
 public class ShaderESP extends ModuleBase {
    public static final String[] MODES;
@@ -134,24 +133,8 @@ public class ShaderESP extends ModuleBase {
 
    public static int getPlayerRgb(Player player) {
       String colorMode = getColorMode();
-      byte colorModeVariant = -1;
-      int transformedColorModeHash = colorMode.hashCode() ^ 2100074571;
-      switch (OpaqueControlFlow.transformSwitchKey(transformedColorModeHash)) {
-         case 1710504:
-            if (colorMode.equals("Health")) {
-               colorModeVariant = 1;
-            }
-            break;
-         case 38130819:
-            if (colorMode.equals("Team")) {
-               colorModeVariant = 0;
-            }
-      }
-
-      transformedColorModeHash = colorModeVariant ^ 1168798995;
-
-      return switch (OpaqueControlFlow.transformSwitchKey(transformedColorModeHash)) {
-         case 117049208 -> {
+      return switch (colorMode) {
+         case "Health" -> {
             float healthRatio;
             if (player.getMaxHealth() > 0.0F) {
                healthRatio = clamp(player.getHealth() / player.getMaxHealth(), 0.0F, 1.0F);
@@ -163,7 +146,7 @@ public class ShaderESP extends ModuleBase {
             int greenComponent = Math.round(255.0F * Math.min(1.0F, 2.0F * healthRatio));
             yield redComponent << 16 | greenComponent << 8 | 48;
          }
-         case 117049214 -> {
+         case "Team" -> {
             int teamColor = player.getTeamColor() & 16777215;
             if (teamColor == 16777215 && player.getTeam() == null) {
                yield getCustomRgb();

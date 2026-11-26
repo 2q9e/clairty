@@ -1,7 +1,6 @@
 package need.clarity.render;
 
 import java.util.Arrays;
-import need.clarity.util.OpaqueControlFlow;
 
 public final class SwingEngine {
    public static final int X = 0;
@@ -258,58 +257,133 @@ public final class SwingEngine {
 
       float swingPulse = bump(swingProgress);
       String activeMode = selectedModeName;
-      byte modeIndex = -1;
-      int switchState = activeMode.hashCode() ^ 240093538;
-      switch (OpaqueControlFlow.transformSwitchKey(switchState)) {
-         case 20127083:
-            if (activeMode.equals("Windmill")) {
-               modeIndex = 3;
-            }
+      switch (activeMode) {
+         case "Smooth": {
+            set(
+               targetPoseComponents,
+               -0.32F * bump(sqrtProgress) * swingScale,
+               0.2F * (float)Math.sin(sqrtProgress * 2.0F * Math.PI),
+               -0.2F * swingPulse,
+               -20.0F * (float)Math.sin(swingProgress * swingProgress * Math.PI),
+               -20.0F * bump(sqrtProgress),
+               -80.0F * bump(sqrtProgress) * swingScale,
+               0.0F
+            );
             break;
-         case 22720340:
-            if (activeMode.equals("Smooth")) {
-               modeIndex = 0;
+         }
+         case "Stab": {
+            float strokeOpacity;
+            if (swingProgress < 0.35F) {
+               strokeOpacity = outCubic(swingProgress / 0.35F);
+            } else {
+               strokeOpacity = 1.0F - smooth((swingProgress - 0.35F) / 0.65F);
             }
-            break;
-         case 26703491:
-            if (activeMode.equals("Heavy Charge")) {
-               modeIndex = 6;
-            }
-            break;
-         case 37546952:
-            if (activeMode.equals("Momentum")) {
-               modeIndex = 7;
-            }
-            break;
-         case 46463087:
-            if (activeMode.equals("Blade Dance")) {
-               modeIndex = 5;
-            }
-            break;
-         case 74367316:
-            if (activeMode.equals("Slice")) {
-               modeIndex = 2;
-            }
-            break;
-         case 88134990:
-            if (activeMode.equals("Combo Slash")) {
-               modeIndex = 4;
-            }
-            break;
-         case 199973048:
-            if (activeMode.equals("Stab")) {
-               modeIndex = 1;
-            }
-            break;
-         case 221144615:
-            if (activeMode.equals("Whirlwind")) {
-               modeIndex = 8;
-            }
-      }
 
-      switchState = modeIndex ^ 1835408712;
-      switch (OpaqueControlFlow.transformSwitchKey(switchState)) {
-         case 66434465:
+            set(
+               targetPoseComponents,
+               -0.08F * strokeOpacity,
+               0.06F * strokeOpacity,
+               -0.42F * strokeOpacity * swingScale,
+               -12.0F * strokeOpacity,
+               70.0F * strokeOpacity,
+               12.0F * strokeOpacity,
+               0.0F
+            );
+            break;
+         }
+         case "Slice": {
+            float chargeProgress = inOut(swingProgress);
+            set(
+               targetPoseComponents,
+               (0.15F - 0.55F * chargeProgress) * swingPulse * swingScale,
+               0.05F * swingPulse,
+               -0.18F * swingPulse,
+               (55.0F - 120.0F * chargeProgress) * swingPulse * swingScale,
+               -45.0F * swingPulse,
+               -35.0F * swingPulse,
+               0.0F
+            );
+            break;
+         }
+         case "Windmill": {
+            set(
+               targetPoseComponents,
+               -0.12F * swingPulse,
+               0.1F * swingPulse,
+               -0.15F * swingPulse,
+               0.0F,
+               -10.0F * swingPulse,
+               -360.0F * inOut(swingProgress),
+               0.0F
+            );
+            break;
+         }
+         case "Combo Slash": {
+            if (settle()) {
+               return;
+            }
+
+            int threePartComboStep = combo % 3;
+            switch (threePartComboStep) {
+               case 0:
+                  set(swingEndPose, -0.26F * swingScale, -0.04F, -0.08F, -38.0F * swingScale, 32.0F, -68.0F * swingScale, 0.0F);
+                  break;
+               case 1:
+                  set(swingEndPose, 0.12F * swingScale, 0.1F, -0.06F, 42.0F * swingScale, -38.0F, -18.0F, 0.0F);
+                  break;
+               default:
+                  set(swingEndPose, -0.05F, -0.06F, -0.18F, 0.0F, 0.0F, -100.0F * swingScale, -360.0F);
+                  break;
+            }
+
+            float easingProgress;
+            if (threePartComboStep == 2) {
+               easingProgress = inOut(animationProgress);
+            } else {
+               easingProgress = outBack(animationProgress);
+            }
+
+            blend(easingProgress);
+            targetPoseComponents[Z] -= 0.1F * swingPulse;
+            if (threePartComboStep == 2) {
+               targetPoseComponents[Y] += 0.12F * bump(Math.min(1.0F, swingProgress * 1.6F));
+            }
+            break;
+         }
+         case "Blade Dance": {
+            if (settle()) {
+               return;
+            }
+
+            int comboStep = combo % 4;
+            switch (comboStep) {
+               case 0: {
+                  set(swingEndPose, 0.02F, 0.04F, -0.04F, 15.0F, 10.0F, -25.0F, -360.0F);
+                  blend(inOut(animationProgress));
+                  targetPoseComponents[X] -= 0.12F * swingPulse;
+                  return;
+               }
+               case 1: {
+                  set(swingEndPose, -0.05F, 0.04F, -0.1F, -8.0F, 80.0F, 10.0F, -360.0F);
+                  blend(outBack(animationProgress));
+                  targetPoseComponents[Z] -= 0.3F * swingPulse * swingScale;
+                  return;
+               }
+               case 2: {
+                  set(swingEndPose, -0.3F * swingScale, 0.0F, -0.08F, -50.0F * swingScale, 20.0F, -55.0F, -360.0F);
+                  blend(outBack(animationProgress));
+                  return;
+               }
+               default: {
+                  set(swingEndPose, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -90.0F * swingScale, -1080.0F);
+                  blend(inOut(animationProgress));
+                  targetPoseComponents[Y] += 0.1F * swingPulse;
+                  targetPoseComponents[Z] -= 0.15F * swingPulse;
+                  return;
+               }
+            }
+         }
+         case "Heavy Charge": {
             if (settle()) {
                return;
             }
@@ -319,16 +393,10 @@ public final class SwingEngine {
                float comboOrdinal = comboStep + 1;
                set(swingEndPose, -0.04F * comboOrdinal, 0.05F * comboOrdinal, 0.01F * comboOrdinal, -6.0F * comboOrdinal, 12.0F * comboOrdinal * swingScale, 0.0F, 0.0F);
                blend(outBack(animationProgress));
-               float[] targetPose = targetPoseComponents;
-               float targetChop = targetPose[CHOP] - 14.0F * swingPulse;
-               targetPose[CHOP] = targetChop;
+               targetPoseComponents[CHOP] -= 14.0F * swingPulse;
                float shakeAmplitude = 0.0045F * comboOrdinal * comboOrdinal;
-               float[] targetX = targetPoseComponents;
-               float shakenX = targetX[X] + shakeAmplitude * (float)Math.sin(time * 61.0F);
-               targetX[X] = shakenX;
-               float[] targetY = targetPoseComponents;
-               float shakenY = targetY[Y] + shakeAmplitude * (float)Math.sin(time * 47.0F + 1.0F);
-               targetY[Y] = shakenY;
+               targetPoseComponents[X] += shakeAmplitude * (float)Math.sin(time * 61.0F);
+               targetPoseComponents[Y] += shakeAmplitude * (float)Math.sin(time * 47.0F + 1.0F);
             } else {
                set(swingEndPose, -0.04F, -0.16F, -0.25F, -6.0F, -12.0F, -115.0F * swingScale, -90.0F);
                float strokeProgress;
@@ -340,91 +408,13 @@ public final class SwingEngine {
 
                blend(strokeProgress);
                float recoveryFade = smooth((animationProgress - 0.55F) / 0.45F);
-
-               for (byte componentIndex = 0; componentIndex < POSE_COMPONENT_COUNT; componentIndex += 1) {
-                  float[] targetPose = targetPoseComponents;
-                  float recoveredComponent = targetPose[componentIndex] * (1.0F - 0.75F * recoveryFade);
-                  targetPose[componentIndex] = recoveredComponent;
+               for (int componentIndex = 0; componentIndex < POSE_COMPONENT_COUNT; componentIndex++) {
+                  targetPoseComponents[componentIndex] *= 1.0F - 0.75F * recoveryFade;
                }
             }
             break;
-         case 66434467:
-            if (settle()) {
-               return;
-            }
-
-            switchState = combo % 4 ^ 1754430492;
-            switch (OpaqueControlFlow.transformSwitchKey(switchState)) {
-               case 177977572:
-                  set(swingEndPose, 0.02F, 0.04F, -0.04F, 15.0F, 10.0F, -25.0F, -360.0F);
-                  blend(inOut(animationProgress));
-                  float[] targetPose = targetPoseComponents;
-                  float nudgedX = targetPose[X] - 0.12F * swingPulse;
-                  targetPose[X] = nudgedX;
-                  return;
-               case 177977576:
-                  set(swingEndPose, -0.3F * swingScale, 0.0F, -0.08F, -50.0F * swingScale, 20.0F, -55.0F, -360.0F);
-                  blend(outBack(animationProgress));
-                  return;
-               case 177977578:
-                  set(swingEndPose, -0.05F, 0.04F, -0.1F, -8.0F, 80.0F, 10.0F, -360.0F);
-                  blend(outBack(animationProgress));
-                  float[] targetPoseForZNudge = targetPoseComponents;
-                  float nudgedZ = targetPoseForZNudge[Z] - 0.3F * swingPulse * swingScale;
-                  targetPoseForZNudge[Z] = nudgedZ;
-                  return;
-               default:
-                  set(swingEndPose, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -90.0F * swingScale, -1080.0F);
-                  blend(inOut(animationProgress));
-                  float[] targetY = targetPoseComponents;
-                  float raisedY = targetY[Y] + 0.1F * swingPulse;
-                  targetY[Y] = raisedY;
-                  float[] targetZ = targetPoseComponents;
-                  float loweredZ = targetZ[Z] - 0.15F * swingPulse;
-                  targetZ[Z] = loweredZ;
-                  return;
-            }
-         case 66434469:
-            if (settle()) {
-               return;
-            }
-
-            int threePartComboStep = combo % 3;
-            switchState = threePartComboStep ^ 288698555;
-            switch (OpaqueControlFlow.transformSwitchKey(switchState)) {
-               case 22486877:
-                  set(swingEndPose, 0.12F * swingScale, 0.1F, -0.06F, 42.0F * swingScale, -38.0F, -18.0F, 0.0F);
-                  break;
-               case 22486879:
-                  set(swingEndPose, -0.26F * swingScale, -0.04F, -0.08F, -38.0F * swingScale, 32.0F, -68.0F * swingScale, 0.0F);
-                  break;
-               default:
-                  set(swingEndPose, -0.05F, -0.06F, -0.18F, 0.0F, 0.0F, -100.0F * swingScale, -360.0F);
-            }
-
-            float easingProgress;
-            if (threePartComboStep == 2) {
-               easingProgress = inOut(animationProgress);
-            } else {
-               easingProgress = outBack(animationProgress);
-            }
-
-            blend(easingProgress);
-            float[] targetPose = targetPoseComponents;
-            float choppedZ = targetPose[Z] - 0.1F * swingPulse;
-            targetPose[Z] = choppedZ;
-            if (threePartComboStep == 2) {
-               float[] targetY = targetPoseComponents;
-               float liftedY = targetY[Y] + 0.12F * bump(Math.min(1.0F, swingProgress * 1.6F));
-               targetY[Y] = liftedY;
-            }
-            break;
-         case 66434471:
-            set(targetPoseComponents, -0.12F * swingPulse, 0.1F * swingPulse, -0.15F * swingPulse, 0.0F, -10.0F * swingPulse, -360.0F * inOut(swingProgress), 0.0F);
-            break;
-         case 66434479:
-            float minimumMomentum = 0.0F;
-            float currentMomentum = momentum;
+         }
+         case "Momentum": {
             float momentumDecayRate;
             if (swinging) {
                momentumDecayRate = 0.4F;
@@ -432,10 +422,8 @@ public final class SwingEngine {
                momentumDecayRate = 1.3F;
             }
 
-            float momentumDecay = deltaSeconds * momentumDecayRate;
-            float decayedMomentum = currentMomentum - momentumDecay;
-            momentum = Math.max(minimumMomentum, decayedMomentum);
-            spin = spin - (float)Math.pow(momentum, 1.35) * 120.0F * deltaSeconds;
+            momentum = Math.max(0.0F, momentum - deltaSeconds * momentumDecayRate);
+            spin -= (float)Math.pow(momentum, 1.35) * 120.0F * deltaSeconds;
             if (momentum < 0.05F) {
                spin = Math.round(spin / 360.0F) * 360.0F;
             }
@@ -456,7 +444,8 @@ public final class SwingEngine {
                spin
             );
             break;
-         case 66434506:
+         }
+         case "Whirlwind": {
             if (!swinging && secondsSinceSwingEnd > 0.95F) {
                whirl = Math.round(whirl / 360.0F) * 360.0F;
             }
@@ -477,41 +466,7 @@ public final class SwingEngine {
                0.0F
             );
             break;
-         case 66434521:
-            float chargeProgress = inOut(swingProgress);
-            set(
-               targetPoseComponents,
-               (0.15F - 0.55F * chargeProgress) * swingPulse * swingScale,
-               0.05F * swingPulse,
-               -0.18F * swingPulse,
-               (55.0F - 120.0F * chargeProgress) * swingPulse * swingScale,
-               -45.0F * swingPulse,
-               -35.0F * swingPulse,
-               0.0F
-            );
-            break;
-         case 66434523:
-            float strokeOpacity;
-            if (swingProgress < 0.35F) {
-               strokeOpacity = outCubic(swingProgress / 0.35F);
-            } else {
-               strokeOpacity = 1.0F - smooth((swingProgress - 0.35F) / 0.65F);
-            }
-
-            set(targetPoseComponents, -0.08F * strokeOpacity, 0.06F * strokeOpacity, -0.42F * strokeOpacity * swingScale, -12.0F * strokeOpacity, 70.0F * strokeOpacity, 12.0F * strokeOpacity, 0.0F);
-            break;
-         case 66434525:
-            set(
-               targetPoseComponents,
-               -0.32F * bump(sqrtProgress) * swingScale,
-               0.2F * (float)Math.sin(sqrtProgress * 2.0F * Math.PI),
-               -0.2F * swingPulse,
-               -20.0F * (float)Math.sin(swingProgress * swingProgress * Math.PI),
-               -20.0F * bump(sqrtProgress),
-               -80.0F * bump(sqrtProgress) * swingScale,
-               0.0F
-            );
-            break;
+         }
          default:
             Arrays.fill(targetPoseComponents, 0.0F);
       }

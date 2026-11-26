@@ -3,7 +3,6 @@ package need.clarity.util;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import need.clarity.config.ClarityConfig;
-import need.clarity.util.OpaqueControlFlow;
 
 public final class ThemeColors {
    public static final int DEFAULT_ACCENT_RGB = 8037111;
@@ -24,90 +23,21 @@ public final class ThemeColors {
       return null;
    }
 
-   // $VF: Handled exception range with multiple entry points by splitting it
-   // $VF: Duplicated exception handlers to handle obfuscated exceptions
    public static boolean isEnabled() {
-      int controlFlowState = 1635479113;
-      controlFlowState = 886666133;
       JsonObject themeSettings = themeObject();
       if (themeSettings == null) {
-         controlFlowState = 1959391947;
          return true;
-      } else {
-         controlFlowState = 994218988;
+      }
 
-         JsonElement enabledSettingElement;
-         label83: {
-            label84: {
-               label85: {
-                  label57: {
-                     label56: {
-                        try {
-                           enabledSettingElement = themeSettings.get("enabled");
-                           if (enabledSettingElement != null) {
-                              controlFlowState = 800769909;
-                              if (enabledSettingElement.isJsonPrimitive()) {
-                                 break label83;
-                              }
-
-                              controlFlowState = 1563815747;
-                              break label56;
-                           }
-                        } catch (Throwable ignoredThemeStateFailure) {
-                           switch (OpaqueControlFlow.transformStateKey(controlFlowState)) {
-                              case -636182687:
-                                 break label57;
-                              case -374375910:
-                                 break label84;
-                              case 2111191977:
-                                 break label85;
-                              default:
-                                 throw new RuntimeException("Error in hash");
-                           }
-                        }
-
-                        controlFlowState = 1563815747;
-                     }
-
-                     try {
-                        controlFlowState = 514722947;
-                        return true;
-                     } catch (Throwable ignoredThemeDefaultFailure) {
-                        switch (OpaqueControlFlow.transformStateKey(controlFlowState)) {
-                           case -636182687:
-                              break;
-                           case -374375910:
-                              break label84;
-                           case 2111191977:
-                              break label85;
-                           default:
-                              throw new RuntimeException("Error in hash");
-                        }
-                     }
-                  }
-
-                  controlFlowState = xorStateKey(controlFlowState, 162635515);
-                  return (byte)(854789398 ^ controlFlowState) != 0;
-               }
-
-               controlFlowState = xorStateKey(controlFlowState, 491375202);
-               return (byte)(854789398 ^ controlFlowState) != 0;
-            }
-
-            controlFlowState = xorStateKey(controlFlowState, 1875305044);
-            return (byte)(854789398 ^ controlFlowState) != 0;
+      try {
+         JsonElement enabledSettingElement = themeSettings.get("enabled");
+         if (enabledSettingElement == null || !enabledSettingElement.isJsonPrimitive()) {
+            return true;
          }
 
-         controlFlowState = 462178700;
-
-         try {
-            boolean enabled = enabledSettingElement.getAsBoolean();
-            controlFlowState = 2112612033;
-            return enabled;
-         } catch (Throwable ignoredEnabledReadFailure) {
-            controlFlowState = 854789399;
-            return (byte)(854789398 ^ controlFlowState) != 0;
-         }
+         return enabledSettingElement.getAsBoolean();
+      } catch (Throwable ignoredEnabledReadFailure) {
+         return true;
       }
    }
 
@@ -320,9 +250,5 @@ public final class ThemeColors {
 
          return fallbackArgb;
       }
-   }
-
-   private static int xorStateKey(int state, int mask) {
-      return state ^ mask;
    }
 }
