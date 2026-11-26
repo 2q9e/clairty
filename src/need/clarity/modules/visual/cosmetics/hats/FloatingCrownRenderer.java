@@ -135,7 +135,7 @@ public final class FloatingCrownRenderer implements need.clarity.modules.visual.
             HatMeshPrimitives.waveHighlightColor(primaryColor, (crownPeakIndexForColor + radiusProgress) / 6.0, 0.35 + 0.5 * (0.5 + 0.5 * Math.cos(pathProgress * (Math.PI * 2))), animationTime, 0.12),
             0.25 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((radiusProgress - 0.6) / 0.4)
          );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, sampledCrownPeak, crownPeakTangent, crownPeakRadiusFunction, crownTipRadiusFunction, 4, crownPeakColor);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawEllipticalTubeAlongPath(context, sampledCrownPeak, crownPeakTangent, crownPeakRadiusFunction, crownTipRadiusFunction, 4, crownPeakColor);
          HatMeshPrimitives.pushRadialTransform(context, 0.264, crownPeakAngle, 0.026);
          double crownPeakRotation = crownPeakIndex * 1.9;
          HatMeshPrimitives.drawDoubleCone(context, 0.021, 0.015, 0.008, 4, secondaryColor, primaryShade, crownPeakRotation);

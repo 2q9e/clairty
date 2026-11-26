@@ -123,7 +123,7 @@ public final class ReindeerAntlersRenderer implements need.clarity.modules.visua
             ),
             0.85 + 0.15 * Math.cos(firstCoordinate * (Math.PI * 2))
          );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, antlerCurvePoints, tubeNormal, antlerRadiusFunction, antlerTipRadiusFunction, 6, antlerColorSampler);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawEllipticalTubeAlongPath(renderContext, antlerCurvePoints, tubeNormal, antlerRadiusFunction, antlerTipRadiusFunction, 6, antlerColorSampler);
          double[] antlerTip = antlerCurvePoints[6];
 
          for (int branchSide = -1; branchSide <= 1; branchSide++) {

@@ -165,7 +165,7 @@ public final class FlameCrownRenderer implements need.clarity.modules.visual.cos
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(blendedColor, 1.0 + 0.14 * Math.sin(animationTime * 9.0 + heightProgress * 6.0 + flameIndex)), flameOpacity
          );
       };
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, flamePath, flameSideAxis, radiusProfile, thicknessProfile, 5, flameColorSampler);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawEllipticalTubeAlongPath(context, flamePath, flameSideAxis, radiusProfile, thicknessProfile, 5, flameColorSampler);
       double[][] innerFlamePath = new double[flamePath.length][];
 
       for (int pathPointIndex = 0; pathPointIndex < flamePath.length; pathPointIndex++) {
@@ -188,7 +188,7 @@ public final class FlameCrownRenderer implements need.clarity.modules.visual.cos
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(blendedColor, 1.0 + 0.12 * Math.sin(animationTime * 12.0 + flameIndex * 1.3)), innerFlameOpacity
          );
       };
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, innerFlamePath, flameSideAxis, radiusProfile, thicknessProfile, 4, innerFlameColorSampler);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawEllipticalTubeAlongPath(context, innerFlamePath, flameSideAxis, radiusProfile, thicknessProfile, 4, innerFlameColorSampler);
    }
 
    static {

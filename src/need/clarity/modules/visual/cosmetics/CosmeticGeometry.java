@@ -577,7 +577,7 @@ public final class CosmeticGeometry {
       drawTubeAlongPath(context, path, amount -> startRadius + (endRadius - startRadius) * amount, radialSegments, colors, capEnds, capEnds);
    }
 
-   public static void a(CosmeticRenderContext context, double[][] path, double[] referenceUp,
+   public static void drawEllipticalTubeAlongPath(CosmeticRenderContext context, double[][] path, double[] referenceUp,
       DoubleUnaryOperator radialRadiusAt, DoubleUnaryOperator secondaryRadiusAt, DoubleUnaryOperator centerOffsetAt,
       int radialSegments, CosmeticColorSampler colors) {
       int pointCount = path.length;
@@ -638,9 +638,9 @@ public final class CosmeticGeometry {
       }
    }
 
-   public static void a(CosmeticRenderContext context, double[][] path, double[] referenceUp,
+   public static void drawEllipticalTubeAlongPath(CosmeticRenderContext context, double[][] path, double[] referenceUp,
       DoubleUnaryOperator radialRadiusAt, DoubleUnaryOperator secondaryRadiusAt, int radialSegments, CosmeticColorSampler colors) {
-      a(context, path, referenceUp, radialRadiusAt, secondaryRadiusAt, amount -> 0.0, radialSegments, colors);
+      drawEllipticalTubeAlongPath(context, path, referenceUp, radialRadiusAt, secondaryRadiusAt, amount -> 0.0, radialSegments, colors);
    }
 
    public static void a(CosmeticRenderContext context, double centerY, double baseRadius, double verticalHeight,

@@ -21,7 +21,7 @@ final class HatVertex {
       double innerRadiusScale,
       double pathLengthFraction
    ) {
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, path, DEFAULT_REFERENCE_AXIS, outerRadiusAt, innerRadiusAt, radialSegments, outerColors);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawEllipticalTubeAlongPath(renderContext, path, DEFAULT_REFERENCE_AXIS, outerRadiusAt, innerRadiusAt, radialSegments, outerColors);
       int maxPathSegmentIndex = (int)Math.round(pathLengthFraction * (path.length - 1));
       int truncatedPathLength = Math.min(path.length, Math.max(2, maxPathSegmentIndex) + 1);
       double[][] shortenedPath = Arrays.copyOf(path, truncatedPathLength);
@@ -36,7 +36,7 @@ final class HatVertex {
          * (1.0 - innerRadiusScale) + 0.007 * (1.0 - progress);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler shortenedPathColors =
          (angularProgress, pathProgress) -> innerColors.at(angularProgress, pathProgress * pathProgressScale);
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawEllipticalTubeAlongPath(
          renderContext, shortenedPath, referenceUp, radialRadiusAt, secondaryRadiusAt, centerOffsetAt, radialSegments, shortenedPathColors
       );
    }
