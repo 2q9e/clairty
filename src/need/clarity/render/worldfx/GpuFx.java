@@ -35,37 +35,37 @@ public final class GpuFx {
    private GpuFx() {
    }
 
-   public static int skyStyle(String var0) {
-      return indexOf(SKY, var0);
+   public static int skyStyle(String styleName) {
+      return indexOf(SKY, styleName);
    }
 
-   public static int hitStyle(String var0) {
-      return indexOf(HIT, var0);
+   public static int hitStyle(String styleName) {
+      return indexOf(HIT, styleName);
    }
 
    public static void tickHeightmap() {
-      Minecraft var0 = Minecraft.getInstance();
-      if (var0 != null && var0.level != null) {
-         Vec3 var1 = ClarityRenderUtils.getCameraPos();
-         int var2 = (int)Math.floor(var1.x);
-         int var3 = (int)Math.floor(var1.z);
-         long var4 = System.nanoTime();
-         boolean var6 = Math.abs(var2 - (hmOriginX + 48)) > 10 || Math.abs(var3 - (hmOriginZ + 48)) > 10;
-         if (!hmValid || var6 || var4 - hmBuiltAt >= 2000000000L) {
-            hmOriginX = var2 - 48;
-            hmOriginZ = var3 - 48;
-            hmBaseY = (int)Math.floor(var1.y);
+      Minecraft minecraftClient = Minecraft.getInstance();
+      if (minecraftClient != null && minecraftClient.level != null) {
+         Vec3 cameraPosition = ClarityRenderUtils.getCameraPos();
+         int cameraBlockX = (int)Math.floor(cameraPosition.x);
+         int cameraBlockZ = (int)Math.floor(cameraPosition.z);
+         long currentTimeNanos = System.nanoTime();
+         boolean cameraMovedFar = Math.abs(cameraBlockX - (hmOriginX + 48)) > 10 || Math.abs(cameraBlockZ - (hmOriginZ + 48)) > 10;
+         if (!hmValid || cameraMovedFar || currentTimeNanos - hmBuiltAt >= 2000000000L) {
+            hmOriginX = cameraBlockX - 48;
+            hmOriginZ = cameraBlockZ - 48;
+            hmBaseY = (int)Math.floor(cameraPosition.y);
 
-            for (int var7 = 0; var7 < 96; var7++) {
-               for (int var8 = 0; var8 < 96; var8++) {
-                  int var9 = var0.level.getHeight(Types.MOTION_BLOCKING, hmOriginX + var8, hmOriginZ + var7);
-                  heights[var7 * 96 + var8] = var9 - hmBaseY;
+            for (int columnZ = 0; columnZ < 96; columnZ++) {
+               for (int columnX = 0; columnX < 96; columnX++) {
+                  int worldHeight = minecraftClient.level.getHeight(Types.MOTION_BLOCKING, hmOriginX + columnX, hmOriginZ + columnZ);
+                  heights[columnZ * 96 + columnX] = worldHeight - hmBaseY;
                }
             }
 
             hmValid = true;
             hmDirty = true;
-            hmBuiltAt = var4;
+            hmBuiltAt = currentTimeNanos;
          }
       }
    }
@@ -83,24 +83,24 @@ public final class GpuFx {
          hmBuf.clear();
          hmBuf.put(heights).flip();
          GlStateManager._activeTexture(33984);
-         int var0 = GL11.glGetInteger(32873);
-         int var1 = GL11.glGetInteger(35055);
-         int var2 = GL11.glGetInteger(3314);
-         int var3 = GL11.glGetInteger(3316);
-         int var4 = GL11.glGetInteger(3315);
-         int var5 = GL11.glGetInteger(3317);
+         int previousTextureBinding = GL11.glGetInteger(32873);
+         int previousUnpackBufferBinding = GL11.glGetInteger(35055);
+         int previousUnpackRowLength = GL11.glGetInteger(3314);
+         int previousUnpackSkipPixels = GL11.glGetInteger(3316);
+         int previousUnpackSkipRows = GL11.glGetInteger(3315);
+         int previousUnpackAlignment = GL11.glGetInteger(3317);
          GL15.glBindBuffer(35052, 0);
          GL11.glPixelStorei(3314, 0);
          GL11.glPixelStorei(3316, 0);
          GL11.glPixelStorei(3315, 0);
          GL11.glPixelStorei(3317, 4);
-         boolean var6 = hmTex == 0;
-         if (var6) {
+         boolean createTexture = hmTex == 0;
+         if (createTexture) {
             hmTex = GL11.glGenTextures();
          }
 
          GlStateManager._bindTexture(hmTex);
-         if (var6) {
+         if (createTexture) {
             GL11.glTexParameteri(3553, 10241, 9728);
             GL11.glTexParameteri(3553, 10240, 9728);
             GL11.glTexParameteri(3553, 33085, 0);
@@ -109,54 +109,54 @@ public final class GpuFx {
             GL11.glTexSubImage2D(3553, 0, 0, 0, 96, 96, 6403, 5126, hmBuf);
          }
 
-         GL11.glPixelStorei(3314, var2);
-         GL11.glPixelStorei(3316, var3);
-         GL11.glPixelStorei(3315, var4);
-         GL11.glPixelStorei(3317, var5);
-         GL15.glBindBuffer(35052, var1);
-         GlStateManager._bindTexture(var0);
+         GL11.glPixelStorei(3314, previousUnpackRowLength);
+         GL11.glPixelStorei(3316, previousUnpackSkipPixels);
+         GL11.glPixelStorei(3315, previousUnpackSkipRows);
+         GL11.glPixelStorei(3317, previousUnpackAlignment);
+         GL15.glBindBuffer(35052, previousUnpackBufferBinding);
+         GlStateManager._bindTexture(previousTextureBinding);
          hmDirty = false;
          return hmTex;
       }
    }
 
    public static void sky(
-      int var0, int var1, float var2, float var3, float var4, float var5, float[] var6, float[] var7, boolean var8, float var9, boolean var10, float var11
+      int styleIndex, int instanceCount, float horizontalScale, float verticalScale, float particleSpeed, float particleSize, float[] primaryColor, float[] secondaryColor, boolean naturalColor, float opacity, boolean useHeightmap, float animationTimeSeconds
    ) {
-      Vec3 var12 = ClarityRenderUtils.getCameraPos();
-      float var13 = Math.max(4.0F, Math.min(var2, 46.0F) * 2.0F);
-      float var14 = Math.max(6.0F, var3 * 2.5F);
-      float var15 = (float)mod(var12.x, var13);
-      float var16 = (float)mod(var12.y, var14);
-      float var17 = (float)mod(var12.z, var13);
-      int var18 = var10 ? heightTexture() : 0;
-      boolean var19 = var18 != 0;
-      float var20 = (float)(var12.x - hmOriginX);
-      float var21 = (float)(var12.z - hmOriginZ);
-      float var22 = (float)(var12.y - hmBaseY);
-      WorldFx.drawInstanced("weather", var1, false, var18, var17x -> {
-         var17x.setUniform1f("uTime", var11);
-         var17x.setUniform2f("uBox", var13, var14);
-         var17x.setUniform3f("uCamMod", var15, var16, var17);
-         var17x.setUniform1i("uStyle", var0);
-         var17x.setUniform1f("uSize", var5);
-         var17x.setUniform1f("uSpeed", var4);
-         var17x.setUniform1i("uHeight", 0);
-         var17x.setUniform2f("uHmOff", var20, var21);
-         var17x.setUniform1f("uHmCamY", var22);
-         var17x.setUniform1i("uUseHeight", var19 ? 1 : 0);
-         var17x.setUniform1i("uHmSize", 96);
-         var17x.setUniform3f("uColor1", var6[0], var6[1], var6[2]);
-         var17x.setUniform3f("uColor2", var7[0], var7[1], var7[2]);
-         var17x.setUniform1i("uNatural", var8 ? 1 : 0);
-         var17x.setUniform1f("uOpacity", var9);
+      Vec3 cameraPosition = ClarityRenderUtils.getCameraPos();
+      float horizontalBoxSize = Math.max(4.0F, Math.min(horizontalScale, 46.0F) * 2.0F);
+      float verticalBoxSize = Math.max(6.0F, verticalScale * 2.5F);
+      float cameraModuloX = (float)mod(cameraPosition.x, horizontalBoxSize);
+      float cameraModuloY = (float)mod(cameraPosition.y, verticalBoxSize);
+      float cameraModuloZ = (float)mod(cameraPosition.z, horizontalBoxSize);
+      int heightmapTexture = useHeightmap ? heightTexture() : 0;
+      boolean hasHeightmapTexture = heightmapTexture != 0;
+      float cameraHeightmapX = (float)(cameraPosition.x - hmOriginX);
+      float cameraHeightmapZ = (float)(cameraPosition.z - hmOriginZ);
+      float cameraHeightmapY = (float)(cameraPosition.y - hmBaseY);
+      WorldFx.drawInstanced("weather", instanceCount, false, heightmapTexture, shaderProgram -> {
+         shaderProgram.setUniform1f("uTime", animationTimeSeconds);
+         shaderProgram.setUniform2f("uBox", horizontalBoxSize, verticalBoxSize);
+         shaderProgram.setUniform3f("uCamMod", cameraModuloX, cameraModuloY, cameraModuloZ);
+         shaderProgram.setUniform1i("uStyle", styleIndex);
+         shaderProgram.setUniform1f("uSize", particleSize);
+         shaderProgram.setUniform1f("uSpeed", particleSpeed);
+         shaderProgram.setUniform1i("uHeight", 0);
+         shaderProgram.setUniform2f("uHmOff", cameraHeightmapX, cameraHeightmapZ);
+         shaderProgram.setUniform1f("uHmCamY", cameraHeightmapY);
+         shaderProgram.setUniform1i("uUseHeight", hasHeightmapTexture ? 1 : 0);
+         shaderProgram.setUniform1i("uHmSize", 96);
+         shaderProgram.setUniform3f("uColor1", primaryColor[0], primaryColor[1], primaryColor[2]);
+         shaderProgram.setUniform3f("uColor2", secondaryColor[0], secondaryColor[1], secondaryColor[2]);
+         shaderProgram.setUniform1i("uNatural", naturalColor ? 1 : 0);
+         shaderProgram.setUniform1f("uOpacity", opacity);
       });
    }
 
-   public static void addBurst(int var0, double var1, double var3, double var5, float var7) {
-      float var8 = HIT_LIFE[Math.max(0, Math.min(HIT_LIFE.length - 1, var0))];
-      float var9 = burstCounter++ * 0.6180339F % 1.0F;
-      bursts.add(new GpuFx$Burst(var1, var3, var5, System.nanoTime(), var9, var7, var8));
+   public static void addBurst(int styleIndex, double worldX, double worldY, double worldZ, float particleScale) {
+      float lifetimeSeconds = HIT_LIFE[Math.max(0, Math.min(HIT_LIFE.length - 1, styleIndex))];
+      float seed = burstCounter++ * 0.6180339F % 1.0F;
+      bursts.add(new GpuFx$Burst(worldX, worldY, worldZ, System.nanoTime(), seed, particleScale, lifetimeSeconds));
 
       while (bursts.size() > 32) {
          bursts.remove(0);
@@ -167,84 +167,84 @@ public final class GpuFx {
       return !bursts.isEmpty();
    }
 
-   public static void renderBursts(int var0, int var1, float var2, float[] var3, float[] var4, boolean var5, boolean var6) {
-      long var7 = System.nanoTime();
-      bursts.removeIf(var2x -> (var7 - var2x.t) / 1.0E9 > var2x.life);
+   public static void renderBursts(int styleIndex, int requestedParticlesPerBurst, float particleSize, float[] primaryColor, float[] secondaryColor, boolean naturalColor, boolean renderThroughWalls) {
+      long renderTimeNanos = System.nanoTime();
+      bursts.removeIf(burstToExpire -> (renderTimeNanos - burstToExpire.t) / 1.0E9 > burstToExpire.life);
       if (!bursts.isEmpty()) {
-         Vec3 var9 = ClarityRenderUtils.getCameraPos();
-         int var10 = bursts.size();
+         Vec3 cameraPosition = ClarityRenderUtils.getCameraPos();
+         int burstCount = bursts.size();
          Arrays.fill(uBurst, 0.0F);
          Arrays.fill(uInfo, 0.0F);
 
-         for (int var11 = 0; var11 < var10; var11++) {
-            GpuFx$Burst var12 = bursts.get(var11);
-            uBurst[var11 * 4] = (float)(var12.x - var9.x);
-            uBurst[var11 * 4 + 1] = (float)(var12.y - var9.y);
-            uBurst[var11 * 4 + 2] = (float)(var12.z - var9.z);
-            uBurst[var11 * 4 + 3] = (float)((var7 - var12.t) / 1.0E9);
-            uInfo[var11 * 4] = var12.seed;
-            uInfo[var11 * 4 + 1] = var12.scale;
-            uInfo[var11 * 4 + 2] = var12.life;
+         for (int burstIndex = 0; burstIndex < burstCount; burstIndex++) {
+            GpuFx$Burst burst = bursts.get(burstIndex);
+            uBurst[burstIndex * 4] = (float)(burst.x - cameraPosition.x);
+            uBurst[burstIndex * 4 + 1] = (float)(burst.y - cameraPosition.y);
+            uBurst[burstIndex * 4 + 2] = (float)(burst.z - cameraPosition.z);
+            uBurst[burstIndex * 4 + 3] = (float)((renderTimeNanos - burst.t) / 1.0E9);
+            uInfo[burstIndex * 4] = burst.seed;
+            uInfo[burstIndex * 4 + 1] = burst.scale;
+            uInfo[burstIndex * 4 + 2] = burst.life;
          }
 
-         int var13 = Math.max(4, Math.min(64, var1));
-         WorldFx.drawInstanced("burst", var10 * var13, var6, 0, var6x -> {
-            var6x.setUniform4fv("uBurst", uBurst);
-            var6x.setUniform4fv("uInfo", uInfo);
-            var6x.setUniform1i("uPer", var13);
-            var6x.setUniform1i("uStyle", var0);
-            var6x.setUniform1f("uSize", var2);
-            var6x.setUniform3f("uColor1", var3[0], var3[1], var3[2]);
-            var6x.setUniform3f("uColor2", var4[0], var4[1], var4[2]);
-            var6x.setUniform1i("uNatural", var5 ? 1 : 0);
+         int particlesPerBurst = Math.max(4, Math.min(64, requestedParticlesPerBurst));
+         WorldFx.drawInstanced("burst", burstCount * particlesPerBurst, renderThroughWalls, 0, shaderProgram -> {
+            shaderProgram.setUniform4fv("uBurst", uBurst);
+            shaderProgram.setUniform4fv("uInfo", uInfo);
+            shaderProgram.setUniform1i("uPer", particlesPerBurst);
+            shaderProgram.setUniform1i("uStyle", styleIndex);
+            shaderProgram.setUniform1f("uSize", particleSize);
+            shaderProgram.setUniform3f("uColor1", primaryColor[0], primaryColor[1], primaryColor[2]);
+            shaderProgram.setUniform3f("uColor2", secondaryColor[0], secondaryColor[1], secondaryColor[2]);
+            shaderProgram.setUniform1i("uNatural", naturalColor ? 1 : 0);
          });
       }
    }
 
    public static void auraParticles(
-      int var0,
-      double var1,
-      double var3,
-      double var5,
-      float var7,
-      float var8,
-      int var9,
-      float var10,
-      float[] var11,
-      float[] var12,
-      float var13,
-      float var14,
-      boolean var15
+      int particleMode,
+      double centerX,
+      double centerY,
+      double centerZ,
+      float particleHeight,
+      float particleRadius,
+      int requestedParticleCount,
+      float particleSize,
+      float[] primaryColor,
+      float[] secondaryColor,
+      float opacity,
+      float animationTimeSeconds,
+      boolean renderThroughWalls
    ) {
-      Vec3 var16 = ClarityRenderUtils.getCameraPos();
-      float var18 = (float)(var1 - var16.x);
-      float var19 = (float)(var3 - var16.y);
-      float var20 = (float)(var5 - var16.z);
-      int var21 = var0 == 0 ? var9 * 14 : var9;
-      WorldFx.drawInstanced("aurap", var21, var15, 0, var11x -> {
-         var11x.setUniform3f("uCenter", var18, var19, var20);
-         var11x.setUniform1f("uHeight", var7);
-         var11x.setUniform1f("uRadius", var8);
-         var11x.setUniform1f("uTime", var14);
-         var11x.setUniform1f("uSize", var10);
-         var11x.setUniform1i("uMode", var0);
-         var11x.setUniform1i("uTail", 14);
-         var11x.setUniform3f("uColor1", var11[0], var11[1], var11[2]);
-         var11x.setUniform3f("uColor2", var12[0], var12[1], var12[2]);
-         var11x.setUniform1f("uOpacity", var13);
+      Vec3 cameraPosition = ClarityRenderUtils.getCameraPos();
+      float relativeCenterX = (float)(centerX - cameraPosition.x);
+      float relativeCenterY = (float)(centerY - cameraPosition.y);
+      float relativeCenterZ = (float)(centerZ - cameraPosition.z);
+      int particleInstanceCount = particleMode == 0 ? requestedParticleCount * 14 : requestedParticleCount;
+      WorldFx.drawInstanced("aurap", particleInstanceCount, renderThroughWalls, 0, shaderProgram -> {
+         shaderProgram.setUniform3f("uCenter", relativeCenterX, relativeCenterY, relativeCenterZ);
+         shaderProgram.setUniform1f("uHeight", particleHeight);
+         shaderProgram.setUniform1f("uRadius", particleRadius);
+         shaderProgram.setUniform1f("uTime", animationTimeSeconds);
+         shaderProgram.setUniform1f("uSize", particleSize);
+         shaderProgram.setUniform1i("uMode", particleMode);
+         shaderProgram.setUniform1i("uTail", 14);
+         shaderProgram.setUniform3f("uColor1", primaryColor[0], primaryColor[1], primaryColor[2]);
+         shaderProgram.setUniform3f("uColor2", secondaryColor[0], secondaryColor[1], secondaryColor[2]);
+         shaderProgram.setUniform1f("uOpacity", opacity);
       });
    }
 
-   private static double mod(double var0, double var2) {
-      double var4 = var0 % var2;
-      return var4 < 0.0 ? var4 + var2 : var4;
+   private static double mod(double value, double divisor) {
+      double remainder = value % divisor;
+      return remainder < 0.0 ? remainder + divisor : remainder;
    }
 
-   private static int indexOf(String[] var0, String var1) {
-      if (var1 != null) {
-         for (int var2 = 0; var2 < var0.length; var2++) {
-            if (var0[var2].equalsIgnoreCase(var1)) {
-               return var2;
+   private static int indexOf(String[] styleNames, String styleName) {
+      if (styleName != null) {
+         for (int styleIndex = 0; styleIndex < styleNames.length; styleIndex++) {
+            if (styleNames[styleIndex].equalsIgnoreCase(styleName)) {
+               return styleIndex;
             }
          }
       }
