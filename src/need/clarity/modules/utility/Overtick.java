@@ -982,7 +982,7 @@ public class Overtick extends ModuleBase {
       if (this.isEnabled()) {
          try {
             Packet<?> packet = event.getPacket();
-            if (packet instanceof ServerboundInteractPacket interactPacket && clarity$entityId(interactPacket) < 0) {
+            if (packet instanceof ServerboundInteractPacket interactPacket && entityIdFromInteractPacket(interactPacket) < 0) {
                event.cancel();
                return;
             }
@@ -991,7 +991,7 @@ public class Overtick extends ModuleBase {
       }
    }
 
-   private static int clarity$entityId(ServerboundInteractPacket packet) {
+   private static int entityIdFromInteractPacket(ServerboundInteractPacket packet) {
       for (Field field : ServerboundInteractPacket.class.getDeclaredFields()) {
          if (field.getType() == int.class && !Modifier.isStatic(field.getModifiers())) {
             try {
@@ -1239,8 +1239,6 @@ public class Overtick extends ModuleBase {
                                                          }
                                                       }
 
-                                                      controlState = 144056760;
-                                                      controlState = 722985702;
                                                       controlState = 1611171900;
                                                       break;
                                                    }

@@ -127,55 +127,53 @@ public final class BackdropBlur {
                                     break label82;
                                  }
 
-                                 label81:
                                  while (true) {
-                                    label112: {
-                                       try {
-                                          if (passIndex < passCount) {
-                                             controlFlowState = 230757956;
-                                             float blurOffsetScale = 1.0F + passIndex * 0.9F;
-                                             int verticalFramebuffer = framebuffers[1];
-                                             GL33C.glBindFramebuffer(36160, verticalFramebuffer);
-                                             int verticalTexture = textures[0];
-                                             GL33C.glBindTexture(3553, verticalTexture);
-                                             GL33C.glUniform2f(blurDirectionUniformLocation, blurOffsetScale / blurTargetWidth, 0.0F);
-                                             GL33C.glDrawArrays(4, 0, 3);
-                                             int horizontalFramebuffer = framebuffers[0];
-                                             GL33C.glBindFramebuffer(36160, horizontalFramebuffer);
-                                             int horizontalTexture = textures[1];
-                                             GL33C.glBindTexture(3553, horizontalTexture);
-                                             GL33C.glUniform2f(blurDirectionUniformLocation, 0.0F, blurOffsetScale / blurTargetHeight);
-                                             GL33C.glDrawArrays(4, 0, 3);
-                                             passIndex++;
-                                             break label112;
-                                          }
-                                       } catch (Throwable ignoredBlurPassFailure) {
-                                          break label85;
+                                    try {
+                                       if (passIndex < passCount) {
+                                          controlFlowState = 230757956;
+                                          float blurOffsetScale = 1.0F + passIndex * 0.9F;
+                                          int verticalFramebuffer = framebuffers[1];
+                                          GL33C.glBindFramebuffer(36160, verticalFramebuffer);
+                                          int verticalTexture = textures[0];
+                                          GL33C.glBindTexture(3553, verticalTexture);
+                                          GL33C.glUniform2f(blurDirectionUniformLocation, blurOffsetScale / blurTargetWidth, 0.0F);
+                                          GL33C.glDrawArrays(4, 0, 3);
+                                          int horizontalFramebuffer = framebuffers[0];
+                                          GL33C.glBindFramebuffer(36160, horizontalFramebuffer);
+                                          int horizontalTexture = textures[1];
+                                          GL33C.glBindTexture(3553, horizontalTexture);
+                                          GL33C.glUniform2f(blurDirectionUniformLocation, 0.0F, blurOffsetScale / blurTargetHeight);
+                                          GL33C.glDrawArrays(4, 0, 3);
+                                          passIndex++;
+                                       } else {
+                                          break;
                                        }
-
-                                       controlFlowState = 1402625510;
-
-                                       try {
-                                          GL33C.glBindTexture(3553, previousTexture);
-                                          GL33C.glBindSampler(0, 0);
-                                          resultTexture = textures[0];
-                                          int capturedResultTexture = resultTexture;
-                                          controlFlowState = 1737441333;
-                                          return capturedResultTexture;
-                                       } catch (Throwable ignoredRestoreFailure) {
-                                          if (controlFlowState == 1402625510) {
-                                             // The shared failure epilogue yields failed=true and texture 0 for this state.
-                                             failed = true;
-                                             resultTexture = 0;
-                                          }
-
-                                          return 0;
-                                       }
+                                    } catch (Throwable ignoredBlurPassFailure) {
+                                       break label85;
                                     }
 
                                     controlFlowState = 1712657644;
                                     controlFlowState = 497826758;
                                     controlFlowState = 1615491403;
+                                 }
+
+                                 controlFlowState = 1402625510;
+
+                                 try {
+                                    GL33C.glBindTexture(3553, previousTexture);
+                                    GL33C.glBindSampler(0, 0);
+                                    resultTexture = textures[0];
+                                    int capturedResultTexture = resultTexture;
+                                    controlFlowState = 1737441333;
+                                    return capturedResultTexture;
+                                 } catch (Throwable ignoredRestoreFailure) {
+                                    if (controlFlowState == 1402625510) {
+                                       // The shared failure epilogue yields failed=true and texture 0 for this state.
+                                       failed = true;
+                                       resultTexture = 0;
+                                    }
+
+                                    return 0;
                                  }
                               }
 

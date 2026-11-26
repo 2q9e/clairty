@@ -299,13 +299,8 @@ public final class Updater {
                         try {
                            throw new RuntimeException();
                         } catch (RuntimeException unexpectedRuntimeException) {
-                           switch (controlState) {
-                              case 533200481:
-                                 controlState = 742021076 ^ controlState;
-                                 break;
-                              default:
-                                 throw new IllegalAccessException("Error in hash");
-                           }
+                           // The no-notification paths above both converge on this state.
+                           controlState = 872262069;
                         }
 
                         controlState ^= 1655975709;

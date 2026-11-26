@@ -65,8 +65,8 @@ public final class ContainerScreenHelper {
    static {
       Field hoveredSlotField = null;
 
-      label60:
-      for (Class<?> screenClass = AbstractContainerScreen.class; screenClass != null; screenClass = screenClass.getSuperclass()) {
+      Class<?> screenClass = AbstractContainerScreen.class;
+      while (screenClass != null) {
          try {
             Field namedHoveredSlotField = screenClass.getDeclaredField("hoveredSlot");
             namedHoveredSlotField.setAccessible(true);
@@ -77,10 +77,16 @@ public final class ContainerScreenHelper {
                if (candidateField.getType() == Slot.class) {
                   candidateField.setAccessible(true);
                   hoveredSlotField = candidateField;
-                  break label60;
+                  break;
                }
             }
+
+            if (hoveredSlotField != null) {
+               break;
+            }
          }
+
+         screenClass = screenClass.getSuperclass();
       }
 
       HOVERED_SLOT = hoveredSlotField;
