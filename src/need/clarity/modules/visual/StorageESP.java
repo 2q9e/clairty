@@ -3,10 +3,10 @@ package need.clarity.modules.visual;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
 import need.clarity.WorldRenderEvent;
-import need.clarity.WorldRenderEvent$Listener;
+import need.clarity.WorldRenderEvent;
 import need.clarity.modules.ModuleBase;
 import need.clarity.util.ClarityRenderUtils;
-import need.clarity.util.ClarityRenderUtils$ESPEntry;
+import need.clarity.util.ClarityRenderUtils;
 import need.clarity.util.ThemeColors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -27,10 +27,10 @@ import net.minecraft.world.phys.Vec3;
 public class StorageESP extends ModuleBase {
    public static StorageESP INSTANCE;
    private static final int SCAN_INTERVAL_TICKS = 20;
-   private final WorldRenderEvent$Listener worldRenderListener = this::onWorldRender;
+   private final WorldRenderEvent.Listener worldRenderListener = this::onWorldRender;
    private boolean worldRenderListenerRegistered = false;
    private int scanTickCounter = 0;
-   private List<ClarityRenderUtils$ESPEntry> storageEspEntries = List.of();
+   private List<ClarityRenderUtils.ESPEntry> storageEspEntries = List.of();
    private final List<Vec3> tracerPositions;
    private int tracerColorArgb;
 
@@ -160,7 +160,7 @@ public class StorageESP extends ModuleBase {
                      double boxMaxZ = blockPosition.getZ() + 0.95;
                      AABB storageBounds = new AABB(boxMinX, boxMinY, boxMinZ, boxMaxX, boxMaxY, boxMaxZ);
                      int boxColor = withOpacity(storageColor, outlineOpacity);
-                     ClarityRenderUtils$ESPEntry espEntry = new ClarityRenderUtils$ESPEntry(storageBounds, boxColor);
+                     ClarityRenderUtils.ESPEntry espEntry = new ClarityRenderUtils.ESPEntry(storageBounds, boxColor);
                      visibleStorageEntries.add(espEntry);
                      if (isTracersEnabled()) {
                         tracerColor = withOpacity(storageColor, 1.0F);

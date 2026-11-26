@@ -27,7 +27,7 @@ public final class GpuFx {
    private static long heightmapBuiltAtNanos = 0L;
    private static int heightmapTextureId = 0;
    private static FloatBuffer heightmapUploadBuffer;
-   private static final List<GpuFx$Burst> bursts = new ArrayList<>();
+   private static final List<GpuFx.Burst> bursts = new ArrayList<>();
    private static final float[] burstUniformData = new float[128];
    private static final float[] burstInfoUniformData = new float[128];
    private static int burstCounter = 0;
@@ -160,7 +160,7 @@ public final class GpuFx {
    public static void addBurst(int styleIndex, double worldX, double worldY, double worldZ, float particleScale) {
       float lifetimeSeconds = HIT_LIFE[Math.max(0, Math.min(HIT_LIFE.length - 1, styleIndex))];
       float seed = burstCounter++ * 0.6180339F % 1.0F;
-      bursts.add(new GpuFx$Burst(worldX, worldY, worldZ, System.nanoTime(), seed, particleScale, lifetimeSeconds));
+      bursts.add(new GpuFx.Burst(worldX, worldY, worldZ, System.nanoTime(), seed, particleScale, lifetimeSeconds));
 
       while (bursts.size() > 32) {
          bursts.remove(0);
@@ -181,7 +181,7 @@ public final class GpuFx {
          Arrays.fill(burstInfoUniformData, 0.0F);
 
          for (int burstIndex = 0; burstIndex < burstCount; burstIndex++) {
-            GpuFx$Burst burst = bursts.get(burstIndex);
+            GpuFx.Burst burst = bursts.get(burstIndex);
             burstUniformData[burstIndex * 4] = (float)(burst.x - cameraPosition.x);
             burstUniformData[burstIndex * 4 + 1] = (float)(burst.y - cameraPosition.y);
             burstUniformData[burstIndex * 4 + 2] = (float)(burst.z - cameraPosition.z);
@@ -254,5 +254,25 @@ public final class GpuFx {
       }
 
       return -1;
+   }
+
+   static final class Burst {
+      final double x;
+      final double y;
+      final double z;
+      final long createdAtNanos;
+      final float seed;
+      final float scale;
+      final float life;
+
+      Burst(double x, double y, double z, long createdAtNanos, float seed, float scale, float lifetime) {
+         this.x = x;
+         this.y = y;
+         this.z = z;
+         this.createdAtNanos = createdAtNanos;
+         this.seed = seed;
+         this.scale = scale;
+         this.life = lifetime;
+      }
    }
 }

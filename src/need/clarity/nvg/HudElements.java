@@ -14,7 +14,7 @@ import java.util.Map;
 import java.util.Set;
 import need.clarity.api.Modules;
 import need.clarity.media.MediaBridge;
-import need.clarity.media.MediaBridge$Snapshot;
+import need.clarity.media.MediaBridge;
 import need.clarity.modules.visual.KeybindEntry;
 import need.clarity.modules.visual.HUD;
 import need.clarity.modules.visual.ItemTags;
@@ -946,7 +946,7 @@ public final class HudElements {
       float y,
       float size,
       float cornerRadius,
-      MediaBridge$Snapshot mediaSnapshot,
+      MediaBridge.Snapshot mediaSnapshot,
       int backgroundRgb,
       int accentRgb,
       float opacity,
@@ -1036,7 +1036,7 @@ public final class HudElements {
          return;
       }
 
-      MediaBridge$Snapshot snapshot = MediaBridge.get();
+      MediaBridge.Snapshot snapshot = MediaBridge.get();
       boolean isIdle = !snapshot.active;
       boolean isPaused = !isIdle && !snapshot.playing;
       boolean shouldShow = !(isIdle && musicPlayer.hideWhenIdle()) && !(isPaused && musicPlayer.hideWhenPaused());

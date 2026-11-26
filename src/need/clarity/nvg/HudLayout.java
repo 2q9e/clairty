@@ -21,7 +21,7 @@ public final class HudLayout {
    private static final float CENTER_BAND = 10.0F;
    private static final float GRID = 10.0F;
    private static final int GRID_MAJOR = 5;
-   private static final Map<String, HudLayout$Rect> RECTS;
+   private static final Map<String, HudLayout.Rect> RECTS;
    private static long renderFrame = 0L;
    private static float canvasWidth = 1.0F;
    private static float canvasHeight = 1.0F;
@@ -106,7 +106,7 @@ public final class HudLayout {
 
    public static void report(String elementName, float x, float y, float width, float height) {
       if (editing && !(width <= 0.0F) && !(height <= 0.0F)) {
-         HudLayout$Rect bounds = RECTS.computeIfAbsent(elementName, ignored -> new HudLayout$Rect());
+         HudLayout.Rect bounds = RECTS.computeIfAbsent(elementName, ignored -> new HudLayout.Rect());
          bounds.x = x;
          bounds.y = y;
          bounds.width = width;
@@ -125,7 +125,7 @@ public final class HudLayout {
 
             String elementName = pick(cursorPosition[0], cursorPosition[1]);
             if (elementName != null) {
-               HudLayout$Rect bounds = RECTS.get(elementName);
+               HudLayout.Rect bounds = RECTS.get(elementName);
                draggedElement = elementName;
                dragOffsetX = cursorPosition[0] - bounds.x;
                dragOffsetY = cursorPosition[1] - bounds.y;
@@ -194,8 +194,8 @@ public final class HudLayout {
    private static String pick(float cursorX, float cursorY) {
       String pickedElement = null;
 
-      for (Entry<String, HudLayout$Rect> entry : RECTS.entrySet()) {
-         HudLayout$Rect bounds = entry.getValue();
+      for (Entry<String, HudLayout.Rect> entry : RECTS.entrySet()) {
+         HudLayout.Rect bounds = entry.getValue();
          if (bounds.frame == renderFrame
             && cursorX >= bounds.x
             && cursorX <= bounds.x + bounds.width
@@ -213,7 +213,7 @@ public final class HudLayout {
          gridEnabled = gridKeyHeld();
          float[] cursorPosition = cursor();
          if (draggedElement != null && cursorPosition != null) {
-            HudLayout$Rect draggedBounds = RECTS.get(draggedElement);
+            HudLayout.Rect draggedBounds = RECTS.get(draggedElement);
             if (draggedBounds != null && draggedBounds.frame == renderFrame) {
                float elementX = clamp(cursorPosition[0] - dragOffsetX, 0.0F, Math.max(0.0F, canvasWidth - draggedBounds.width));
                float elementY = clamp(cursorPosition[1] - dragOffsetY, 0.0F, Math.max(0.0F, canvasHeight - draggedBounds.height));
@@ -254,8 +254,8 @@ public final class HudLayout {
 
          int visibleElementCount = 0;
 
-         for (Entry<String, HudLayout$Rect> entry : RECTS.entrySet()) {
-            HudLayout$Rect bounds = entry.getValue();
+         for (Entry<String, HudLayout.Rect> entry : RECTS.entrySet()) {
+            HudLayout.Rect bounds = entry.getValue();
             if (bounds.frame == renderFrame) {
                visibleElementCount++;
                String elementName = entry.getKey();
@@ -431,5 +431,16 @@ public final class HudLayout {
          onMouseButton(mouseEventArguments[0], mouseEventArguments[1]);
       });
       RECTS = new LinkedHashMap<>();
+   }
+
+   static final class Rect {
+      float x;
+      float y;
+      float width;
+      float height;
+      long frame;
+
+      Rect() {
+      }
    }
 }

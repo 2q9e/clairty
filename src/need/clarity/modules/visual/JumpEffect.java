@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import need.clarity.WorldRenderEvent;
-import need.clarity.WorldRenderEvent$Listener;
+import need.clarity.WorldRenderEvent;
 import need.clarity.modules.ModuleBase;
 import need.clarity.render.Shader;
 import need.clarity.render.worldfx.WorldFx;
@@ -24,7 +24,7 @@ public class JumpEffect extends ModuleBase {
    public static final String[] CIRCLE_STYLES = {"Ripple", "Shockwave", "Rune", "Bloom", "Corona", "Vortex", "Spectrum"};
 
    private final List<JumpEffectSample> samples = new ArrayList<>();
-   private final WorldRenderEvent$Listener worldRenderListener = this::renderJumpCircles;
+   private final WorldRenderEvent.Listener worldRenderListener = this::renderJumpCircles;
    private boolean renderListenerRegistered;
    private boolean wasOnGround = true;
    private int airborneTicks;

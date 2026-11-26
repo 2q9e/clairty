@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.HashMap;
 import java.util.Map;
 import need.clarity.WorldRenderEvent;
-import need.clarity.WorldRenderEvent$Listener;
+import need.clarity.WorldRenderEvent;
 import need.clarity.api.ChamsApi;
 import need.clarity.modules.ModuleBase;
 import need.clarity.modules.visual.cosmetics.CosmeticAnchor;
@@ -20,7 +20,7 @@ import need.clarity.render.worldfx.KillFx;
 import need.clarity.render.worldfx.ScanFx;
 import need.clarity.render.worldfx.ShapeFx;
 import need.clarity.util.ClarityRenderUtils;
-import need.clarity.util.ClarityRenderUtils$CosmeticBatch;
+import need.clarity.util.ClarityRenderUtils;
 import need.clarity.util.ThemeColors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -35,7 +35,7 @@ public class KillEffect extends ModuleBase {
    private final KillEffectTimeline timeline;
    private final Map<Long, Integer> groundHeightByColumn;
    private ClientLevel activeLevel;
-   private final WorldRenderEvent$Listener renderListener;
+   private final WorldRenderEvent.Listener renderListener;
    private boolean renderListenerRegistered;
 
    public KillEffect() {
@@ -208,7 +208,7 @@ public class KillEffect extends ModuleBase {
       int cosmeticRenderMode = chamsForceThroughWalls ? 2 : throughWalls ? 1 : 0;
       Vec3 cameraPosition = ClarityRenderUtils.getCameraPos();
       this.groundHeightByColumn.clear();
-      ClarityRenderUtils$CosmeticBatch cosmeticBatch = ClarityRenderUtils.beginCosmetics(poseStack, cosmeticRenderMode);
+      ClarityRenderUtils.CosmeticBatch cosmeticBatch = ClarityRenderUtils.beginCosmetics(poseStack, cosmeticRenderMode);
 
       for (KillEffectInstance effect : this.timeline.effects()) {
          CosmeticEntityPose entityPose = CosmeticEntityPose.fromBodyPose(effect.x(), effect.y(), effect.z(), 0.0, effect.height());

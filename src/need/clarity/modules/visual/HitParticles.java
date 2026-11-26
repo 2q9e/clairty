@@ -7,7 +7,7 @@ import java.util.Random;
 import need.clarity.EventStartAttack;
 import need.clarity.PerAttackEvents;
 import need.clarity.WorldRenderEvent;
-import need.clarity.WorldRenderEvent$Listener;
+import need.clarity.WorldRenderEvent;
 import need.clarity.modules.ModuleBase;
 import need.clarity.render.ImageParticles;
 import need.clarity.render.worldfx.GpuFx;
@@ -25,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
 public class HitParticles extends ModuleBase {
    private final Random random = new Random();
    private final List<HitParticleOrigin> ringOrigins = new ArrayList<>();
-   private final WorldRenderEvent$Listener worldRenderListener = this::renderHitParticles;
+   private final WorldRenderEvent.Listener worldRenderListener = this::renderHitParticles;
    private boolean renderListenerRegistered;
 
    public HitParticles() {

@@ -8,9 +8,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import need.clarity.WorldRenderEvent;
-import need.clarity.WorldRenderEvent$Listener;
+import need.clarity.WorldRenderEvent;
 import need.clarity.util.ClarityRenderUtils;
-import need.clarity.util.ClarityRenderUtils$TexBatch;
+import need.clarity.util.ClarityRenderUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
@@ -21,7 +21,7 @@ public final class ImageParticles {
    public static final String SNOWFLAKE = "particle_snowflake";
    private static final int MAX = 3000;
    private static final List<Particle> LIST = new ArrayList<>();
-   private static final WorldRenderEvent$Listener LISTENER = ImageParticles::onRender;
+   private static final WorldRenderEvent.Listener LISTENER = ImageParticles::onRender;
    private static boolean registered = false;
    private static long lastNanos = 0L;
 
@@ -135,7 +135,7 @@ public final class ImageParticles {
                   if (textureIdentifier != null) {
                      List<Particle> texturedParticles = textureEntry.getValue();
                      texturedParticles.sort(Comparator.comparingDouble((Particle particle) -> -distSq(particle, cameraPosition)));
-                     ClarityRenderUtils$TexBatch textureBatch = ClarityRenderUtils.beginTextured(poseStack, textureIdentifier);
+                     ClarityRenderUtils.TexBatch textureBatch = ClarityRenderUtils.beginTextured(poseStack, textureIdentifier);
 
                      for (Particle particle : texturedParticles) {
                         float fadeInAlpha = Math.min(1.0F, particle.age / 0.15F);

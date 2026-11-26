@@ -2,7 +2,7 @@ package need.clarity.modules.visual;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import need.clarity.WorldRenderEvent;
-import need.clarity.WorldRenderEvent$Listener;
+import need.clarity.WorldRenderEvent;
 import need.clarity.modules.ModuleBase;
 import need.clarity.render.ImageParticles;
 import need.clarity.render.worldfx.GpuFx;
@@ -13,7 +13,7 @@ import net.minecraft.core.particles.ParticleTypes;
 
 public class Particles extends ModuleBase {
    public static Particles instance;
-   private final WorldRenderEvent$Listener renderListener = this::renderGpuParticles;
+   private final WorldRenderEvent.Listener renderListener = this::renderGpuParticles;
    private double skyAnimationTimeSeconds = 0.0;
    private long lastRenderNanos = 0L;
 

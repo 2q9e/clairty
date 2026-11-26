@@ -20,7 +20,7 @@ import need.clarity.PerAttackEvents;
 import need.clarity.PerPacketEvents;
 import need.clarity.PerPacketSendEvents;
 import need.clarity.WorldRenderEvent;
-import need.clarity.WorldRenderEvent$Listener;
+import need.clarity.WorldRenderEvent;
 import need.clarity.api.Bus;
 import need.clarity.api.IOvertick;
 import need.clarity.event.EventPacketReceive;
@@ -117,7 +117,7 @@ public class Overtick extends ModuleBase {
    private volatile int neverQueuePacketMask;
    private volatile String releaseMode;
    private volatile int localPlayerEntityId;
-   private final WorldRenderEvent$Listener renderListener;
+   private final WorldRenderEvent.Listener renderListener;
    static volatile Overtick instance;
 
    private static Class<?> findPacketClass(String className) {

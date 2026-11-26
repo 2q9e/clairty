@@ -3,10 +3,10 @@ package need.clarity.modules.visual;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
 import need.clarity.WorldRenderEvent;
-import need.clarity.WorldRenderEvent$Listener;
+import need.clarity.WorldRenderEvent;
 import need.clarity.modules.ModuleBase;
 import need.clarity.util.ClarityRenderUtils;
-import need.clarity.util.ClarityRenderUtils$ESPEntry;
+import need.clarity.util.ClarityRenderUtils;
 import need.clarity.util.ThemeColors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
@@ -17,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
 public class TNTTimer extends ModuleBase {
    public static TNTTimer instance;
 
-   private final WorldRenderEvent$Listener worldRenderListener = this::renderTntBoxes;
+   private final WorldRenderEvent.Listener worldRenderListener = this::renderTntBoxes;
    private boolean renderListenerRegistered;
 
    public TNTTimer() {
@@ -71,7 +71,7 @@ public class TNTTimer extends ModuleBase {
       int safeColor = safeColor();
       int dangerColor = dangerColor();
       Vec3 cameraPosition = ClarityRenderUtils.getCameraPos();
-      ArrayList<ClarityRenderUtils$ESPEntry> boxes = new ArrayList<>();
+      ArrayList<ClarityRenderUtils.ESPEntry> boxes = new ArrayList<>();
 
       for (Entity entity : minecraft.level.entitiesForRendering()) {
          if (entity instanceof PrimedTnt tnt
@@ -79,7 +79,7 @@ public class TNTTimer extends ModuleBase {
             float fuseProgress = clamp01(tnt.getFuse() / 80.0F);
             int color = interpolateRgb(dangerColor, safeColor, fuseProgress) & 0xFFFFFF;
             AABB bounds = tnt.getBoundingBox().inflate(0.1);
-            boxes.add(new ClarityRenderUtils$ESPEntry(bounds, 0xFF000000 | color));
+            boxes.add(new ClarityRenderUtils.ESPEntry(bounds, 0xFF000000 | color));
          }
       }
 

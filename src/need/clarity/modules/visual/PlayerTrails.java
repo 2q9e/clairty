@@ -6,7 +6,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import need.clarity.WorldRenderEvent;
-import need.clarity.WorldRenderEvent$Listener;
+import need.clarity.WorldRenderEvent;
 import need.clarity.modules.ModuleBase;
 import need.clarity.render.worldfx.WorldFx;
 import need.clarity.util.ClarityRenderUtils;
@@ -23,7 +23,7 @@ public class PlayerTrails extends ModuleBase {
    private static final long ANIMATION_START_NANOS = System.nanoTime();
 
    private final Map<Integer, ArrayDeque<PlayerTrailSample>> trailsByPlayerId;
-   private final WorldRenderEvent$Listener worldRenderListener;
+   private final WorldRenderEvent.Listener worldRenderListener;
    private double[] pointX = new double[64];
    private double[] pointY = new double[64];
    private double[] pointZ = new double[64];

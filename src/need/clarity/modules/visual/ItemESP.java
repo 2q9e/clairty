@@ -2,10 +2,10 @@ package need.clarity.modules.visual;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import need.clarity.WorldRenderEvent;
-import need.clarity.WorldRenderEvent$Listener;
+import need.clarity.WorldRenderEvent;
 import need.clarity.modules.ModuleBase;
 import need.clarity.util.ClarityRenderUtils;
-import need.clarity.util.ClarityRenderUtils$ESPEntry;
+import need.clarity.util.ClarityRenderUtils;
 import need.clarity.util.ThemeColors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
 public class ItemESP extends ModuleBase {
    public static ItemESP INSTANCE;
    private static final double MAX_RENDERED_ITEMS = 4096.0;
-   private final WorldRenderEvent$Listener worldRenderListener = this::onWorldRender;
+   private final WorldRenderEvent.Listener worldRenderListener = this::onWorldRender;
    private boolean worldRenderListenerRegistered = false;
 
    public ItemESP() {
@@ -146,7 +146,7 @@ public class ItemESP extends ModuleBase {
 
                         AABB itemBounds = entity.getBoundingBox().move(interpolatedPosition.x - entity.getX(), interpolatedPosition.y - entity.getY(), interpolatedPosition.z - entity.getZ()).inflate(0.05);
                         int fadedOutlineColor = applyOpacityToArgb(outlineColor, distanceOpacity);
-                        ClarityRenderUtils$ESPEntry espEntry = new ClarityRenderUtils$ESPEntry(itemBounds, fadedOutlineColor);
+                        ClarityRenderUtils.ESPEntry espEntry = new ClarityRenderUtils.ESPEntry(itemBounds, fadedOutlineColor);
                         renderEntries.add(espEntry);
                         renderedItemCount++;
                      }

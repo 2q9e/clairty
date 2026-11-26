@@ -25,6 +25,10 @@ import org.lwjgl.opengl.GL15;
 import org.lwjgl.opengl.GL20;
 import org.lwjgl.opengl.GL30;
 
+import com.mojang.blaze3d.opengl.GlTexture;
+import com.mojang.blaze3d.textures.TextureFormat;
+import com.mojang.blaze3d.textures.GpuTexture;
+import net.minecraft.client.renderer.texture.AbstractTexture;
 public final class CrosshairRenderer {
    private static final Identifier TEXTURE_ID = Identifier.fromNamespaceAndPath("clarity", "crosshair_overlay");
    private static int shaderProgram = 0;
@@ -268,10 +272,10 @@ public final class CrosshairRenderer {
       }
 
       framebufferSize = requiredTextureSize;
-      CrosshairRenderer$BridgeGlTexture texture = new CrosshairRenderer$BridgeGlTexture(framebufferTexture, requiredTextureSize);
+      CrosshairRenderer.BridgeGlTexture texture = new CrosshairRenderer.BridgeGlTexture(framebufferTexture, requiredTextureSize);
       GpuTextureView textureView = RenderSystem.getDevice().createTextureView(texture);
       GpuSampler sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
-      Minecraft.getInstance().getTextureManager().register(TEXTURE_ID, new CrosshairRenderer$BridgeTexture(texture, textureView, sampler));
+      Minecraft.getInstance().getTextureManager().register(TEXTURE_ID, new CrosshairRenderer.BridgeTexture(texture, textureView, sampler));
       return true;
    }
 
@@ -336,5 +340,25 @@ public final class CrosshairRenderer {
 
    static {
       Hooks.bool1("Crosshair.render", graphics -> render((GuiGraphics)graphics));
+   }
+
+   static final class BridgeGlTexture extends GlTexture {
+      BridgeGlTexture(int textureId, int textureSize) {
+         super(12, "clarity-crosshair", TextureFormat.RGBA8, textureSize, textureSize, 1, 1, textureId);
+      }
+
+      public void close() {
+      }
+   }
+
+   static final class BridgeTexture extends AbstractTexture {
+      BridgeTexture(GpuTexture texture, GpuTextureView textureView, GpuSampler sampler) {
+         this.texture = texture;
+         this.textureView = textureView;
+         this.sampler = sampler;
+      }
+
+      public void close() {
+      }
    }
 }

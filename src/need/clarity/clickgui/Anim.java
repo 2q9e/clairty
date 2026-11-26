@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 public final class Anim {
-   private final Map<String, Anim$Val> animationValues = new HashMap<>();
+   private final Map<String, Anim.Val> animationValues = new HashMap<>();
    private float deltaTimeSeconds = 0.016666668F;
    private float speed = 1.0F;
    private boolean active;
@@ -20,7 +20,7 @@ public final class Anim {
    }
 
    public float to(String key, float targetValue, float responseRate) {
-      Anim$Val value = this.animationValues.computeIfAbsent(key, animationKey -> new Anim$Val());
+      Anim.Val value = this.animationValues.computeIfAbsent(key, animationKey -> new Anim.Val());
       if (!value.initialized) {
          value.currentValue = targetValue;
          value.initialized = true;
@@ -39,9 +39,9 @@ public final class Anim {
    }
 
    public float from(String key, float startValue, float targetValue, float responseRate) {
-      Anim$Val value = this.animationValues.get(key);
+      Anim.Val value = this.animationValues.get(key);
       if (value == null) {
-         value = new Anim$Val();
+         value = new Anim.Val();
          value.currentValue = startValue;
          value.initialized = true;
          this.animationValues.put(key, value);
@@ -51,7 +51,7 @@ public final class Anim {
    }
 
    public float spring(String key, float targetValue, float springStrength, float damping) {
-      Anim$Val value = this.animationValues.computeIfAbsent(key, animationKey -> new Anim$Val());
+      Anim.Val value = this.animationValues.computeIfAbsent(key, animationKey -> new Anim.Val());
       if (!value.initialized) {
          value.currentValue = targetValue;
          value.initialized = true;
@@ -79,7 +79,7 @@ public final class Anim {
    }
 
    public void set(String key, float value) {
-      Anim$Val animationValue = this.animationValues.computeIfAbsent(key, animationKey -> new Anim$Val());
+      Anim.Val animationValue = this.animationValues.computeIfAbsent(key, animationKey -> new Anim.Val());
       animationValue.currentValue = value;
       animationValue.velocity = 0.0F;
       animationValue.initialized = true;
@@ -108,5 +108,14 @@ public final class Anim {
    public static float easeOutCubic(float progress) {
       progress = Math.max(0.0F, Math.min(1.0F, progress));
       return 1.0F - (float)Math.pow(1.0F - progress, 3.0);
+   }
+
+   static final class Val {
+      float currentValue;
+      float velocity;
+      boolean initialized;
+
+      Val() {
+      }
    }
 }

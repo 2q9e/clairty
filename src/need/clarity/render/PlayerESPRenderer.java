@@ -11,7 +11,7 @@ import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 import java.util.List;
 import need.clarity.modules.visual.PlayerESP;
 import need.clarity.util.ClarityRenderUtils;
-import need.clarity.util.ClarityRenderUtils$ESPEntry;
+import need.clarity.util.ClarityRenderUtils;
 import net.minecraft.client.Minecraft;
 
 public final class PlayerESPRenderer {
@@ -40,7 +40,7 @@ public final class PlayerESPRenderer {
       }
    }
 
-   public static void render(PoseStack poseStack, List<ClarityRenderUtils$ESPEntry> entries, float partialTick) {
+   public static void render(PoseStack poseStack, List<ClarityRenderUtils.ESPEntry> entries, float partialTick) {
       if (!entries.isEmpty()) {
          boolean throughWalls = PlayerESP.throughWalls();
          boolean cornerStyle = "Corners".equals(PlayerESP.boxStyle());
@@ -61,7 +61,7 @@ public final class PlayerESPRenderer {
       }
    }
 
-   private static void renderScreenOutline(PoseStack poseStack, List<ClarityRenderUtils$ESPEntry> entries, boolean fill) {
+   private static void renderScreenOutline(PoseStack poseStack, List<ClarityRenderUtils.ESPEntry> entries, boolean fill) {
       boolean outlineEnabled = PlayerESP.outlineEnabled();
       boolean fillEnabled = PlayerESP.fillEnabled();
       if (!outlineEnabled && !fillEnabled) {

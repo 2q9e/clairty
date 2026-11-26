@@ -18,7 +18,7 @@ public final class ScanFx {
    private static final int MAX_BLOCKS = 14000;
    private static final int MAX_DRAWN = 2600;
    private static final float TRAIL = 1.6F;
-   private static final List<ScanFx$Scan> scans;
+   private static final List<ScanFx.Scan> scans;
 
    private ScanFx() {
    }
@@ -106,7 +106,7 @@ public final class ScanFx {
 
          float clampedSpeed = Math.max(1.0F, speed);
          long createdAtNanos = System.nanoTime();
-         scans.add(new ScanFx$Scan(
+         scans.add(new ScanFx.Scan(
             originX, originY, originZ, scanRange, clampedSpeed, createdAtNanos, packedBoundsAndFaces, blockDistances, blockCount
          ));
       }
@@ -126,10 +126,10 @@ public final class ScanFx {
             long currentTimeNanos = System.nanoTime();
             float maximumScanRange = 0.0F;
             WorldFx.begin();
-            Iterator<ScanFx$Scan> scanIterator = scans.iterator();
+            Iterator<ScanFx.Scan> scanIterator = scans.iterator();
 
             while (scanIterator.hasNext()) {
-               ScanFx$Scan scan = scanIterator.next();
+               ScanFx.Scan scan = scanIterator.next();
                float scanProgress = (float)(currentTimeNanos - scan.createdAtNanos) / 1.0E9F * scan.speed;
                if (scanProgress > scan.range + 8.0F) {
                   scanIterator.remove();
@@ -352,5 +352,39 @@ public final class ScanFx {
 
    static {
       scans = new ArrayList<>();
+   }
+
+   static final class Scan {
+      final double x;
+      final double y;
+      final double z;
+      final float range;
+      final float speed;
+      final long createdAtNanos;
+      final float[] packedBoundsAndFaces;
+      final float[] blockDistances;
+      final int blockCount;
+
+      Scan(
+         double originX,
+         double originY,
+         double originZ,
+         float range,
+         float speed,
+         long createdAtNanos,
+         float[] packedBoundsAndFaces,
+         float[] blockDistances,
+         int blockCount
+      ) {
+         this.x = originX;
+         this.y = originY;
+         this.z = originZ;
+         this.range = range;
+         this.speed = speed;
+         this.createdAtNanos = createdAtNanos;
+         this.packedBoundsAndFaces = packedBoundsAndFaces;
+         this.blockDistances = blockDistances;
+         this.blockCount = blockCount;
+      }
    }
 }

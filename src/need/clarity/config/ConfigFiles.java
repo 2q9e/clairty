@@ -83,7 +83,7 @@ public final class ConfigFiles {
       }
    }
 
-   public static ConfigFiles$Imported read(Path path) {
+   public static ConfigFiles.Imported read(Path path) {
       if (path == null) {
          throw new IllegalArgumentException("No config file was selected");
       }
@@ -128,7 +128,7 @@ public final class ConfigFiles {
       }
       LegacyConfigMigration.migrateChinaHat(snapshot, false);
       ConfigSchema.normalizeSnapshot(snapshot);
-      return new ConfigFiles$Imported(name, snapshot);
+      return new ConfigFiles.Imported(name, snapshot);
    }
 
    public static String uniqueName(Collection<String> existing, String name) {
@@ -285,5 +285,8 @@ public final class ConfigFiles {
       } catch (Throwable ignored) {
          task.run();
       }
+   }
+
+   public record Imported(String name, JsonObject snapshot) {
    }
 }

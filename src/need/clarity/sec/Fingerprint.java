@@ -13,6 +13,9 @@ import java.util.TreeSet;
 import java.util.Map.Entry;
 import need.clarity.util.HWIDUtil;
 
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
 public final class Fingerprint {
    private static volatile Map<String, Object> CACHED;
 
@@ -58,7 +61,7 @@ public final class Fingerprint {
       put(signals, "boardVendor", readFirst("/sys/class/dmi/id/board_vendor"));
       put(signals, "boardName", readFirst("/sys/class/dmi/id/board_name"));
       put(signals, "cpu", readFirst("/proc/cpuinfo", "model name"));
-      signals.put("cpuCount", safeInt(() -> (int)Fingerprint$FilesLines.count("/proc/cpuinfo", "processor")));
+      signals.put("cpuCount", safeInt(() -> (int)Fingerprint.FilesLines.count("/proc/cpuinfo", "processor")));
       return signals;
    }
 
@@ -180,7 +183,7 @@ public final class Fingerprint {
 
    private static long memTotalMB() {
       try {
-         for (String memoryInfoLine : Fingerprint$FilesLines.read("/proc/meminfo")) {
+         for (String memoryInfoLine : Fingerprint.FilesLines.read("/proc/meminfo")) {
             if (memoryInfoLine.startsWith("MemTotal:")) {
                String totalMemoryText = memoryInfoLine.replaceAll("[^0-9]", "").trim();
                long totalMemoryMegabytes;
@@ -258,7 +261,7 @@ public final class Fingerprint {
       destination.put(key, storedValue);
    }
 
-   private static int safeInt(Fingerprint$IntSupplier supplier) {
+   private static int safeInt(Fingerprint.IntSupplier supplier) {
       try {
          return supplier.get();
       } catch (Throwable ignoredSupplierFailure) {
@@ -266,7 +269,7 @@ public final class Fingerprint {
       }
    }
 
-   private static long safeLong(Fingerprint$LongSupplier supplier) {
+   private static long safeLong(Fingerprint.LongSupplier supplier) {
       try {
          return supplier.get();
       } catch (Throwable ignoredSupplierFailure) {
@@ -294,5 +297,63 @@ public final class Fingerprint {
       } else {
          return "";
       }
+   }
+
+   static final class FilesLines {
+      static long count(String filePath, String searchText) {
+         long matchingLineCount = 0L;
+         Iterator lineIterator = read(filePath).iterator();
+
+         while (lineIterator.hasNext()) {
+            if (((String)lineIterator.next()).contains(searchText)) {
+               matchingLineCount++;
+            }
+         }
+
+         return matchingLineCount;
+      }
+
+      static List<String> read(String filePath) {
+         ArrayList lines = new ArrayList();
+         ArrayList resultLines = lines;
+
+         try {
+            FileReader fileReader = new FileReader(filePath);
+            BufferedReader bufferedReader = new BufferedReader(fileReader);
+            BufferedReader readerToClose = bufferedReader;
+
+            try {
+               while (true) {
+                  String lineText = readerToClose.readLine();
+                  if (lineText == null) {
+                     break;
+                  }
+
+                  resultLines.add(lineText);
+               }
+            } catch (Throwable lineReadFailure) {
+               try {
+                  readerToClose.close();
+               } catch (Throwable readerCloseFailure) {
+                  lineReadFailure.addSuppressed(readerCloseFailure);
+               }
+
+               throw lineReadFailure;
+            }
+
+            readerToClose.close();
+            return resultLines;
+         } catch (Throwable fileReadFailure) {
+            return resultLines;
+         }
+      }
+   }
+
+   interface IntSupplier {
+      int get();
+   }
+
+   interface LongSupplier {
+      long get();
    }
 }

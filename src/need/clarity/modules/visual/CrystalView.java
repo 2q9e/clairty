@@ -9,7 +9,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import need.clarity.PerPacketEvents;
 import need.clarity.WorldRenderEvent;
-import need.clarity.WorldRenderEvent$Listener;
+import need.clarity.WorldRenderEvent;
 import need.clarity.api.Hooks;
 import need.clarity.event.EventPacketReceive;
 import need.clarity.modules.ModuleBase;
@@ -34,7 +34,7 @@ public class CrystalView extends ModuleBase {
    public final Map<Integer, CrystalRenderState> crystalsById;
    public final List<CrystalPositionSample> popSamples;
    private final ConcurrentLinkedQueue<double[]> pendingExplosions;
-   private final WorldRenderEvent$Listener renderListener;
+   private final WorldRenderEvent.Listener renderListener;
    private boolean renderListenerRegistered;
    private boolean suppressSpawnAnimationOnInitialFrame;
    public static final Set<String> OVERLAY_STYLES = Set.of("Energy Edges", "Hologram", "Galaxy", "Glint");

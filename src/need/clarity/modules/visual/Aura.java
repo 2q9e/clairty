@@ -3,7 +3,7 @@ package need.clarity.modules.visual;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
 import need.clarity.WorldRenderEvent;
-import need.clarity.WorldRenderEvent$Listener;
+import need.clarity.WorldRenderEvent;
 import need.clarity.modules.ModuleBase;
 import need.clarity.modules.visual.cosmetics.CosmeticAnchor;
 import need.clarity.modules.visual.cosmetics.aura.AuraOrbitSettings;
@@ -17,7 +17,7 @@ import need.clarity.modules.visual.cosmetics.aura.AuraOrbitStyle;
 import need.clarity.modules.visual.cosmetics.aura.AuraRippleSample;
 import need.clarity.render.worldfx.ShapeFx;
 import need.clarity.util.ClarityRenderUtils;
-import need.clarity.util.ClarityRenderUtils$CosmeticBatch;
+import need.clarity.util.ClarityRenderUtils;
 import need.clarity.util.ThemeColors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -30,7 +30,7 @@ import net.minecraft.world.phys.Vec3;
 
 public class Aura extends ModuleBase {
    public static Aura instance;
-   private final WorldRenderEvent$Listener worldRenderListener = this::renderAura;
+   private final WorldRenderEvent.Listener worldRenderListener = this::renderAura;
    private boolean renderListenerRegistered = false;
    private final long creationTimeNanos = System.nanoTime();
    private long lastRenderTimeNanos = 0L;
@@ -218,7 +218,7 @@ public class Aura extends ModuleBase {
          wallMode = throughWalls ? (byte)1 : (byte)0;
       }
 
-      ClarityRenderUtils$CosmeticBatch batch = ClarityRenderUtils.beginCosmetics(poseStack, wallMode);
+      ClarityRenderUtils.CosmeticBatch batch = ClarityRenderUtils.beginCosmetics(poseStack, wallMode);
       need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext = new need.clarity.modules.visual.cosmetics.CosmeticRenderContext(
          batch, primaryColor, secondaryColor, opacity, this.rotationDegrees, animate
       );

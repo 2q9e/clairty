@@ -11,8 +11,8 @@ import java.util.HashMap;
 import java.util.Set;
 import java.util.Map.Entry;
 import need.clarity.clickgui.GuiData;
-import need.clarity.clickgui.GuiData$Module;
-import need.clarity.clickgui.GuiData$Setting;
+import need.clarity.clickgui.GuiData;
+import need.clarity.clickgui.GuiData;
 
 public final class ConfigSchema {
    public static final String GUI_MODULE = "Click GUI";
@@ -205,7 +205,7 @@ public final class ConfigSchema {
 
    private static void coerceValues(String moduleName, JsonObject valuesObject) {
       GuiData guiData = data();
-      GuiData$Module moduleSettings;
+      GuiData.Module moduleSettings;
       if (guiData == null) {
          moduleSettings = null;
       } else {
@@ -215,7 +215,7 @@ public final class ConfigSchema {
       HashMap settingsMap = new HashMap();
       HashMap settingTypesByName = settingsMap;
       if (moduleSettings != null) {
-         for (GuiData$Setting setting : moduleSettings.settings) {
+         for (GuiData.Setting setting : moduleSettings.settings) {
             settingTypesByName.put(setting.name, setting.type);
          }
       }

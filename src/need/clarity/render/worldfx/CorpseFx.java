@@ -14,18 +14,18 @@ import org.lwjgl.opengl.GL30;
 public final class CorpseFx {
    private static final float LIFE = 2.1F;
    private static final float CUT_DELAY_SECONDS = 0.32F;
-   private static final CorpseFx$Slot[] SLOTS = new CorpseFx$Slot[]{new CorpseFx$Slot(), new CorpseFx$Slot(), new CorpseFx$Slot(), new CorpseFx$Slot()};
-   private static final List<CorpseFx$Corpse> corpses = new ArrayList<>();
+   private static final CorpseFx.Slot[] SLOTS = new CorpseFx.Slot[]{new CorpseFx.Slot(), new CorpseFx.Slot(), new CorpseFx.Slot(), new CorpseFx.Slot()};
+   private static final List<CorpseFx.Corpse> corpses = new ArrayList<>();
    private static int counter = 0;
 
    private CorpseFx() {
    }
 
-   public static CorpseFx$Slot acquire(int width, int height) {
-      CorpseFx$Slot availableSlot = null;
-      for (CorpseFx$Slot slot : SLOTS) {
+   public static CorpseFx.Slot acquire(int width, int height) {
+      CorpseFx.Slot availableSlot = null;
+      for (CorpseFx.Slot slot : SLOTS) {
          boolean slotInUse = false;
-         for (CorpseFx$Corpse corpse : corpses) {
+         for (CorpseFx.Corpse corpse : corpses) {
             if (corpse.slot == slot) {
                slotInUse = true;
                break;
@@ -76,15 +76,15 @@ public final class CorpseFx {
       return availableSlot;
    }
 
-   public static int fbo(CorpseFx$Slot slot) {
+   public static int fbo(CorpseFx.Slot slot) {
       return slot.fbo;
    }
 
    public static void add(
-      CorpseFx$Slot slot, double[] origin, double[] horizontalAxis, double[] verticalAxis, double groundHeight, int style
+      CorpseFx.Slot slot, double[] origin, double[] horizontalAxis, double[] verticalAxis, double groundHeight, int style
    ) {
       corpses.add(
-         new CorpseFx$Corpse(
+         new CorpseFx.Corpse(
             slot,
             origin,
             horizontalAxis,
@@ -100,7 +100,7 @@ public final class CorpseFx {
    }
 
    public static void addAnchored(
-      CorpseFx$Slot slot,
+      CorpseFx.Slot slot,
       double[] anchor,
       double centerX,
       double centerY,
@@ -110,7 +110,7 @@ public final class CorpseFx {
       int style
    ) {
       corpses.add(
-         new CorpseFx$Corpse(
+         new CorpseFx.Corpse(
             slot,
             new double[3],
             new double[3],
@@ -125,7 +125,7 @@ public final class CorpseFx {
       );
    }
 
-   private static void place(CorpseFx$Corpse corpse) {
+   private static void place(CorpseFx.Corpse corpse) {
       if (corpse.anchor != null) {
          float[] cameraRight = new float[3];
          float[] cameraUp = new float[3];
@@ -155,7 +155,7 @@ public final class CorpseFx {
          Vec3 cameraPosition = ClarityRenderUtils.getCameraPos();
          float shaderTime = (float)(currentTimeNanos / 1.0E9 % 3600.0);
 
-         for (CorpseFx$Corpse corpse : corpses) {
+         for (CorpseFx.Corpse corpse : corpses) {
             float ageSeconds = (float)((currentTimeNanos - corpse.createdAtNanos) / 1.0E9);
             place(corpse);
             WorldFx.begin();
@@ -172,7 +172,7 @@ public final class CorpseFx {
       }
    }
 
-   private static void emit(CorpseFx$Corpse corpse, float ageSeconds, Vec3 cameraPosition) {
+   private static void emit(CorpseFx.Corpse corpse, float ageSeconds, Vec3 cameraPosition) {
       double[] horizontalAxis = corpse.horizontalAxis;
       double[] verticalAxis = corpse.verticalAxis;
       double[] surfaceNormal = norm(cross(horizontalAxis, verticalAxis));
@@ -343,7 +343,7 @@ public final class CorpseFx {
    }
 
    private static void emitPolygon(
-      CorpseFx$Corpse corpse,
+      CorpseFx.Corpse corpse,
       double[][] polygonCoordinates,
       double[] translation,
       double rotationAngle,
@@ -426,7 +426,7 @@ public final class CorpseFx {
    }
 
    private static void emitStreak(
-      CorpseFx$Corpse corpse, double[] startCoordinates, double[] endCoordinates, double width, float alpha, Vec3 cameraPosition
+      CorpseFx.Corpse corpse, double[] startCoordinates, double[] endCoordinates, double width, float alpha, Vec3 cameraPosition
    ) {
       double[] worldStart = toWorld(corpse, startCoordinates);
       double[] worldEnd = toWorld(corpse, endCoordinates);
@@ -459,7 +459,7 @@ public final class CorpseFx {
       }
    }
 
-   private static double[] toWorld(CorpseFx$Corpse corpse, double[] textureCoordinates) {
+   private static double[] toWorld(CorpseFx.Corpse corpse, double[] textureCoordinates) {
       return add(add(corpse.origin, mul(corpse.horizontalAxis, textureCoordinates[0])), mul(corpse.verticalAxis, textureCoordinates[1]));
    }
 
@@ -543,5 +543,49 @@ public final class CorpseFx {
    private static double[] norm(double[] vector) {
       double length = Math.sqrt(dot(vector, vector));
       return length < 1.0E-9 ? new double[]{0.0, 0.0, 1.0} : mul(vector, 1.0 / length);
+   }
+
+   static final class Corpse {
+      final CorpseFx.Slot slot;
+      final double[] origin;
+      final double[] horizontalAxis;
+      final double[] verticalAxis;
+      final double groundHeight;
+      final long createdAtNanos;
+      final int style;
+      final float seed;
+      final double[] anchor;
+      final double[] anchorRectangle;
+
+      Corpse(
+         CorpseFx.Slot slot,
+         double[] origin,
+         double[] horizontalAxis,
+         double[] verticalAxis,
+         double groundHeight,
+         long createdAtNanos,
+         int style,
+         float randomSeed,
+         double[] anchor,
+         double[] anchorRectangle
+      ) {
+         this.slot = slot;
+         this.origin = origin;
+         this.horizontalAxis = horizontalAxis;
+         this.verticalAxis = verticalAxis;
+         this.groundHeight = groundHeight;
+         this.createdAtNanos = createdAtNanos;
+         this.style = style;
+         this.seed = randomSeed;
+         this.anchor = anchor;
+         this.anchorRectangle = anchorRectangle;
+      }
+   }
+
+   public static final class Slot {
+      int tex;
+      int fbo;
+      int width;
+      int height;
    }
 }

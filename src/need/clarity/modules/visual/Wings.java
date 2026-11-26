@@ -2,14 +2,14 @@ package need.clarity.modules.visual;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import need.clarity.WorldRenderEvent;
-import need.clarity.WorldRenderEvent$Listener;
+import need.clarity.WorldRenderEvent;
 import need.clarity.modules.ModuleBase;
 import need.clarity.modules.visual.cosmetics.CosmeticAnchor;
 import need.clarity.modules.visual.cosmetics.CosmeticTransform;
 import need.clarity.modules.visual.cosmetics.CosmeticEntityPose;
 import need.clarity.render.worldfx.CosmeticFx;
 import need.clarity.util.ClarityRenderUtils;
-import need.clarity.util.ClarityRenderUtils$CosmeticBatch;
+import need.clarity.util.ClarityRenderUtils;
 import need.clarity.util.ThemeColors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -20,7 +20,7 @@ public class Wings extends ModuleBase {
    public static Wings instance;
    private static final double BASE_FLAP_ANGLE = 0.1;
    private static final double BASE_FOLD_ANGLE = 0.18;
-   private final WorldRenderEvent$Listener renderListener = this::renderWings;
+   private final WorldRenderEvent.Listener renderListener = this::renderWings;
    private boolean renderListenerRegistered = false;
    private long lastRenderTimestampNanos = 0L;
    private double flapPhaseRadians = 0.0;
@@ -213,7 +213,7 @@ public class Wings extends ModuleBase {
       double anchorZ = cosmeticTransform.translationZ;
       anchorPosition[2] = anchorZ;
       double scaledWingSize = renderScale * wingStyle.scale;
-      ClarityRenderUtils$CosmeticBatch cosmeticBatch = ClarityRenderUtils.beginCosmetics(poseStack, visibilityMode);
+      ClarityRenderUtils.CosmeticBatch cosmeticBatch = ClarityRenderUtils.beginCosmetics(poseStack, visibilityMode);
       double renderOpacity = opacity;
       need.clarity.modules.visual.wings.WingRenderSink wingRenderSink = new need.clarity.modules.visual.wings.WingRenderSink(cosmeticBatch, primaryColor, secondaryColor, renderOpacity, elapsedSeconds, animate);
       wingRenderSink.configureWingTransform(anchorPosition, negativeBackAnchorXAxisX, negativeBackAnchorXAxisZ, backAnchorZAxisX, backAnchorZAxisZ, scaledWingSize, flapAngle, wingFold, 0);

@@ -19,8 +19,8 @@ import need.clarity.config.ConfigFiles;
 public final class ClickGui {
    public static final String GUI_MODULE = "Click GUI";
    static final String[] SPECIAL_PAGES = new String[]{"Themes", "Profiles", "Binds", "Servers", "GUI"};
-   static final LinkedHashMap<String, List<GuiData$Setting>> GUI_SETTING_SECTIONS = new LinkedHashMap<>();
-   static final List<GuiData$Setting> ALL_GUI_SETTINGS = new ArrayList<>();
+   static final LinkedHashMap<String, List<GuiData.Setting>> GUI_SETTING_SECTIONS = new LinkedHashMap<>();
+   static final List<GuiData.Setting> ALL_GUI_SETTINGS = new ArrayList<>();
    static final String[] BACKGROUND_OPTIONS = new String[]{"Aurora", "Nebula", "Waves", "Solid"};
    private static String lastSelectedPage;
    final GuiData guiData;
@@ -58,10 +58,10 @@ public final class ClickGui {
    final Map<String, float[]> scrollStates = new HashMap<>();
    Consumer<Float> valueDrag;
    Consumer<float[]> vectorDrag;
-   ClickGui$Pop popup;
-   final List<ClickGui$Hit> hitRegions = new ArrayList<>();
-   final List<ClickGui$Toast> toasts = new ArrayList<>();
-   final List<ClickGui$Ripple> ripples = new ArrayList<>();
+   ClickGui.Pop popup;
+   final List<ClickGui.Hit> hitRegions = new ArrayList<>();
+   final List<ClickGui.Toast> toasts = new ArrayList<>();
+   final List<ClickGui.Ripple> ripples = new ArrayList<>();
    String hoveredModule;
    float hoverStartTime;
    String confirmationId;
@@ -97,16 +97,16 @@ public final class ClickGui {
    private String tipText;
    private String tipKey;
 
-   private static void section(String sectionName, GuiData$Setting... settings) {
+   private static void section(String sectionName, GuiData.Setting... settings) {
       GUI_SETTING_SECTIONS.put(sectionName, List.of(settings));
       ALL_GUI_SETTINGS.addAll(List.of(settings));
    }
 
-   private static GuiData$Setting def(String settingName, String settingType, Object defaultValue, Object metadata) {
+   private static GuiData.Setting def(String settingName, String settingType, Object defaultValue, Object metadata) {
       return def(settingName, settingType, defaultValue, metadata, null);
    }
 
-   private static GuiData$Setting def(
+   private static GuiData.Setting def(
       String settingName,
       String settingType,
       Object defaultValue,
@@ -123,7 +123,7 @@ public final class ClickGui {
          settingDefinition.add(new LinkedHashMap<>(options));
       }
 
-      return GuiData$Setting.of(settingDefinition);
+      return GuiData.Setting.of(settingDefinition);
    }
 
    public ClickGui(GuiData guiData, GuiStore guiStore) {
@@ -303,7 +303,7 @@ public final class ClickGui {
       this.mouseMove(mouseX, mouseY);
       if (!this.closing) {
          if (this.listenModule == null && this.listenSetting == null) {
-            ClickGui$Hit hit = this.hitAt(this.mouseWindowX, this.mouseWindowY);
+            ClickGui.Hit hit = this.hitAt(this.mouseWindowX, this.mouseWindowY);
             if (this.popup == null || hit != null && hit.layer() != 0) {
                if (this.focused != null) {
                   Runnable commitFocusedValue = this.focusCommit;
@@ -349,7 +349,7 @@ public final class ClickGui {
       if (this.popup != null && !this.popup.color && this.isInsidePopup(this.mouseWindowX, this.mouseWindowY)) {
          this.popup.scrollTarget -= scrollAmount * 26.0F;
       } else {
-         ClickGui$Hit hit = this.hitAt(this.mouseWindowX, this.mouseWindowY);
+         ClickGui.Hit hit = this.hitAt(this.mouseWindowX, this.mouseWindowY);
          if (hit != null && hit.scrollAction() != null) {
             hit.scrollAction().accept(scrollAmount);
          } else {
@@ -772,16 +772,16 @@ public final class ClickGui {
       boolean slideTransition = "Slide".equals(transitionStyle);
       this.pageSlideEnabled = slideTransition;
       boolean searching = !this.search.text.isEmpty();
-      List<GuiData$Module> visibleModules = null;
+      List<GuiData.Module> visibleModules = null;
       String pageTitle;
       String pageDescription;
       if (searching) {
          String searchQuery = this.search.text.toLowerCase(Locale.ROOT);
          visibleModules = new ArrayList<>();
 
-         for (GuiData$Module module : this.guiData.modules.values()) {
+         for (GuiData.Module module : this.guiData.modules.values()) {
             if (!module.name.toLowerCase(Locale.ROOT).contains(searchQuery) && !module.description.toLowerCase(Locale.ROOT).contains(searchQuery)) {
-               for (GuiData$Setting setting : module.settings) {
+               for (GuiData.Setting setting : module.settings) {
                   if (setting.name.toLowerCase(Locale.ROOT).contains(searchQuery)) {
                      visibleModules.add(module);
                      break;
@@ -846,7 +846,7 @@ public final class ClickGui {
       float listY = contentTop + 6.0F - scrollOffset;
       float pageContentHeight;
       if (visibleModules != null) {
-         pageContentHeight = this.drawModuleList(canvas, (List<GuiData$Module>)visibleModules, listX + 8.0F, listY, listWidth - 22.0F, transitionTime, searching) - listY;
+         pageContentHeight = this.drawModuleList(canvas, (List<GuiData.Module>)visibleModules, listX + 8.0F, listY, listWidth - 22.0F, transitionTime, searching) - listY;
       } else {
          String pageName = this.currentPage;
 
@@ -875,12 +875,12 @@ public final class ClickGui {
       }
    }
 
-   private float drawModuleList(Canvas canvas, List<GuiData$Module> modules, float x, float y, float width, float animationProgress, boolean showDescriptions) {
+   private float drawModuleList(Canvas canvas, List<GuiData.Module> modules, float x, float y, float width, float animationProgress, boolean showDescriptions) {
       boolean animateCards = this.getBooleanSetting("Show Descriptions", true);
       float cardSpacing = this.getNumericSetting("Card Spacing", 10.0);
       int moduleIndex = 0;
 
-      for (GuiData$Module module : modules) {
+      for (GuiData.Module module : modules) {
          float cardProgress = Anim.easeOutCubic((animationProgress - 0.022F * Math.min(moduleIndex, 18)) / 0.34F);
          y = this.drawModuleCard(canvas, module, x, y, width, cardProgress, animateCards, showDescriptions) + cardSpacing;
          moduleIndex++;
@@ -894,7 +894,7 @@ public final class ClickGui {
       return y + 10.0F;
    }
 
-   private float drawModuleCard(Canvas canvas, GuiData$Module module, float cardX, float cardY, float cardWidth, float cardAnimationProgress, boolean showDescription, boolean showCategory) {
+   private float drawModuleCard(Canvas canvas, GuiData.Module module, float cardX, float cardY, float cardWidth, float cardAnimationProgress, boolean showDescription, boolean showCategory) {
       String moduleName = module.name;
       boolean enabled = this.store.isEnabled(moduleName);
       float baseCardHeight = showDescription ? 58.0F : 46.0F;
@@ -967,7 +967,7 @@ public final class ClickGui {
             canvas.save();
             canvas.scissor(cardX, renderedCardY, cardWidth, cardHeight);
 
-            for (ClickGui$Ripple ripple : this.ripples) {
+            for (ClickGui.Ripple ripple : this.ripples) {
                if (ripple.moduleName().equals(moduleName)) {
                   float rippleProgress = (this.elapsedTimeSeconds - ripple.startTimeSeconds()) / 0.65F;
                   if (!(rippleProgress > 1.0F)) {
@@ -994,7 +994,7 @@ public final class ClickGui {
 
          float rippleCardYOffset = renderedCardY - cardY;
          this.hit(cardX, renderedCardY, cardWidth, baseCardHeight, () -> {
-            this.ripples.add(new ClickGui$Ripple(moduleName, this.mouseWindowX, this.mouseWindowY - rippleCardYOffset, this.elapsedTimeSeconds));
+            this.ripples.add(new ClickGui.Ripple(moduleName, this.mouseWindowX, this.mouseWindowY - rippleCardYOffset, this.elapsedTimeSeconds));
             this.toggleModule(module);
          }, () -> this.toggleExpand(moduleName));
          float switchX = cardX + cardWidth - 20.0F - 42.0F;
@@ -1090,7 +1090,7 @@ public final class ClickGui {
       return cardY + cardHeight;
    }
 
-   private void toggleModule(GuiData$Module module) {
+   private void toggleModule(GuiData.Module module) {
       boolean enabled = !this.store.isEnabled(module.name);
       this.store.setEnabled(module.name, enabled);
    }
@@ -1101,11 +1101,11 @@ public final class ClickGui {
       }
    }
 
-   float drawSettings(Canvas canvas, String moduleName, List<GuiData$Setting> settings, float x, float y, float width) {
+   float drawSettings(Canvas canvas, String moduleName, List<GuiData.Setting> settings, float x, float y, float width) {
       int rowIndex = 0;
       boolean sectionCollapsed = false;
 
-      for (GuiData$Setting setting : settings) {
+      for (GuiData.Setting setting : settings) {
          if ("section".equals(setting.type)) {
             String sectionKey = moduleName + "/" + setting.name;
             sectionCollapsed = this.collapsedSections.contains(sectionKey);
@@ -1209,7 +1209,7 @@ public final class ClickGui {
       return y + headerHeight;
    }
 
-   private float row(Canvas canvas, String moduleName, String settingName, float x, float y, float width, int rowIndex, ClickGui$Ctl drawControl) {
+   private float row(Canvas canvas, String moduleName, String settingName, float x, float y, float width, int rowIndex, ClickGui.Ctl drawControl) {
       float rowHeight = 38.0F;
       float controlWidth = Math.min(270.0F, width * 0.5F);
       float hoverProgress = this.animation.to("rowHover:" + moduleName + "/" + settingName, this.containsPoint(x - 8.0F, y, width + 16.0F, rowHeight) && this.popup == null ? 1.0F : 0.0F, 16.0F);
@@ -1223,7 +1223,7 @@ public final class ClickGui {
       return y + Math.max(rowHeight, controlHeight + 10.0F);
    }
 
-   private float control(Canvas canvas, String moduleName, GuiData$Setting setting, float x, float centerY, float width) {
+   private float control(Canvas canvas, String moduleName, GuiData.Setting setting, float x, float centerY, float width) {
       String settingKey = moduleName + "/" + setting.name;
       String settingType = setting.type;
       switch (settingType) {
@@ -1352,7 +1352,7 @@ public final class ClickGui {
       }
    }
 
-   private void slider(Canvas canvas, String controlId, String moduleName, GuiData$Setting setting, float x, float centerY, float availableWidth) {
+   private void slider(Canvas canvas, String controlId, String moduleName, GuiData.Setting setting, float x, float centerY, float availableWidth) {
       double minimum = setting.num(0, 0.0);
       double maximum = setting.num(1, 1.0);
       double defaultValue = setting.num(2, minimum);
@@ -1463,7 +1463,7 @@ public final class ClickGui {
       }, null);
    }
 
-   private void minmax(Canvas canvas, String controlId, String moduleName, GuiData$Setting setting, float x, float centerY, float availableWidth) {
+   private void minmax(Canvas canvas, String controlId, String moduleName, GuiData.Setting setting, float x, float centerY, float availableWidth) {
       double minimum = setting.num(0, 0.0);
       double maximum = setting.num(1, 1.0);
       double step = setting.num(4, 0.0);
@@ -1548,7 +1548,7 @@ public final class ClickGui {
          if (popupOpen) {
             this.popup = null;
          } else {
-            ClickGui$Pop popup = new ClickGui$Pop(this, controlId, false);
+            ClickGui.Pop popup = new Pop(controlId, false);
             popup.options = options;
             popup.current = selectedValue;
             popup.selectionCallback = onSelect;
@@ -1572,7 +1572,7 @@ public final class ClickGui {
       }, null);
    }
 
-   private void colorSwatch(Canvas canvas, String controlId, String moduleName, GuiData$Setting setting, float x, float centerY, float width) {
+   private void colorSwatch(Canvas canvas, String controlId, String moduleName, GuiData.Setting setting, float x, float centerY, float width) {
       String colorValue = str(this.getSettingValue(moduleName, setting.name), String.valueOf(setting.defaultValue()));
       int color = this.resolveColor(colorValue);
       float swatchWidth = 44.0F;
@@ -1587,7 +1587,7 @@ public final class ClickGui {
          if (popupOpen) {
             this.popup = null;
          } else {
-            ClickGui$Pop popup = new ClickGui$Pop(this, controlId, true);
+            ClickGui.Pop popup = new Pop(controlId, true);
             popup.module = moduleName;
             popup.settingName = setting.name;
             popup.width = 236.0F;
@@ -1634,7 +1634,7 @@ public final class ClickGui {
       }, null);
    }
 
-   private float drawMulti(Canvas canvas, String moduleName, GuiData$Setting setting, float x, float y, float width, int rowIndex) {
+   private float drawMulti(Canvas canvas, String moduleName, GuiData.Setting setting, float x, float y, float width, int rowIndex) {
       List<String> options = setting.options();
       List<String> selectedOptions = list(this.getSettingValue(moduleName, setting.name), setting.defaultValue());
       canvas.text("inter-med", 12.5F, x, y + 18.0F, 17, Theme.withAlpha(this.activeTheme.text, 0.88F), setting.name);
@@ -1675,7 +1675,7 @@ public final class ClickGui {
       return chipY + 36.0F;
    }
 
-   private float drawIdList(Canvas canvas, String moduleName, GuiData$Setting setting, float x, float y, float width, int rowIndex) {
+   private float drawIdList(Canvas canvas, String moduleName, GuiData.Setting setting, float x, float y, float width, int rowIndex) {
       List<String> entries = list(this.getSettingValue(moduleName, setting.name), List.of());
       canvas.text("inter-med", 12.5F, x, y + 18.0F, 17, Theme.withAlpha(this.activeTheme.text, 0.88F), setting.name);
       canvas.text("inter", 10.5F, x + width, y + 18.0F, 20, this.activeTheme.muted, entries.size() + (entries.size() == 1 ? " entry" : " entries"));
@@ -1743,7 +1743,7 @@ public final class ClickGui {
    }
 
    private void drawPop(Canvas canvas) {
-      ClickGui$Pop popup = this.popup;
+      ClickGui.Pop popup = this.popup;
       float openProgress = Anim.easeOutBack(Math.min(1.0F, (this.elapsedTimeSeconds - popup.openedAt) * this.animationSpeed() / 0.22F));
       this.layer = 1;
       this.noClip();
@@ -1769,7 +1769,7 @@ public final class ClickGui {
       this.layer = 0;
    }
 
-   private void drawListPop(Canvas canvas, ClickGui$Pop popup) {
+   private void drawListPop(Canvas canvas, ClickGui.Pop popup) {
       List<String> options = popup.options;
       float listTop = popup.y + 5.0F;
       if (options.size() > 9) {
@@ -1870,7 +1870,7 @@ public final class ClickGui {
       }
    }
 
-   private void drawColorPop(Canvas canvas, ClickGui$Pop popup) {
+   private void drawColorPop(Canvas canvas, ClickGui.Pop popup) {
       float pickerX = popup.x + 14.0F;
       float pickerY = popup.y + 14.0F;
       float pickerWidth = popup.width - 28.0F;
@@ -1968,7 +1968,7 @@ public final class ClickGui {
       }
    }
 
-   private void commitColor(ClickGui$Pop popup) {
+   private void commitColor(ClickGui.Pop popup) {
       this.setSettingValue(popup.module, popup.settingName, Theme.toHex(Theme.hsvToRgb(popup.hsv[0], popup.hsv[1], popup.hsv[2])));
    }
 
@@ -2270,7 +2270,7 @@ public final class ClickGui {
          float sectionHeight = this.measured.getOrDefault("§gui:" + sectionName, 120.0F);
          canvas.rect(x, y, width, sectionHeight, cardCornerRadius, Theme.withAlpha(Theme.mix(this.activeTheme.backgroundColor, this.activeTheme.text, 0.035F), this.getNumericSetting("Card Opacity", 0.62)));
          canvas.stroke(x, y, width, sectionHeight, cardCornerRadius, 1.0F, Theme.withAlpha(this.activeTheme.border, 0.6F));
-         float settingsBottom = this.drawSettings(canvas, "Click GUI", (List<GuiData$Setting>)sectionEntry.getValue(), x + 20.0F, y + 6.0F, width - 40.0F);
+         float settingsBottom = this.drawSettings(canvas, "Click GUI", (List<GuiData.Setting>)sectionEntry.getValue(), x + 20.0F, y + 6.0F, width - 40.0F);
          if ("General".equals(sectionName)) {
             boolean webGuiAlreadyEnabled = this.store.webMode();
             String webGuiLabel = webGuiAlreadyEnabled ? "Open the web GUI" : "Switch to the web GUI";
@@ -2745,7 +2745,7 @@ public final class ClickGui {
       String title,
       String badge,
       String[] actionLabels,
-      ClickGui$IntAction onAction,
+      ClickGui.IntAction onAction,
       boolean selected
    ) {
       float rowHeight = 52.0F;
@@ -2835,7 +2835,7 @@ public final class ClickGui {
    }
 
    void toast(String message) {
-      this.toasts.add(new ClickGui$Toast(message, this.elapsedTimeSeconds));
+      this.toasts.add(new ClickGui.Toast(message, this.elapsedTimeSeconds));
       if (this.toasts.size() > 4) {
          this.toasts.remove(0);
       }
@@ -2846,7 +2846,7 @@ public final class ClickGui {
       float toastY = this.screenHeight - 40.0F;
 
       for (int toastIndex = this.toasts.size() - 1; toastIndex >= 0; toastIndex--) {
-         ClickGui$Toast toast = this.toasts.get(toastIndex);
+         ClickGui.Toast toast = this.toasts.get(toastIndex);
          float toastAge = this.elapsedTimeSeconds - toast.createdAtSeconds();
          float entryProgress = Anim.easeOutBack(Math.min(1.0F, toastAge / 0.3F));
          float exitProgress = 1.0F - Anim.ease((toastAge - 2.2F) / 0.4F);
@@ -2957,13 +2957,13 @@ public final class ClickGui {
    }
 
    private void hit(float x, float y, float width, float height, Runnable clickAction, Runnable rightClickAction, Consumer<Float> scrollAction) {
-      this.hitRegions.add(new ClickGui$Hit(x, y, width, height, this.clipX, this.clipY, this.clipWidth, this.clipHeight, this.layer, clickAction, rightClickAction, scrollAction));
+      this.hitRegions.add(new ClickGui.Hit(x, y, width, height, this.clipX, this.clipY, this.clipWidth, this.clipHeight, this.layer, clickAction, rightClickAction, scrollAction));
    }
 
-   private ClickGui$Hit hitAt(float mouseX, float mouseY) {
-      ClickGui$Hit topmostHit = null;
+   private ClickGui.Hit hitAt(float mouseX, float mouseY) {
+      ClickGui.Hit topmostHit = null;
 
-      for (ClickGui$Hit hit : this.hitRegions) {
+      for (ClickGui.Hit hit : this.hitRegions) {
          if (hit.contains(mouseX, mouseY) && (topmostHit == null || hit.layer() >= topmostHit.layer())) {
             topmostHit = hit;
          }
@@ -3012,7 +3012,7 @@ public final class ClickGui {
    private Object getSettingValue(String moduleName, String settingName) {
       Object storedValue = "Click GUI".equals(moduleName) ? this.store.gui(settingName) : this.store.value(moduleName, settingName);
       if (storedValue == null && "Click GUI".equals(moduleName)) {
-         for (GuiData$Setting setting : ALL_GUI_SETTINGS) {
+         for (GuiData.Setting setting : ALL_GUI_SETTINGS) {
             if (setting.name.equals(settingName)) {
                return setting.defaultValue();
             }
@@ -3037,7 +3037,7 @@ public final class ClickGui {
       }
    }
 
-   private boolean visible(String moduleName, GuiData$Setting setting) {
+   private boolean visible(String moduleName, GuiData.Setting setting) {
       Map metadata = setting.metadata;
       if (metadata == null) {
          return true;
@@ -3066,9 +3066,9 @@ public final class ClickGui {
       if (currentValue != null) {
          return currentValue;
       } else {
-         GuiData$Module module = this.guiData.modules.get(moduleName);
+         GuiData.Module module = this.guiData.modules.get(moduleName);
 
-         for (GuiData$Setting setting : module != null ? module.settings : ("Click GUI".equals(moduleName) ? ALL_GUI_SETTINGS : List.<GuiData$Setting>of())) {
+         for (GuiData.Setting setting : module != null ? module.settings : ("Click GUI".equals(moduleName) ? ALL_GUI_SETTINGS : List.<GuiData.Setting>of())) {
             if (setting.name.equals(settingName)) {
                return setting.defaultValue();
             }
@@ -3267,5 +3267,74 @@ public final class ClickGui {
          def("Theme Transition", "select", List.of("Fade", "Ripple", "Wipe", "None"), "Fade"),
          def("Page Transition", "select", List.of("Slide", "Fade", "None"), "Slide")
       );
+   }
+
+   interface Ctl {
+      float draw(float x, float y, float width);
+   }
+
+   record Hit(
+      float x,
+      float y,
+      float width,
+      float height,
+      float clipX,
+      float clipY,
+      float clipWidth,
+      float clipHeight,
+      int layer,
+      Runnable clickAction,
+      Runnable rightClickAction,
+      Consumer<Float> scrollAction
+   ) {
+
+      boolean contains(float mouseX, float mouseY) {
+         return mouseX >= this.x
+            && mouseY >= this.y
+            && mouseX <= this.x + this.width
+            && mouseY <= this.y + this.height
+            && mouseX >= this.clipX
+            && mouseY >= this.clipY
+            && mouseX <= this.clipX + this.clipWidth
+            && mouseY <= this.clipY + this.clipHeight;
+      }
+   }
+
+   interface IntAction {
+      void run(int value);
+   }
+
+   final class Pop {
+      final String id;
+      final boolean color;
+      float x;
+      float y;
+      float width;
+      float height;
+      List<String> options;
+      String current;
+      Consumer<String> selectionCallback;
+      String module;
+      String settingName;
+      float scrollY;
+      float scrollTarget;
+      final float openedAt;
+      final TextField filter;
+      float[] hsv;
+
+      Pop(String popupId, boolean colorPicker) {
+         this.scrollY = 0.0F;
+         this.scrollTarget = 0.0F;
+         this.openedAt = ClickGui.this.elapsedTimeSeconds;
+         this.filter = new TextField(24);
+         this.id = popupId;
+         this.color = colorPicker;
+      }
+   }
+
+   record Ripple(String moduleName, float x, float y, float startTimeSeconds) {
+   }
+
+   record Toast(String text, float createdAtSeconds) {
    }
 }

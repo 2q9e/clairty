@@ -21,7 +21,7 @@ import need.clarity.render.Shader;
 import need.clarity.render.ShaderHelper;
 import need.clarity.render.sky.SkyShaderRenderer;
 import need.clarity.render.worldfx.CorpseFx;
-import need.clarity.render.worldfx.CorpseFx$Slot;
+import need.clarity.render.worldfx.CorpseFx;
 import need.clarity.util.ClarityRenderUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
@@ -56,15 +56,15 @@ public final class ShaderEspRenderer {
    private static Shader scanShader;
    private static boolean initDone = false;
    private static boolean initFailed = false;
-   private static final ShaderEspRenderer$Target entityMaskTarget = new ShaderEspRenderer$Target();
-   private static final ShaderEspRenderer$Target glowDownsample2Target = new ShaderEspRenderer$Target();
-   private static final ShaderEspRenderer$Target glowDownsample2ScratchTarget = new ShaderEspRenderer$Target();
-   private static final ShaderEspRenderer$Target glowDownsample4Target = new ShaderEspRenderer$Target();
-   private static final ShaderEspRenderer$Target glowDownsample4ScratchTarget = new ShaderEspRenderer$Target();
-   private static final ShaderEspRenderer$Target sceneDownsample2Target = new ShaderEspRenderer$Target();
-   private static final ShaderEspRenderer$Target sceneDownsample2ScratchTarget = new ShaderEspRenderer$Target();
-   private static final ShaderEspRenderer$Target sceneDownsample4Target = new ShaderEspRenderer$Target();
-   private static final ShaderEspRenderer$Target sceneDownsample4ScratchTarget = new ShaderEspRenderer$Target();
+   private static final ShaderEspRenderer.Target entityMaskTarget = new ShaderEspRenderer.Target();
+   private static final ShaderEspRenderer.Target glowDownsample2Target = new ShaderEspRenderer.Target();
+   private static final ShaderEspRenderer.Target glowDownsample2ScratchTarget = new ShaderEspRenderer.Target();
+   private static final ShaderEspRenderer.Target glowDownsample4Target = new ShaderEspRenderer.Target();
+   private static final ShaderEspRenderer.Target glowDownsample4ScratchTarget = new ShaderEspRenderer.Target();
+   private static final ShaderEspRenderer.Target sceneDownsample2Target = new ShaderEspRenderer.Target();
+   private static final ShaderEspRenderer.Target sceneDownsample2ScratchTarget = new ShaderEspRenderer.Target();
+   private static final ShaderEspRenderer.Target sceneDownsample4Target = new ShaderEspRenderer.Target();
+   private static final ShaderEspRenderer.Target sceneDownsample4ScratchTarget = new ShaderEspRenderer.Target();
    private static int samplerLinear = 0;
    private static final long START = System.nanoTime();
    private static double animTime = 0.0;
@@ -343,7 +343,7 @@ public final class ShaderEspRenderer {
                            double captureScale = Math.min(1.0, 512.0 / Math.max(capturePixelWidth, capturePixelHeight));
                            int captureWidth = Math.max(8, (int)Math.round(capturePixelWidth * captureScale));
                            int captureHeight = Math.max(8, (int)Math.round(capturePixelHeight * captureScale));
-                           CorpseFx$Slot corpseSlot = CorpseFx.acquire(captureWidth, captureHeight);
+                           CorpseFx.Slot corpseSlot = CorpseFx.acquire(captureWidth, captureHeight);
                            int[] samplerBindings = new int[2];
 
                            for (int samplerIndex = 0; samplerIndex < 2; samplerIndex++) {
@@ -443,8 +443,8 @@ public final class ShaderEspRenderer {
       float effectStrength = blurMode ? Math.min(configuredStrength, 8.0F) : configuredStrength;
       float blurRadius = Math.max(0.5F, effectStrength * pixelScale / 1.6F);
       int downsampleFactor = blurRadius <= 6.0F ? 2 : 4;
-      ShaderEspRenderer$Target glowTarget = downsampleFactor == 2 ? glowDownsample2Target : glowDownsample4Target;
-      ShaderEspRenderer$Target glowScratchTarget = downsampleFactor == 2 ? glowDownsample2ScratchTarget : glowDownsample4ScratchTarget;
+      ShaderEspRenderer.Target glowTarget = downsampleFactor == 2 ? glowDownsample2Target : glowDownsample4Target;
+      ShaderEspRenderer.Target glowScratchTarget = downsampleFactor == 2 ? glowDownsample2ScratchTarget : glowDownsample4ScratchTarget;
       if (ensure(glowTarget, width / downsampleFactor, height / downsampleFactor, true) && ensure(glowScratchTarget, width / downsampleFactor, height / downsampleFactor, true)) {
          bind(0, entityMaskTarget.textureId);
          target(glowTarget);
@@ -456,12 +456,12 @@ public final class ShaderEspRenderer {
          ShaderHelper.drawFullScreenQuad();
          downShader.unbind();
          blur(glowTarget, glowScratchTarget, blurRadius / downsampleFactor);
-         ShaderEspRenderer$Target blurredSceneTarget = null;
+         ShaderEspRenderer.Target blurredSceneTarget = null;
          if (blurMode) {
             float sceneBlurStrength = ShaderESP.getBlurAmount() * pixelScale;
             int sceneDownsampleFactor = sceneBlurStrength <= 8.0F ? 2 : 4;
             blurredSceneTarget = sceneDownsampleFactor == 2 ? sceneDownsample2Target : sceneDownsample4Target;
-            ShaderEspRenderer$Target sceneScratchTarget = sceneDownsampleFactor == 2 ? sceneDownsample2ScratchTarget : sceneDownsample4ScratchTarget;
+            ShaderEspRenderer.Target sceneScratchTarget = sceneDownsampleFactor == 2 ? sceneDownsample2ScratchTarget : sceneDownsample4ScratchTarget;
             if (!ensure(blurredSceneTarget, width / sceneDownsampleFactor, height / sceneDownsampleFactor, true) || !ensure(sceneScratchTarget, width / sceneDownsampleFactor, height / sceneDownsampleFactor, true)) {
                return false;
             }
@@ -526,7 +526,7 @@ public final class ShaderEspRenderer {
       }
    }
 
-   private static void blur(ShaderEspRenderer$Target sourceTarget, ShaderEspRenderer$Target scratchTarget, float blurRadius) {
+   private static void blur(ShaderEspRenderer.Target sourceTarget, ShaderEspRenderer.Target scratchTarget, float blurRadius) {
       blurRadius = Math.min(blurRadius, 16.0F);
       blurShader.bind();
       blurShader.setUniform1i("Source", 2);
@@ -578,7 +578,7 @@ public final class ShaderEspRenderer {
       }
    }
 
-   private static void target(ShaderEspRenderer$Target renderTarget) {
+   private static void target(ShaderEspRenderer.Target renderTarget) {
       GL30.glBindFramebuffer(36160, renderTarget.framebufferId);
       GL11.glDrawBuffer(36064);
       GlStateManager._viewport(0, 0, renderTarget.width, renderTarget.height);
@@ -591,7 +591,7 @@ public final class ShaderEspRenderer {
       GlStateManager._activeTexture(33984);
    }
 
-   private static boolean ensure(ShaderEspRenderer$Target renderTarget, int width, int height, boolean floatingPoint) {
+   private static boolean ensure(ShaderEspRenderer.Target renderTarget, int width, int height, boolean floatingPoint) {
       width = Math.max(1, width);
       height = Math.max(1, height);
       if (renderTarget.framebufferId != 0 && renderTarget.width == width && renderTarget.height == height) {
@@ -648,5 +648,15 @@ public final class ShaderEspRenderer {
       Hooks.act1("ShaderEsp.registerOutlinePasses", hookArgument -> registerOutlinePasses((List<?>)hookArgument));
       Hooks.bool1("ShaderEsp.onOutlinePass", ShaderEspRenderer::onOutlinePass);
       Hooks.bool1("ShaderEsp.isHidden", hookArgument -> isHidden(((Number)hookArgument).intValue()));
+   }
+
+   static final class Target {
+      int textureId;
+      int framebufferId;
+      int width;
+      int height;
+
+      Target() {
+      }
    }
 }

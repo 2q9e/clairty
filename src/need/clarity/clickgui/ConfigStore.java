@@ -16,7 +16,7 @@ import java.util.Map.Entry;
 import java.util.function.Consumer;
 import need.clarity.config.ClarityConfig;
 import need.clarity.config.ConfigFiles;
-import need.clarity.config.ConfigFiles$Imported;
+import need.clarity.config.ConfigFiles;
 import need.clarity.config.ConfigSchema;
 import need.clarity.modules.ModuleBase;
 import need.clarity.modules.ModuleRegistry;
@@ -486,7 +486,7 @@ public final class ConfigStore implements GuiStore {
 
    @Override
    public String importProfile(Path filePath, boolean loadAfterImport) {
-      ConfigFiles$Imported importedConfig = ConfigFiles.read(filePath);
+      ConfigFiles.Imported importedConfig = ConfigFiles.read(filePath);
       JsonObject profiles = peek(root(), "__profiles");
       String importedName = importedConfig.name();
       boolean alreadyExists = profiles != null && profiles.get(importedName) != null && profiles.get(importedName).equals(importedConfig.snapshot());

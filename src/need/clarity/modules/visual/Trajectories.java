@@ -4,10 +4,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
 import java.util.List;
 import need.clarity.WorldRenderEvent;
-import need.clarity.WorldRenderEvent$Listener;
+import need.clarity.WorldRenderEvent;
 import need.clarity.modules.ModuleBase;
 import need.clarity.util.ClarityRenderUtils;
-import need.clarity.util.ClarityRenderUtils$ESPEntry;
+import need.clarity.util.ClarityRenderUtils;
 import need.clarity.util.ThemeColors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -23,7 +23,7 @@ public class Trajectories extends ModuleBase {
    public static Trajectories instance;
    private static final int MAX_SIMULATION_TICKS = 300;
    private static final double BOX_HALF_SIZE = 0.08;
-   private final WorldRenderEvent$Listener renderListener = this::renderTrajectories;
+   private final WorldRenderEvent.Listener renderListener = this::renderTrajectories;
    private boolean renderListenerRegistered;
 
    public Trajectories() {
@@ -87,7 +87,7 @@ public class Trajectories extends ModuleBase {
 
       if (renderBoxes) {
          int boxColor = withOpacity(boxColorArgb(), boxOpacity);
-         List<ClarityRenderUtils$ESPEntry> boxEntries = new ArrayList<>();
+         List<ClarityRenderUtils.ESPEntry> boxEntries = new ArrayList<>();
          for (Vec3 point : trajectoryPoints) {
             AABB bounds = new AABB(
                point.x - BOX_HALF_SIZE,
@@ -97,7 +97,7 @@ public class Trajectories extends ModuleBase {
                point.y + BOX_HALF_SIZE,
                point.z + BOX_HALF_SIZE
             );
-            boxEntries.add(new ClarityRenderUtils$ESPEntry(bounds, boxColor));
+            boxEntries.add(new ClarityRenderUtils.ESPEntry(bounds, boxColor));
          }
 
          ClarityRenderUtils.drawEspBoxes(poseStack, boxEntries, false, boxColor, true, true, false, 1.0F);

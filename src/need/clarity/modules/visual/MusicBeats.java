@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Arrays;
 import java.util.function.Consumer;
 import need.clarity.WorldRenderEvent;
-import need.clarity.WorldRenderEvent$Listener;
+import need.clarity.WorldRenderEvent;
 import need.clarity.audio.BeatAnalyzer;
 import need.clarity.modules.ModuleBase;
 import need.clarity.render.Shader;
@@ -16,7 +16,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 
 public class MusicBeats extends ModuleBase {
-   private final WorldRenderEvent$Listener worldRenderListener = this::renderBeatBars;
+   private final WorldRenderEvent.Listener worldRenderListener = this::renderBeatBars;
    private final float[] frequencyBands = new float[32];
    private final float[] bandPeaks = new float[32];
    private final float[] beatAges = new float[4];

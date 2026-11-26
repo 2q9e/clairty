@@ -4,12 +4,12 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
 import java.util.List;
 import need.clarity.WorldRenderEvent;
-import need.clarity.WorldRenderEvent$Listener;
+import need.clarity.WorldRenderEvent;
 import need.clarity.api.Hooks;
 import need.clarity.modules.ModuleBase;
 import need.clarity.render.PlayerESPRenderer;
 import need.clarity.util.ClarityRenderUtils;
-import need.clarity.util.ClarityRenderUtils$ESPEntry;
+import need.clarity.util.ClarityRenderUtils;
 import need.clarity.util.ThemeColors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -20,7 +20,7 @@ import net.minecraft.world.scores.PlayerTeam;
 
 public class PlayerESP extends ModuleBase {
    public static PlayerESP instance;
-   private final WorldRenderEvent$Listener renderListener = this::renderPlayers;
+   private final WorldRenderEvent.Listener renderListener = this::renderPlayers;
    private boolean renderListenerRegistered;
 
    public PlayerESP() {
@@ -89,7 +89,7 @@ public class PlayerESP extends ModuleBase {
       double currentTimeSeconds = System.nanoTime() / 1.0E9;
       Vec3 cameraPosition = ClarityRenderUtils.getCameraPos();
       LocalPlayer localPlayer = minecraft.player;
-      List<ClarityRenderUtils$ESPEntry> entries = new ArrayList<>();
+      List<ClarityRenderUtils.ESPEntry> entries = new ArrayList<>();
 
       for (Player player : minecraft.level.players()) {
          if ((player == localPlayer && hideSelf)
@@ -128,7 +128,7 @@ public class PlayerESP extends ModuleBase {
          }
 
          int argb = Math.round(255.0F * entryOpacity) << 24 | rgb & 0xFFFFFF;
-         entries.add(new ClarityRenderUtils$ESPEntry(renderBounds, argb));
+         entries.add(new ClarityRenderUtils.ESPEntry(renderBounds, argb));
       }
 
       if (!entries.isEmpty()) {

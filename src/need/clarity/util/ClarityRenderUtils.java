@@ -28,6 +28,9 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
+import need.clarity.modules.visual.cosmetics.CosmeticSink;
+import java.util.Arrays;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 public final class ClarityRenderUtils {
    private static final Snippet FOGLESS_LINES_SNIPPET;
    public static final RenderPipeline ESP_FILLED_PIPE;
@@ -142,24 +145,24 @@ public final class ClarityRenderUtils {
       buffers.endBatch(renderType);
    }
 
-   public static ClarityRenderUtils$OrderedBatch beginOrdered(PoseStack poseStack, int renderMode) {
-      return new ClarityRenderUtils$OrderedBatch(poseStack, renderMode);
+   public static ClarityRenderUtils.OrderedBatch beginOrdered(PoseStack poseStack, int renderMode) {
+      return new ClarityRenderUtils.OrderedBatch(poseStack, renderMode);
    }
 
-   public static ClarityRenderUtils$CosmeticBatch beginCosmetics(PoseStack poseStack, int renderMode) {
-      return new ClarityRenderUtils$CosmeticBatch(poseStack, renderMode);
+   public static ClarityRenderUtils.CosmeticBatch beginCosmetics(PoseStack poseStack, int renderMode) {
+      return new ClarityRenderUtils.CosmeticBatch(poseStack, renderMode);
    }
 
-   public static ClarityRenderUtils$CosmeticBatch beginWings(PoseStack poseStack, int renderMode) {
+   public static ClarityRenderUtils.CosmeticBatch beginWings(PoseStack poseStack, int renderMode) {
       return beginCosmetics(poseStack, renderMode);
    }
 
-   public static void drawEspMaskUV(PoseStack poseStack, List<ClarityRenderUtils$ESPEntry> entries) {
+   public static void drawEspMaskUV(PoseStack poseStack, List<ClarityRenderUtils.ESPEntry> entries) {
       if (!entries.isEmpty()) {
          Vec3 cameraOffset = getCameraPos().reverse();
          BufferSource buffers = getVCP();
          VertexConsumer vertices = buffers.getBuffer(CHAMS_UV);
-         for (ClarityRenderUtils$ESPEntry entry : entries) {
+         for (ClarityRenderUtils.ESPEntry entry : entries) {
             AABB cameraRelativeBox = entry.box().move(cameraOffset.x, cameraOffset.y, cameraOffset.z);
             drawUVBox(poseStack, vertices, cameraRelativeBox);
          }
@@ -211,11 +214,11 @@ public final class ClarityRenderUtils {
       return 0xFF000000 | red | (v & 0xFF) << 8;
    }
 
-   public static ClarityRenderUtils$TexBatch beginTextured(PoseStack poseStack, Identifier texture) {
+   public static ClarityRenderUtils.TexBatch beginTextured(PoseStack poseStack, Identifier texture) {
       return beginTextured(poseStack, texture, false);
    }
 
-   public static ClarityRenderUtils$TexBatch beginTextured(PoseStack poseStack, Identifier texture, boolean throughWalls) {
+   public static ClarityRenderUtils.TexBatch beginTextured(PoseStack poseStack, Identifier texture, boolean throughWalls) {
       RenderType renderType = RenderTypes.itemEntityTranslucentCull(texture);
       if (throughWalls) {
          renderType = RenderApi.throughWallsConvert(renderType);
@@ -223,7 +226,7 @@ public final class ClarityRenderUtils {
 
       BufferSource buffers = getVCP();
       Vec3 cameraPosition = getCameraPos();
-      return new ClarityRenderUtils$TexBatch(buffers, renderType, poseStack, cameraPosition);
+      return new ClarityRenderUtils.TexBatch(buffers, renderType, poseStack, cameraPosition);
    }
 
    private ClarityRenderUtils() {
@@ -283,13 +286,13 @@ public final class ClarityRenderUtils {
       drawBoxes(poseStack, boxes, fillArgb, outlineArgb, true, true);
    }
 
-   public static void drawEspMask(PoseStack poseStack, List<ClarityRenderUtils$ESPEntry> entries, boolean throughWalls) {
+   public static void drawEspMask(PoseStack poseStack, List<ClarityRenderUtils.ESPEntry> entries, boolean throughWalls) {
       if (!entries.isEmpty()) {
          Vec3 cameraOffset = getCameraPos().reverse();
          BufferSource buffers = getVCP();
          RenderType renderType = throughWalls ? ESP_QUADS : ESP_QUADS_OCCLUDED;
          VertexConsumer vertices = buffers.getBuffer(renderType);
-         for (ClarityRenderUtils$ESPEntry entry : entries) {
+         for (ClarityRenderUtils.ESPEntry entry : entries) {
             AABB cameraRelativeBox = entry.box().move(cameraOffset.x, cameraOffset.y, cameraOffset.z);
             drawFilledBox(poseStack, vertices, cameraRelativeBox, entry.argb());
          }
@@ -300,7 +303,7 @@ public final class ClarityRenderUtils {
 
    public static void drawEspBoxes(
       PoseStack poseStack,
-      List<ClarityRenderUtils$ESPEntry> entries,
+      List<ClarityRenderUtils.ESPEntry> entries,
       boolean drawFill,
       int fillArgb,
       boolean drawOutline,
@@ -315,7 +318,7 @@ public final class ClarityRenderUtils {
             RenderType fillType = throughWalls ? ESP_QUADS : ESP_QUADS_OCCLUDED;
             VertexConsumer fillVertices = buffers.getBuffer(fillType);
             int animatedFillArgb = anim(fillArgb);
-            for (ClarityRenderUtils$ESPEntry entry : entries) {
+            for (ClarityRenderUtils.ESPEntry entry : entries) {
                AABB cameraRelativeBox = entry.box().move(cameraOffset.x, cameraOffset.y, cameraOffset.z);
                drawFilledBox(poseStack, fillVertices, cameraRelativeBox, animatedFillArgb);
             }
@@ -326,7 +329,7 @@ public final class ClarityRenderUtils {
          if (drawOutline) {
             RenderType outlineType = throughWalls ? ESP_OUTLINE : ESP_OUTLINE_OCCLUDED;
             VertexConsumer outlineVertices = buffers.getBuffer(outlineType);
-            for (ClarityRenderUtils$ESPEntry entry : entries) {
+            for (ClarityRenderUtils.ESPEntry entry : entries) {
                AABB cameraRelativeBox = entry.box().move(cameraOffset.x, cameraOffset.y, cameraOffset.z);
                int animatedArgb = anim(entry.argb());
                if (cornerStyle) {
@@ -757,5 +760,261 @@ public final class ClarityRenderUtils {
             .setOutputTarget(OutputTarget.ITEM_ENTITY_TARGET)
             .createRenderSetup()
       );
+   }
+
+   public static final class CosmeticBatch implements CosmeticSink {
+      private final BufferSource bufferSource;
+      private final RenderType renderType;
+      private final VertexConsumer vertexConsumer;
+      private final Pose pose;
+      private final Vec3 cameraPosition = ClarityRenderUtils.getCameraPos();
+
+      CosmeticBatch(PoseStack poseStack, int wallMode) {
+         this.bufferSource = ClarityRenderUtils.getVCP();
+         RenderType renderType;
+         if (wallMode == 2) {
+            renderType = ClarityRenderUtils.wingChamsType();
+         } else if (wallMode == 1) {
+            renderType = ClarityRenderUtils.WINGS_WALLS;
+         } else {
+            renderType = ClarityRenderUtils.WINGS_OCCLUDED;
+         }
+
+         this.renderType = renderType;
+         this.vertexConsumer = this.bufferSource.getBuffer(this.renderType);
+         this.pose = poseStack.last();
+      }
+
+      private void put(double[] position, int color) {
+         this.vertexConsumer
+            .addVertex(
+               this.pose,
+               (float)(position[0] - this.cameraPosition.x),
+               (float)(position[1] - this.cameraPosition.y),
+               (float)(position[2] - this.cameraPosition.z)
+            )
+            .setColor(ClarityRenderUtils.anim(color));
+      }
+
+      @Override
+      public void quad(double[] firstVertex, double[] secondVertex, double[] thirdVertex, double[] fourthVertex, int firstColor, int secondColor, int thirdColor, int fourthColor) {
+         this.put(firstVertex, firstColor);
+         this.put(secondVertex, secondColor);
+         this.put(thirdVertex, thirdColor);
+         this.put(fourthVertex, fourthColor);
+      }
+
+      public void end() {
+         this.bufferSource.endBatch(this.renderType);
+      }
+   }
+
+   public record ESPEntry(AABB box, int argb) {
+   }
+
+   public static final class OrderedBatch implements CosmeticSink {
+      private static float[] positionBuffer = new float[12288];
+      private static int[] colorBuffer = new int[4096];
+      private static long[] sortKeyBuffer = new long[1024];
+      private final BufferSource bufferSource;
+      private final RenderType type;
+      private final VertexConsumer vertexConsumer;
+      private final Pose pose;
+      private final Vec3 cameraPosition = ClarityRenderUtils.getCameraPos();
+      private int quadCount;
+
+      OrderedBatch(PoseStack poseStack, int renderLayerId) {
+         this.bufferSource = ClarityRenderUtils.getVCP();
+         this.type = ClarityRenderUtils.orderedType(renderLayerId);
+         this.vertexConsumer = this.bufferSource.getBuffer(this.type);
+         this.pose = poseStack.last();
+      }
+
+      @Override
+      public void quad(double[] pointA, double[] pointB, double[] pointC, double[] pointD, int colorA, int colorB, int colorC, int colorD) {
+         if (this.quadCount == sortKeyBuffer.length) {
+            sortKeyBuffer = Arrays.copyOf(sortKeyBuffer, this.quadCount * 2);
+            positionBuffer = Arrays.copyOf(positionBuffer, this.quadCount * 24);
+            colorBuffer = Arrays.copyOf(colorBuffer, this.quadCount * 8);
+         }
+
+         int positionOffset = this.quadCount * 12;
+         double relativeXSum = 0.0;
+         double relativeYSum = 0.0;
+         double relativeZSum = 0.0;
+
+         for (int vertexIndex = 0; vertexIndex < 4; vertexIndex++) {
+            double[] vertexPosition;
+            if (vertexIndex == 0) {
+               vertexPosition = pointA;
+            } else if (vertexIndex == 1) {
+               vertexPosition = pointB;
+            } else if (vertexIndex == 2) {
+               vertexPosition = pointC;
+            } else {
+               vertexPosition = pointD;
+            }
+
+            float relativeX = (float)(vertexPosition[0] - this.cameraPosition.x);
+            float relativeY = (float)(vertexPosition[1] - this.cameraPosition.y);
+            float relativeZ = (float)(vertexPosition[2] - this.cameraPosition.z);
+            positionBuffer[positionOffset + vertexIndex * 3] = relativeX;
+            positionBuffer[positionOffset + vertexIndex * 3 + 1] = relativeY;
+            positionBuffer[positionOffset + vertexIndex * 3 + 2] = relativeZ;
+            relativeXSum += relativeX;
+            relativeYSum += relativeY;
+            relativeZSum += relativeZ;
+         }
+
+         double relativeCenterX = relativeXSum * 0.25;
+         double relativeCenterY = relativeYSum * 0.25;
+         double relativeCenterZ = relativeZSum * 0.25;
+         int colorOffset = this.quadCount * 4;
+         colorBuffer[colorOffset] = colorA;
+         colorBuffer[colorOffset + 1] = colorB;
+         colorBuffer[colorOffset + 2] = colorC;
+         colorBuffer[colorOffset + 3] = colorD;
+         float cameraDistanceSquared = (float)(relativeCenterX * relativeCenterX + relativeCenterY * relativeCenterY + relativeCenterZ * relativeCenterZ);
+         long[] sortKeys = sortKeyBuffer;
+         int sortKeyIndex = this.quadCount;
+         long sortKey = (long)Float.floatToIntBits(cameraDistanceSquared) << 32 | this.quadCount;
+         sortKeys[sortKeyIndex] = sortKey;
+         int nextQuadCount = this.quadCount + 1;
+         this.quadCount = nextQuadCount;
+      }
+
+      public void nextLayer() {
+         if (this.quadCount != 0) {
+            int quadCount = this.quadCount;
+            Arrays.sort(sortKeyBuffer, 0, quadCount);
+
+            for (int sortedKeyIndex = this.quadCount - 1; sortedKeyIndex >= 0; sortedKeyIndex += -1) {
+               int quadIndex = (int)(sortKeyBuffer[sortedKeyIndex] & 4294967295L);
+               int positionOffset = quadIndex * 12;
+               int colorOffset = quadIndex * 4;
+
+               for (int vertexIndex = 0; vertexIndex < 4; vertexIndex++) {
+                  this.vertexConsumer
+                     .addVertex(this.pose, positionBuffer[positionOffset + vertexIndex * 3], positionBuffer[positionOffset + vertexIndex * 3 + 1], positionBuffer[positionOffset + vertexIndex * 3 + 2])
+                     .setColor(ClarityRenderUtils.anim(colorBuffer[colorOffset + vertexIndex]));
+               }
+            }
+
+            this.quadCount = 0;
+         }
+      }
+
+      public void end() {
+         this.nextLayer();
+         this.bufferSource.endBatch(this.type);
+      }
+   }
+
+   public static final class TexBatch {
+      private final BufferSource bufferSource;
+      private final RenderType renderType;
+      private final VertexConsumer vertexConsumer;
+      private final Pose pose;
+      private final Vec3 cameraPosition;
+
+      TexBatch(BufferSource bufferSource, RenderType renderType, PoseStack poseStack, Vec3 cameraPosition) {
+         this.bufferSource = bufferSource;
+         this.renderType = renderType;
+         this.vertexConsumer = bufferSource.getBuffer(renderType);
+         this.pose = poseStack.last();
+         this.cameraPosition = cameraPosition;
+      }
+
+      public void quad(Vec3 firstCorner, Vec3 secondCorner, Vec3 thirdCorner, Vec3 fourthCorner, int color) {
+         int animatedColor = ClarityRenderUtils.anim(color);
+         boolean frontFacing = secondCorner.subtract(firstCorner)
+            .cross(thirdCorner.subtract(firstCorner))
+            .dot(this.cameraPosition.subtract(firstCorner)) >= 0.0;
+
+         if (frontFacing) {
+            this.vert(firstCorner, 0.0F, 0.0F, animatedColor);
+            this.vert(secondCorner, 1.0F, 0.0F, animatedColor);
+            this.vert(thirdCorner, 1.0F, 1.0F, animatedColor);
+            this.vert(fourthCorner, 0.0F, 1.0F, animatedColor);
+         } else {
+            this.vert(fourthCorner, 0.0F, 1.0F, animatedColor);
+            this.vert(thirdCorner, 1.0F, 1.0F, animatedColor);
+            this.vert(secondCorner, 1.0F, 0.0F, animatedColor);
+            this.vert(firstCorner, 0.0F, 0.0F, animatedColor);
+         }
+      }
+
+      public void billboard(Vec3 center, double halfWidth, double halfHeight, double rollRadians, int color) {
+         Vec3 cameraOffset = this.cameraPosition.subtract(center);
+         double cameraDistance = cameraOffset.length();
+         if (!(cameraDistance < 1.0E-4)) {
+            Vec3 viewDirection = cameraOffset.scale(1.0 / cameraDistance);
+            double worldUpX = 0.0;
+            double worldUpY = 1.0;
+            double worldUpZ = 0.0;
+            Vec3 worldUp = new Vec3(worldUpX, worldUpY, worldUpZ);
+            Vec3 rightVectorCandidate = worldUp.cross(viewDirection);
+            double rightVectorLength = rightVectorCandidate.length();
+            Vec3 rightVector;
+            if (rightVectorLength < 1.0E-4) {
+               double fallbackRightX = 1.0;
+               double fallbackRightY = 0.0;
+               double fallbackRightZ = 0.0;
+               rightVector = new Vec3(fallbackRightX, fallbackRightY, fallbackRightZ);
+            } else {
+               rightVector = rightVectorCandidate.scale(1.0 / rightVectorLength);
+            }
+
+            Vec3 rolledRightVector = rightVector;
+            Vec3 upVector = viewDirection.cross(rightVector);
+            if (rollRadians != 0.0) {
+               double rollCosine = Math.cos(rollRadians);
+               double rollSine = Math.sin(rollRadians);
+               Vec3 rotatedRightVector = rightVector.scale(rollCosine).add(upVector.scale(rollSine));
+               Vec3 rotatedUpVector = upVector.scale(rollCosine).subtract(rightVector.scale(rollSine));
+               rolledRightVector = rotatedRightVector;
+               upVector = rotatedUpVector;
+            }
+
+            Vec3 halfWidthVector = rolledRightVector.scale(halfWidth);
+            Vec3 halfHeightVector = upVector.scale(halfHeight);
+            this.quad(
+               center.subtract(halfWidthVector).add(halfHeightVector),
+               center.add(halfWidthVector).add(halfHeightVector),
+               center.add(halfWidthVector).subtract(halfHeightVector),
+               center.subtract(halfWidthVector).subtract(halfHeightVector),
+               color
+            );
+         }
+      }
+
+      public void flat(Vec3 center, double radius, double rotationRadians, int color) {
+         double cosineScaledRadius = Math.cos(rotationRadians) * radius;
+         double sineScaledRadius = Math.sin(rotationRadians) * radius;
+         Vec3 firstCorner = center.add(-cosineScaledRadius + sineScaledRadius, 0.0, -sineScaledRadius - cosineScaledRadius);
+         Vec3 secondCorner = center.add(cosineScaledRadius + sineScaledRadius, 0.0, sineScaledRadius - cosineScaledRadius);
+         Vec3 thirdCorner = center.add(cosineScaledRadius - sineScaledRadius, 0.0, sineScaledRadius + cosineScaledRadius);
+         Vec3 fourthCorner = center.add(-cosineScaledRadius - sineScaledRadius, 0.0, -sineScaledRadius + cosineScaledRadius);
+         this.quad(firstCorner, secondCorner, thirdCorner, fourthCorner, color);
+      }
+
+      private void vert(Vec3 position, float textureU, float textureV, int color) {
+         this.vertexConsumer
+            .addVertex(
+               this.pose,
+               (float)(position.x - this.cameraPosition.x),
+               (float)(position.y - this.cameraPosition.y),
+               (float)(position.z - this.cameraPosition.z)
+            )
+            .setColor(color)
+            .setUv(textureU, textureV)
+            .setOverlay(OverlayTexture.NO_OVERLAY)
+            .setLight(15728880)
+            .setNormal(this.pose, 0.0F, 1.0F, 0.0F);
+      }
+
+      public void end() {
+         this.bufferSource.endBatch(this.renderType);
+      }
    }
 }

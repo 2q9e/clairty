@@ -2,7 +2,7 @@ package need.clarity.modules.visual;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import need.clarity.WorldRenderEvent;
-import need.clarity.WorldRenderEvent$Listener;
+import need.clarity.WorldRenderEvent;
 import need.clarity.modules.ModuleBase;
 import need.clarity.modules.combat.AimAssist;
 import need.clarity.modules.visual.cosmetics.CosmeticAnchor;
@@ -10,7 +10,7 @@ import need.clarity.modules.visual.cosmetics.CosmeticTransform;
 import need.clarity.modules.visual.cosmetics.CosmeticEntityPose;
 import need.clarity.render.worldfx.CosmeticFx;
 import need.clarity.util.ClarityRenderUtils;
-import need.clarity.util.ClarityRenderUtils$CosmeticBatch;
+import need.clarity.util.ClarityRenderUtils;
 import need.clarity.util.ThemeColors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -21,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
 
 public class Hats extends ModuleBase {
    public static Hats instance;
-   private final WorldRenderEvent$Listener renderListener = this::renderHat;
+   private final WorldRenderEvent.Listener renderListener = this::renderHat;
    private boolean renderListenerRegistered = false;
    private final long animationStartTimeNanos = System.nanoTime();
 
@@ -185,7 +185,7 @@ public class Hats extends ModuleBase {
                   }
 
                   double animationElapsedSeconds = (System.nanoTime() - this.animationStartTimeNanos) / 1.0E9;
-                  ClarityRenderUtils$CosmeticBatch cosmeticBatch = ClarityRenderUtils.beginCosmetics(poseStack, visibilityMode);
+                  ClarityRenderUtils.CosmeticBatch cosmeticBatch = ClarityRenderUtils.beginCosmetics(poseStack, visibilityMode);
                   double contextOpacity = opacity;
                   double contextAnimationTime = animationElapsedSeconds;
                   need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext = new need.clarity.modules.visual.cosmetics.CosmeticRenderContext(

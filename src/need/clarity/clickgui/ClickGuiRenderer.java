@@ -19,6 +19,10 @@ import org.lwjgl.nanovg.NanoVG;
 import org.lwjgl.nanovg.NanoVGGL3;
 import org.lwjgl.opengl.GL33C;
 
+import com.mojang.blaze3d.opengl.GlTexture;
+import com.mojang.blaze3d.textures.TextureFormat;
+import com.mojang.blaze3d.textures.GpuTexture;
+import net.minecraft.client.renderer.texture.AbstractTexture;
 public final class ClickGuiRenderer {
    private static final Identifier OVERLAY_ID = Identifier.fromNamespaceAndPath("clarity", "clickgui-overlay");
    private static long nanoVgContext;
@@ -313,12 +317,32 @@ public final class ClickGuiRenderer {
             } else {
                framebufferWidth = width;
                framebufferHeight = height;
-               ClickGuiRenderer$BridgeGlTexture bridgeGlTexture = new ClickGuiRenderer$BridgeGlTexture(framebuffer.texture(), framebufferWidth, framebufferHeight);
+               ClickGuiRenderer.BridgeGlTexture bridgeGlTexture = new ClickGuiRenderer.BridgeGlTexture(framebuffer.texture(), framebufferWidth, framebufferHeight);
                GpuTextureView textureView = RenderSystem.getDevice().createTextureView(bridgeGlTexture);
                GpuSampler sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
-               minecraftClient.getTextureManager().register(OVERLAY_ID, new ClickGuiRenderer$BridgeTexture(bridgeGlTexture, textureView, sampler));
+               minecraftClient.getTextureManager().register(OVERLAY_ID, new ClickGuiRenderer.BridgeTexture(bridgeGlTexture, textureView, sampler));
             }
          }
+      }
+   }
+
+   static final class BridgeGlTexture extends GlTexture {
+      BridgeGlTexture(int textureId, int width, int height) {
+         super(12, "clarity-clickgui-overlay", TextureFormat.RGBA8, width, height, 1, 1, textureId);
+      }
+
+      public void close() {
+      }
+   }
+
+   static final class BridgeTexture extends AbstractTexture {
+      BridgeTexture(GpuTexture texture, GpuTextureView textureView, GpuSampler sampler) {
+         this.texture = texture;
+         this.textureView = textureView;
+         this.sampler = sampler;
+      }
+
+      public void close() {
       }
    }
 }

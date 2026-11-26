@@ -16,7 +16,7 @@ import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 import need.clarity.PerPacketEvents;
 import need.clarity.WorldRenderEvent;
-import need.clarity.WorldRenderEvent$Listener;
+import need.clarity.WorldRenderEvent;
 import need.clarity.config.ClarityConfig;
 import need.clarity.event.EventPacketReceive;
 import need.clarity.modules.ModuleBase;
@@ -45,7 +45,7 @@ public class Search extends ModuleBase {
    private volatile Set<Block> targetBlocks = Collections.emptySet();
    private volatile boolean onlyVisibleBlocks;
    private final Consumer<EventPacketReceive> packetListener = this::onPacketReceived;
-   private final WorldRenderEvent$Listener worldRenderListener = this::renderMatches;
+   private final WorldRenderEvent.Listener worldRenderListener = this::renderMatches;
 
    public Search() {
       super("Search", "Visual");

@@ -2,7 +2,7 @@ package need.clarity.modules.visual;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import need.clarity.WorldRenderEvent;
-import need.clarity.WorldRenderEvent$Listener;
+import need.clarity.WorldRenderEvent;
 import need.clarity.modules.ModuleBase;
 import need.clarity.modules.combat.AimAssist;
 import need.clarity.modules.visual.player_model.PlayerModelGeometry;
@@ -22,7 +22,7 @@ import org.joml.Matrix4f;
 
 public class PlayerModel extends ModuleBase {
    public static PlayerModel instance;
-   private final WorldRenderEvent$Listener worldRenderListener = this::handleWorldRender;
+   private final WorldRenderEvent.Listener worldRenderListener = this::handleWorldRender;
    private boolean worldRenderListenerRegistered = false;
    private long lastFrameTimeNanos = 0L;
    private double motionPhase = 0.0;

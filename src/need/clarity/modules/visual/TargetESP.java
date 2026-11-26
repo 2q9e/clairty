@@ -3,7 +3,7 @@ package need.clarity.modules.visual;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
 import need.clarity.WorldRenderEvent;
-import need.clarity.WorldRenderEvent$Listener;
+import need.clarity.WorldRenderEvent;
 import need.clarity.api.ChamsApi;
 import need.clarity.modules.ModuleBase;
 import need.clarity.modules.combat.AimAssist;
@@ -16,9 +16,9 @@ import need.clarity.render.esp.ShaderEspRenderer;
 import need.clarity.render.worldfx.CorpseFx;
 import need.clarity.render.worldfx.ShapeFx;
 import need.clarity.util.ClarityRenderUtils;
-import need.clarity.util.ClarityRenderUtils$CosmeticBatch;
-import need.clarity.util.ClarityRenderUtils$ESPEntry;
-import need.clarity.util.ClarityRenderUtils$TexBatch;
+import need.clarity.util.ClarityRenderUtils;
+import need.clarity.util.ClarityRenderUtils;
+import need.clarity.util.ClarityRenderUtils;
 import need.clarity.util.ThemeColors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
@@ -29,7 +29,7 @@ import net.minecraft.world.phys.Vec3;
 
 public class TargetESP extends ModuleBase {
    public static TargetESP instance;
-   private final WorldRenderEvent$Listener worldRenderListener = this::renderTargetEsp;
+   private final WorldRenderEvent.Listener worldRenderListener = this::renderTargetEsp;
    private boolean renderListenerRegistered = false;
    private long lastCosmeticFrameTimeNanos = 0L;
    private double cosmeticAnimationPhase = 0.0;
@@ -140,7 +140,7 @@ public class TargetESP extends ModuleBase {
                      int outlineArgb = Math.round(clampOpacity(outlineOpacity) * 255.0F) << 24 | outlineRgb & 16777215;
                      int fillArgb = Math.round(clampOpacity(fillOpacity) * 255.0F) << 24 | fillRgb & 16777215;
                      AABB targetBounds = target.getBoundingBox().inflate(0.12);
-                     List<ClarityRenderUtils$ESPEntry> entries = List.of(new ClarityRenderUtils$ESPEntry(targetBounds, outlineArgb));
+                     List<ClarityRenderUtils.ESPEntry> entries = List.of(new ClarityRenderUtils.ESPEntry(targetBounds, outlineArgb));
                      float outlineThickness = this.getSetting("Outline Thickness", 2.0F);
                      ClarityRenderUtils.drawEspBoxes(poseStack, entries, fillEnabled, fillArgb, true, throughWalls, false, outlineThickness);
                   }
@@ -269,7 +269,7 @@ public class TargetESP extends ModuleBase {
          wallMode = throughWalls ? (byte)1 : (byte)0;
       }
 
-      ClarityRenderUtils$CosmeticBatch batch = ClarityRenderUtils.beginCosmetics(poseStack, wallMode);
+      ClarityRenderUtils.CosmeticBatch batch = ClarityRenderUtils.beginCosmetics(poseStack, wallMode);
       need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext = new need.clarity.modules.visual.cosmetics.CosmeticRenderContext(
          batch, primaryColor, secondaryColor, opacity, this.cosmeticRotationTime, animate
       );
@@ -303,7 +303,7 @@ public class TargetESP extends ModuleBase {
             int imageOpacity = Math.round(clampOpacity(this.getSetting("Image Opacity", 0.9F)) * 255.0F);
             boolean throughWalls = Chams.instance != null && Chams.instance.isEnabled() && ChamsApi.isThroughWalls();
 
-            ClarityRenderUtils$TexBatch textureBatch = ClarityRenderUtils.beginTextured(poseStack, texture, throughWalls);
+            ClarityRenderUtils.TexBatch textureBatch = ClarityRenderUtils.beginTextured(poseStack, texture, throughWalls);
             textureBatch.billboard(billboardPosition, imageSize, imageSize, imageRotationRadians, imageOpacity << 24 | imageRgb);
             textureBatch.end();
          }

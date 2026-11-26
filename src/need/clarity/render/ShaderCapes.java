@@ -22,6 +22,10 @@ import org.lwjgl.stb.STBImage;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
 
+import com.mojang.blaze3d.opengl.GlTexture;
+import com.mojang.blaze3d.textures.TextureFormat;
+import com.mojang.blaze3d.textures.GpuTexture;
+import net.minecraft.client.renderer.texture.AbstractTexture;
 public final class ShaderCapes {
    public static final String[] IDS = new String[]{"clarity_aurora", "clarity_nebula", "clarity_flow", "clarity_circuit", "clarity_prism"};
    public static final Identifier TEX_ID = Identifier.fromNamespaceAndPath("clarity", "capes/shader_cape");
@@ -156,10 +160,10 @@ public final class ShaderCapes {
             failed = true;
             return false;
          } else {
-            ShaderCapes$BridgeGlTexture bridgeTexture = new ShaderCapes$BridgeGlTexture(capeTextureId);
+            ShaderCapes.BridgeGlTexture bridgeTexture = new ShaderCapes.BridgeGlTexture(capeTextureId);
             GpuTextureView textureView = RenderSystem.getDevice().createTextureView(bridgeTexture);
             GpuSampler sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
-            Minecraft.getInstance().getTextureManager().register(TEX_ID, new ShaderCapes$BridgeTexture(bridgeTexture, textureView, sampler));
+            Minecraft.getInstance().getTextureManager().register(TEX_ID, new ShaderCapes.BridgeTexture(bridgeTexture, textureView, sampler));
             registered = true;
             return true;
          }
@@ -305,6 +309,26 @@ public final class ShaderCapes {
          return shaderSource;
       } catch (IOException resourceReadFailure) {
          throw new RuntimeException(resourceReadFailure);
+      }
+   }
+
+   static final class BridgeGlTexture extends GlTexture {
+      BridgeGlTexture(int textureId) {
+         super(12, "clarity-shader-cape", TextureFormat.RGBA8, 512, 256, 1, 1, textureId);
+      }
+
+      public void close() {
+      }
+   }
+
+   static final class BridgeTexture extends AbstractTexture {
+      BridgeTexture(GpuTexture texture, GpuTextureView textureView, GpuSampler sampler) {
+         this.texture = texture;
+         this.textureView = textureView;
+         this.sampler = sampler;
+      }
+
+      public void close() {
       }
    }
 }

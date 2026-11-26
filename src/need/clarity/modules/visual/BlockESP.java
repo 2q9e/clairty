@@ -12,11 +12,11 @@ import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import need.clarity.WorldRenderEvent;
-import need.clarity.WorldRenderEvent$Listener;
+import need.clarity.WorldRenderEvent;
 import need.clarity.config.ClarityConfig;
 import need.clarity.modules.ModuleBase;
 import need.clarity.util.ClarityRenderUtils;
-import need.clarity.util.ClarityRenderUtils$ESPEntry;
+import need.clarity.util.ClarityRenderUtils;
 import need.clarity.util.ThemeColors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -34,7 +34,7 @@ public class BlockESP extends ModuleBase {
    private static final ExecutorService CHUNK_SCAN_EXECUTOR;
    private volatile Set<Block> selectedBlocks;
    private volatile boolean onlyVisibleBlocks;
-   private final WorldRenderEvent$Listener worldRenderListener;
+   private final WorldRenderEvent.Listener worldRenderListener;
 
    public BlockESP() {
       super("Block ESP", "Visual");
@@ -130,7 +130,7 @@ public class BlockESP extends ModuleBase {
       JsonObject perBlockColors = "Per Block".equals(colorMode)
          ? ClarityConfig.getBlockColors("Block ESP")
          : null;
-      Map<Integer, List<ClarityRenderUtils$ESPEntry>> boxesByColor = new HashMap<>();
+      Map<Integer, List<ClarityRenderUtils.ESPEntry>> boxesByColor = new HashMap<>();
 
       for (BlockEspChunkScanner scanner : this.chunkScanners.values()) {
          for (BlockEspBlock block : scanner.getScannedBlocks()) {
@@ -155,18 +155,18 @@ public class BlockESP extends ModuleBase {
             }
 
             boxesByColor.computeIfAbsent(rgb & 16777215, ignored -> new java.util.ArrayList<>())
-               .add(new ClarityRenderUtils$ESPEntry(block.box(), 0));
+               .add(new ClarityRenderUtils.ESPEntry(block.box(), 0));
          }
       }
 
-      for (Map.Entry<Integer, List<ClarityRenderUtils$ESPEntry>> colorGroup : boxesByColor.entrySet()) {
+      for (Map.Entry<Integer, List<ClarityRenderUtils.ESPEntry>> colorGroup : boxesByColor.entrySet()) {
          int rgb = colorGroup.getKey();
          int outlineColor = withAlpha(rgb, getOutlineOpacity());
          int fillColor = withAlpha(rgb, getFillOpacity());
-         List<ClarityRenderUtils$ESPEntry> boxes = colorGroup.getValue();
+         List<ClarityRenderUtils.ESPEntry> boxes = colorGroup.getValue();
          for (int index = 0; index < boxes.size(); index++) {
             AABB box = boxes.get(index).box();
-            boxes.set(index, new ClarityRenderUtils$ESPEntry(box, outlineColor));
+            boxes.set(index, new ClarityRenderUtils.ESPEntry(box, outlineColor));
          }
 
          ClarityRenderUtils.drawEspBoxes(

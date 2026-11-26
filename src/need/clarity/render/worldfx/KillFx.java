@@ -11,7 +11,7 @@ public final class KillFx {
    private static final int[][] NATURAL = new int[][]{
       {16765562, 16738877}, {10475775, 5930239}, {6087167, 2780159}, {11820287, 3807884}, {16770442, 16777215}, {8382719, 13169919}
    };
-   private static final List<KillFx$Kill> kills = new ArrayList<>();
+   private static final List<KillFx.Kill> kills = new ArrayList<>();
    private static int counter = 0;
    private static final float[] RIGHT_AXIS = new float[3];
    private static final float[] UP_AXIS = new float[3];
@@ -35,7 +35,7 @@ public final class KillFx {
    }
 
    public static void spawn(int style, double x, double y, double z, float width, float height) {
-      kills.add(new KillFx$Kill(style, x, y, z, width, height, System.nanoTime(), counter++ * 0.6180339F % 1.0F));
+      kills.add(new KillFx.Kill(style, x, y, z, width, height, System.nanoTime(), counter++ * 0.6180339F % 1.0F));
 
       while (kills.size() > 24) {
          kills.remove(0);
@@ -71,7 +71,7 @@ public final class KillFx {
             WorldFx.begin();
             int instanceCount = 0;
 
-            for (KillFx$Kill kill : kills) {
+            for (KillFx.Kill kill : kills) {
                if (kill.style == styleIndex) {
                   float progress = (float)Math.min(1.0, (currentTimeNanos - kill.createdAtNanos) / 1.0E9 / LIFE[styleIndex]);
                   float relativeX = (float)(kill.x - cameraPosition.x);
@@ -242,5 +242,36 @@ public final class KillFx {
 
    private static float[] rgb(int packedColor) {
       return new float[]{(packedColor >> 16 & 0xFF) / 255.0F, (packedColor >> 8 & 0xFF) / 255.0F, (packedColor & 0xFF) / 255.0F};
+   }
+
+   static final class Kill {
+      final int style;
+      final double x;
+      final double y;
+      final double z;
+      final float width;
+      final float height;
+      final long createdAtNanos;
+      final float seed;
+
+      Kill(
+         int style,
+         double x,
+         double y,
+         double z,
+         float width,
+         float height,
+         long createdAtNanos,
+         float seed
+      ) {
+         this.style = style;
+         this.x = x;
+         this.y = y;
+         this.z = z;
+         this.width = width;
+         this.height = height;
+         this.createdAtNanos = createdAtNanos;
+         this.seed = seed;
+      }
    }
 }
