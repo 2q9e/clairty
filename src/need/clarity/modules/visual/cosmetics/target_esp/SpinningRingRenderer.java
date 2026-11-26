@@ -140,7 +140,7 @@ public final class SpinningRingRenderer implements need.clarity.modules.visual.c
             (0.34 + 0.62 * edgeFade) * positionOpacityOperator.applyAsDouble(progress) * fadeAmount
          );
       };
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, ringStartAngle, ringRadius, ringWidth, ringSegments, radialSegments, ringColorSampler);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawTorus(context, ringStartAngle, ringRadius, ringWidth, ringSegments, radialSegments, ringColorSampler);
       if (drawAccents) {
          double accentWidth = ringWidth * 3.0;
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler accentColorSampler = (progress, angularProgress) -> {
@@ -149,7 +149,7 @@ public final class SpinningRingRenderer implements need.clarity.modules.visual.c
                need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(primaryColor, secondaryColor, progressFade), (0.05 + 0.13 * progressFade) * positionOpacityOperator.applyAsDouble(progress) * fadeAmount
             );
          };
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.0, ringRadius, accentWidth, accentSegments, 3, accentColorSampler);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawTorus(context, 0.0, ringRadius, accentWidth, accentSegments, 3, accentColorSampler);
          double spokeLength = 0.075 * heightScale;
          double spokeWidth = ringWidth * 0.95;
 

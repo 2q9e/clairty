@@ -82,7 +82,7 @@ public final class ClassicHaloRenderer implements need.clarity.modules.visual.co
             1.0 - 0.22 * lowerTubeShadow
          );
       };
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.0, 0.3, 0.022, 36, 6, haloColors);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawTorus(context, 0.0, 0.3, 0.022, 36, 6, haloColors);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler upperGlowColors = (circumferenceU, surfaceV) ->
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(haloColors.at(circumferenceU, 0.25), 0.45),
@@ -104,7 +104,7 @@ public final class ClassicHaloRenderer implements need.clarity.modules.visual.co
       );
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler innerHaloColors = (circumferenceU, tubeV) ->
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(haloColors.at(circumferenceU, 0.25), 0.15);
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.0, 0.3, 0.0572, 28, 6, innerHaloColors);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawTorus(context, 0.0, 0.3, 0.0572, 28, 6, innerHaloColors);
       context.popTransform();
    }
 }

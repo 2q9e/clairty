@@ -79,7 +79,7 @@ public final class ChinaHatRenderer implements need.clarity.modules.visual.cosme
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler brimColorSampler = (angularProgress, heightProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(a(a(angularProgress), paletteColors), 0.5), 1.0
          );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.0, 0.65, 0.012, 40, 4, brimColorSampler);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawTorus(renderContext, 0.0, 0.65, 0.012, 40, 4, brimColorSampler);
       }
 
       renderContext.popTransform();

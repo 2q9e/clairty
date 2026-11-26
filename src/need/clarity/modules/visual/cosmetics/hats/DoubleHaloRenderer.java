@@ -84,8 +84,8 @@ public final class DoubleHaloRenderer implements need.clarity.modules.visual.cos
       renderContext.scaleTransform(scalePulse);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler outerHaloSampler = a(primaryColor, secondaryColor, swirlPhase, 1.0, animationTime);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler innerHaloSampler = a(secondaryColor, primaryColor, -swirlPhase, -1.0, animationTime);
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.2, 0.33, 0.024, 36, 5, outerHaloSampler);
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.37, 0.24, 0.016, 32, 4, innerHaloSampler);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawTorus(renderContext, 0.2, 0.33, 0.024, 36, 5, outerHaloSampler);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawTorus(renderContext, 0.37, 0.24, 0.016, 32, 4, innerHaloSampler);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler outerGlowSampler = (ringProgress, verticalProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(outerHaloSampler.at(ringProgress, 0.25), 0.45), 0.5 * (1.0 - verticalProgress) * (1.0 - verticalProgress)
       );

@@ -236,7 +236,7 @@ public final class CosmeticGeometry {
       }
    }
 
-   public static void a(CosmeticRenderContext context, double centerY, double majorRadius, double tubeRadius, int majorSegments, int tubeSegments, CosmeticColorSampler colors) {
+   public static void drawTorus(CosmeticRenderContext context, double centerY, double majorRadius, double tubeRadius, int majorSegments, int tubeSegments, CosmeticColorSampler colors) {
       for (int majorSegment = 0; majorSegment < majorSegments; majorSegment++) {
          double startU = (double)majorSegment / majorSegments;
          double endU = (double)(majorSegment + 1) / majorSegments;
