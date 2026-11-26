@@ -41,7 +41,7 @@ final class KillEffectGeometry {
       return need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(x, groundFunction.at(x, z) + heightOffset, z);
    }
 
-   static void a(
+   static void drawGroundAnnulus(
       need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, KillEffectGroundFunction ground, double heightOffset, double innerRadius, double outerRadius, int segmentCount, need.clarity.modules.visual.cosmetics.CosmeticColorSampler colorSampler
    ) {
       if (!(outerRadius <= innerRadius + 1.0E-6)) {
@@ -73,7 +73,7 @@ final class KillEffectGeometry {
       }
    }
 
-   static void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, KillEffectGroundFunction ground, double heightOffset, double radius, int segmentCount, need.clarity.modules.visual.cosmetics.CosmeticColorSampler colorSampler) {
+   static void drawGroundDisk(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, KillEffectGroundFunction ground, double heightOffset, double radius, int segmentCount, need.clarity.modules.visual.cosmetics.CosmeticColorSampler colorSampler) {
       if (!(radius <= 1.0E-6)) {
          double[] diskCenter = pointOnGround(ground, heightOffset, 0.0, 0.0);
          double[][] circlePoints = new double[segmentCount + 1][];
@@ -119,7 +119,7 @@ final class KillEffectGeometry {
       return resolvedValues;
    }
 
-   static void a(
+   static void drawGroundRibbon(
       need.clarity.modules.visual.cosmetics.CosmeticRenderContext context,
       KillEffectGroundFunction ground,
       double heightOffset,

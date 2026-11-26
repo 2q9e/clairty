@@ -3,24 +3,24 @@ package need.clarity.modules.visual.cosmetics.hats;
 import java.util.function.DoubleUnaryOperator;
 
 public final class FlameCrownRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
-   static final double a = 0.262;
-   static final double b = 0.285;
-   static final double c = 0.075;
-   static final double d = 0.06;
-   static final int e = 28;
-   static final int f = 7;
-   static final int g = 5;
-   static final int h = 12;
-   static final double[] i;
-   private static final double j = Math.PI * 2;
-   private final HatRenderSettings k;
+   static final double CROWN_BASE_RADIUS = 0.262;
+   static final double CROWN_TOP_RADIUS = 0.285;
+   static final double CROWN_HEIGHT = 0.075;
+   static final double HELMET_VERTICAL_OFFSET = 0.06;
+   static final int CROWN_SEGMENT_COUNT = 28;
+   static final int FLAME_COUNT = 7;
+   static final int FLAME_PATH_SEGMENT_COUNT = 5;
+   static final int SPARK_COUNT = 12;
+   static final double[] FLAME_HEIGHT_SCALES;
+   private static final double TWO_PI = Math.PI * 2;
+   private final HatRenderSettings settings;
 
    public FlameCrownRenderer() {
       this(HatRenderSettings.defaults());
    }
 
    public FlameCrownRenderer(HatRenderSettings renderSettings) {
-      this.k = renderSettings;
+      this.settings = renderSettings;
    }
 
    @Override
@@ -39,7 +39,7 @@ public final class FlameCrownRenderer implements need.clarity.modules.visual.cos
       context.pushTransform();
       double translateX = 0.0;
       double translateY;
-      if (this.k.helmet()) {
+      if (this.settings.helmet()) {
          translateY = 0.06;
       } else {
          translateY = 0.0;
@@ -64,7 +64,7 @@ public final class FlameCrownRenderer implements need.clarity.modules.visual.cos
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawFrustum(context, 0.0, 0.014, 0.265, 0.272, 28, accentRingColorSampler, false, false);
 
       for (int crownFlameIndex = 0; crownFlameIndex < 7; crownFlameIndex++) {
-         this.a(context, crownFlameIndex, (Math.PI / 2) + crownFlameIndex * (Math.PI * 2) / 7.0, i[crownFlameIndex], animationTime, primaryColor, secondaryColor);
+         this.renderFlame(context, crownFlameIndex, (Math.PI / 2) + crownFlameIndex * (Math.PI * 2) / 7.0, FLAME_HEIGHT_SCALES[crownFlameIndex], animationTime, primaryColor, secondaryColor);
       }
 
       for (byte spikeIndex = 0; spikeIndex < 7; spikeIndex += 1) {
@@ -79,12 +79,12 @@ public final class FlameCrownRenderer implements need.clarity.modules.visual.cos
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler spikeColorSampler = (unusedPosition, positionProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(secondaryColor, primaryColor, positionProgress * 0.7), 0.9 * (1.0 - need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((positionProgress - 0.3) / 0.7))
          );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, spikeBase, spikeTip, spikeRadius, 3, spikeColorSampler);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawConeSegment(context, spikeBase, spikeTip, spikeRadius, 3, spikeColorSampler);
       }
 
       for (byte sparkIndex = 0; sparkIndex < 12; sparkIndex += 1) {
          double randomPhase = need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(sparkIndex * 7 + 3);
-         double sparkFlicker = a(animationTime * (0.2 + 0.1 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(sparkIndex + 41)) + randomPhase);
+         double sparkFlicker = wrapUnitInterval(animationTime * (0.2 + 0.1 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(sparkIndex + 41)) + randomPhase);
          double sparkAzimuth = (Math.PI / 2) + sparkIndex * (Math.PI * 2) / 12.0;
          double rotationTime = animationTime * 0.7;
          byte rotationSign;
@@ -112,11 +112,11 @@ public final class FlameCrownRenderer implements need.clarity.modules.visual.cos
       context.popTransform();
    }
 
-   private static double a(double progress) {
+   private static double wrapUnitInterval(double progress) {
       return progress - Math.floor(progress);
    }
 
-   private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, int flameIndex, double flameAngle, double flameHeightScale, double animationTime, int primaryColor, int secondaryColor) {
+   private void renderFlame(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, int flameIndex, double flameAngle, double flameHeightScale, double animationTime, int primaryColor, int secondaryColor) {
       double waveScale = 0.86 + 0.14 * Math.sin(animationTime * 6.3 + flameIndex * 1.9) * Math.sin(animationTime * 3.7 + flameIndex * 0.7) + 0.05 * Math.sin(animationTime * 11.0 + flameIndex * 2.7);
       double minimumScale = 0.55;
       double flamePulse = waveScale;
@@ -207,6 +207,6 @@ public final class FlameCrownRenderer implements need.clarity.modules.visual.cos
       flameHeightScales[5] = sixthCrownFlameScale;
       double seventhCrownFlameScale = 0.22;
       flameHeightScales[6] = seventhCrownFlameScale;
-      i = flameHeightScales;
+      FLAME_HEIGHT_SCALES = flameHeightScales;
    }
 }

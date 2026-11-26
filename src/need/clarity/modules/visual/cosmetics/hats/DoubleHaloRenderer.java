@@ -1,31 +1,31 @@
 package need.clarity.modules.visual.cosmetics.hats;
 
 public final class DoubleHaloRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
-   static final double a = 0.2;
-   static final double b = 0.33;
-   static final double c = 0.024;
-   static final double d = 0.37;
-   static final double e = 0.24;
-   static final double f = 0.016;
-   static final int g = 4;
-   private static final double h = Math.PI * 2;
-   private final HatRenderSettings i;
+   static final double OUTER_HALO_HEIGHT = 0.2;
+   static final double OUTER_HALO_RADIUS = 0.33;
+   static final double OUTER_HALO_TUBE_RADIUS = 0.024;
+   static final double INNER_HALO_HEIGHT = 0.37;
+   static final double INNER_HALO_RADIUS = 0.24;
+   static final double INNER_HALO_TUBE_RADIUS = 0.016;
+   static final int INNER_HALO_TUBE_SEGMENT_COUNT = 4;
+   private static final double TWO_PI = Math.PI * 2;
+   private final HatRenderSettings settings;
 
    public DoubleHaloRenderer() {
       this(HatRenderSettings.defaults());
    }
 
    public DoubleHaloRenderer(HatRenderSettings renderSettings) {
-      this.i = renderSettings;
+      this.settings = renderSettings;
    }
 
-   private static double a(double value) {
+   private static double wrapUnitInterval(double value) {
       return value - Math.floor(value);
    }
 
-   private static need.clarity.modules.visual.cosmetics.CosmeticColorSampler a(int firstColor, int secondColor, double phaseOffset, double highlightOffset, double animationTime) {
+   private static need.clarity.modules.visual.cosmetics.CosmeticColorSampler createHaloColorSampler(int firstColor, int secondColor, double phaseOffset, double highlightOffset, double animationTime) {
       return (ringProgress, verticalProgress) -> {
-         double colorPhase = a(ringProgress + phaseOffset);
+         double colorPhase = wrapUnitInterval(ringProgress + phaseOffset);
          int gradientColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(firstColor, secondColor, 1.0 - Math.abs(2.0 * colorPhase - 1.0));
          double highlightIntensity = Math.pow(Math.max(0.0, Math.cos((ringProgress - highlightOffset * animationTime * 0.35) * (Math.PI * 2))), 6.0);
          double upperEdge = Math.max(0.0, Math.sin(verticalProgress * (Math.PI * 2)));
@@ -49,7 +49,7 @@ public final class DoubleHaloRenderer implements need.clarity.modules.visual.cos
 
       double elapsedAnimationTime = animationTime;
       double verticalBob;
-      if (this.i.bob() && renderContext.animate) {
+      if (this.settings.bob() && renderContext.animate) {
          verticalBob = Math.sin(animationTime * 1.9) * 0.016;
       } else {
          verticalBob = 0.0;
@@ -71,7 +71,7 @@ public final class DoubleHaloRenderer implements need.clarity.modules.visual.cos
 
       double rotationAngle;
       if (renderContext.animate) {
-         rotationAngle = animationTime * this.i.spin() * (Math.PI * 2);
+         rotationAngle = animationTime * this.settings.spin() * (Math.PI * 2);
       } else {
          rotationAngle = 0.0;
       }
@@ -82,8 +82,8 @@ public final class DoubleHaloRenderer implements need.clarity.modules.visual.cos
       renderContext.pushTransform();
       renderContext.translate(0.0, verticalBob, 0.0);
       renderContext.scaleTransform(scalePulse);
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler outerHaloSampler = a(primaryColor, secondaryColor, swirlPhase, 1.0, animationTime);
-      need.clarity.modules.visual.cosmetics.CosmeticColorSampler innerHaloSampler = a(secondaryColor, primaryColor, -swirlPhase, -1.0, animationTime);
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler outerHaloSampler = createHaloColorSampler(primaryColor, secondaryColor, swirlPhase, 1.0, animationTime);
+      need.clarity.modules.visual.cosmetics.CosmeticColorSampler innerHaloSampler = createHaloColorSampler(secondaryColor, primaryColor, -swirlPhase, -1.0, animationTime);
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawTorus(renderContext, 0.2, 0.33, 0.024, 36, 5, outerHaloSampler);
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawTorus(renderContext, 0.37, 0.24, 0.016, 32, 4, innerHaloSampler);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler outerGlowSampler = (ringProgress, verticalProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
@@ -114,7 +114,7 @@ public final class DoubleHaloRenderer implements need.clarity.modules.visual.cos
          double beamHalfWidth = 0.0065;
          double beamDepth = 0.0055;
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler beamSampler = need.clarity.modules.visual.cosmetics.CosmeticGeometry.verticalColorSampler(brightBeamColor, shadedBeamColor);
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, innerBeamPoint, outerBeamPoint, beamHalfWidth, beamDepth, 4, beamSampler, false);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawTaperedTube(renderContext, innerBeamPoint, outerBeamPoint, beamHalfWidth, beamDepth, 4, beamSampler, false);
          double beamPulse;
          if (renderContext.animate) {
             beamPulse = 0.5 + 0.5 * Math.sin(elapsedAnimationTime * 1.6 + beamIndex * 1.57);

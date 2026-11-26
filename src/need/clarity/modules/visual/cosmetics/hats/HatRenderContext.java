@@ -1,15 +1,15 @@
 package need.clarity.modules.visual.cosmetics.hats;
 
 public final class HatRenderContext implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
-   private static final double a = Math.PI * 2;
-   private final HatRenderSettings b;
+   private static final double TWO_PI = Math.PI * 2;
+   private final HatRenderSettings settings;
 
    public HatRenderContext() {
       this(HatRenderSettings.defaults());
    }
 
    public HatRenderContext(HatRenderSettings settings) {
-      this.b = settings;
+      this.settings = settings;
    }
 
    @Override
@@ -27,13 +27,13 @@ public final class HatRenderContext implements need.clarity.modules.visual.cosme
          boolean mirrorSide = sideIndex == 1;
 
          renderContext.setMirrorX(mirrorSide);
-         this.a(renderContext, activeAnimationTime, sideIndex);
+         this.renderCrownSide(renderContext, activeAnimationTime, sideIndex);
       }
 
       renderContext.setMirrorX(false);
    }
 
-   private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double animationTime, int sideIndex) {
+   private void renderCrownSide(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double animationTime, int sideIndex) {
       int primaryColor = renderContext.primaryColor;
       int secondaryColor = renderContext.secondaryColor;
       double animatedCrownTilt;

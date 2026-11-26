@@ -3,15 +3,15 @@ package need.clarity.modules.visual.cosmetics.hats;
 import java.util.function.DoubleUnaryOperator;
 
 public final class VikingHornsRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
-   private static final double a = Math.PI * 2;
-   private final HatRenderSettings b;
+   private static final double TWO_PI = Math.PI * 2;
+   private final HatRenderSettings settings;
 
    public VikingHornsRenderer() {
       this(HatRenderSettings.defaults());
    }
 
    public VikingHornsRenderer(HatRenderSettings settings) {
-      this.b = settings;
+      this.settings = settings;
    }
 
    @Override
@@ -40,17 +40,17 @@ public final class VikingHornsRenderer implements need.clarity.modules.visual.co
       double helmetTopY = -0.025;
       double helmetRadius = 0.345;
       double helmetStartAngle = Math.PI / 4;
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawVerticalCylinder(
          context, helmetBottomY, helmetTopY, helmetRadius, 4, helmetStartAngle, helmetColors, false
       );
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler helmetBandColors = (circumferenceU, surfaceV) ->
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryLightTone, 0.25);
       double lowerBandStartAngle = Math.PI / 4;
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawVerticalCylinder(
          context, -0.113, -0.1, 0.352, 4, lowerBandStartAngle, helmetBandColors, false
       );
       double upperBandStartAngle = Math.PI / 4;
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawVerticalCylinder(
          context, -0.03, -0.017, 0.352, 4, upperBandStartAngle, helmetBandColors, false
       );
       double[][] centerlineControlPoints = new double[3][];
@@ -91,7 +91,7 @@ public final class VikingHornsRenderer implements need.clarity.modules.visual.co
                ),
                0.95
             );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawTaperedTube(
             context, hornBaseStart, hornBaseEnd, 0.068, 0.056, 8, hornBaseColors, true
          );
          double[][] hornControlPoints = new double[4][];

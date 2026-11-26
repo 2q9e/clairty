@@ -9,14 +9,14 @@ public final class AuraVoidRenderer implements need.clarity.modules.visual.cosme
    public static final int a = 13073919;
    public static final int b = 3805050;
    public static final int c = 360;
-   private static final int d = 4;
-   private static final int e = 8;
-   private static final int f = 6;
-   private static final int g = 8;
-   private static final int h = 22;
-   private static final double i = 0.012;
-   private static final double j = 0.02;
-   private static final double k = 0.028;
+   private static final int CORE_SPIRAL_COUNT = 4;
+   private static final int CORE_SPIRAL_SEGMENT_COUNT = 8;
+   private static final int VOID_STRAND_COUNT = 6;
+   private static final int VOID_SHARD_COUNT = 8;
+   private static final int VOID_PARTICLE_COUNT = 22;
+   private static final double CORE_RING_THICKNESS = 0.012;
+   private static final double STRAND_THICKNESS = 0.02;
+   private static final double WISP_RING_HEIGHT = 0.028;
    private final AuraElementSettings settings;
 
    public AuraVoidRenderer() {
@@ -288,7 +288,7 @@ public final class AuraVoidRenderer implements need.clarity.modules.visual.cosme
       }
 
       context.rotateZ(tilt);
-      CosmeticGeometry.a(
+      CosmeticGeometry.drawConeSegment(
          context,
          CosmeticGeometry.vector3(0.0, 0.0, 0.0),
          CosmeticGeometry.vector3(0.0, shardWidth, 0.0),
@@ -296,7 +296,7 @@ public final class AuraVoidRenderer implements need.clarity.modules.visual.cosme
          4,
          shardColor
       );
-      CosmeticGeometry.a(
+      CosmeticGeometry.drawConeSegment(
          context,
          CosmeticGeometry.vector3(0.0, 0.0, 0.0),
          CosmeticGeometry.vector3(0.0, -shardWidth * 0.75, 0.0),

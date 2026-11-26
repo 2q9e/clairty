@@ -1,25 +1,25 @@
 package need.clarity.modules.visual.cosmetics.aura;
 
 public final class AuraSwordRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
-   static final int a = 12;
-   private static final double b = 0.58;
-   private static final double c = 0.042;
-   private static final double d = 0.011;
-   private static final double e = 0.21;
-   private final AuraOrbitSettings f;
+   static final int DEFAULT_SWORD_COUNT = 12;
+   private static final double SWORD_BLADE_HEIGHT = 0.58;
+   private static final double BLADE_HALF_WIDTH = 0.042;
+   private static final double BLADE_HALF_THICKNESS = 0.011;
+   private static final double SWORD_VERTICAL_OFFSET = 0.21;
+   private final AuraOrbitSettings settings;
 
    public AuraSwordRenderer() {
       this(need.clarity.modules.visual.cosmetics.aura.AuraOrbitSettings.defaults());
    }
 
    public AuraSwordRenderer(AuraOrbitSettings orbitSettings) {
-      this.f = orbitSettings;
+      this.settings = orbitSettings;
    }
 
    @Override
    public void render(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
-      int orbitCount = this.f.clampOrbitCount(12);
-      int orbitDetailLevel = this.f.qualityTierForCount(orbitCount);
+      int orbitCount = this.settings.clampOrbitCount(12);
+      int orbitDetailLevel = this.settings.qualityTierForCount(orbitCount);
       double animationTime;
       if (context.animate) {
          animationTime = context.animationTime;
@@ -28,15 +28,15 @@ public final class AuraSwordRenderer implements need.clarity.modules.visual.cosm
       }
 
       double renderTime = animationTime;
-      double orbitRadius = this.f.radius();
-      double orbitDirection = this.f.rotationDirectionSign();
+      double orbitRadius = this.settings.radius();
+      double orbitDirection = this.settings.rotationDirectionSign();
       double swordScale = Math.max(0.7, Math.min(1.0, (Math.PI * 2) * orbitRadius / orbitCount / 0.75));
 
       for (int orbitIndex = 0; orbitIndex < orbitCount; orbitIndex++) {
-         double orbitAngle = this.f.angleForIndex(orbitIndex, orbitCount);
+         double orbitAngle = this.settings.angleForIndex(orbitIndex, orbitCount);
          double verticalOscillation = 0.05 * Math.sin(renderTime * 1.6 + orbitIndex * 1.1);
          double swordWobbleAngle = 0.12 * Math.sin(renderTime * 1.7 + orbitIndex * 2.3);
-         this.a(context, orbitAngle, verticalOscillation, orbitRadius, orbitDirection, orbitDetailLevel, orbitIndex);
+         this.drawSwordOrbitTrail(context, orbitAngle, verticalOscillation, orbitRadius, orbitDirection, orbitDetailLevel, orbitIndex);
          context.pushTransform();
          context.translate(orbitRadius * Math.sin(orbitAngle), verticalOscillation, orbitRadius * Math.cos(orbitAngle));
          context.rotateY(orbitAngle);
@@ -46,14 +46,14 @@ public final class AuraSwordRenderer implements need.clarity.modules.visual.cosm
          context.rotateY(0.8);
          double cameraFade = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.cameraDistanceVisibilityAtOrigin(context);
          if (cameraFade > 0.02) {
-            a(context, cameraFade, need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.animationPulse(context, 2.6, orbitIndex * 1.4));
+            drawSwordModel(context, cameraFade, need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.animationPulse(context, 2.6, orbitIndex * 1.4));
          }
 
          context.popTransform();
       }
    }
 
-   private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double orbitAngle, double verticalOffset, double orbitRadius, double orbitDirection, int orbitDetailLevel, int orbitIndex) {
+   private void drawSwordOrbitTrail(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double orbitAngle, double verticalOffset, double orbitRadius, double orbitDirection, int orbitDetailLevel, int orbitIndex) {
       byte segmentCount;
       if (orbitDetailLevel == 2) {
          segmentCount = 4;
@@ -90,7 +90,7 @@ public final class AuraSwordRenderer implements need.clarity.modules.visual.cosm
       }
    }
 
-   private static void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double opacity, double animationPhase) {
+   private static void drawSwordModel(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double opacity, double animationPhase) {
       int primaryColor = context.primaryColor;
       int secondaryColor = context.secondaryColor;
       int bladeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
@@ -215,7 +215,7 @@ public final class AuraSwordRenderer implements need.clarity.modules.visual.cosm
          (unusedPosition, colorProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(hiltAccentBaseColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(hiltAccentBaseColor, 0.4), (int)(colorProgress * 6.0) % 2),
          opacity
       );
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, hiltAccentStart, hiltAccentEnd, 0.013, 0.013, 4, hiltAccentSampler, false);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawTaperedTube(context, hiltAccentStart, hiltAccentEnd, 0.013, 0.013, 4, hiltAccentSampler, false);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler hiltColorSampler = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.scaleAlpha(
          (unusedPosition, colorProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(handleColor, 0.3), need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(handleColor, 0.4), colorProgress

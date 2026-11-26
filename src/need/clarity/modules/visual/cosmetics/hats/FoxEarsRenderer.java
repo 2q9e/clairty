@@ -3,16 +3,16 @@ package need.clarity.modules.visual.cosmetics.hats;
 import java.util.function.DoubleUnaryOperator;
 
 public final class FoxEarsRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
-   private static final double a = Math.PI * 2;
+   private static final double TWO_PI = Math.PI * 2;
    private static final int b = -15331057;
-   private final HatRenderSettings c;
+   private final HatRenderSettings settings;
 
    public FoxEarsRenderer() {
       this(HatRenderSettings.defaults());
    }
 
    public FoxEarsRenderer(HatRenderSettings settings) {
-      this.c = settings;
+      this.settings = settings;
    }
 
    @Override
@@ -30,13 +30,13 @@ public final class FoxEarsRenderer implements need.clarity.modules.visual.cosmet
          boolean mirrorEar = earIndex == 1;
 
          renderContext.setMirrorX(mirrorEar);
-         this.a(renderContext, activeAnimationTime, earIndex);
+         this.renderEar(renderContext, activeAnimationTime, earIndex);
       }
 
       renderContext.setMirrorX(false);
    }
 
-   private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double animationTime, int earIndex) {
+   private void renderEar(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double animationTime, int earIndex) {
       int primaryColor = renderContext.primaryColor;
       int secondaryColor = renderContext.secondaryColor;
       double animatedEarBend;
@@ -99,7 +99,7 @@ public final class FoxEarsRenderer implements need.clarity.modules.visual.cosmet
                need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(shadedSecondaryColor, 0.9),
                need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(shadedSecondaryColor, 0.6)
             );
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, earRidgePoint, earRidgeEnd, 0.009, 3, ridgeColorSampler);
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawConeSegment(renderContext, earRidgePoint, earRidgeEnd, 0.009, 3, ridgeColorSampler);
          }
       }
 

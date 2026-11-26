@@ -1,28 +1,28 @@
 package need.clarity.modules.visual.cosmetics.aura;
 
 public final class AuraOrbRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
-   static final int a = 12;
-   private static final double b = 0.055;
-   private static final double c = 0.2;
-   private static final double d = 0.9;
-   private final AuraOrbitSettings e;
+   static final int DEFAULT_ORB_COUNT = 12;
+   private static final double ORB_RADIUS = 0.055;
+   private static final double VERTICAL_BOB_AMPLITUDE = 0.2;
+   private static final double VERTICAL_BOB_FREQUENCY = 0.9;
+   private final AuraOrbitSettings settings;
 
    public AuraOrbRenderer() {
       this(need.clarity.modules.visual.cosmetics.aura.AuraOrbitSettings.defaults());
    }
 
    public AuraOrbRenderer(AuraOrbitSettings orbitSettings) {
-      this.e = orbitSettings;
+      this.settings = orbitSettings;
    }
 
-   private static double a(double orbitAngle, double animationTime) {
+   private static double orbVerticalOffset(double orbitAngle, double animationTime) {
       return 0.2 * Math.sin(3.0 * orbitAngle + animationTime * 0.9);
    }
 
    @Override
    public void render(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
-      int orbCount = this.e.clampOrbitCount(12);
-      int detailTier = this.e.qualityTierForCount(orbCount);
+      int orbCount = this.settings.clampOrbitCount(12);
+      int detailTier = this.settings.qualityTierForCount(orbCount);
       byte outerOrbSegments;
       if (detailTier == 2) {
          outerOrbSegments = 8;
@@ -67,8 +67,8 @@ public final class AuraOrbRenderer implements need.clarity.modules.visual.cosmet
       }
 
       double elapsedAnimationTime = animationTime;
-      double orbitRadius = this.e.radius();
-      double orbitDirection = this.e.rotationDirectionSign();
+      double orbitRadius = this.settings.radius();
+      double orbitDirection = this.settings.rotationDirectionSign();
 
       for (int orbIndex = 0; orbIndex < orbCount; orbIndex++) {
          int primaryColor;
@@ -87,15 +87,15 @@ public final class AuraOrbRenderer implements need.clarity.modules.visual.cosmet
          }
 
          int secondTrailColor = secondaryColor;
-         double orbitAngle = this.e.angleForIndex(orbIndex, orbCount);
-         double[] orbPosition = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(orbitRadius * Math.sin(orbitAngle), a(orbitAngle, elapsedAnimationTime), orbitRadius * Math.cos(orbitAngle));
+         double orbitAngle = this.settings.angleForIndex(orbIndex, orbCount);
+         double[] orbPosition = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(orbitRadius * Math.sin(orbitAngle), orbVerticalOffset(orbitAngle, elapsedAnimationTime), orbitRadius * Math.cos(orbitAngle));
          double cameraVisibility = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.cameraDistanceVisibility(renderContext.getCameraPositionInLocalSpace(), orbPosition[0], orbPosition[1], orbPosition[2], renderContext.getRenderScale());
          if (!(cameraVisibility <= 0.02)) {
             double[][] trailPositions = new double[trailRingSegments + 1][];
 
             for (int trailSampleIndex = 0; trailSampleIndex <= trailRingSegments; trailSampleIndex++) {
                double trailSampleAngle = orbitAngle - orbitDirection * 0.9 * trailSampleIndex / trailRingSegments;
-               trailPositions[trailSampleIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(orbitRadius * Math.sin(trailSampleAngle), a(trailSampleAngle, elapsedAnimationTime), orbitRadius * Math.cos(trailSampleAngle));
+               trailPositions[trailSampleIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(orbitRadius * Math.sin(trailSampleAngle), orbVerticalOffset(trailSampleAngle, elapsedAnimationTime), orbitRadius * Math.cos(trailSampleAngle));
             }
 
             for (byte trailSegmentIndex = 0; trailSegmentIndex < trailRingSegments; trailSegmentIndex += 1) {
@@ -116,7 +116,7 @@ public final class AuraOrbRenderer implements need.clarity.modules.visual.cosmet
                      cameraVisibility
                   );
                };
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, segmentStartPosition, segmentEndPosition, segmentRadius, segmentEndRadius, trailSideSegments, trailColorSampler, false);
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawTaperedTube(renderContext, segmentStartPosition, segmentEndPosition, segmentRadius, segmentEndRadius, trailSideSegments, trailColorSampler, false);
             }
 
             double orbPulseScale;

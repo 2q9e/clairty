@@ -50,13 +50,13 @@ public final class UnicornHornRenderer implements need.clarity.modules.visual.co
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler lowerAccentSampler = (sampleAngle, sampleHeight) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(
          accentColor, 0.8 + 0.25 * Math.cos(sampleAngle * (Math.PI * 2)) + 0.1 * sampleHeight
       );
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, lowerTailPoint, upperTailPoint, 0.072, 0.066, 8, lowerAccentSampler, true);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawTaperedTube(renderContext, lowerTailPoint, upperTailPoint, 0.072, 0.066, 8, lowerAccentSampler, true);
       lowerTailPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 0.05, 0.0);
       upperTailPoint = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 0.062, 0.0);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler upperAccentSampler = (sampleAngle, sampleHeight) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(accentColor, 0.25), 0.9
       );
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, lowerTailPoint, upperTailPoint, 0.074, 0.074, 8, upperAccentSampler, true);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawTaperedTube(renderContext, lowerTailPoint, upperTailPoint, 0.074, 0.074, 8, upperAccentSampler, true);
       double glowRadius = 0.017 * (1.0 + 0.2 * animationPulse);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler glowSampler = (sampleAngle, sampleHeight) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.6), 0.35 + 0.25 * animationPulse

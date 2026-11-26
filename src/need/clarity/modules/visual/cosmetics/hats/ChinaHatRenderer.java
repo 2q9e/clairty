@@ -1,14 +1,14 @@
 package need.clarity.modules.visual.cosmetics.hats;
 
 public final class ChinaHatRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
-   static final double a = 0.9375;
-   static final double b = 0.65;
-   static final double c = 0.3;
-   static final double d = 0.22;
-   static final double e = 0.28;
-   static final int f = 40;
-   static final double g = 0.012;
-   private final HatRenderSettings j;
+   static final double HAT_SCALE = 0.9375;
+   static final double CONE_HEIGHT = 0.65;
+   static final double CONE_RADIUS = 0.3;
+   static final double STANDARD_HAT_HEIGHT = 0.22;
+   static final double HELMET_HAT_HEIGHT = 0.28;
+   static final int CONE_SEGMENT_COUNT = 40;
+   static final double BRIM_RADIUS = 0.012;
+   private final HatRenderSettings settings;
    public boolean h = true;
    public boolean i = true;
 
@@ -17,10 +17,10 @@ public final class ChinaHatRenderer implements need.clarity.modules.visual.cosme
    }
 
    public ChinaHatRenderer(HatRenderSettings settings) {
-      this.j = settings;
+      this.settings = settings;
    }
 
-   static int a(double angleDegrees, int[] paletteColors) {
+   static int interpolatePaletteColor(double angleDegrees, int[] paletteColors) {
       int paletteSize = paletteColors.length;
       if (paletteSize == 1) {
          return paletteColors[0];
@@ -36,14 +36,14 @@ public final class ChinaHatRenderer implements need.clarity.modules.visual.cosme
       }
    }
 
-   private static double a(double progress) {
+   private static double paletteAngleDegreesFromProgress(double progress) {
       return (progress - 0.25) * 360.0;
    }
 
    @Override
    public void render(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
       double hatHeight;
-      if (this.j.helmet()) {
+      if (this.settings.helmet()) {
          hatHeight = 0.28;
       } else {
          hatHeight = 0.22;
@@ -51,25 +51,25 @@ public final class ChinaHatRenderer implements need.clarity.modules.visual.cosme
 
       double rotationAngle;
       if (renderContext.animate) {
-         rotationAngle = Math.toRadians(renderContext.animationTime * this.j.chinaSpin() * 360.0);
+         rotationAngle = Math.toRadians(renderContext.animationTime * this.settings.chinaSpin() * 360.0);
       } else {
          rotationAngle = 0.0;
       }
 
-      int[] paletteColors = this.j.gradient();
-      double primaryColorValue = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.clampUnit(this.j.edgeAlpha());
-      double secondaryColorValue = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.clampUnit(this.j.centerAlpha());
+      int[] paletteColors = this.settings.gradient();
+      double primaryColorValue = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.clampUnit(this.settings.edgeAlpha());
+      double secondaryColorValue = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.clampUnit(this.settings.centerAlpha());
       renderContext.pushTransform();
       renderContext.scaleTransform(0.9375);
       renderContext.translate(0.0, hatHeight - 0.3, 0.0);
       renderContext.rotateY(rotationAngle);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler topSurfaceColorSampler = (angularProgress, heightProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
-         a(a(angularProgress), paletteColors), primaryColorValue + (secondaryColorValue - primaryColorValue) * heightProgress
+         interpolatePaletteColor(paletteAngleDegreesFromProgress(angularProgress), paletteColors), primaryColorValue + (secondaryColorValue - primaryColorValue) * heightProgress
       );
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawVerticalCone(renderContext, 0.0, 0.65, 0.3, 40, topSurfaceColorSampler, false);
       if (this.i) {
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler undersideColorSampler = (angularProgress, heightProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(a(a(angularProgress), paletteColors), 1.0 - 0.75 * (1.0 - heightProgress)),
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(interpolatePaletteColor(paletteAngleDegreesFromProgress(angularProgress), paletteColors), 1.0 - 0.75 * (1.0 - heightProgress)),
             primaryColorValue + (secondaryColorValue - primaryColorValue) * heightProgress
          );
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawVerticalCone(renderContext, -0.0015, 0.6474, 0.3, 40, undersideColorSampler, false);
@@ -77,7 +77,7 @@ public final class ChinaHatRenderer implements need.clarity.modules.visual.cosme
 
       if (this.h) {
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler brimColorSampler = (angularProgress, heightProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
-            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(a(a(angularProgress), paletteColors), 0.5), 1.0
+            need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(interpolatePaletteColor(paletteAngleDegreesFromProgress(angularProgress), paletteColors), 0.5), 1.0
          );
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawTorus(renderContext, 0.0, 0.65, 0.012, 40, 4, brimColorSampler);
       }

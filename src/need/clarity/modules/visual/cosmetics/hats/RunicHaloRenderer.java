@@ -7,12 +7,12 @@ import need.clarity.modules.visual.cosmetics.CosmeticRenderContext;
 import need.clarity.modules.visual.cosmetics.CosmeticRenderer;
 
 public final class RunicHaloRenderer implements CosmeticRenderer {
-   static final double a = 0.3;
-   static final double b = 0.31;
-   static final double c = 0.07;
-   static final double d = 0.115;
-   static final double e = 0.013;
-   static final int f = 12;
+   static final double HALO_CENTER_HEIGHT = 0.3;
+   static final double RING_RADIUS = 0.31;
+   static final double RIBBON_WIDTH = 0.07;
+   static final double RIBBON_HEIGHT = 0.115;
+   static final double RIBBON_LINE_WIDTH = 0.013;
+   static final int MOTIF_COUNT = 12;
    private static final double TWO_PI = Math.PI * 2;
    private static final double[][][] MOTIFS = {
       {
@@ -70,10 +70,10 @@ public final class RunicHaloRenderer implements CosmeticRenderer {
    }
 
    private static void drawRibbonEdge(CosmeticRenderContext context, double[] edge, int topColor, int bottomColor) {
-      double startX = (edge[0] - 0.5) * c;
-      double startY = (edge[1] - 0.5) * d;
-      double endX = (edge[2] - 0.5) * c;
-      double endY = (edge[3] - 0.5) * d;
+      double startX = (edge[0] - 0.5) * RIBBON_WIDTH;
+      double startY = (edge[1] - 0.5) * RIBBON_HEIGHT;
+      double endX = (edge[2] - 0.5) * RIBBON_WIDTH;
+      double endY = (edge[3] - 0.5) * RIBBON_HEIGHT;
       double edgeX = endX - startX;
       double edgeY = endY - startY;
       double edgeLength = Math.sqrt(edgeX * edgeX + edgeY * edgeY);
@@ -81,8 +81,8 @@ public final class RunicHaloRenderer implements CosmeticRenderer {
       context.drawLine(
          CosmeticGeometry.vector3(startX - edgeX * endpointExtension, startY - edgeY * endpointExtension, 0.0),
          CosmeticGeometry.vector3(endX + edgeX * endpointExtension, endY + edgeY * endpointExtension, 0.0),
-         e,
-         e,
+         RIBBON_LINE_WIDTH,
+         RIBBON_LINE_WIDTH,
          CosmeticColorUtils.blendArgb(topColor, bottomColor, edge[1]),
          CosmeticColorUtils.blendArgb(topColor, bottomColor, edge[3])
       );
@@ -110,12 +110,12 @@ public final class RunicHaloRenderer implements CosmeticRenderer {
          CosmeticGeometry.drawFrustum(context, ringStartX, ringEndX, 0.31, 0.31, 40, ringColorSampler, false, false);
       }
 
-      for (byte motifIndex = 0; motifIndex < f; motifIndex++) {
-         double motifAngle = motifIndex * TWO_PI / f;
+      for (byte motifIndex = 0; motifIndex < MOTIF_COUNT; motifIndex++) {
+         double motifAngle = motifIndex * TWO_PI / MOTIF_COUNT;
          double animationPulse = context.animate
             ? Math.pow(Math.max(0.0, Math.cos(motifAngle - animationTime * 1.5)), 2.0)
             : 0.35;
-         int motifBaseColor = CosmeticColorUtils.blendArgb(firstColor, secondColor, 1.0 - Math.abs(2.0 * motifIndex / f - 1.0));
+         int motifBaseColor = CosmeticColorUtils.blendArgb(firstColor, secondColor, 1.0 - Math.abs(2.0 * motifIndex / MOTIF_COUNT - 1.0));
          int motifColor = CosmeticColorUtils.scaleBrightness(motifBaseColor, 0.8 + 0.2 * animationPulse);
          int darkMotifColor = CosmeticColorUtils.blendTowardWhite(motifBaseColor, 0.25 + 0.55 * animationPulse);
          context.pushTransform();
@@ -151,7 +151,7 @@ public final class RunicHaloRenderer implements CosmeticRenderer {
             CosmeticColorUtils.blendTowardWhite(accentColor, 0.6),
             CosmeticGeometry.smoothStep(progress)
          );
-         CosmeticGeometry.a(
+         CosmeticGeometry.drawConeSegment(
             context,
             CosmeticGeometry.vector3(0.0, 0.0, 0.0),
             CosmeticGeometry.vector3(0.0, 0.04, 0.0),
@@ -159,7 +159,7 @@ public final class RunicHaloRenderer implements CosmeticRenderer {
             4,
             accentSampler
          );
-         CosmeticGeometry.a(
+         CosmeticGeometry.drawConeSegment(
             context,
             CosmeticGeometry.vector3(0.0, 0.0, 0.0),
             CosmeticGeometry.vector3(0.0, -0.04, 0.0),

@@ -8,34 +8,34 @@ import java.util.HashMap;
 import java.util.List;
 
 final class IcosphereTopology {
-   private static final double h = Math.PI * 2;
-   static final double a = 0.13;
-   final int b;
-   final double[][] c;
-   final int[][] d;
-   final double[][][] e;
-   final double[][] f;
-   final int[][] g;
-   private static final IcosphereTopology[] i = new IcosphereTopology[6];
+   private static final double FULL_ROTATION_RADIANS = Math.PI * 2;
+   static final double FACE_INSET_WEIGHT = 0.13;
+   final int subdivisionLevel;
+   final double[][] unitVertices;
+   final int[][] adjacentTrianglesByVertex;
+   final double[][][] ringDirectionsByVertex;
+   final double[][] triangleCenters;
+   final int[][] sharedEdges;
+   private static final IcosphereTopology[] topologyCache = new IcosphereTopology[6];
 
-   static synchronized IcosphereTopology a(int subdivisionLevel) {
+   static synchronized IcosphereTopology cachedForSubdivision(int subdivisionLevel) {
       int boundedSubdivisionLevel = Math.min(5, subdivisionLevel);
       int cacheIndex = Math.max(1, boundedSubdivisionLevel);
-      if (i[cacheIndex] == null) {
-         IcosphereTopology[] topologyCache = i;
+      if (topologyCache[cacheIndex] == null) {
+         IcosphereTopology[] cachedTopologies = topologyCache;
          IcosphereTopology topology = new IcosphereTopology(cacheIndex);
-         topologyCache[cacheIndex] = topology;
+         cachedTopologies[cacheIndex] = topology;
       }
 
-      return i[cacheIndex];
+      return topologyCache[cacheIndex];
    }
 
-   int a() {
-      return this.c.length * 3 + this.g.length;
+   int estimatedDrawCount() {
+      return this.unitVertices.length * 3 + this.sharedEdges.length;
    }
 
    private IcosphereTopology(int subdivisionLevel) {
-      this.b = subdivisionLevel;
+      this.subdivisionLevel = subdivisionLevel;
       double goldenRatio = (1.0 + Math.sqrt(5.0)) / 2.0;
       double[][] baseVertices = {
          {-1.0, goldenRatio, 0.0},
@@ -75,19 +75,19 @@ final class IcosphereTopology {
       };
 
       for (int vertexIndex = 0; vertexIndex < baseVertices.length; vertexIndex++) {
-         baseVertices[vertexIndex] = a(baseVertices[vertexIndex]);
+         baseVertices[vertexIndex] = normalize(baseVertices[vertexIndex]);
       }
 
       double[] referenceVertex = baseVertices[0];
-      double[] horizontalAxis = a(b(referenceVertex, baseVertices[5]));
-      double[] verticalAxis = b(horizontalAxis, referenceVertex);
+      double[] horizontalAxis = normalize(crossProduct(referenceVertex, baseVertices[5]));
+      double[] verticalAxis = crossProduct(horizontalAxis, referenceVertex);
 
       for (int vertexIndex = 0; vertexIndex < baseVertices.length; vertexIndex++) {
          double[] vertex = baseVertices[vertexIndex];
          baseVertices[vertexIndex] = new double[] {
-            a(vertex, horizontalAxis),
-            a(vertex, referenceVertex),
-            a(vertex, verticalAxis)
+            dotProduct(vertex, horizontalAxis),
+            dotProduct(vertex, referenceVertex),
+            dotProduct(vertex, verticalAxis)
          };
       }
 
@@ -116,7 +116,7 @@ final class IcosphereTopology {
                      + baseVertices[baseFace[1]][2] * secondVertexWeight
                      + baseVertices[baseFace[2]][2] * thirdVertexWeight
                };
-               double[] normalizedVertex = a(interpolatedVertex);
+               double[] normalizedVertex = normalize(interpolatedVertex);
                String vertexKey = Math.round(normalizedVertex[0] * 100000.0)
                   + "," + Math.round(normalizedVertex[1] * 100000.0)
                   + "," + Math.round(normalizedVertex[2] * 100000.0);
@@ -153,7 +153,7 @@ final class IcosphereTopology {
 
       int triangleCount = triangles.size();
       int vertexCount = vertices.size();
-      this.f = new double[triangleCount][];
+      this.triangleCenters = new double[triangleCount][];
       ArrayList<List<Integer>> trianglesByVertex = new ArrayList<>();
 
       for (int vertexIndex = 0; vertexIndex < vertexCount; vertexIndex++) {
@@ -174,7 +174,7 @@ final class IcosphereTopology {
             trianglesByVertex.get(vertexIndex).add(triangleIndex);
          }
 
-         this.f[triangleIndex] = a(triangleCenterSum);
+         this.triangleCenters[triangleIndex] = normalize(triangleCenterSum);
 
          for (int edgeIndex = 0; edgeIndex < 3; edgeIndex++) {
             int firstVertexIndex = triangle[edgeIndex];
@@ -205,14 +205,14 @@ final class IcosphereTopology {
 
          return Integer.compare(firstEdge[1], secondEdge[1]);
       });
-      this.g = sharedEdges.toArray(new int[0][]);
-      this.c = new double[vertexCount][];
-      this.d = new int[vertexCount][];
-      this.e = new double[vertexCount][][];
+      this.sharedEdges = sharedEdges.toArray(new int[0][]);
+      this.unitVertices = new double[vertexCount][];
+      this.adjacentTrianglesByVertex = new int[vertexCount][];
+      this.ringDirectionsByVertex = new double[vertexCount][][];
 
       for (int vertexIndex = 0; vertexIndex < vertexCount; vertexIndex++) {
          double[] vertex = vertices.get(vertexIndex);
-         this.c[vertexIndex] = vertex;
+         this.unitVertices[vertexIndex] = vertex;
          double[] referenceDirection;
          if (Math.abs(vertex[1]) < 0.9) {
             referenceDirection = new double[]{0.0, 1.0, 0.0};
@@ -220,21 +220,21 @@ final class IcosphereTopology {
             referenceDirection = new double[]{1.0, 0.0, 0.0};
          }
 
-         double[] tangentAxis = a(b(vertex, referenceDirection));
-         double[] bitangentAxis = b(vertex, tangentAxis);
+         double[] tangentAxis = normalize(crossProduct(vertex, referenceDirection));
+         double[] bitangentAxis = crossProduct(vertex, tangentAxis);
          Collection<Integer> adjacentTriangleCollection = trianglesByVertex.get(vertexIndex);
          ArrayList<Integer> adjacentTriangles = new ArrayList<>(adjacentTriangleCollection);
          Comparator<Integer> angularOrder = (firstTriangle, secondTriangle) -> Double.compare(
-            a(this.f[firstTriangle], vertex, tangentAxis, bitangentAxis),
-            a(this.f[secondTriangle], vertex, tangentAxis, bitangentAxis)
+            faceAngleAroundVertex(this.triangleCenters[firstTriangle], vertex, tangentAxis, bitangentAxis),
+            faceAngleAroundVertex(this.triangleCenters[secondTriangle], vertex, tangentAxis, bitangentAxis)
          );
          adjacentTriangles.sort(angularOrder);
-         this.d[vertexIndex] = adjacentTriangles.stream().mapToInt(Integer::intValue).toArray();
-         this.e[vertexIndex] = new double[this.d[vertexIndex].length][];
+         this.adjacentTrianglesByVertex[vertexIndex] = adjacentTriangles.stream().mapToInt(Integer::intValue).toArray();
+         this.ringDirectionsByVertex[vertexIndex] = new double[this.adjacentTrianglesByVertex[vertexIndex].length][];
 
-         for (int adjacentTriangleIndex = 0; adjacentTriangleIndex < this.d[vertexIndex].length; adjacentTriangleIndex++) {
-            double[] triangleCenter = this.f[this.d[vertexIndex][adjacentTriangleIndex]];
-            this.e[vertexIndex][adjacentTriangleIndex] = a(new double[] {
+         for (int adjacentTriangleIndex = 0; adjacentTriangleIndex < this.adjacentTrianglesByVertex[vertexIndex].length; adjacentTriangleIndex++) {
+            double[] triangleCenter = this.triangleCenters[this.adjacentTrianglesByVertex[vertexIndex][adjacentTriangleIndex]];
+            this.ringDirectionsByVertex[vertexIndex][adjacentTriangleIndex] = normalize(new double[] {
                triangleCenter[0] * 0.87 + vertex[0] * 0.13,
                triangleCenter[1] * 0.87 + vertex[1] * 0.13,
                triangleCenter[2] * 0.87 + vertex[2] * 0.13
@@ -243,8 +243,8 @@ final class IcosphereTopology {
       }
    }
 
-   private static double a(double[] faceCenter, double[] vertex, double[] tangentAxis, double[] bitangentAxis) {
-      double angle = Math.atan2(a(faceCenter, bitangentAxis), a(faceCenter, tangentAxis));
+   private static double faceAngleAroundVertex(double[] faceCenter, double[] vertex, double[] tangentAxis, double[] bitangentAxis) {
+      double angle = Math.atan2(dotProduct(faceCenter, bitangentAxis), dotProduct(faceCenter, tangentAxis));
       if (angle < 0.0) {
          angle += Math.PI * 2;
       }
@@ -252,13 +252,13 @@ final class IcosphereTopology {
       return angle;
    }
 
-   private static double a(double[] firstVector, double[] secondVector) {
+   private static double dotProduct(double[] firstVector, double[] secondVector) {
       return firstVector[0] * secondVector[0]
          + firstVector[1] * secondVector[1]
          + firstVector[2] * secondVector[2];
    }
 
-   private static double[] b(double[] firstVector, double[] secondVector) {
+   private static double[] crossProduct(double[] firstVector, double[] secondVector) {
       return new double[] {
          firstVector[1] * secondVector[2] - firstVector[2] * secondVector[1],
          firstVector[2] * secondVector[0] - firstVector[0] * secondVector[2],
@@ -266,8 +266,8 @@ final class IcosphereTopology {
       };
    }
 
-   private static double[] a(double[] vector) {
-      double vectorLength = Math.sqrt(a(vector, vector));
+   private static double[] normalize(double[] vector) {
+      double vectorLength = Math.sqrt(dotProduct(vector, vector));
       if (vectorLength < 1.0E-12) {
          return new double[]{0.0, 1.0, 0.0};
       }
@@ -279,7 +279,7 @@ final class IcosphereTopology {
       };
    }
 
-   int b() {
-      return (int)Arrays.stream(this.d).filter(adjacentTriangles -> adjacentTriangles.length == 5).count();
+   int pentagonVertexCount() {
+      return (int)Arrays.stream(this.adjacentTrianglesByVertex).filter(adjacentTriangles -> adjacentTriangles.length == 5).count();
    }
 }

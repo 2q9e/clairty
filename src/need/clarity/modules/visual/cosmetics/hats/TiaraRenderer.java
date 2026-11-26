@@ -3,26 +3,26 @@ package need.clarity.modules.visual.cosmetics.hats;
 import java.util.function.DoubleUnaryOperator;
 
 public final class TiaraRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
-   static final double a = 0.262;
-   static final double b = Math.toRadians(112.0);
-   static final double c = 0.05;
-   static final int d = 34;
-   private static final double e = Math.PI * 2;
-   private final HatRenderSettings f;
+   static final double BASE_RING_RADIUS = 0.262;
+   static final double ARC_HALF_ANGLE = Math.toRadians(112.0);
+   static final double HELMET_VERTICAL_OFFSET = 0.05;
+   static final int BAND_SEGMENT_COUNT = 34;
+   private static final double TWO_PI = Math.PI * 2;
+   private final HatRenderSettings settings;
 
    public TiaraRenderer() {
       this(HatRenderSettings.defaults());
    }
 
    public TiaraRenderer(HatRenderSettings renderSettings) {
-      this.f = renderSettings;
+      this.settings = renderSettings;
    }
 
-   private static double a(double arcProgress) {
+   private static double crownHeightAtArcProgress(double arcProgress) {
       return 0.03 + 0.056 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(1.0 - Math.abs(arcProgress) / 1.5);
    }
 
-   private static double[] a(double angleRadians, double verticalPosition, double radialOffset) {
+   private static double[] pointOnTiaraBand(double angleRadians, double verticalPosition, double radialOffset) {
       double radius = 0.262 + radialOffset;
       return need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(radius * Math.sin(angleRadians), verticalPosition, radius * Math.cos(angleRadians));
    }
@@ -43,7 +43,7 @@ public final class TiaraRenderer implements need.clarity.modules.visual.cosmetic
       context.pushTransform();
       double translateX = 0.0;
       double translateY;
-      if (this.f.helmet()) {
+      if (this.settings.helmet()) {
          translateY = 0.05;
       } else {
          translateY = 0.0;
@@ -55,25 +55,25 @@ public final class TiaraRenderer implements need.clarity.modules.visual.cosmetic
       for (int bandSegmentIndex = 0; bandSegmentIndex < 34; bandSegmentIndex++) {
          double segmentStart = bandSegmentIndex / 34.0;
          double segmentEnd = (bandSegmentIndex + 1) / 34.0;
-         double segmentStartAngle = -b + 2.0 * b * segmentStart;
-         double segmentEndAngle = -b + 2.0 * b * segmentEnd;
-         double segmentStartHeight = a(segmentStartAngle);
-         double segmentEndHeight = a(segmentEndAngle);
+         double segmentStartAngle = -ARC_HALF_ANGLE + 2.0 * ARC_HALF_ANGLE * segmentStart;
+         double segmentEndAngle = -ARC_HALF_ANGLE + 2.0 * ARC_HALF_ANGLE * segmentEnd;
+         double segmentStartHeight = crownHeightAtArcProgress(segmentStartAngle);
+         double segmentEndHeight = crownHeightAtArcProgress(segmentEndAngle);
          context.drawQuad(
-            a(segmentStartAngle, 0.0, 0.0),
-            a(segmentEndAngle, 0.0, 0.0),
-            a(segmentEndAngle, segmentEndHeight, 0.0),
-            a(segmentStartAngle, segmentStartHeight, 0.0),
+            pointOnTiaraBand(segmentStartAngle, 0.0, 0.0),
+            pointOnTiaraBand(segmentEndAngle, 0.0, 0.0),
+            pointOnTiaraBand(segmentEndAngle, segmentEndHeight, 0.0),
+            pointOnTiaraBand(segmentStartAngle, segmentStartHeight, 0.0),
             HatMeshPrimitives.waveHighlightColor(primaryColor, segmentStart, 0.25, animationTime, 0.1),
             HatMeshPrimitives.waveHighlightColor(primaryColor, segmentEnd, 0.25, animationTime, 0.1),
             HatMeshPrimitives.waveHighlightColor(primaryColor, segmentEnd, 0.85, animationTime, 0.1),
             HatMeshPrimitives.waveHighlightColor(primaryColor, segmentStart, 0.85, animationTime, 0.1)
          );
          context.drawQuad(
-            a(segmentStartAngle, 0.0, 0.003),
-            a(segmentEndAngle, 0.0, 0.003),
-            a(segmentEndAngle, 0.013, 0.003),
-            a(segmentStartAngle, 0.013, 0.003),
+            pointOnTiaraBand(segmentStartAngle, 0.0, 0.003),
+            pointOnTiaraBand(segmentEndAngle, 0.0, 0.003),
+            pointOnTiaraBand(segmentEndAngle, 0.013, 0.003),
+            pointOnTiaraBand(segmentStartAngle, 0.013, 0.003),
             HatMeshPrimitives.waveHighlightColor(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.2), segmentStart, 0.8, animationTime, 0.1),
             HatMeshPrimitives.waveHighlightColor(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.2), segmentEnd, 0.8, animationTime, 0.1),
             HatMeshPrimitives.waveHighlightColor(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.2), segmentEnd, 1.0, animationTime, 0.1),
@@ -81,7 +81,7 @@ public final class TiaraRenderer implements need.clarity.modules.visual.cosmetic
          );
       }
 
-      double centerlineHeight = a(0.0);
+      double centerlineHeight = crownHeightAtArcProgress(0.0);
       double[][] crownProfilePoints = new double[9][];
       double[] profilePoint0 = new double[2];
       double profilePoint0X = -0.068;
@@ -138,11 +138,11 @@ public final class TiaraRenderer implements need.clarity.modules.visual.cosmetic
       profilePoint8[1] = profilePoint8Y;
       crownProfilePoints[8] = profilePoint8;
       double[][] profilePoints = crownProfilePoints;
-      double[] rimPoint = a(0.0, centerlineHeight - 0.012, 0.004);
+      double[] rimPoint = pointOnTiaraBand(0.0, centerlineHeight - 0.012, 0.004);
 
       for (int profileSegmentIndex = 0; profileSegmentIndex < profilePoints.length - 1; profileSegmentIndex++) {
-         double[] firstProfileVertex = a(profilePoints[profileSegmentIndex][0] / 0.262, centerlineHeight + profilePoints[profileSegmentIndex][1], 0.004);
-         double[] secondProfileVertex = a(profilePoints[profileSegmentIndex + 1][0] / 0.262, centerlineHeight + profilePoints[profileSegmentIndex + 1][1], 0.004);
+         double[] firstProfileVertex = pointOnTiaraBand(profilePoints[profileSegmentIndex][0] / 0.262, centerlineHeight + profilePoints[profileSegmentIndex][1], 0.004);
+         double[] secondProfileVertex = pointOnTiaraBand(profilePoints[profileSegmentIndex + 1][0] / 0.262, centerlineHeight + profilePoints[profileSegmentIndex + 1][1], 0.004);
          double segmentStartProgress = (double)profileSegmentIndex / (profilePoints.length - 1);
          double segmentEndProgress = (double)(profileSegmentIndex + 1) / (profilePoints.length - 1);
          double[] nextProfileVertex = secondProfileVertex;
@@ -152,7 +152,7 @@ public final class TiaraRenderer implements need.clarity.modules.visual.cosmetic
          context.drawTriangle(rimPoint, firstProfileVertex, nextProfileVertex, centerRimColor, firstProfileColor, secondProfileColor);
       }
 
-      a(context, 0.0, centerlineHeight + 0.066, 0.026, 0.05, 0.028, 0.01, 0.0, secondaryColor, accentColor, primaryColor, animationTime, true);
+      renderTiaraOrnament(context, 0.0, centerlineHeight + 0.066, 0.026, 0.05, 0.028, 0.01, 0.0, secondaryColor, accentColor, primaryColor, animationTime, true);
 
       for (byte sideSign = -1; sideSign <= 1; sideSign += 2) {
          double sideAngle = 0.55 * sideSign;
@@ -168,7 +168,7 @@ public final class TiaraRenderer implements need.clarity.modules.visual.cosmetic
             sideDecorationScale = 0.6;
          }
 
-         a(context, sideAngle, sideBandWidth, sideBandHeight, sideBandDepth, sideJewelRadius, sideJewelHeight, sideDecorationScale, secondaryColor, accentColor, primaryColor, animationTime, false);
+         renderTiaraOrnament(context, sideAngle, sideBandWidth, sideBandHeight, sideBandDepth, sideJewelRadius, sideJewelHeight, sideDecorationScale, secondaryColor, accentColor, primaryColor, animationTime, false);
       }
 
       double[] gemArcPositions = new double[3];
@@ -191,13 +191,13 @@ public final class TiaraRenderer implements need.clarity.modules.visual.cosmetic
       for (int gemIndex = 0; gemIndex < gemPositions.length; gemIndex++) {
          for (byte gemSideSign = -1; gemSideSign <= 1; gemSideSign += 2) {
             double gemArcPosition = gemPositions[gemIndex] * gemSideSign;
-            double[] gemBasePosition = a(gemArcPosition, a(gemArcPosition) - 0.004, 0.0);
+            double[] gemBasePosition = pointOnTiaraBand(gemArcPosition, crownHeightAtArcProgress(gemArcPosition) - 0.004, 0.0);
             double[] gemOffsetPosition = need.clarity.modules.visual.cosmetics.CosmeticGeometry.offsetVector(gemBasePosition, 0.006 * Math.sin(gemArcPosition), gemSizeValues[gemIndex], 0.006 * Math.cos(gemArcPosition));
-            double gemGradientPosition = 0.5 + 0.5 * gemArcPosition / b;
+            double gemGradientPosition = 0.5 + 0.5 * gemArcPosition / ARC_HALF_ANGLE;
             double gemRadius = 0.0135;
             double gemColorPosition = gemGradientPosition;
             need.clarity.modules.visual.cosmetics.CosmeticColorSampler gemColorSampler = (unusedPosition, shade) -> HatMeshPrimitives.waveHighlightColor(primaryColor, gemColorPosition, 0.4 + 0.5 * shade, animationTime, 0.1);
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, gemBasePosition, gemOffsetPosition, gemRadius, 4, gemColorSampler);
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawConeSegment(context, gemBasePosition, gemOffsetPosition, gemRadius, 4, gemColorSampler);
             HatMeshPrimitives.drawFacetedOrb(context, gemOffsetPosition[0], gemOffsetPosition[1] + 0.007, gemOffsetPosition[2], 0.0125, secondaryColor);
          }
       }
@@ -210,7 +210,7 @@ public final class TiaraRenderer implements need.clarity.modules.visual.cosmetic
             double curlProgress = (double)curlPointIndex / 14;
             double curlRadius = 0.026 * (1.0 - 0.8 * curlProgress);
             double curlAngle = Math.PI - curlProgress * (Math.PI * 2) * 1.9;
-            curlPoints[curlPointIndex] = a(curlSideSign * (0.088 + curlRadius * Math.cos(curlAngle)) / 0.262, 0.046 + curlRadius * Math.sin(curlAngle), 0.005);
+            curlPoints[curlPointIndex] = pointOnTiaraBand(curlSideSign * (0.088 + curlRadius * Math.cos(curlAngle)) / 0.262, 0.046 + curlRadius * Math.sin(curlAngle), 0.005);
          }
 
          DoubleUnaryOperator curlRadiusFunction = ignoredProgress -> 0.0048;
@@ -221,7 +221,7 @@ public final class TiaraRenderer implements need.clarity.modules.visual.cosmetic
       }
    }
 
-   private static void a(
+   private static void renderTiaraOrnament(
       need.clarity.modules.visual.cosmetics.CosmeticRenderContext context,
       double rotationAngle,
       double verticalOffset,

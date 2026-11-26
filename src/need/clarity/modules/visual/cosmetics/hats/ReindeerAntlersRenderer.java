@@ -4,15 +4,15 @@ import java.util.ArrayList;
 import java.util.function.DoubleUnaryOperator;
 
 public final class ReindeerAntlersRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
-   private static final double a = Math.PI * 2;
-   private final HatRenderSettings b;
+   private static final double TWO_PI = Math.PI * 2;
+   private final HatRenderSettings settings;
 
    public ReindeerAntlersRenderer() {
       this(HatRenderSettings.defaults());
    }
 
    public ReindeerAntlersRenderer(HatRenderSettings renderSettings) {
-      this.b = renderSettings;
+      this.settings = renderSettings;
    }
 
    @Override
@@ -143,7 +143,7 @@ public final class ReindeerAntlersRenderer implements need.clarity.modules.visua
             need.clarity.modules.visual.cosmetics.CosmeticColorSampler branchColorSampler = (firstCoordinate, colorProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
                need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(primaryColor, 0.45), need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.35), colorProgress
             );
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, branchBase, branchTip, 0.011, 4, branchColorSampler);
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawConeSegment(renderContext, branchBase, branchTip, 0.011, 4, branchColorSampler);
          }
 
          for (byte antlerPointIndex = 0; antlerPointIndex < generatedAntlerPoints.size(); antlerPointIndex += 1) {

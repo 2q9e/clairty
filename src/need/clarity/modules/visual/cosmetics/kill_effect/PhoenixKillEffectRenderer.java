@@ -32,7 +32,7 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
    public static final int z = 386;
    private final KillEffectSettings settings;
 
-   public static int a(int seed) {
+   public static int orbitCount(int seed) {
       byte branch;
       if (need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(seed * 67 + 4) < 0.5) {
          branch = 0;
@@ -43,10 +43,10 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
       return 2 + branch;
    }
 
-   public static double a(double progress, int seed) {
+   public static double bodyBobAtProgress(double progress, int seed) {
       double cycleProgress = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.clamp((progress - 0.12) / 0.78, 0.0, 1.0);
       double fadeProgress = need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((progress - 0.8) / 0.15);
-      return (0.12 + 0.62 * Math.cos((Math.PI * 2) * a(seed) * cycleProgress)) * (1.0 - fadeProgress) + 0.15 * fadeProgress;
+      return (0.12 + 0.62 * Math.cos((Math.PI * 2) * orbitCount(seed) * cycleProgress)) * (1.0 - fadeProgress) + 0.15 * fadeProgress;
    }
 
    public PhoenixKillEffectRenderer() {
@@ -97,7 +97,7 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
       return normalized;
    }
 
-   static double[] a(double[] forward, double[] position) {
+   static double[] orientationAnglesFor(double[] forward, double[] position) {
       double yaw = Math.atan2(position[0], position[2]);
       double pitch = Math.asin(need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.clamp(-position[1], -1.0, 1.0));
       double cosYaw = Math.cos(yaw);
@@ -204,7 +204,7 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
                )
             );
             double[] sideAxis = normalizeOr(need.clarity.modules.visual.cosmetics.CosmeticGeometry.crossProduct(facingAxis, verticalAxis), need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(1.0, 0.0, 0.0));
-            double[] orientationAngles = a(sideAxis, verticalAxis);
+            double[] orientationAngles = orientationAnglesFor(sideAxis, verticalAxis);
             double bodyRiseProgress = need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((ageProgress - 0.02) / 0.16);
             double minimumLift = 1.3 * bodyScale * headProgress * (Math.max(0.0, verticalAxis[1]) + 0.25);
             double baseLiftFactor = 0.35;
@@ -221,14 +221,14 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
                bodyPosition = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(bodyPosition[0], bodyPosition[1] + positionCorrection, bodyPosition[2]);
             }
 
-            int orbitCount = a(this.settings.seed());
+            int orbitCount = orbitCount(this.settings.seed());
             double movementBlend = need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((ageProgress - 0.02) / 0.16);
             double orbitTransition = need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.clamp((ageProgress - 0.12) / 0.78, 0.0, 1.0);
             double orbitRadians = (Math.PI * 2) * orbitCount;
             double orbitProgress = orbitTransition;
             double orbitAngle = orbitRadians * orbitProgress;
             double endFade = need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((ageProgress - 0.8) / 0.15);
-            double bodyBob = 0.95 * (1.0 - movementBlend) + a(ageProgress, this.settings.seed()) * movementBlend;
+            double bodyBob = 0.95 * (1.0 - movementBlend) + bodyBobAtProgress(ageProgress, this.settings.seed()) * movementBlend;
             double angularVelocity;
             if (ageProgress > 0.12 && ageProgress < 0.9) {
                angularVelocity = -0.62 * Math.sin(orbitAngle) * (Math.PI * 2) * orbitCount / 0.78 * movementBlend * (1.0 - endFade);
@@ -394,7 +394,7 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler crestColorSampler = (angleFraction, lengthProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(secondaryColor, accentColor, 0.25 + 0.5 * lengthProgress), opacity
          );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, crestBase, crestTip, crestStemLength, 4, crestColorSampler);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawConeSegment(renderContext, crestBase, crestTip, crestStemLength, 4, crestColorSampler);
 
          for (byte crestIndex = 0; crestIndex < 3; crestIndex += 1) {
             double[] crestDirection = normalizeOr(
@@ -626,7 +626,7 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler ringColorSampler = (angle, radialProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
             ringColor, ringOpacity * Math.pow(1.0 - radialProgress, 0.8)
          );
-         need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(renderContext, groundFunction, innerRadius, outerRadius, 16, ringColorSampler);
+         need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.drawGroundDisk(renderContext, groundFunction, innerRadius, outerRadius, 16, ringColorSampler);
       }
 
       if (ageProgress < 0.1) {
@@ -637,7 +637,7 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
             need.clarity.modules.visual.cosmetics.CosmeticColorSampler pulseColorSampler = (angle, radialProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
                need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(primaryColor, shadowColor, radialProgress), pulseOpacity * Math.pow(1.0 - radialProgress, 1.1)
             );
-            need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(renderContext, groundFunction, 0.06, pulseRadius, 16, pulseColorSampler);
+            need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.drawGroundDisk(renderContext, groundFunction, 0.06, pulseRadius, 16, pulseColorSampler);
          }
       }
 
@@ -652,7 +652,7 @@ public final class PhoenixKillEffectRenderer implements need.clarity.modules.vis
             double waveFade = Math.pow(Math.max(0.0, 1.0 - Math.abs(radialProgress - 0.7) / 0.7), 1.1);
             return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(shadowColor, secondaryColor, 0.2 + 0.8 * radialProgress), waveOpacity * waveFade);
          };
-         need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(renderContext, groundFunction, 0.04, waveInnerRadius, waveOuterRadius, 28, waveColorSampler);
+         need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.drawGroundAnnulus(renderContext, groundFunction, 0.04, waveInnerRadius, waveOuterRadius, 28, waveColorSampler);
       }
    }
 

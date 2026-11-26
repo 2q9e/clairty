@@ -3,21 +3,21 @@ package need.clarity.modules.visual.cosmetics.hats;
 import java.util.function.DoubleUnaryOperator;
 
 public final class LaurelWreathRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
-   static final double a = 0.268;
-   static final double b = 0.05;
-   static final int c = 15;
-   private static final double d = Math.PI * 2;
-   private final HatRenderSettings e;
+   static final double WREATH_BASE_RADIUS = 0.268;
+   static final double HELMET_VERTICAL_OFFSET = 0.05;
+   static final int LEAF_COUNT = 15;
+   private static final double TWO_PI = Math.PI * 2;
+   private final HatRenderSettings settings;
 
    public LaurelWreathRenderer() {
       this(HatRenderSettings.defaults());
    }
 
    public LaurelWreathRenderer(HatRenderSettings renderSettings) {
-      this.e = renderSettings;
+      this.settings = renderSettings;
    }
 
-   private static double[] a(double progress) {
+   private static double[] wreathPointAtProgress(double progress) {
       double leafAngle = Math.toRadians(165.0 - 143.0 * progress);
       double verticalOffset = 0.036 + 0.024 * Math.cos(leafAngle) + 0.006 * Math.sin(progress * (Math.PI * 2) * 3.0);
       double wreathRadius = 0.268 + 0.008 * Math.sin(progress * (Math.PI * 2) * 2.5);
@@ -42,7 +42,7 @@ public final class LaurelWreathRenderer implements need.clarity.modules.visual.c
       context.pushTransform();
       double translateX = 0.0;
       double translateY;
-      if (this.e.helmet()) {
+      if (this.settings.helmet()) {
          translateY = 0.05;
       } else {
          translateY = 0.0;
@@ -60,7 +60,7 @@ public final class LaurelWreathRenderer implements need.clarity.modules.visual.c
          }
 
          context.setMirrorX(mirrorX);
-         this.a(context, animationTime, primaryColor, secondaryColor, sideIndex);
+         this.renderWreathSide(context, animationTime, primaryColor, secondaryColor, sideIndex);
       }
 
       context.setMirrorX(false);
@@ -103,7 +103,7 @@ public final class LaurelWreathRenderer implements need.clarity.modules.visual.c
       context.popTransform();
    }
 
-   private static double[] a(double[] point, double angleRadians) {
+   private static double[] rotateAroundYAxis(double[] point, double angleRadians) {
       double[] rotatedPoint = new double[3];
       double rotatedX = point[0] * Math.cos(angleRadians) + point[2] * Math.sin(angleRadians);
       rotatedPoint[0] = rotatedX;
@@ -114,11 +114,11 @@ public final class LaurelWreathRenderer implements need.clarity.modules.visual.c
       return rotatedPoint;
    }
 
-   private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double phase, int primaryColor, int secondaryColor, int sideIndex) {
+   private void renderWreathSide(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double phase, int primaryColor, int secondaryColor, int sideIndex) {
       double[][] centerlinePoints = new double[16][];
 
       for (int pointIndex = 0; pointIndex <= 15; pointIndex++) {
-         centerlinePoints[pointIndex] = a(pointIndex / 15.0);
+         centerlinePoints[pointIndex] = wreathPointAtProgress(pointIndex / 15.0);
       }
 
       int baseLeafColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(primaryColor, 0.5);
@@ -138,10 +138,10 @@ public final class LaurelWreathRenderer implements need.clarity.modules.visual.c
 
       for (int leafIndex = 0; leafIndex < 15; leafIndex++) {
          double leafFraction = (leafIndex + 0.5) / 15.0;
-         double[] leafCenter = a(leafFraction);
+         double[] leafCenter = wreathPointAtProgress(leafFraction);
          double tangentStep = 0.03333333333333333;
          double[] leafTangent = need.clarity.modules.visual.cosmetics.CosmeticGeometry.normalize(
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.subtractVectors(a(Math.min(1.0, leafFraction + tangentStep)), a(Math.max(0.0, leafFraction - tangentStep)))
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.subtractVectors(wreathPointAtProgress(Math.min(1.0, leafFraction + tangentStep)), wreathPointAtProgress(Math.max(0.0, leafFraction - tangentStep)))
          );
          double leafAngle = Math.toRadians(165.0 - 143.0 * leafFraction);
          double[] outwardDirection = new double[3];
@@ -162,8 +162,8 @@ public final class LaurelWreathRenderer implements need.clarity.modules.visual.c
          }
 
          double animationOffset = leafWobble;
-         double[] firstLeafSide = a(leafTangent, Math.toRadians(36.0) + leafWobble);
-         double[] secondLeafSide = a(leafTangent, Math.toRadians(-36.0) + leafWobble);
+         double[] firstLeafSide = rotateAroundYAxis(leafTangent, Math.toRadians(36.0) + leafWobble);
+         double[] secondLeafSide = rotateAroundYAxis(leafTangent, Math.toRadians(-36.0) + leafWobble);
          if (need.clarity.modules.visual.cosmetics.CosmeticGeometry.dotProduct(firstLeafSide, outwardDirection) < need.clarity.modules.visual.cosmetics.CosmeticGeometry.dotProduct(secondLeafSide, outwardDirection)) {
             double[] swappedLeafSide = firstLeafSide;
             firstLeafSide = secondLeafSide;
@@ -178,7 +178,7 @@ public final class LaurelWreathRenderer implements need.clarity.modules.visual.c
                } else if (leafPartIndex == 1) {
                   leafNormalCandidate = (double[])secondLeafSide.clone();
                } else {
-                  leafNormalCandidate = a(leafTangent, animationOffset * 0.6);
+                  leafNormalCandidate = rotateAroundYAxis(leafTangent, animationOffset * 0.6);
                }
 
                double normalY = leafNormalCandidate[1];

@@ -4,17 +4,17 @@ public final class AuraFrostRenderer implements need.clarity.modules.visual.cosm
    public static final int a = 12907007;
    public static final int b = 4033791;
    public static final int c = 432;
-   private static final int d = 9;
-   private static final int e = 7;
-   private static final int f = 20;
-   private final AuraElementSettings g;
+   private static final int CRYSTAL_COUNT = 9;
+   private static final int FLOATING_SHARD_COUNT = 7;
+   private static final int FROST_MOTE_COUNT = 20;
+   private final AuraElementSettings settings;
 
    public AuraFrostRenderer() {
       this(need.clarity.modules.visual.cosmetics.aura.AuraElementSettings.defaults());
    }
 
    public AuraFrostRenderer(AuraElementSettings settings) {
-      this.g = settings;
+      this.settings = settings;
    }
 
    @Override
@@ -27,23 +27,23 @@ public final class AuraFrostRenderer implements need.clarity.modules.visual.cosm
       }
 
       double effectTime = animationTime;
-      double radius = 0.35 + 0.6 * this.g.radius();
-      double bodyHeight = this.g.bodyHeight();
+      double radius = 0.35 + 0.6 * this.settings.radius();
+      double bodyHeight = this.settings.bodyHeight();
       double[] cameraPosition = context.getCameraPositionInLocalSpace();
-      this.a(context, radius);
+      this.drawFrostBaseRing(context, radius);
 
       for (int crystalIndex = 0; crystalIndex < 9; crystalIndex++) {
-         this.a(context, cameraPosition, radius, bodyHeight, crystalIndex, effectTime);
+         this.drawIceCrystal(context, cameraPosition, radius, bodyHeight, crystalIndex, effectTime);
       }
 
       for (int shardIndex = 0; shardIndex < 7; shardIndex++) {
-         this.b(context, cameraPosition, radius, bodyHeight, shardIndex, effectTime);
+         this.drawFloatingIceShard(context, cameraPosition, radius, bodyHeight, shardIndex, effectTime);
       }
 
-      this.a(context, cameraPosition, radius, bodyHeight, effectTime);
+      this.drawFrostMotes(context, cameraPosition, radius, bodyHeight, effectTime);
    }
 
-   private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double radius) {
+   private void drawFrostBaseRing(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double radius) {
       int secondaryColor = context.secondaryColor;
       int primaryColor = context.primaryColor;
       double innerRadius = 0.02;
@@ -55,7 +55,7 @@ public final class AuraFrostRenderer implements need.clarity.modules.visual.cosm
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawHorizontalRing(context, innerRadius, ringHeight, outerRadius, 28, colorSampler);
    }
 
-   private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double[] cameraPosition, double radius, double bodyHeight, int crystalIndex, double animationTime) {
+   private void drawIceCrystal(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double[] cameraPosition, double radius, double bodyHeight, int crystalIndex, double animationTime) {
       double angle = (Math.PI * 2) * (crystalIndex + 0.4 * (need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(crystalIndex * 19 + 1) - 0.5)) / 9.0;
       double radialDistance = radius * (0.9 + 0.2 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(crystalIndex * 19 + 2));
       double crystalHeight = bodyHeight * (0.24 + 0.36 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(crystalIndex * 19 + 3));
@@ -80,14 +80,14 @@ public final class AuraFrostRenderer implements need.clarity.modules.visual.cosm
          double baseHeight = 0.0;
          double rotationOffset = Math.PI / 6;
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler topColorSampler = upperColorSampler;
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, baseHeight, crystalHalfHeight, crystalRadius, 6, rotationOffset, topColorSampler, false);
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawVerticalCylinder(context, baseHeight, crystalHalfHeight, crystalRadius, 6, rotationOffset, topColorSampler, false);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawConeSegment(
             context, need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, crystalHalfHeight, 0.0), need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, crystalHeight, 0.0), crystalRadius, 6, sideColorSampler
          );
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler tipColorSampler = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.scaleAlpha(
             (x, progress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(secondaryGlowColor, brightColor, progress), visibility
          );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawConeSegment(
             context,
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(crystalRadius * 1.7, 0.0, crystalRadius * 0.4),
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(crystalRadius * 3.0, crystalHeight * 0.36, crystalRadius * 1.5),
@@ -95,7 +95,7 @@ public final class AuraFrostRenderer implements need.clarity.modules.visual.cosm
             5,
             tipColorSampler
          );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawConeSegment(
             context,
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(-crystalRadius * 1.6, 0.0, -crystalRadius * 0.5),
             need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(-crystalRadius * 2.6, crystalHeight * 0.28, -crystalRadius * 1.9),
@@ -149,7 +149,7 @@ public final class AuraFrostRenderer implements need.clarity.modules.visual.cosm
       }
    }
 
-   private void b(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double[] cameraPosition, double radius, double bodyHeight, int shardIndex, double animationTime) {
+   private void drawFloatingIceShard(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double[] cameraPosition, double radius, double bodyHeight, int shardIndex, double animationTime) {
       double phaseSpeed = 0.1 * (0.7 + 0.6 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(shardIndex * 23 + 1));
       double verticalProgress;
       if (context.animate) {
@@ -235,7 +235,7 @@ public final class AuraFrostRenderer implements need.clarity.modules.visual.cosm
       }
    }
 
-   private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double[] cameraPosition, double radius, double bodyHeight, double animationTime) {
+   private void drawFrostMotes(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double[] cameraPosition, double radius, double bodyHeight, double animationTime) {
       for (int particleIndex = 0; particleIndex < 20; particleIndex++) {
          double particleSize = 0.06 + 0.06 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(particleIndex * 29 + 1);
          double heightProgress;

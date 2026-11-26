@@ -1,15 +1,15 @@
 package need.clarity.modules.visual.cosmetics.hats;
 
 public final class StagAntlersRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
-   private static final double a = Math.PI * 2;
-   private final HatRenderSettings b;
+   private static final double TWO_PI = Math.PI * 2;
+   private final HatRenderSettings settings;
 
    public StagAntlersRenderer() {
       this(HatRenderSettings.defaults());
    }
 
    public StagAntlersRenderer(HatRenderSettings renderSettings) {
-      this.b = renderSettings;
+      this.settings = renderSettings;
    }
 
    static need.clarity.modules.visual.cosmetics.CosmeticMeshState createMeshState() {

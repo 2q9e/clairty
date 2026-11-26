@@ -3,15 +3,15 @@ package need.clarity.modules.visual.cosmetics.hats;
 import java.util.function.DoubleUnaryOperator;
 
 public final class BunnyEarsRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
-   private static final double a = Math.PI * 2;
-   private final HatRenderSettings b;
+   private static final double TWO_PI = Math.PI * 2;
+   private final HatRenderSettings settings;
 
    public BunnyEarsRenderer() {
       this(HatRenderSettings.defaults());
    }
 
    public BunnyEarsRenderer(HatRenderSettings settings) {
-      this.b = settings;
+      this.settings = settings;
    }
 
    private static double widthProfile(double progress) {
@@ -34,13 +34,13 @@ public final class BunnyEarsRenderer implements need.clarity.modules.visual.cosm
          boolean mirrorEar = earIndex == 1;
 
          renderContext.setMirrorX(mirrorEar);
-         this.a(renderContext, activeAnimationTime, earIndex);
+         this.renderEar(renderContext, activeAnimationTime, earIndex);
       }
 
       renderContext.setMirrorX(false);
    }
 
-   private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double animationTime, int earIndex) {
+   private void renderEar(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double animationTime, int earIndex) {
       int primaryColor = renderContext.primaryColor;
       int secondaryColor = renderContext.secondaryColor;
       double animatedEarBend;

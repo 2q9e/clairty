@@ -3,15 +3,15 @@ package need.clarity.modules.visual.cosmetics.hats;
 import java.util.function.DoubleUnaryOperator;
 
 public final class CatEarsRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
-   private static final double a = Math.PI * 2;
-   private final HatRenderSettings b;
+   private static final double TWO_PI = Math.PI * 2;
+   private final HatRenderSettings settings;
 
    public CatEarsRenderer() {
       this(HatRenderSettings.defaults());
    }
 
    public CatEarsRenderer(HatRenderSettings settings) {
-      this.b = settings;
+      this.settings = settings;
    }
 
    @Override
@@ -29,13 +29,13 @@ public final class CatEarsRenderer implements need.clarity.modules.visual.cosmet
          boolean mirrorEar = earIndex == 1;
 
          renderContext.setMirrorX(mirrorEar);
-         this.a(renderContext, activeAnimationTime, earIndex);
+         this.renderEar(renderContext, activeAnimationTime, earIndex);
       }
 
       renderContext.setMirrorX(false);
    }
 
-   private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double animationTime, int earIndex) {
+   private void renderEar(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double animationTime, int earIndex) {
       int primaryColor = renderContext.primaryColor;
       int secondaryColor = renderContext.secondaryColor;
       double animatedEarBend;
@@ -92,7 +92,7 @@ public final class CatEarsRenderer implements need.clarity.modules.visual.cosmet
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler ridgeColorSampler = need.clarity.modules.visual.cosmetics.CosmeticGeometry.verticalColorSampler(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(shadedSecondaryColor, 0.8), shadedSecondaryColor
          );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, ridgeStart, ridgeEnd, 0.008, 3, ridgeColorSampler);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawConeSegment(renderContext, ridgeStart, ridgeEnd, 0.008, 3, ridgeColorSampler);
       }
 
       renderContext.popTransform();

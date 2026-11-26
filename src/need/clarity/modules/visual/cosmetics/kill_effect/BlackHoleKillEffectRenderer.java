@@ -164,7 +164,7 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler groundColorSampler = (angleFraction, radialFraction) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
          brightPrimaryRgb, groundAlpha * Math.pow(1.0 - radialFraction, 0.8)
       );
-      need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(
+      need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.drawGroundDisk(
          renderContext, groundFunction, innerRadius, outerRadius, 20, groundColorSampler
       );
       double spiralAlpha = 0.5 * visibility;
@@ -184,7 +184,7 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
             spiralWidth[point] = 0.1 * blackHoleRadius * (1.0 - 0.6 * progress);
          }
 
-         need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(
+         need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.drawGroundRibbon(
             renderContext,
             groundFunction,
             0.04,
@@ -464,13 +464,13 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
                need.clarity.modules.visual.cosmetics.CosmeticColorSampler jetColorSampler = (progress, sampleProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
                   need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(darkSecondaryRgb, primaryRgb, sampleProgress), jetOpacity * (1.0 - sampleProgress)
                );
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, jetStart, jetEnd, jetRadius, 6, jetColorSampler);
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawConeSegment(renderContext, jetStart, jetEnd, jetRadius, 6, jetColorSampler);
                double[] highlightJetEnd = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, sideSign * (0.9 * diskRadius + jetLength * 1.15), 0.0);
                double highlightRadius = 0.11 * diskRadius;
                need.clarity.modules.visual.cosmetics.CosmeticColorSampler highlightColorSampler = (highlightAngle, highlightProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
                   need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(darkSecondaryRgb, 0.5), Math.min(1.0, jetOpacity * 1.4) * (1.0 - 0.6 * highlightProgress)
                );
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, jetStart, highlightJetEnd, highlightRadius, 4, highlightColorSampler);
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawConeSegment(renderContext, jetStart, highlightJetEnd, highlightRadius, 4, highlightColorSampler);
             }
          }
       }
@@ -622,7 +622,7 @@ public final class BlackHoleKillEffectRenderer implements need.clarity.modules.v
                need.clarity.modules.visual.cosmetics.CosmeticColorSampler particleColorSampler = (angleFraction, radialFraction) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
                   need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(darkSecondaryRgb, primaryRgb, radialFraction), 0.85 * burstOpacity * (1.0 - 0.6 * radialFraction)
                );
-               need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, particleStart, particleEnd, particleRadius, 3, particleColorSampler);
+               need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawConeSegment(renderContext, particleStart, particleEnd, particleRadius, 3, particleColorSampler);
             }
 
             renderContext.popTransform();

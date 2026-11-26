@@ -231,7 +231,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler colorSampler = (samplePosition, distanceAlongRing) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
             glowColor, opacity * Math.pow(1.0 - distanceAlongRing, 0.8)
          );
-         need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(context, groundFunction, innerRadius, outerRadius, 20, colorSampler);
+         need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.drawGroundDisk(context, groundFunction, innerRadius, outerRadius, 20, colorSampler);
       }
    }
 
@@ -268,7 +268,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
             double flareOpacity = opacity * colorFade;
             return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(flareColor, flareOpacity);
          };
-         need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(context, groundFunction, thickness, innerRadius, outerRadius, 24, colorSampler);
+         need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.drawGroundAnnulus(context, groundFunction, thickness, innerRadius, outerRadius, 24, colorSampler);
       }
    }
 
@@ -305,7 +305,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
                widths[pointIndex] = 0.085 * scale * (1.0 - 0.7 * pointIndex / 3.0);
             }
 
-            need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(
+            need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.drawGroundRibbon(
                context,
                groundFunction,
                0.05,
@@ -328,7 +328,7 @@ public final class LightningStrikeKillEffectRenderer implements need.clarity.mod
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler colorSampler = (samplePosition, distanceAlongRing) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(color, highlightColor, distanceAlongRing), opacity * Math.pow(1.0 - distanceAlongRing, 1.2)
          );
-         need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.a(context, groundFunction, 0.06, radius, 16, colorSampler);
+         need.clarity.modules.visual.cosmetics.kill_effect.KillEffectGeometry.drawGroundDisk(context, groundFunction, 0.06, radius, 16, colorSampler);
       }
    }
 

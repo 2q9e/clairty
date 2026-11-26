@@ -4,18 +4,18 @@ public final class AuraFlameRenderer implements need.clarity.modules.visual.cosm
    public static final int a = 16761395;
    public static final int b = 16726802;
    public static final int c = 412;
-   private static final int d = 10;
-   private static final int e = 10;
-   private static final int f = 16;
-   private static final double g = 0.02;
-   private final AuraElementSettings h;
+   private static final int FLAME_COUNT = 10;
+   private static final int WISP_COUNT = 10;
+   private static final int EMBER_COUNT = 16;
+   private static final double GROUND_OFFSET = 0.02;
+   private final AuraElementSettings settings;
 
    public AuraFlameRenderer() {
       this(need.clarity.modules.visual.cosmetics.aura.AuraElementSettings.defaults());
    }
 
    public AuraFlameRenderer(AuraElementSettings settings) {
-      this.h = settings;
+      this.settings = settings;
    }
 
    @Override
@@ -28,10 +28,10 @@ public final class AuraFlameRenderer implements need.clarity.modules.visual.cosm
       }
 
       double elapsedTime = animationTime;
-      double orbitRadius = 0.35 + 0.27 * this.h.radius();
-      double flameHeight = this.h.bodyHeight();
+      double orbitRadius = 0.35 + 0.27 * this.settings.radius();
+      double flameHeight = this.settings.bodyHeight();
       double[] groundSamples = context.getCameraPositionInLocalSpace();
-      this.a(context, orbitRadius, need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.animationPulse(context, 3.1, 0.0));
+      this.drawFlameBaseRings(context, orbitRadius, need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.animationPulse(context, 3.1, 0.0));
 
       for (int flameIndex = 0; flameIndex < 10; flameIndex++) {
          double angle = (Math.PI * 2)
@@ -41,10 +41,10 @@ public final class AuraFlameRenderer implements need.clarity.modules.visual.cosm
          double height = flameHeight * (0.58 + 0.47 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(flameIndex * 13 + 3));
          double width = 0.28
             * (0.85 + 0.3 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(flameIndex * 13 + 4))
-            * Math.sqrt(this.h.radius());
+            * Math.sqrt(this.settings.radius());
          double offsetX = radius * Math.cos(angle);
          double offsetZ = radius * Math.sin(angle);
-         this.a(context, groundSamples, offsetX, offsetZ, height, width, flameIndex, elapsedTime, true);
+         this.drawFlameColumn(context, groundSamples, offsetX, offsetZ, height, width, flameIndex, elapsedTime, true);
       }
 
       for (int wispIndex = 0; wispIndex < 10; wispIndex++) {
@@ -53,15 +53,15 @@ public final class AuraFlameRenderer implements need.clarity.modules.visual.cosm
          double height = flameHeight * (0.2 + 0.2 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(wispIndex * 17 + 5));
          double offsetX = radius * Math.cos(angle);
          double offsetZ = radius * Math.sin(angle);
-         double width = 0.17 * Math.sqrt(this.h.radius());
+         double width = 0.17 * Math.sqrt(this.settings.radius());
          int seed = wispIndex + 40;
-         this.a(context, groundSamples, offsetX, offsetZ, height, width, seed, elapsedTime, false);
+         this.drawFlameColumn(context, groundSamples, offsetX, offsetZ, height, width, seed, elapsedTime, false);
       }
 
-      this.a(context, groundSamples, orbitRadius, flameHeight, elapsedTime);
+      this.drawEmberParticles(context, groundSamples, orbitRadius, flameHeight, elapsedTime);
    }
 
-   private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double radius, double progress) {
+   private void drawFlameBaseRings(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double radius, double progress) {
       double opacity = 0.34 + 0.1 * progress;
       int darkColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.2);
       int baseColor = context.secondaryColor;
@@ -79,7 +79,7 @@ public final class AuraFlameRenderer implements need.clarity.modules.visual.cosm
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawHorizontalRing(context, 0.02, radius, outerRadius, 20, outerFlameColors);
    }
 
-   private void a(
+   private void drawFlameColumn(
       need.clarity.modules.visual.cosmetics.CosmeticRenderContext context,
       double[] groundSamples,
       double offsetX,
@@ -136,13 +136,13 @@ public final class AuraFlameRenderer implements need.clarity.modules.visual.cosm
                0.02 + scaledHeight * progress,
                offsetZ + zDrift
             );
-            ribbonHalfWidths[segmentIndex] = flameWidth * a(progress);
+            ribbonHalfWidths[segmentIndex] = flameWidth * flameWidthFactor(progress);
          }
 
          double[] sideAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(perpendicularX, 0.0, perpendicularZ);
          double[] forwardAxis = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(forwardX, 0.0, forwardZ);
-         this.a(context, centerlinePoints, ribbonHalfWidths, sideAxis, visibility, 0.85);
-         this.a(context, centerlinePoints, ribbonHalfWidths, forwardAxis, visibility, 0.85);
+         this.drawFlameRibbon(context, centerlinePoints, ribbonHalfWidths, sideAxis, visibility, 0.85);
+         this.drawFlameRibbon(context, centerlinePoints, ribbonHalfWidths, forwardAxis, visibility, 0.85);
          if (coreEnabled) {
             double[][] corePoints = new double[4][];
             double[] coreHalfWidths = new double[4];
@@ -150,22 +150,22 @@ public final class AuraFlameRenderer implements need.clarity.modules.visual.cosm
             for (int coreIndex = 0; coreIndex <= 3; coreIndex++) {
                double coreProgress = (double)coreIndex / 3;
                corePoints[coreIndex] = centerlinePoints[(int)Math.round(coreProgress * 0.75 * segmentCount)];
-               coreHalfWidths[coreIndex] = flameWidth * 0.42 * a(coreProgress * 0.8);
+               coreHalfWidths[coreIndex] = flameWidth * 0.42 * flameWidthFactor(coreProgress * 0.8);
             }
 
-            this.a(context, corePoints, coreHalfWidths, sideAxis, visibility);
-            this.a(context, corePoints, coreHalfWidths, forwardAxis, visibility);
+            this.drawFlameRibbonHighlight(context, corePoints, coreHalfWidths, sideAxis, visibility);
+            this.drawFlameRibbonHighlight(context, corePoints, coreHalfWidths, forwardAxis, visibility);
          }
       }
    }
 
-   private static double a(double progress) {
+   private static double flameWidthFactor(double progress) {
       return progress < 0.28
          ? 0.6 + 0.4 * Math.sin(progress / 0.28 * Math.PI / 2.0)
          : Math.pow(Math.max(0.0, (1.0 - progress) / 0.72), 0.9);
    }
 
-   private void a(
+   private void drawFlameRibbon(
       need.clarity.modules.visual.cosmetics.CosmeticRenderContext context,
       double[][] centerlinePoints,
       double[] ribbonHalfWidths,
@@ -178,13 +178,13 @@ public final class AuraFlameRenderer implements need.clarity.modules.visual.cosm
       int baseColor = context.secondaryColor;
       double[][] positiveEdgePoints = new double[pointCount][];
       double[][] negativeEdgePoints = new double[pointCount][];
-      a(centerlinePoints, ribbonHalfWidths, sideAxis, positiveEdgePoints, negativeEdgePoints);
+      calculateRibbonEdges(centerlinePoints, ribbonHalfWidths, sideAxis, positiveEdgePoints, negativeEdgePoints);
 
       for (int segmentIndex = 0; segmentIndex < pointCount - 1; segmentIndex++) {
          double startProgress = segmentIndex / (pointCount - 1.0);
          double endProgress = (segmentIndex + 1) / (pointCount - 1.0);
-         int startColor = a(darkColor, baseColor, startProgress, opacity, visibility);
-         int endColor = a(darkColor, baseColor, endProgress, opacity, visibility);
+         int startColor = flameRibbonColor(darkColor, baseColor, startProgress, opacity, visibility);
+         int endColor = flameRibbonColor(darkColor, baseColor, endProgress, opacity, visibility);
          int startEdgeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleAlpha(startColor, 0.22);
          int endEdgeColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleAlpha(endColor, 0.22);
          context.drawQuad(
@@ -210,7 +210,7 @@ public final class AuraFlameRenderer implements need.clarity.modules.visual.cosm
       }
    }
 
-   private void a(
+   private void drawFlameRibbonHighlight(
       need.clarity.modules.visual.cosmetics.CosmeticRenderContext context,
       double[][] centerlinePoints,
       double[] ribbonHalfWidths,
@@ -220,7 +220,7 @@ public final class AuraFlameRenderer implements need.clarity.modules.visual.cosm
       int pointCount = centerlinePoints.length;
       double[][] positiveEdgePoints = new double[pointCount][];
       double[][] negativeEdgePoints = new double[pointCount][];
-      a(centerlinePoints, ribbonHalfWidths, sideAxis, positiveEdgePoints, negativeEdgePoints);
+      calculateRibbonEdges(centerlinePoints, ribbonHalfWidths, sideAxis, positiveEdgePoints, negativeEdgePoints);
       int outerColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.75);
       int innerColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(context.primaryColor, 0.25);
 
@@ -254,7 +254,7 @@ public final class AuraFlameRenderer implements need.clarity.modules.visual.cosm
       }
    }
 
-   private static int a(int startColor, int endColor, double progress, double opacity, double visibility) {
+   private static int flameRibbonColor(int startColor, int endColor, double progress, double opacity, double visibility) {
       double blendProgress = need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep((progress - 0.06) / 0.62);
       return need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.scaleAlpha(
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
@@ -265,7 +265,7 @@ public final class AuraFlameRenderer implements need.clarity.modules.visual.cosm
       );
    }
 
-   private static void a(
+   private static void calculateRibbonEdges(
       double[][] centerlinePoints,
       double[] ribbonHalfWidths,
       double[] sideAxis,
@@ -295,7 +295,7 @@ public final class AuraFlameRenderer implements need.clarity.modules.visual.cosm
       }
    }
 
-   private void a(
+   private void drawEmberParticles(
       need.clarity.modules.visual.cosmetics.CosmeticRenderContext context,
       double[] groundSamples,
       double orbitRadius,

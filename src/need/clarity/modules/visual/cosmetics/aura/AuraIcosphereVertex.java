@@ -1,13 +1,13 @@
 package need.clarity.modules.visual.cosmetics.aura;
 
 final class AuraIcosphereVertex {
-   double[] a;
-   double b;
-   double c;
-   boolean d;
-   double e;
-   double f;
-   double g;
+   double[] position;
+   double directionY;
+   double viewEdgeFactor;
+   boolean backFacing;
+   double travelingBandIntensity;
+   double rippleDisplacement;
+   double cameraVisibility;
 
    AuraIcosphereVertex() {
    }

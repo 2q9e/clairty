@@ -165,7 +165,7 @@ public final class SpinningRingRenderer implements need.clarity.modules.visual.c
             need.clarity.modules.visual.cosmetics.CosmeticColorSampler spokeColorSampler = (ringProgress, shade) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
                spokeColor, (0.75 - 0.35 * shade) * spokeOpacity * fadeAmount
             );
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, innerPoint, outerSpokePoint, spokeWidth, 3, spokeColorSampler);
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawConeSegment(context, innerPoint, outerSpokePoint, spokeWidth, 3, spokeColorSampler);
          }
       }
 

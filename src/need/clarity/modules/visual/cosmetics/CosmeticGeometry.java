@@ -304,7 +304,7 @@ public final class CosmeticGeometry {
       }
    }
 
-   public static void a(CosmeticRenderContext context, double bottomY, double topY, double radius, int segmentCount,
+   public static void drawVerticalCylinder(CosmeticRenderContext context, double bottomY, double topY, double radius, int segmentCount,
       double startAngle, CosmeticColorSampler colors, boolean capEnds) {
       for (int segment = 0; segment < segmentCount; segment++) {
          double startU = (double)segment / segmentCount;
@@ -373,7 +373,7 @@ public final class CosmeticGeometry {
       context.drawQuad(corners[0], corners[4], corners[5], corners[1], bottomColor);
    }
 
-   public static void a(CosmeticRenderContext context, double[] start, double[] end, double startRadius, double endRadius,
+   public static void drawTaperedTube(CosmeticRenderContext context, double[] start, double[] end, double startRadius, double endRadius,
       int segmentCount, CosmeticColorSampler colors, boolean capEnds) {
       double[][] basis = perpendicularBasis(normalize(subtractVectors(end, start)));
 
@@ -401,7 +401,7 @@ public final class CosmeticGeometry {
       }
    }
 
-   public static void a(CosmeticRenderContext context, double[] start, double[] end, double radius, int segmentCount, CosmeticColorSampler colors) {
+   public static void drawConeSegment(CosmeticRenderContext context, double[] start, double[] end, double radius, int segmentCount, CosmeticColorSampler colors) {
       double[][] basis = perpendicularBasis(normalize(subtractVectors(end, start)));
 
       for (int segment = 0; segment < segmentCount; segment++) {

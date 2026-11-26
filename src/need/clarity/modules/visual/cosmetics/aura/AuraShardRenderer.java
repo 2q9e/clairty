@@ -1,21 +1,21 @@
 package need.clarity.modules.visual.cosmetics.aura;
 
 public final class AuraShardRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
-   static final int a = 12;
-   private final AuraOrbitSettings b;
+   static final int DEFAULT_SHARD_COUNT = 12;
+   private final AuraOrbitSettings settings;
 
    public AuraShardRenderer() {
       this(need.clarity.modules.visual.cosmetics.aura.AuraOrbitSettings.defaults());
    }
 
    public AuraShardRenderer(AuraOrbitSettings settings) {
-      this.b = settings;
+      this.settings = settings;
    }
 
    @Override
    public void render(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
-      int shardCount = this.b.clampOrbitCount(12);
-      int detailLevel = this.b.qualityTierForCount(shardCount);
+      int shardCount = this.settings.clampOrbitCount(12);
+      int detailLevel = this.settings.qualityTierForCount(shardCount);
       byte segmentCount;
       if (detailLevel == 2) {
          segmentCount = 6;
@@ -34,10 +34,10 @@ public final class AuraShardRenderer implements need.clarity.modules.visual.cosm
       }
 
       double elapsedTime = animationTime;
-      double orbitRadius = this.b.radius();
+      double orbitRadius = this.settings.radius();
 
       for (int shardIndex = 0; shardIndex < shardCount; shardIndex++) {
-         double orbitAngle = this.b.angleForIndex(shardIndex, shardCount);
+         double orbitAngle = this.settings.angleForIndex(shardIndex, shardCount);
          double shardScale = 0.85 + 0.35 * need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(shardIndex * 5 + 3);
          double verticalOffset = 0.11 * Math.sin(elapsedTime * 1.3 + shardIndex * 1.9) + (need.clarity.modules.visual.cosmetics.CosmeticGeometry.seededRandom(shardIndex * 7 + 11) - 0.5) * 0.26;
          double shardRotation = elapsedTime * (1.2 + 0.4 * (shardIndex % 3)) + shardIndex;
@@ -52,14 +52,14 @@ public final class AuraShardRenderer implements need.clarity.modules.visual.cosm
          renderContext.rotateY(shardRotation);
          double cameraVisibility = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.cameraDistanceVisibilityAtOrigin(renderContext);
          if (cameraVisibility > 0.02) {
-            a(renderContext, shardScale, pulseScale, shardSegmentCount, cameraVisibility);
+            drawShard(renderContext, shardScale, pulseScale, shardSegmentCount, cameraVisibility);
          }
 
          renderContext.popTransform();
       }
    }
 
-   private static void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double shardScale, double pulseScale, int segmentCount, double cameraVisibility) {
+   private static void drawShard(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double shardScale, double pulseScale, int segmentCount, double cameraVisibility) {
       double upperShardLength = 0.4 * shardScale;
       double lowerShardLength = 0.22 * shardScale;
       double shardWidth = 0.068 * shardScale;
@@ -76,8 +76,8 @@ public final class AuraShardRenderer implements need.clarity.modules.visual.cosm
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler upperShardSampler = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.scaleAlpha(
          (angularProgress, shardProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(shardColor, lightAccentCopy, shardProgress), cameraVisibility
       );
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, shardBase, upperTip, shardWidth, segmentCount, upperShardSampler);
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawConeSegment(renderContext, shardBase, upperTip, shardWidth, segmentCount, upperShardSampler);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawConeSegment(
          renderContext,
          shardBase,
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, -lowerShardLength, 0.0),
@@ -92,7 +92,7 @@ public final class AuraShardRenderer implements need.clarity.modules.visual.cosm
          ),
          cameraVisibility
       );
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawConeSegment(
          renderContext,
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, -0.01, 0.0),
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, upperShardLength * 1.18, 0.0),
@@ -100,7 +100,7 @@ public final class AuraShardRenderer implements need.clarity.modules.visual.cosm
          segmentCount,
          edgeColorSampler
       );
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawConeSegment(
          renderContext,
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, -0.01, 0.0),
          need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, -lowerShardLength * 1.18, 0.0),

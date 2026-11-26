@@ -3,17 +3,17 @@ package need.clarity.modules.visual.cosmetics.hats;
 import java.util.function.DoubleUnaryOperator;
 
 public final class DemonHornsRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
-   static final int a = 10;
-   static final int b = 6;
-   private static final double c = Math.PI * 2;
-   private final HatRenderSettings d;
+   static final int HORN_PATH_SEGMENT_COUNT = 10;
+   static final int HORN_TUBE_SEGMENT_COUNT = 6;
+   private static final double TWO_PI = Math.PI * 2;
+   private final HatRenderSettings settings;
 
    public DemonHornsRenderer() {
       this(HatRenderSettings.defaults());
    }
 
    public DemonHornsRenderer(HatRenderSettings renderSettings) {
-      this.d = renderSettings;
+      this.settings = renderSettings;
    }
 
    @Override
@@ -37,13 +37,13 @@ public final class DemonHornsRenderer implements need.clarity.modules.visual.cos
          }
 
          renderContext.setMirrorX(mirrorSide);
-         this.a(renderContext, elapsedAnimationTime, pulseStrength, hornSideIndex);
+         this.renderHorn(renderContext, elapsedAnimationTime, pulseStrength, hornSideIndex);
       }
 
       renderContext.setMirrorX(false);
    }
 
-   private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double animationTime, double pulseStrength, int hornSideIndex) {
+   private void renderHorn(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, double animationTime, double pulseStrength, int hornSideIndex) {
       int primaryColor = renderContext.primaryColor;
       int secondaryColor = renderContext.secondaryColor;
       double[][] hornPathPoints = new double[4][];
@@ -80,7 +80,7 @@ public final class DemonHornsRenderer implements need.clarity.modules.visual.cos
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler rootConnectorSampler = (angularProgress, surfaceProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness(
          innerHornColor, 0.82 + 0.18 * Math.cos(angularProgress * (Math.PI * 2))
       );
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, innerRootPointCopy, outerRootPoint, rootStartRadius, rootEndRadius, 8, rootConnectorSampler, true);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawTaperedTube(renderContext, innerRootPointCopy, outerRootPoint, rootStartRadius, rootEndRadius, 8, rootConnectorSampler, true);
       double hornScale = 1.0 + 0.2 * pulseStrength;
       double featureOriginX = tipPosition[0];
       double featureOriginY = tipPosition[1] + 0.006;

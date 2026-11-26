@@ -1,22 +1,22 @@
 package need.clarity.modules.visual.cosmetics.hats;
 
 public final class ClassicHaloRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
-   static final double a = 0.3;
-   static final double b = 0.3;
-   static final double c = 0.022;
-   static final int d = 36;
-   static final int e = 6;
-   private final HatRenderSettings f;
+   static final double HALO_HEIGHT = 0.3;
+   static final double HALO_RADIUS = 0.3;
+   static final double HALO_TUBE_RADIUS = 0.022;
+   static final int HALO_SEGMENT_COUNT = 36;
+   static final int HALO_TUBE_SEGMENT_COUNT = 6;
+   private final HatRenderSettings settings;
 
    public ClassicHaloRenderer() {
       this(HatRenderSettings.defaults());
    }
 
    public ClassicHaloRenderer(HatRenderSettings settings) {
-      this.f = settings;
+      this.settings = settings;
    }
 
-   private static double a(double value) {
+   private static double wrapUnitInterval(double value) {
       return value - Math.floor(value);
    }
 
@@ -30,7 +30,7 @@ public final class ClassicHaloRenderer implements need.clarity.modules.visual.co
       }
 
       double bobOffset;
-      if (this.f.bob() && context.animate) {
+      if (this.settings.bob() && context.animate) {
          bobOffset = Math.sin(animationTime * 2.0) * 0.018;
       } else {
          bobOffset = 0.0;
@@ -52,7 +52,7 @@ public final class ClassicHaloRenderer implements need.clarity.modules.visual.co
 
       double rotationAngle;
       if (context.animate) {
-         rotationAngle = animationTime * this.f.spin() * Math.PI * 2.0;
+         rotationAngle = animationTime * this.settings.spin() * Math.PI * 2.0;
       } else {
          rotationAngle = 0.0;
       }
@@ -64,7 +64,7 @@ public final class ClassicHaloRenderer implements need.clarity.modules.visual.co
       context.rotateY(rotationAngle);
       context.scaleTransform(haloScale);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler haloColors = (circumferenceU, tubeV) -> {
-         double gradientPosition = a(circumferenceU + gradientPhase);
+         double gradientPosition = wrapUnitInterval(circumferenceU + gradientPhase);
          int gradientColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
             primaryColor, secondaryColor, 1.0 - Math.abs(2.0 * gradientPosition - 1.0)
          );

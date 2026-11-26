@@ -3,23 +3,23 @@ package need.clarity.modules.visual.cosmetics.hats;
 import java.util.function.DoubleUnaryOperator;
 
 public final class FloatingCrownRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
-   static final double a = 0.24;
-   static final double b = 0.262;
-   static final double c = 0.05;
-   static final double d = 0.2;
-   static final double e = 0.06;
-   static final int f = 28;
-   static final int g = 6;
-   static final int h = 6;
-   private static final double i = Math.PI * 2;
-   private final HatRenderSettings j;
+   static final double OUTER_CROWN_BASE_RADIUS = 0.24;
+   static final double OUTER_CROWN_TOP_RADIUS = 0.262;
+   static final double CROWN_BAND_HEIGHT = 0.05;
+   static final double CROWN_CENTER_HEIGHT = 0.2;
+   static final double HELMET_VERTICAL_OFFSET = 0.06;
+   static final int CROWN_SEGMENT_COUNT = 28;
+   static final int CROWN_PEAK_COUNT = 6;
+   static final int ORNAMENT_COUNT = 6;
+   private static final double TWO_PI = Math.PI * 2;
+   private final HatRenderSettings settings;
 
    public FloatingCrownRenderer() {
       this(HatRenderSettings.defaults());
    }
 
    public FloatingCrownRenderer(HatRenderSettings renderSettings) {
-      this.j = renderSettings;
+      this.settings = renderSettings;
    }
 
    @Override
@@ -37,14 +37,14 @@ public final class FloatingCrownRenderer implements need.clarity.modules.visual.
       int primaryShade = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.55);
       int secondaryShade = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.6);
       double crownVerticalOffset;
-      if (this.j.helmet()) {
+      if (this.settings.helmet()) {
          crownVerticalOffset = 0.06;
       } else {
          crownVerticalOffset = 0.0;
       }
 
       double crownBob;
-      if (context.animate && this.j.bob()) {
+      if (context.animate && this.settings.bob()) {
          crownBob = 0.018 * Math.sin(animationTime * 1.7);
       } else {
          crownBob = 0.0;
@@ -71,7 +71,7 @@ public final class FloatingCrownRenderer implements need.clarity.modules.visual.
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawHorizontalDisk(context, 0.008, 0.27, 24, innerBandColor);
 
       for (int orbitIndex = 0; orbitIndex < 2; orbitIndex++) {
-         double orbitProgress = a(animationTime * 0.45 + orbitIndex * 0.5);
+         double orbitProgress = wrapUnitInterval(animationTime * 0.45 + orbitIndex * 0.5);
          double floatingCrownRadius = 0.28200000000000003 + 0.1 * orbitProgress;
          double crownGlowIntensity = (1.0 - orbitProgress) * (1.0 - orbitProgress) * need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(orbitProgress * 8.0);
          double crownPeakHeight = 0.2 + crownBobOffset - 0.006;
@@ -94,7 +94,7 @@ public final class FloatingCrownRenderer implements need.clarity.modules.visual.
       context.translate(0.0, 0.2 + crownBobOffset, 0.0);
       context.rotateX(0.045 * animatedScale * Math.sin(animationTime * 1.3));
       context.rotateZ(0.045 * animatedScale * Math.cos(animationTime * 1.1));
-      context.rotateY(animationTime * this.j.spin() * (Math.PI * 2));
+      context.rotateY(animationTime * this.settings.spin() * (Math.PI * 2));
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler outerCrownBandColor = (position, shade) -> HatMeshPrimitives.waveHighlightColor(primaryColor, position, 0.3 + 0.45 * shade, animationTime, 0.12);
       need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawFrustum(context, 0.0, 0.05, 0.24, 0.262, 28, outerCrownBandColor, false, false);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler innerCrownBandColor = (position, shade) -> HatMeshPrimitives.waveHighlightColor(
@@ -196,7 +196,7 @@ public final class FloatingCrownRenderer implements need.clarity.modules.visual.
       context.popTransform();
    }
 
-   private static double a(double progress) {
+   private static double wrapUnitInterval(double progress) {
       return progress - Math.floor(progress);
    }
 }

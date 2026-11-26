@@ -1,23 +1,23 @@
 package need.clarity.modules.visual.cosmetics.aura;
 
 public final class AuraRingRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
-   static final int a = 6;
-   private static final double b = 0.018;
-   private static final double c = 0.015;
-   private final AuraOrbitSettings d;
+   static final int DEFAULT_RING_COUNT = 6;
+   private static final double RING_HALF_WIDTH = 0.018;
+   private static final double RING_HALF_HEIGHT = 0.015;
+   private final AuraOrbitSettings settings;
 
    public AuraRingRenderer() {
       this(need.clarity.modules.visual.cosmetics.aura.AuraOrbitSettings.defaults());
    }
 
    public AuraRingRenderer(AuraOrbitSettings settings) {
-      this.d = settings;
+      this.settings = settings;
    }
 
    @Override
    public void render(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext) {
-      int orbitCount = this.d.clampOrbitCount(6);
-      int styleVariant = this.d.qualityTierForCount(orbitCount);
+      int orbitCount = this.settings.clampOrbitCount(6);
+      int styleVariant = this.settings.qualityTierForCount(orbitCount);
       byte segmentCount;
       if (styleVariant == 2) {
          segmentCount = 36;
@@ -36,8 +36,8 @@ public final class AuraRingRenderer implements need.clarity.modules.visual.cosme
       }
 
       double elapsedAnimationTime = animationTime;
-      double orbitPhase = this.d.phase();
-      double baseRadius = this.d.radius();
+      double orbitPhase = this.settings.phase();
+      double baseRadius = this.settings.radius();
 
       for (int orbitIndex = 0; orbitIndex < orbitCount; orbitIndex++) {
          double orbitProgress;
@@ -78,12 +78,12 @@ public final class AuraRingRenderer implements need.clarity.modules.visual.cosme
          renderContext.rotateY(orbitAngle);
          renderContext.rotateX(ringTilt);
          renderContext.rotateY(ringRotation);
-         a(renderContext, orbitIndex, orbitRadius, ringSegmentCount, rotationDirection);
+         drawOrbitRing(renderContext, orbitIndex, orbitRadius, ringSegmentCount, rotationDirection);
          renderContext.popTransform();
       }
    }
 
-   private static void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, int orbitIndex, double ringRadius, int segmentCount, double rotationDirection) {
+   private static void drawOrbitRing(need.clarity.modules.visual.cosmetics.CosmeticRenderContext renderContext, int orbitIndex, double ringRadius, int segmentCount, double rotationDirection) {
       int primaryColor = renderContext.primaryColor;
       int secondaryColor = renderContext.secondaryColor;
       int alternatingColor;

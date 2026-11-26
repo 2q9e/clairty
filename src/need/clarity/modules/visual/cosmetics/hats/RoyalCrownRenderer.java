@@ -3,26 +3,26 @@ package need.clarity.modules.visual.cosmetics.hats;
 import java.util.function.DoubleUnaryOperator;
 
 public final class RoyalCrownRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
-   static final double a = 0.255;
-   static final double b = 0.298;
-   static final double c = 0.125;
-   static final double d = 0.285;
-   static final double e = 0.06;
-   static final int f = 24;
-   static final int g = 6;
-   static final int h = 5;
-   private static final double i = Math.PI * 2;
-   private final HatRenderSettings j;
+   static final double CROWN_BASE_RADIUS = 0.255;
+   static final double CROWN_TOP_RADIUS = 0.298;
+   static final double CROWN_HEIGHT = 0.125;
+   static final double CROWN_PEAK_HEIGHT = 0.285;
+   static final double HELMET_VERTICAL_OFFSET = 0.06;
+   static final int CROWN_FRUSTUM_SEGMENT_COUNT = 24;
+   static final int CROWN_DETAIL_SEGMENT_COUNT = 6;
+   static final int CROWN_TUBE_SEGMENT_COUNT = 5;
+   private static final double TWO_PI = Math.PI * 2;
+   private final HatRenderSettings settings;
 
    public RoyalCrownRenderer() {
       this(HatRenderSettings.defaults());
    }
 
    public RoyalCrownRenderer(HatRenderSettings renderSettings) {
-      this.j = renderSettings;
+      this.settings = renderSettings;
    }
 
-   private static double a(double progress) {
+   private static double crownRadiusAtHeight(double progress) {
       return 0.255 + 0.04299999999999998 * progress / 0.125;
    }
 
@@ -43,7 +43,7 @@ public final class RoyalCrownRenderer implements need.clarity.modules.visual.cos
       renderContext.pushTransform();
       double translateX = 0.0;
       double translateY;
-      if (this.j.helmet()) {
+      if (this.settings.helmet()) {
          translateY = 0.06;
       } else {
          translateY = 0.0;
@@ -56,8 +56,8 @@ public final class RoyalCrownRenderer implements need.clarity.modules.visual.cos
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler accentRingColor = (colorPosition, shade) -> HatMeshPrimitives.waveHighlightColor(
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.18), colorPosition, 0.75 + 0.25 * shade, animationTime, 0.12
       );
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawFrustum(renderContext, 0.0, 0.026, 0.259, a(0.026) + 0.004, 24, accentRingColor, false, false);
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawFrustum(renderContext, 0.099, 0.125, a(0.099) + 0.004, 0.302, 24, accentRingColor, false, false);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawFrustum(renderContext, 0.0, 0.026, 0.259, crownRadiusAtHeight(0.026) + 0.004, 24, accentRingColor, false, false);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawFrustum(renderContext, 0.099, 0.125, crownRadiusAtHeight(0.099) + 0.004, 0.302, 24, accentRingColor, false, false);
 
       for (int ornamentIndex = 0; ornamentIndex < 4; ornamentIndex++) {
          double crownAngle = (Math.PI / 2) + ornamentIndex * Math.PI / 2.0;
@@ -69,7 +69,7 @@ public final class RoyalCrownRenderer implements need.clarity.modules.visual.cos
          }
 
          double crownBaseRadius = 0.064;
-         double crownBaseArcRadius = a(crownBaseRadius) + 0.002;
+         double crownBaseArcRadius = crownRadiusAtHeight(crownBaseRadius) + 0.002;
          HatMeshPrimitives.pushRadialTransform(renderContext, crownBaseArcRadius, crownAngle, crownBaseRadius);
          double decorationHeight = 0.004;
          double outerOrnamentWidth;
@@ -143,7 +143,7 @@ public final class RoyalCrownRenderer implements need.clarity.modules.visual.cos
          double orbTubeRadius = 0.03;
          double orbProgress = crownQuarterProgress;
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler orbColor = (position, shade) -> HatMeshPrimitives.waveHighlightColor(primaryColor, orbProgress + position * 0.1, 0.4 + 0.55 * shade, animationTime, 0.12);
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, orbStart, orbEnd, orbTubeRadius, 4, orbColor);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawConeSegment(renderContext, orbStart, orbEnd, orbTubeRadius, 4, orbColor);
          HatMeshPrimitives.drawFacetedOrb(renderContext, orbEnd[0], orbEnd[1] + 0.008, orbEnd[2], 0.015, secondaryColor);
       }
 
@@ -153,7 +153,7 @@ public final class RoyalCrownRenderer implements need.clarity.modules.visual.cos
          ),
          0.9 + 0.1 * Math.cos(crownBandPosition * (Math.PI * 2) * 2.0) + 0.18 * bandProgress * bandProgress
       );
-      a(renderContext, 0.12, 0.278, 0.135, 16, 4, crownBandColor);
+      drawCrownBand(renderContext, 0.12, 0.278, 0.135, 16, 4, crownBandColor);
 
       for (byte crownIndex = 0; crownIndex < 4; crownIndex += 1) {
          double crownAngle = (Math.PI / 4) + crownIndex * Math.PI / 2.0;
@@ -196,7 +196,7 @@ public final class RoyalCrownRenderer implements need.clarity.modules.visual.cos
       renderContext.popTransform();
    }
 
-   private static void a(
+   private static void drawCrownBand(
       need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double baseHeight, double ringRadius, double ringHeight, int angularSegmentCount, int heightSegmentCount, need.clarity.modules.visual.cosmetics.CosmeticColorSampler colorSampler
    ) {
       for (int heightStepIndex = 0; heightStepIndex < heightSegmentCount; heightStepIndex++) {

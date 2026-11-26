@@ -291,9 +291,9 @@ public final class AuraParticleOrbitRenderer implements CosmeticRenderer {
    private static AuraMeshScratch buildMeshScratch(double[][] path, double[] cameraPosition) {
       int pointCount = path.length;
       AuraMeshScratch mesh = new AuraMeshScratch();
-      mesh.a = path;
-      mesh.b = new double[pointCount][];
-      mesh.c = new double[pointCount][];
+      mesh.pathPoints = path;
+      mesh.sideVectors = new double[pointCount][];
+      mesh.cameraOffsets = new double[pointCount][];
       double[] previousSideVector = null;
 
       for (int pointIndex = 0; pointIndex < pointCount; pointIndex++) {
@@ -314,8 +314,8 @@ public final class AuraParticleOrbitRenderer implements CosmeticRenderer {
 
          sideVector = CosmeticGeometry.normalize(sideVector);
          previousSideVector = sideVector;
-         mesh.b[pointIndex] = sideVector;
-         mesh.c[pointIndex] = CosmeticGeometry.vector3(
+         mesh.sideVectors[pointIndex] = sideVector;
+         mesh.cameraOffsets[pointIndex] = CosmeticGeometry.vector3(
             viewDirection[0] * CAMERA_OFFSET,
             viewDirection[1] * CAMERA_OFFSET,
             viewDirection[2] * CAMERA_OFFSET
@@ -334,7 +334,7 @@ public final class AuraParticleOrbitRenderer implements CosmeticRenderer {
       double[] widthScaleByPoint,
       double opacity
    ) {
-      int pointCount = mesh.a.length;
+      int pointCount = mesh.pathPoints.length;
       double outerHalfWidth = STRAND_WIDTH * (0.45 + 0.55 * opacity);
       double innerHalfWidth = INNER_GLOW_WIDTH * (0.6 + 0.4 * opacity);
       double[][] outerPositiveEdge = new double[pointCount][];
@@ -346,9 +346,9 @@ public final class AuraParticleOrbitRenderer implements CosmeticRenderer {
       double cameraDistanceScale = context.getRenderScale();
 
       for (int pointIndex = 0; pointIndex < pointCount; pointIndex++) {
-         double[] pathPoint = mesh.a[pointIndex];
-         double[] sideVector = mesh.b[pointIndex];
-         double[] viewOffset = mesh.c[pointIndex];
+         double[] pathPoint = mesh.pathPoints[pointIndex];
+         double[] sideVector = mesh.sideVectors[pointIndex];
+         double[] viewOffset = mesh.cameraOffsets[pointIndex];
          double outerWidth = outerHalfWidth * widthScaleByPoint[pointIndex] * 0.5;
          double innerWidth = innerHalfWidth * widthScaleByPoint[pointIndex] * 0.5;
          outerPositiveEdge[pointIndex] = CosmeticGeometry.vector3(

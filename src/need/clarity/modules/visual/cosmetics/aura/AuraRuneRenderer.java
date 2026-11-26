@@ -1,25 +1,25 @@
 package need.clarity.modules.visual.cosmetics.aura;
 
 public final class AuraRuneRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
-   static final int a = 12;
-   private static final double b = 0.15;
-   private static final double c = 0.02;
-   private static final double d = 0.25;
-   private static final double[][][] e;
-   private final AuraOrbitSettings f;
+   static final int DEFAULT_RUNE_COUNT = 12;
+   private static final double RUNE_INNER_RADIUS = 0.15;
+   private static final double RUNE_RING_HEIGHT = 0.02;
+   private static final double RUNE_CORE_RADIUS = 0.25;
+   private static final double[][][] RUNE_STROKE_LAYOUTS;
+   private final AuraOrbitSettings settings;
 
    public AuraRuneRenderer() {
       this(need.clarity.modules.visual.cosmetics.aura.AuraOrbitSettings.defaults());
    }
 
    public AuraRuneRenderer(AuraOrbitSettings settings) {
-      this.f = settings;
+      this.settings = settings;
    }
 
    @Override
    public void render(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context) {
-      int runeCount = this.f.clampOrbitCount(12);
-      int detailLevel = this.f.qualityTierForCount(runeCount);
+      int runeCount = this.settings.clampOrbitCount(12);
+      int detailLevel = this.settings.qualityTierForCount(runeCount);
       double animationTime;
       if (context.animate) {
          animationTime = context.animationTime;
@@ -27,10 +27,10 @@ public final class AuraRuneRenderer implements need.clarity.modules.visual.cosme
          animationTime = 0.0;
       }
 
-      double effectRadius = this.f.radius();
+      double effectRadius = this.settings.radius();
 
       for (int runeIndex = 0; runeIndex < runeCount; runeIndex++) {
-         double runeAngle = this.f.angleForIndex(runeIndex, runeCount);
+         double runeAngle = this.settings.angleForIndex(runeIndex, runeCount);
          double alternatingOffset;
          if (runeIndex % 2 == 0) {
             alternatingOffset = 0.08;
@@ -49,14 +49,14 @@ public final class AuraRuneRenderer implements need.clarity.modules.visual.cosme
          context.rotateX(-0.1);
          double visibility = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.cameraDistanceVisibilityAtOrigin(context);
          if (visibility > 0.02) {
-            a(context, runeIndex, detailLevel, visibility, need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.animationPulse(context, 2.2, runeIndex * 1.3));
+            drawRune(context, runeIndex, detailLevel, visibility, need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.animationPulse(context, 2.2, runeIndex * 1.3));
          }
 
          context.popTransform();
       }
    }
 
-   private static void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, int runeIndex, int detailLevel, double visibility, double animationPulse) {
+   private static void drawRune(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, int runeIndex, int detailLevel, double visibility, double animationPulse) {
       int primaryColor = context.primaryColor;
       int secondaryColor = context.secondaryColor;
       int runeBaseColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(primaryColor, secondaryColor, 0.2), 0.45);
@@ -71,7 +71,7 @@ public final class AuraRuneRenderer implements need.clarity.modules.visual.cosme
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler innerRingColors = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.scaleAlpha(
          (u, v) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(runeBaseColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(runeBaseColor, 0.2), v), visibility
       );
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, -0.02, 0.02, 0.15, 6, ringStartAngle, innerRingColors, true);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawVerticalCylinder(context, -0.02, 0.02, 0.15, 6, ringStartAngle, innerRingColors, true);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler outerRingColors = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.scaleAlpha(
          (u, v) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(brightAccentColor, 0.35), brightAccentColor, v), visibility
       );
@@ -81,7 +81,7 @@ public final class AuraRuneRenderer implements need.clarity.modules.visual.cosme
       }
 
       context.popTransform();
-      double[][] runeSegments = e[runeIndex % e.length];
+      double[][] runeSegments = RUNE_STROKE_LAYOUTS[runeIndex % RUNE_STROKE_LAYOUTS.length];
       int firstStrokeColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.scaleAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(secondaryColor, primaryColor, 0.35), visibility);
       int secondStrokeColor = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.scaleAlpha(edgeColor, visibility);
       double[][] segments = runeSegments;
@@ -89,9 +89,9 @@ public final class AuraRuneRenderer implements need.clarity.modules.visual.cosme
 
       for (int segmentIndex = 0; segmentIndex < segmentCount; segmentIndex++) {
          double[] segment = segments[segmentIndex];
-         a(context, segment, 0.024, firstStrokeColor, secondStrokeColor);
+         drawRuneStroke(context, segment, 0.024, firstStrokeColor, secondStrokeColor);
          if (detailLevel >= 1) {
-            a(context, segment, -0.024, firstStrokeColor, secondStrokeColor);
+            drawRuneStroke(context, segment, -0.024, firstStrokeColor, secondStrokeColor);
          }
       }
 
@@ -99,13 +99,13 @@ public final class AuraRuneRenderer implements need.clarity.modules.visual.cosme
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(secondaryColor, 0.3), 0.26 + 0.18 * animationPulse), visibility
       );
       int coreBaseColor = need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(secondaryColor, 0.0);
-      a(context, 0.25, 0.045, coreColor, coreBaseColor);
+      drawRuneCoreDisk(context, 0.25, 0.045, coreColor, coreBaseColor);
       if (detailLevel >= 1) {
-         a(context, 0.25, -0.045, coreColor, coreBaseColor);
+         drawRuneCoreDisk(context, 0.25, -0.045, coreColor, coreBaseColor);
       }
    }
 
-   private static void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double[] segment, double depth, int startColor, int endColor) {
+   private static void drawRuneStroke(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double[] segment, double depth, int startColor, int endColor) {
       double startX = segment[0] * 0.15;
       double startY = segment[1] * 0.15;
       double endX = segment[2] * 0.15;
@@ -129,7 +129,7 @@ public final class AuraRuneRenderer implements need.clarity.modules.visual.cosme
       }
    }
 
-   private static void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double radius, double depth, int centerColor, int edgeColor) {
+   private static void drawRuneCoreDisk(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double radius, double depth, int centerColor, int edgeColor) {
       double[] center = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.0, 0.0, depth);
 
       for (int segmentIndex = 0; segmentIndex < 6; segmentIndex++) {
@@ -147,7 +147,7 @@ public final class AuraRuneRenderer implements need.clarity.modules.visual.cosme
    }
 
    static {
-      e = new double[][][] {
+      RUNE_STROKE_LAYOUTS = new double[][][] {
          {
             {0.0, -0.55, 0.0, 0.55},
             {0.0, 0.55, 0.42, 0.22},

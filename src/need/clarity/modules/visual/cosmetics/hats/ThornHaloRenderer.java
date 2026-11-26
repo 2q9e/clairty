@@ -3,30 +3,30 @@ package need.clarity.modules.visual.cosmetics.hats;
 import java.util.function.DoubleFunction;
 
 public final class ThornHaloRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
-   static final double a = 0.27;
-   static final double b = 0.3;
-   static final double c = 0.02;
-   static final int d = 48;
-   static final int e = 5;
-   static final int f = 16;
-   private static final double g = Math.PI * 2;
-   private final HatRenderSettings h;
+   static final double HALO_CENTER_HEIGHT = 0.27;
+   static final double HALO_RADIUS = 0.3;
+   static final double SPIKE_BASE_RADIUS = 0.02;
+   static final int RING_SAMPLE_COUNT = 48;
+   static final int RING_TUBE_SEGMENT_COUNT = 5;
+   static final int SPIKE_COUNT = 16;
+   private static final double TWO_PI = Math.PI * 2;
+   private final HatRenderSettings settings;
 
    public ThornHaloRenderer() {
       this(HatRenderSettings.defaults());
    }
 
    public ThornHaloRenderer(HatRenderSettings renderSettings) {
-      this.h = renderSettings;
+      this.settings = renderSettings;
    }
 
-   private static double[] a(int sampleIndex, double animationPhase) {
+   private static double[] ringPointAtSample(int sampleIndex, double animationPhase) {
       double sampleAngle = sampleIndex / 48.0 * (Math.PI * 2);
       double ringRadius = 0.3 + 0.014 * Math.sin(5.0 * sampleAngle + animationPhase);
       return need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(ringRadius * Math.cos(sampleAngle), 0.022 * Math.sin(3.0 * sampleAngle + animationPhase * 0.7), ringRadius * Math.sin(sampleAngle));
    }
 
-   private static double a(int sampleIndex) {
+   private static double spikeRadiusAtSample(int sampleIndex) {
       return 0.02 * (1.0 + 0.18 * Math.sin(7.0 * (sampleIndex / 48.0) * (Math.PI * 2)));
    }
 
@@ -41,7 +41,7 @@ public final class ThornHaloRenderer implements need.clarity.modules.visual.cosm
 
       double elapsedAnimationTime = animationTime;
       double verticalBob;
-      if (this.h.bob() && renderContext.animate) {
+      if (this.settings.bob() && renderContext.animate) {
          verticalBob = Math.sin(animationTime * 1.8) * 0.016;
       } else {
          verticalBob = 0.0;
@@ -57,7 +57,7 @@ public final class ThornHaloRenderer implements need.clarity.modules.visual.cosm
       double animatedPhase = spikePhase;
       double ringRotation;
       if (renderContext.animate) {
-         ringRotation = animationTime * this.h.spin() * (Math.PI * 2);
+         ringRotation = animationTime * this.settings.spin() * (Math.PI * 2);
       } else {
          ringRotation = 0.0;
       }
@@ -75,12 +75,12 @@ public final class ThornHaloRenderer implements need.clarity.modules.visual.cosm
             double segmentProgress = (segmentIndex + verticalProgress) / 48.0;
             return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleBrightness((Integer)colorAtProgress.apply(segmentProgress), 0.85 + 0.15 * Math.cos(angularProgress * (Math.PI * 2)));
          };
-         double[] segmentStart = a(segmentIndex, animatedPhase);
-         double[] segmentEnd = a(segmentIndex + 1, animatedPhase);
-         double startThickness = a(segmentIndex);
-         double endThickness = a(segmentIndex + 1);
+         double[] segmentStart = ringPointAtSample(segmentIndex, animatedPhase);
+         double[] segmentEnd = ringPointAtSample(segmentIndex + 1, animatedPhase);
+         double startThickness = spikeRadiusAtSample(segmentIndex);
+         double endThickness = spikeRadiusAtSample(segmentIndex + 1);
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler ringSegmentSampler = segmentColorSampler;
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, segmentStart, segmentEnd, startThickness, endThickness, 5, ringSegmentSampler, false);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawTaperedTube(renderContext, segmentStart, segmentEnd, startThickness, endThickness, 5, ringSegmentSampler, false);
       }
 
       for (byte spikeIndex = 0; spikeIndex < 16; spikeIndex += 1) {
@@ -116,7 +116,7 @@ public final class ThornHaloRenderer implements need.clarity.modules.visual.cosm
          }
 
          double spikeLength = baseSpikeLength * spikePulse;
-         double[] spikeBase = a(ringSampleIndex, animatedPhase);
+         double[] spikeBase = ringPointAtSample(ringSampleIndex, animatedPhase);
          double[] spikeDirection = new double[3];
          double directionX = Math.cos(spikeAngle) * Math.cos(spikeTilt);
          spikeDirection[0] = directionX;
@@ -137,7 +137,7 @@ public final class ThornHaloRenderer implements need.clarity.modules.visual.cosm
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler spikeColorSampler = (angularProgress, verticalProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(
             spikeColor, spikeSecondaryColor, need.clarity.modules.visual.cosmetics.CosmeticGeometry.smoothStep(verticalProgress)
          );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, spikeBase, spikeTip, 0.021, 4, spikeColorSampler);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawConeSegment(renderContext, spikeBase, spikeTip, 0.021, 4, spikeColorSampler);
       }
 
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler haloColorSampler = (haloProgress, haloShade) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(

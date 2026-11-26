@@ -1,25 +1,25 @@
 package need.clarity.modules.visual.cosmetics.hats;
 
 public final class OrbitingOrbsHatRenderer implements need.clarity.modules.visual.cosmetics.CosmeticRenderer {
-   static final int a = 5;
-   static final double b = 0.33;
-   static final double c = 0.3;
-   static final double d = 0.04;
-   static final int e = 8;
-   static final double f = 0.85;
-   static final double g = 2.5;
-   private static final double h = Math.PI * 2;
-   private final HatRenderSettings i;
+   static final int ORBIT_COUNT = 5;
+   static final double ORBIT_RADIUS = 0.33;
+   static final double ORBIT_CENTER_HEIGHT = 0.3;
+   static final double BASE_ORB_RADIUS = 0.04;
+   static final int ORBIT_PATH_SEGMENT_COUNT = 8;
+   static final double ORBIT_SWEEP_ANGLE = 0.85;
+   static final double ORBIT_SPEED_MULTIPLIER = 2.5;
+   private static final double TWO_PI = Math.PI * 2;
+   private final HatRenderSettings settings;
 
    public OrbitingOrbsHatRenderer() {
       this(HatRenderSettings.defaults());
    }
 
    public OrbitingOrbsHatRenderer(HatRenderSettings renderSettings) {
-      this.i = renderSettings;
+      this.settings = renderSettings;
    }
 
-   private static double a(int orbitIndex, double animationTime) {
+   private static double orbVerticalBobOffset(int orbitIndex, double animationTime) {
       return 0.045 * Math.sin(animationTime * 1.7 + orbitIndex * 1.26);
    }
 
@@ -34,15 +34,15 @@ public final class OrbitingOrbsHatRenderer implements need.clarity.modules.visua
 
       double elapsedTime = animationTime;
       double verticalBob;
-      if (this.i.bob() && renderContext.animate) {
+      if (this.settings.bob() && renderContext.animate) {
          verticalBob = Math.sin(animationTime * 1.8) * 0.014;
       } else {
          verticalBob = 0.0;
       }
 
-      double orbitAngularSpeed = (Math.PI * 2) * this.i.spin() * 2.5;
+      double orbitAngularSpeed = (Math.PI * 2) * this.settings.spin() * 2.5;
       double orbitDirectionSign;
-      if (this.i.spin() < 0.0) {
+      if (this.settings.spin() < 0.0) {
          orbitDirectionSign = -1.0;
       } else {
          orbitDirectionSign = 1.0;
@@ -89,7 +89,7 @@ public final class OrbitingOrbsHatRenderer implements need.clarity.modules.visua
          for (int pathSampleIndex = 0; pathSampleIndex <= 8; pathSampleIndex++) {
             double pathProgress = pathSampleIndex / 8.0;
             double pathAngle = orbitAngle - directionSign * 0.85 * pathProgress;
-            orbitPath[pathSampleIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.33 * Math.cos(pathAngle), a(orbitIndex, elapsedTime - 0.5 * pathProgress), 0.33 * Math.sin(pathAngle));
+            orbitPath[pathSampleIndex] = need.clarity.modules.visual.cosmetics.CosmeticGeometry.vector3(0.33 * Math.cos(pathAngle), orbVerticalBobOffset(orbitIndex, elapsedTime - 0.5 * pathProgress), 0.33 * Math.sin(pathAngle));
          }
 
          for (byte segmentIndex = 0; segmentIndex < 8; segmentIndex += 1) {
@@ -106,7 +106,7 @@ public final class OrbitingOrbsHatRenderer implements need.clarity.modules.visua
             double[] segmentStartPoint = orbitPath[segmentIndex];
             double[] segmentEndPoint = orbitPath[segmentIndex + 1];
             double capturedSegmentStartRadius = segmentStartRadius;
-            need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, segmentStartPoint, segmentEndPoint, capturedSegmentStartRadius, segmentEndRadius, 4, segmentColorSampler, false);
+            need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawTaperedTube(renderContext, segmentStartPoint, segmentEndPoint, capturedSegmentStartRadius, segmentEndRadius, 4, segmentColorSampler, false);
          }
 
          double[] firstOrbitPoint = orbitPath[0];
