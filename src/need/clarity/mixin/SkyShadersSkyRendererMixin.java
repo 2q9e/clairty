@@ -16,9 +16,9 @@ public abstract class SkyShadersSkyRendererMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void clarity$skyDisc(int var1, CallbackInfo var2) {
+   private void clarity$skyDisc(int light, CallbackInfo callbackInfo) {
       if (SkyApi.tryRender(false)) {
-         var2.cancel();
+         callbackInfo.cancel();
       }
    }
 
@@ -27,9 +27,9 @@ public abstract class SkyShadersSkyRendererMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void clarity$endSky(CallbackInfo var1) {
+   private void clarity$endSky(CallbackInfo callbackInfo) {
       if (SkyApi.tryRender(true)) {
-         var1.cancel();
+         callbackInfo.cancel();
       }
    }
 
@@ -38,9 +38,9 @@ public abstract class SkyShadersSkyRendererMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void clarity$darkDisc(CallbackInfo var1) {
+   private void clarity$darkDisc(CallbackInfo callbackInfo) {
       if (SkyApi.isActiveThisFrame()) {
-         var1.cancel();
+         callbackInfo.cancel();
       }
    }
 
@@ -49,9 +49,9 @@ public abstract class SkyShadersSkyRendererMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void clarity$sunrise(PoseStack var1, float var2, int var3, CallbackInfo var4) {
+   private void clarity$sunrise(PoseStack poseStack, float partialTick, int sunriseColor, CallbackInfo callbackInfo) {
       if (SkyApi.isActiveThisFrame()) {
-         var4.cancel();
+         callbackInfo.cancel();
       }
    }
 
@@ -60,9 +60,18 @@ public abstract class SkyShadersSkyRendererMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void clarity$sunMoonStars(PoseStack var1, float var2, float var3, float var4, MoonPhase var5, float var6, float var7, CallbackInfo var8) {
+   private void clarity$sunMoonStars(
+      PoseStack poseStack,
+      float partialTick,
+      float sunAngle,
+      float moonAngle,
+      MoonPhase moonPhase,
+      float sunFade,
+      float moonFade,
+      CallbackInfo callbackInfo
+   ) {
       if (SkyApi.isActiveThisFrame() && !SkyApi.keepSunMoon()) {
-         var8.cancel();
+         callbackInfo.cancel();
       }
    }
 
@@ -71,9 +80,9 @@ public abstract class SkyShadersSkyRendererMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void clarity$stars(float var1, PoseStack var2, CallbackInfo var3) {
+   private void clarity$stars(float starBrightness, PoseStack poseStack, CallbackInfo callbackInfo) {
       if (SkyApi.isActiveThisFrame()) {
-         var3.cancel();
+         callbackInfo.cancel();
       }
    }
 
@@ -82,9 +91,9 @@ public abstract class SkyShadersSkyRendererMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void clarity$endFlash(PoseStack var1, float var2, float var3, float var4, CallbackInfo var5) {
+   private void clarity$endFlash(PoseStack poseStack, float red, float green, float blue, CallbackInfo callbackInfo) {
       if (SkyApi.isActiveThisFrame()) {
-         var5.cancel();
+         callbackInfo.cancel();
       }
    }
 }

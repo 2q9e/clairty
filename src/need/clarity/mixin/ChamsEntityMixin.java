@@ -22,25 +22,31 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 )
 public abstract class ChamsEntityMixin {
    @Shadow
-   public abstract Identifier getTextureLocation(LivingEntityRenderState var1);
+   public abstract Identifier getTextureLocation(LivingEntityRenderState renderState);
 
    @Inject(
       method = {"getRenderType"},
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void chams$renderType(LivingEntityRenderState var1, boolean var2, boolean var3, boolean var4, CallbackInfoReturnable<RenderType> var5) {
-      Integer var6 = ChamsApi.getStateTint(var1);
-      boolean var7 = ChamsApi.isThroughWalls();
-      RenderApi.chamsSetActive(var6 != null && var7);
-      RenderApi.chamsSetHideArmour(var6 != null && !ChamsApi.isRenderArmour());
+   private void chams$renderType(
+      LivingEntityRenderState renderState,
+      boolean showBody,
+      boolean translucent,
+      boolean outline,
+      CallbackInfoReturnable<RenderType> callbackInfo
+   ) {
+      Integer stateTint = ChamsApi.getStateTint(renderState);
+      boolean throughWalls = ChamsApi.isThroughWalls();
+      RenderApi.chamsSetActive(stateTint != null && throughWalls);
+      RenderApi.chamsSetHideArmour(stateTint != null && !ChamsApi.isRenderArmour());
       RenderApi.chamsSetArmourThroughWalls(ChamsApi.isArmourThroughWalls());
-      if (var6 != null) {
+      if (stateTint != null) {
          if (ChamsApi.isNormal()) {
-            RenderType var8 = RenderTypes.itemEntityTranslucentCull(this.getTextureLocation(var1));
-            var5.setReturnValue(var7 ? RenderApi.throughWallsConvert(var8) : var8);
+            RenderType modelRenderType = RenderTypes.itemEntityTranslucentCull(this.getTextureLocation(renderState));
+            callbackInfo.setReturnValue(throughWalls ? RenderApi.throughWallsConvert(modelRenderType) : modelRenderType);
          } else {
-            var5.setReturnValue(RenderApi.chamsModelRenderType(var7));
+            callbackInfo.setReturnValue(RenderApi.chamsModelRenderType(throughWalls));
          }
       }
    }
@@ -50,10 +56,10 @@ public abstract class ChamsEntityMixin {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void chams$modelTint(LivingEntityRenderState var1, CallbackInfoReturnable<Integer> var2) {
-      Integer var3 = ChamsApi.getStateTint(var1);
-      if (var3 != null) {
-         var2.setReturnValue(var3);
+   private void chams$modelTint(LivingEntityRenderState renderState, CallbackInfoReturnable<Integer> callbackInfo) {
+      Integer stateTint = ChamsApi.getStateTint(renderState);
+      if (stateTint != null) {
+         callbackInfo.setReturnValue(stateTint);
       }
    }
 
@@ -62,11 +68,11 @@ public abstract class ChamsEntityMixin {
       at = @At("HEAD"),
       argsOnly = true
    )
-   private SubmitNodeCollector chams$wrapCollector(SubmitNodeCollector var1) {
+   private SubmitNodeCollector chams$wrapCollector(SubmitNodeCollector collector) {
       if (!ChamsApi.isEnabled()) {
-         return var1;
+         return collector;
       } else {
-         return !((Object)this instanceof AvatarRenderer) ? var1 : RenderApi.chamsWrap(var1);
+         return !((Object)this instanceof AvatarRenderer) ? collector : RenderApi.chamsWrap(collector);
       }
    }
 }
