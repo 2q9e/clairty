@@ -21,7 +21,6 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
-import need.clarity.util.OpaqueControlFlow;
 
 public final class PayloadClient {
    private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(8L)).build();
@@ -329,157 +328,51 @@ public final class PayloadClient {
       }
    }
 
-   // $VF: Handled exception range with multiple entry points by splitting it
-   // $VF: Duplicated exception handlers to handle obfuscated exceptions
    public boolean dance(String hardwareId, String buildId, String nonce, String responseToken, long elapsedMillis) {
-      int stateKey = 392075155;
-      stateKey = 1328810113;
       if (this.baseUrl.isBlank()) {
-         stateKey = 527848817;
          return false;
       } else {
-         stateKey = 1137928411;
-
-         boolean responseSuccessful;
-         label122: {
-            label123: {
-               label124: {
-                  label125: {
-                     label126: {
-                        label127: {
-                           label99: {
-                              HttpResponse response;
-                              label83: {
-                                 label82: {
-                                    try {
-                                       String requestBody = "{\"hwid\":"
-                                          + quoteJsonString(hardwareId)
-                                          + ",\"build\":"
-                                          + quoteJsonString(buildId)
-                                          + ",\"nonce\":"
-                                          + quoteJsonString(nonce)
-                                          + ",\"response\":"
-                                          + quoteJsonString(responseToken)
-                                          + ",\"ms\":"
-                                          + elapsedMillis
-                                          + "}";
-                                       response = this.postJson(this.baseUrl + "/dance", requestBody);
-                                       if (response.statusCode() == 401) {
-                                          stateKey = 761365508;
-                                          if (!this.refresh()) {
-                                             break label82;
-                                          }
-
-                                          stateKey = 1155699183;
-                                          response = this.postJson(this.baseUrl + "/dance", requestBody);
-                                          stateKey = 706489342;
-                                          break label83;
-                                       }
-                                    } catch (Throwable initialRequestFailure) {
-                                       switch (OpaqueControlFlow.transformStateKey(stateKey)) {
-                                          case -134596158:
-                                             break label127;
-                                          case 513492698:
-                                             break label125;
-                                          case 655658874:
-                                             break label126;
-                                          case 828249658:
-                                             break label123;
-                                          case 1356947441:
-                                             break label124;
-                                          case 1795956769:
-                                             break label99;
-                                          default:
-                                             throw new RuntimeException("Error in hash");
-                                       }
-                                    }
-
-                                    stateKey = 706489342;
-                                    break label83;
-                                 }
-
-                                 stateKey = 706489342;
-                              }
-
-                              try {
-                                 if (response.statusCode() == 200) {
-                                    stateKey = 1593788216;
-                                    responseSuccessful = true;
-                                    break label122;
-                                 }
-                              } catch (Throwable statusCheckFailure) {
-                                 switch (OpaqueControlFlow.transformStateKey(stateKey)) {
-                                    case -134596158:
-                                       break label127;
-                                    case 513492698:
-                                       break label125;
-                                    case 655658874:
-                                       break label126;
-                                    case 828249658:
-                                       break label123;
-                                    case 1356947441:
-                                       break label124;
-                                    case 1795956769:
-                                       break label99;
-                                    default:
-                                       throw new RuntimeException("Error in hash");
-                                 }
-                              }
-
-                              stateKey = 1177273031;
-
-                              try {
-                                 responseSuccessful = false;
-                                 stateKey = 1394457888;
-                                 return responseSuccessful;
-                              } catch (Throwable fallbackFailure) {
-                                 switch (OpaqueControlFlow.transformStateKey(stateKey)) {
-                                    case -134596158:
-                                       break label127;
-                                    case 513492698:
-                                       break label125;
-                                    case 655658874:
-                                       break label126;
-                                    case 828249658:
-                                       break label123;
-                                    case 1356947441:
-                                       break label124;
-                                    case 1795956769:
-                                       break;
-                                    default:
-                                       throw new RuntimeException("Error in hash");
-                                 }
-                              }
-                           }
-
-                           stateKey = 2141000590 ^ stateKey;
-                           return (boolean)((byte)(1392285578 ^ stateKey));
-                        }
-
-                        stateKey = yjjmoabmqjeimbvm(stateKey, 201576626);
-                        return (boolean)((byte)(1392285578 ^ stateKey));
-                     }
-
-                     stateKey = yjjmoabmqjeimbvm(stateKey, 371066469);
-                     return (boolean)((byte)(1392285578 ^ stateKey));
-                  }
-
-                  stateKey = 288358225 ^ stateKey;
-                  return (boolean)((byte)(1392285578 ^ stateKey));
-               }
-
-               stateKey = 2027994228 ^ stateKey;
-               return (boolean)((byte)(1392285578 ^ stateKey));
+         HttpResponse response;
+         try {
+            String requestBody = "{\"hwid\":"
+               + quoteJsonString(hardwareId)
+               + ",\"build\":"
+               + quoteJsonString(buildId)
+               + ",\"nonce\":"
+               + quoteJsonString(nonce)
+               + ",\"response\":"
+               + quoteJsonString(responseToken)
+               + ",\"ms\":"
+               + elapsedMillis
+               + "}";
+            response = this.postJson(this.baseUrl + "/dance", requestBody);
+            if (response.statusCode() == 401 && this.refresh()) {
+               response = this.postJson(this.baseUrl + "/dance", requestBody);
             }
-
-            stateKey = 349656397 ^ stateKey;
-            return (boolean)((byte)(1392285578 ^ stateKey));
+         } catch (Throwable ignoredRequestFailure) {
+            return false;
          }
 
-         stateKey = 312744160;
-         stateKey = 1862484530;
-         stateKey = 1394457888;
-         return responseSuccessful;
+         try {
+            if (response.statusCode() == 200) {
+               return true;
+            }
+         } catch (Throwable ignoredStatusCheckFailure) {
+            return false;
+         }
+
+         boolean fallbackReturnPrepared = false;
+         try {
+            boolean responseSuccessful = false;
+            fallbackReturnPrepared = true;
+            return responseSuccessful;
+         } catch (Throwable fallbackFailure) {
+            if (fallbackReturnPrepared) {
+               throw new RuntimeException("Error in hash");
+            }
+
+            return false;
+         }
       }
    }
 
@@ -635,7 +528,4 @@ public final class PayloadClient {
       }
    }
 
-   private static int yjjmoabmqjeimbvm(int leftOperand, int rightOperand) {
-      return leftOperand ^ rightOperand;
-   }
 }

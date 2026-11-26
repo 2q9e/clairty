@@ -125,18 +125,7 @@ public final class BackdropBlur {
                                     passIndex = 0;
                                     controlFlowState = 1615491403;
                                  } catch (Throwable ignoredSetupFailure) {
-                                    switch (OpaqueControlFlow.transformStateKey(controlFlowState)) {
-                                       case -1663897806:
-                                          break label119;
-                                       case 39029339:
-                                          break label86;
-                                       case 93183161:
-                                          break label82;
-                                       case 1846063648:
-                                          break label85;
-                                       default:
-                                          return 0;
-                                    }
+                                    break label82;
                                  }
 
                                  label81:
@@ -162,18 +151,7 @@ public final class BackdropBlur {
                                              break label112;
                                           }
                                        } catch (Throwable ignoredBlurPassFailure) {
-                                          switch (OpaqueControlFlow.transformStateKey(controlFlowState)) {
-                                             case -1663897806:
-                                                break label119;
-                                             case 39029339:
-                                                break label86;
-                                             case 93183161:
-                                                break label81;
-                                             case 1846063648:
-                                                break label85;
-                                             default:
-                                                return 0;
-                                          }
+                                          break label85;
                                        }
 
                                        controlFlowState = 1402625510;
@@ -186,18 +164,7 @@ public final class BackdropBlur {
                                           controlFlowState = 1737441333;
                                           return capturedResultTexture;
                                        } catch (Throwable ignoredRestoreFailure) {
-                                          switch (OpaqueControlFlow.transformStateKey(controlFlowState)) {
-                                             case -1663897806:
-                                                break label119;
-                                             case 39029339:
-                                                break label86;
-                                             case 93183161:
-                                                break label81;
-                                             case 1846063648:
-                                                break label85;
-                                             default:
-                                                return 0;
-                                          }
+                                          break label119;
                                        }
                                     }
 
@@ -219,7 +186,6 @@ public final class BackdropBlur {
                         break label111;
                      }
 
-                     controlFlowState = ionhxngxyxkqczre(controlFlowState, 1421287290);
                   }
 
                   failed = (byte)(889024048 ^ controlFlowState) != 0;
@@ -322,40 +288,7 @@ public final class BackdropBlur {
                                                                         break label305;
                                                                      }
                                                                   } catch (Throwable ignoredFramebufferDeleteFailure) {
-                                                                     switch (OpaqueControlFlow.transformStateKey(controlFlowState)) {
-                                                                        case -1687195543:
-                                                                           break label332;
-                                                                        case -1605583373:
-                                                                           break label319;
-                                                                        case -1521296309:
-                                                                           break label311;
-                                                                        case -950993646:
-                                                                           break label316;
-                                                                        case -599822480:
-                                                                           break label318;
-                                                                        case -570434487:
-                                                                           break label315;
-                                                                        case -508266080:
-                                                                           break label310;
-                                                                        case -106503167:
-                                                                           break label312;
-                                                                        case 338776616:
-                                                                           break label313;
-                                                                        case 366780769:
-                                                                           break label320;
-                                                                        case 562282880:
-                                                                           break label314;
-                                                                        case 569776042:
-                                                                           break label322;
-                                                                        case 911185730:
-                                                                           break label317;
-                                                                        case 1199691256:
-                                                                           break label323;
-                                                                        case 1489594858:
-                                                                           break label321;
-                                                                        default:
-                                                                           break;
-                                                                     }
+                                                                     break label317;
                                                                   }
 
                                                                   controlFlowState = 461893102;
@@ -370,40 +303,7 @@ public final class BackdropBlur {
                                                                         break label295;
                                                                      }
                                                                   } catch (Throwable ignoredTextureDeleteFailure) {
-                                                                     switch (OpaqueControlFlow.transformStateKey(controlFlowState)) {
-                                                                        case -1687195543:
-                                                                           break label332;
-                                                                        case -1605583373:
-                                                                           break label319;
-                                                                        case -1521296309:
-                                                                           break label311;
-                                                                        case -950993646:
-                                                                           break label316;
-                                                                        case -599822480:
-                                                                           break label318;
-                                                                        case -570434487:
-                                                                           break label315;
-                                                                        case -508266080:
-                                                                           break label310;
-                                                                        case -106503167:
-                                                                           break label312;
-                                                                        case 338776616:
-                                                                           break label313;
-                                                                        case 366780769:
-                                                                           break label320;
-                                                                        case 562282880:
-                                                                           break label314;
-                                                                        case 569776042:
-                                                                           break label322;
-                                                                        case 911185730:
-                                                                           break label317;
-                                                                        case 1199691256:
-                                                                           break label323;
-                                                                        case 1489594858:
-                                                                           break label321;
-                                                                        default:
-                                                                           break;
-                                                                     }
+                                                                     break label310;
                                                                   }
 
                                                                   controlFlowState = 1957321609;
@@ -414,40 +314,7 @@ public final class BackdropBlur {
                                                                   textures[resourceIndex] = 0;
                                                                   resourceIndex++;
                                                                } catch (Throwable ignoredResourceResetFailure) {
-                                                                  switch (OpaqueControlFlow.transformStateKey(controlFlowState)) {
-                                                                     case -1687195543:
-                                                                        break label332;
-                                                                     case -1605583373:
-                                                                        break label319;
-                                                                     case -1521296309:
-                                                                        break label311;
-                                                                     case -950993646:
-                                                                        break label316;
-                                                                     case -599822480:
-                                                                        break label318;
-                                                                     case -570434487:
-                                                                        break label315;
-                                                                     case -508266080:
-                                                                        break label310;
-                                                                     case -106503167:
-                                                                        break label312;
-                                                                     case 338776616:
-                                                                        break label313;
-                                                                     case 366780769:
-                                                                        break label320;
-                                                                     case 562282880:
-                                                                        break label314;
-                                                                     case 569776042:
-                                                                        break label322;
-                                                                     case 911185730:
-                                                                        break label317;
-                                                                     case 1199691256:
-                                                                        break label323;
-                                                                     case 1489594858:
-                                                                        break label321;
-                                                                     default:
-                                                                        break;
-                                                                  }
+                                                                  break label311;
                                                                }
 
                                                                controlFlowState = 315957435;
@@ -466,40 +333,7 @@ public final class BackdropBlur {
                                                                      break label282;
                                                                   }
                                                                } catch (Throwable ignoredDownProgramDeleteFailure) {
-                                                                  switch (OpaqueControlFlow.transformStateKey(controlFlowState)) {
-                                                                     case -1687195543:
-                                                                        break label332;
-                                                                     case -1605583373:
-                                                                        break label319;
-                                                                     case -1521296309:
-                                                                        break label311;
-                                                                     case -950993646:
-                                                                        break label316;
-                                                                     case -599822480:
-                                                                        break label318;
-                                                                     case -570434487:
-                                                                        break label315;
-                                                                     case -508266080:
-                                                                        break label310;
-                                                                     case -106503167:
-                                                                        break label312;
-                                                                     case 338776616:
-                                                                        break label313;
-                                                                     case 366780769:
-                                                                        break label320;
-                                                                     case 562282880:
-                                                                        break label314;
-                                                                     case 569776042:
-                                                                        break label322;
-                                                                     case 911185730:
-                                                                        break label317;
-                                                                     case 1199691256:
-                                                                        break label323;
-                                                                     case 1489594858:
-                                                                        break label321;
-                                                                     default:
-                                                                        break;
-                                                                  }
+                                                                  break label316;
                                                                }
 
                                                                controlFlowState = 1002437513;
@@ -514,40 +348,7 @@ public final class BackdropBlur {
                                                                      break label274;
                                                                   }
                                                                } catch (Throwable ignoredBlurProgramDeleteFailure) {
-                                                                  switch (OpaqueControlFlow.transformStateKey(controlFlowState)) {
-                                                                     case -1687195543:
-                                                                        break label332;
-                                                                     case -1605583373:
-                                                                        break label319;
-                                                                     case -1521296309:
-                                                                        break label311;
-                                                                     case -950993646:
-                                                                        break label316;
-                                                                     case -599822480:
-                                                                        break label318;
-                                                                     case -570434487:
-                                                                        break label315;
-                                                                     case -508266080:
-                                                                        break label310;
-                                                                     case -106503167:
-                                                                        break label312;
-                                                                     case 338776616:
-                                                                        break label313;
-                                                                     case 366780769:
-                                                                        break label320;
-                                                                     case 562282880:
-                                                                        break label314;
-                                                                     case 569776042:
-                                                                        break label322;
-                                                                     case 911185730:
-                                                                        break label317;
-                                                                     case 1199691256:
-                                                                        break label323;
-                                                                     case 1489594858:
-                                                                        break label321;
-                                                                     default:
-                                                                        break;
-                                                                  }
+                                                                  break label312;
                                                                }
 
                                                                controlFlowState = 1144963829;
@@ -562,40 +363,7 @@ public final class BackdropBlur {
                                                                      break label266;
                                                                   }
                                                                } catch (Throwable ignoredVertexArrayDeleteFailure) {
-                                                                  switch (OpaqueControlFlow.transformStateKey(controlFlowState)) {
-                                                                     case -1687195543:
-                                                                        break label332;
-                                                                     case -1605583373:
-                                                                        break label319;
-                                                                     case -1521296309:
-                                                                        break label311;
-                                                                     case -950993646:
-                                                                        break label316;
-                                                                     case -599822480:
-                                                                        break label318;
-                                                                     case -570434487:
-                                                                        break label315;
-                                                                     case -508266080:
-                                                                        break label310;
-                                                                     case -106503167:
-                                                                        break label312;
-                                                                     case 338776616:
-                                                                        break label313;
-                                                                     case 366780769:
-                                                                        break label320;
-                                                                     case 562282880:
-                                                                        break label314;
-                                                                     case 569776042:
-                                                                        break label322;
-                                                                     case 911185730:
-                                                                        break label317;
-                                                                     case 1199691256:
-                                                                        break label323;
-                                                                     case 1489594858:
-                                                                        break label321;
-                                                                     default:
-                                                                        break;
-                                                                  }
+                                                                  break label319;
                                                                }
 
                                                                controlFlowState = 582718508;
@@ -609,40 +377,7 @@ public final class BackdropBlur {
                                                                   break label331;
                                                                }
                                                             } catch (Throwable ignoredSamplerDeleteFailure) {
-                                                               switch (OpaqueControlFlow.transformStateKey(controlFlowState)) {
-                                                                  case -1687195543:
-                                                                     break label332;
-                                                                  case -1605583373:
-                                                                     break label319;
-                                                                  case -1521296309:
-                                                                     break label311;
-                                                                  case -950993646:
-                                                                     break label316;
-                                                                  case -599822480:
-                                                                     break label318;
-                                                                  case -570434487:
-                                                                     break label315;
-                                                                  case -508266080:
-                                                                     break label310;
-                                                                  case -106503167:
-                                                                     break label312;
-                                                                  case 338776616:
-                                                                     break label313;
-                                                                  case 366780769:
-                                                                     break label320;
-                                                                  case 562282880:
-                                                                     break label314;
-                                                                  case 569776042:
-                                                                     break label322;
-                                                                  case 911185730:
-                                                                     break label317;
-                                                                  case 1199691256:
-                                                                     break label323;
-                                                                  case 1489594858:
-                                                                     break label321;
-                                                                  default:
-                                                                     break;
-                                                               }
+                                                               break label313;
                                                             }
 
                                                             controlFlowState = 1373578562;

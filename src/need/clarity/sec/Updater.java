@@ -263,24 +263,15 @@ public final class Updater {
                               try {
                                  Minecraft minecraftClient = Minecraft.getInstance();
                                  if (minecraftClient != null) {
-                                    if (OpaqueControlFlow.transformStateKey(controlState) != -1116208069) {
-                                       break label254;
-                                    }
-
                                     controlState ^= 1752156829;
                                     if (minecraftClient.player == null) {
                                        break label224;
                                     }
 
-                                    if (OpaqueControlFlow.transformStateKey(controlState) == -33140528) {
-                                       controlState ^= 1709758359;
-                                       minecraftClient.player.sendSystemMessage(Component.literal("[Clarity] Update installed (" + installedBuildId + "), restart to apply."));
-                                       if (OpaqueControlFlow.transformStateKey(controlState) == -784274325) {
-                                          controlState ^= 1236971278;
-                                          return;
-                                       }
-                                    }
-                                    break label254;
+                                    controlState ^= 1709758359;
+                                    minecraftClient.player.sendSystemMessage(Component.literal("[Clarity] Update installed (" + installedBuildId + "), restart to apply."));
+                                    controlState ^= 1236971278;
+                                    return;
                                  }
                               } catch (Throwable notificationError) {
                                  controlState = switch (OpaqueControlFlow.transformStateKey(controlState)) {
