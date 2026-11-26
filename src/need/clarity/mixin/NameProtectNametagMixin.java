@@ -21,13 +21,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class NameProtectNametagMixin {
    private static final Map<Class<?>, Field> NP_NAME_TAG_FIELD = new ConcurrentHashMap<>();
 
-   private static Field cl$npFindNameTagField(EntityRenderState var0) {
-      return NP_NAME_TAG_FIELD.computeIfAbsent(var0.getClass(), var0x -> {
-         for (Class var1 = var0x; var1 != null && var1 != Object.class; var1 = var1.getSuperclass()) {
-            for (Field var5 : var1.getDeclaredFields()) {
-               if (Component.class.isAssignableFrom(var5.getType())) {
-                  var5.setAccessible(true);
-                  return var5;
+   private static Field cl$npFindNameTagField(EntityRenderState renderState) {
+      return NP_NAME_TAG_FIELD.computeIfAbsent(renderState.getClass(), stateClass -> {
+         for (Class<?> currentClass = stateClass; currentClass != null && currentClass != Object.class; currentClass = currentClass.getSuperclass()) {
+            for (Field field : currentClass.getDeclaredFields()) {
+               if (Component.class.isAssignableFrom(field.getType())) {
+                  field.setAccessible(true);
+                  return field;
                }
             }
          }
@@ -40,22 +40,22 @@ public abstract class NameProtectNametagMixin {
       method = {"extractRenderState"},
       at = {@At("RETURN")}
    )
-   private void cl$nameProtectNametag(Entity var1, EntityRenderState var2, float var3, CallbackInfo var4) {
+   private void cl$nameProtectNametag(Entity entity, EntityRenderState renderState, float partialTick, CallbackInfo callbackInfo) {
       if (Modules.nameProtectEnabled()) {
-         Minecraft var5 = Minecraft.getInstance();
-         if (var1 == var5.player) {
-            Field var6 = cl$npFindNameTagField(var2);
-            if (var6 != null) {
+         Minecraft minecraft = Minecraft.getInstance();
+         if (entity == minecraft.player) {
+            Field nameTagField = cl$npFindNameTagField(renderState);
+            if (nameTagField != null) {
                try {
-                  if (!(var6.get(var2) instanceof Component var8)) {
+                  if (!(nameTagField.get(renderState) instanceof Component originalName)) {
                      return;
                   }
 
-                  Component var9 = Modules.nameProtectReplaceInTree(var8);
-                  if (var9 != var8) {
-                     var6.set(var2, var9);
+                  Component protectedName = Modules.nameProtectReplaceInTree(originalName);
+                  if (protectedName != originalName) {
+                     nameTagField.set(renderState, protectedName);
                   }
-               } catch (Exception var10) {
+               } catch (Exception ignored) {
                }
             }
          }

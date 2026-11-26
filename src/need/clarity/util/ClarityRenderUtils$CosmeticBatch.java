@@ -15,34 +15,34 @@ public final class ClarityRenderUtils$CosmeticBatch implements CosmeticSink {
    private final Pose pose;
    private final Vec3 cam = ClarityRenderUtils.getCameraPos();
 
-   ClarityRenderUtils$CosmeticBatch(PoseStack var1, int var2) {
+   ClarityRenderUtils$CosmeticBatch(PoseStack poseStack, int wallMode) {
       this.vcp = ClarityRenderUtils.getVCP();
-      RenderType var19;
-      if (var2 == 2) {
-         var19 = ClarityRenderUtils.wingChamsType();
-      } else if (var2 == 1) {
-         var19 = ClarityRenderUtils.WINGS_WALLS;
+      RenderType renderType;
+      if (wallMode == 2) {
+         renderType = ClarityRenderUtils.wingChamsType();
+      } else if (wallMode == 1) {
+         renderType = ClarityRenderUtils.WINGS_WALLS;
       } else {
-         var19 = ClarityRenderUtils.WINGS_OCCLUDED;
+         renderType = ClarityRenderUtils.WINGS_OCCLUDED;
       }
 
-      this.type = var19;
+      this.type = renderType;
       this.vc = this.vcp.getBuffer(this.type);
-      this.pose = var1.last();
+      this.pose = poseStack.last();
    }
 
-   private void put(double[] var1, int var2) {
+   private void put(double[] position, int color) {
       this.vc
-         .addVertex(this.pose, (float)(var1[0] - this.cam.x), (float)(var1[1] - this.cam.y), (float)(var1[2] - this.cam.z))
-         .setColor(ClarityRenderUtils.anim(var2));
+         .addVertex(this.pose, (float)(position[0] - this.cam.x), (float)(position[1] - this.cam.y), (float)(position[2] - this.cam.z))
+         .setColor(ClarityRenderUtils.anim(color));
    }
 
    @Override
-   public void quad(double[] var1, double[] var2, double[] var3, double[] var4, int var5, int var6, int var7, int var8) {
-      this.put(var1, var5);
-      this.put(var2, var6);
-      this.put(var3, var7);
-      this.put(var4, var8);
+   public void quad(double[] firstVertex, double[] secondVertex, double[] thirdVertex, double[] fourthVertex, int firstColor, int secondColor, int thirdColor, int fourthColor) {
+      this.put(firstVertex, firstColor);
+      this.put(secondVertex, secondColor);
+      this.put(thirdVertex, thirdColor);
+      this.put(fourthVertex, fourthColor);
    }
 
    public void end() {
