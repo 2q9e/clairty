@@ -12,7 +12,7 @@ public final class Dance {
    }
 
    private static void round(PayloadClient client, String hardwareId, String buildId) {
-      PayloadClient$Challenge challenge = client.challenge(hardwareId, buildId);
+      PayloadClient.Challenge challenge = client.challenge(hardwareId, buildId);
       if (challenge != null) {
          long startedAtNanos = System.nanoTime();
          String responseToken = compute(hardwareId, buildId, challenge.nonce(), challenge.ops(), challenge.probe(), client.token());
@@ -37,7 +37,7 @@ public final class Dance {
 
       String challengeInput = "clarity|" + hardwareId + "|" + buildId + "|" + nonce + "|" + tokenValue + "|cl4r1ty-d4nc3-9f3a7c1e";
       if (probes != null && probes.length > 0) {
-         Map fingerprintValues = Fingerprint.cachedRaw();
+         Map<String, Object> fingerprintValues = Fingerprint.cachedRaw();
 
          for (String probeKey : probes) {
             challengeInput = challengeInput + "|" + probeKey + "=" + fingerprintValues.getOrDefault(probeKey, "");
@@ -57,48 +57,21 @@ public final class Dance {
    }
 
    private static String apply(int operationCode, String input) {
-      // Preserve the transformed dispatch because server-supplied codes outside 0–7 can map to these cases too.
-      switch (operationDispatchKey(operationCode)) {
-         case 74593618:
-            return input.toUpperCase();
-         case 74593619:
-            return xorHex(input);
-         case 74593620:
-            return sha256hex(input);
-         case 74593621:
-            StringBuilder reversedInput = new StringBuilder(input);
-            return reversedInput.reverse().toString();
-         case 74593622:
+      return switch (operationCode) {
+         case 0 -> sha256hex(input);
+         case 1 -> new StringBuilder(input).reverse().toString();
+         case 2 -> input.toUpperCase();
+         case 3 -> xorHex(input);
+         case 4 -> input + "cl4r1ty-d4nc3-9f3a7c1e";
+         case 5 -> md5hex(input);
+         case 6 -> {
             char[] characters = input.toCharArray();
             Arrays.sort(characters);
-            return new String(characters);
-         case 74593623:
-            String trimmedInput;
-            if (input.length() > 4) {
-               int lastCharacterIndex = input.length() - 1;
-               trimmedInput = input.substring(1, lastCharacterIndex);
-            } else {
-               trimmedInput = input;
-            }
-
-            return trimmedInput;
-         case 74593624:
-            return input + "cl4r1ty-d4nc3-9f3a7c1e";
-         case 74593625:
-            return md5hex(input);
-         default:
-            return input;
-      }
-   }
-
-   private static int operationDispatchKey(int operationCode) {
-      int encodedCode = operationCode ^ 79565596;
-      if (encodedCode == 0) {
-         return 0;
-      }
-
-      int permutedCode = encodedCode * 31 >>> 4;
-      return permutedCode % encodedCode ^ encodedCode >>> 16;
+            yield new String(characters);
+         }
+         case 7 -> input.length() > 4 ? input.substring(1, input.length() - 1) : input;
+         default -> input;
+      };
    }
 
    private static String xorHex(String input) {
