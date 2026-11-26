@@ -148,214 +148,46 @@ public final class BackdropBlur {
       }
    }
 
-   // $VF: Handled exception range with multiple entry points by splitting it
-   // $VF: Duplicated exception handlers to handle obfuscated exceptions
    public static void dispose() {
       resultTexture = 0;
-      int controlFlowState = 70285360;
-
-      {
-         label331: {
-            label324: {
-               label323: {
-                  label322: {
-                     label321: {
-                        label320: {
-                           label319: {
-                              label318: {
-                                 label317: {
-                                    label316: {
-                                       label315: {
-                                          label314: {
-                                             label313: {
-                                                label312: {
-                                                   label311: {
-                                                      label310: {
-                                                         {
-                                                            int resourceIndex = 0;
-                                                            try {
-                                                               controlFlowState = 149961407;
-                                                            } catch (Throwable ignoredInitialStateFailure) {
-                                                               // The handler can observe either side of the protected local store.
-                                                               switch (controlFlowState) {
-                                                                  case 70285360:
-                                                                     break label314;
-                                                                  case 149961407:
-                                                                     break label323;
-                                                                  default:
-                                                                     break;
-                                                               }
-                                                            }
-
-                                                            while (true) {
-                                                               try {
-                                                                  if (resourceIndex >= 2) {
-                                                                     break;
-                                                                  }
-
-                                                                  controlFlowState = 862842381;
-                                                                  if (framebuffers[resourceIndex] != 0) {
-                                                                     controlFlowState = 1187640040;
-                                                                     GL33C.glDeleteFramebuffers(framebuffers[resourceIndex]);
-                                                                  }
-                                                                  controlFlowState = 461893102;
-                                                               } catch (Throwable ignoredFramebufferDeleteFailure) {
-                                                                  break label317;
-                                                               }
-
-                                                               label295: {
-                                                                  try {
-                                                                     if (textures[resourceIndex] != 0) {
-                                                                        controlFlowState = 473337652;
-                                                                        GL33C.glDeleteTextures(textures[resourceIndex]);
-                                                                        controlFlowState = 1957321609;
-                                                                        break label295;
-                                                                     }
-                                                                  } catch (Throwable ignoredTextureDeleteFailure) {
-                                                                     break label310;
-                                                                  }
-
-                                                                  controlFlowState = 1957321609;
-                                                               }
-
-                                                               try {
-                                                                  framebuffers[resourceIndex] = 0;
-                                                                  textures[resourceIndex] = 0;
-                                                                  resourceIndex++;
-                                                               } catch (Throwable ignoredResourceResetFailure) {
-                                                                  break label311;
-                                                               }
-
-                                                            }
-
-                                                            controlFlowState = 1259941181;
-
-                                                            label282: {
-                                                               try {
-                                                                  if (downsampleProgram != 0) {
-                                                                     controlFlowState = 1491738530;
-                                                                     GL33C.glDeleteProgram(downsampleProgram);
-                                                                     controlFlowState = 1002437513;
-                                                                     break label282;
-                                                                  }
-                                                               } catch (Throwable ignoredDownProgramDeleteFailure) {
-                                                                  break label316;
-                                                               }
-
-                                                               controlFlowState = 1002437513;
-                                                            }
-
-                                                            label274: {
-                                                               try {
-                                                                  if (blurProgram != 0) {
-                                                                     controlFlowState = 1060428928;
-                                                                     GL33C.glDeleteProgram(blurProgram);
-                                                                     controlFlowState = 1144963829;
-                                                                     break label274;
-                                                                  }
-                                                               } catch (Throwable ignoredBlurProgramDeleteFailure) {
-                                                                  break label312;
-                                                               }
-
-                                                               controlFlowState = 1144963829;
-                                                            }
-
-                                                            label266: {
-                                                               try {
-                                                                  if (vertexArrayObject != 0) {
-                                                                     controlFlowState = 1946785726;
-                                                                     GL33C.glDeleteVertexArrays(vertexArrayObject);
-                                                                     controlFlowState = 582718508;
-                                                                     break label266;
-                                                                  }
-                                                               } catch (Throwable ignoredVertexArrayDeleteFailure) {
-                                                                  break label319;
-                                                               }
-
-                                                               controlFlowState = 582718508;
-                                                            }
-
-                                                            try {
-                                                               if (textureSampler != 0) {
-                                                                  controlFlowState = 42347077;
-                                                                  GL33C.glDeleteSamplers(textureSampler);
-                                                                  controlFlowState = 1373578562;
-                                                                  break label331;
-                                                               }
-                                                            } catch (Throwable ignoredSamplerDeleteFailure) {
-                                                               break label313;
-                                                            }
-
-                                                            controlFlowState = 1373578562;
-                                                            break label331;
-                                                         }
-
-                                                      }
-
-                                                      controlFlowState = 121468095 ^ controlFlowState;
-                                                      break label324;
-                                                   }
-
-                                                   controlFlowState = 1872863234 ^ controlFlowState;
-                                                   break label324;
-                                                }
-
-                                                controlFlowState = 608118539 ^ controlFlowState;
-                                                break label324;
-                                             }
-
-                                             controlFlowState = 428724686 ^ controlFlowState;
-                                             break label324;
-                                          }
-
-                                          controlFlowState = 523994043 ^ controlFlowState;
-                                          break label324;
-                                       }
-
-                                    }
-
-                                    controlFlowState = 1138877481 ^ controlFlowState;
-                                    break label324;
-                                 }
-
-                                 controlFlowState = 1572997475 ^ controlFlowState;
-                                 break label324;
-                              }
-
-                           }
-
-                           controlFlowState = xorControlState(controlFlowState, 1862429749);
-                           break label324;
-                        }
-
-                     }
-
-                  }
-
-               }
-
-               controlFlowState = 335266100 ^ controlFlowState;
+      try {
+         for (int resourceIndex = 0; resourceIndex < 2; resourceIndex++) {
+            if (framebuffers[resourceIndex] != 0) {
+               GL33C.glDeleteFramebuffers(framebuffers[resourceIndex]);
             }
 
-            if (controlFlowState != 453770123) {
-               // The state is unchanged in this loop, so a rejected state never escapes.
-               while (true) {
-               }
+            if (textures[resourceIndex] != 0) {
+               GL33C.glDeleteTextures(textures[resourceIndex]);
             }
 
+            framebuffers[resourceIndex] = 0;
+            textures[resourceIndex] = 0;
          }
+
+         if (downsampleProgram != 0) {
+            GL33C.glDeleteProgram(downsampleProgram);
+         }
+
+         if (blurProgram != 0) {
+            GL33C.glDeleteProgram(blurProgram);
+         }
+
+         if (vertexArrayObject != 0) {
+            GL33C.glDeleteVertexArrays(vertexArrayObject);
+         }
+
+         if (textureSampler != 0) {
+            GL33C.glDeleteSamplers(textureSampler);
+         }
+      } catch (Throwable ignoredCleanupFailure) {
       }
 
-      controlFlowState = 960711253;
-
-      byte zeroHandle = (byte)(960711253 ^ controlFlowState);
-      textureSampler = zeroHandle;
-      vertexArrayObject = zeroHandle;
-      blurProgram = zeroHandle;
-      downsampleProgram = zeroHandle;
-      byte zeroDimension = (byte)(960711253 ^ controlFlowState);
-      blurTargetHeight = zeroDimension;
-      blurTargetWidth = zeroDimension;
+      textureSampler = 0;
+      vertexArrayObject = 0;
+      blurProgram = 0;
+      downsampleProgram = 0;
+      blurTargetHeight = 0;
+      blurTargetWidth = 0;
    }
 
    private static boolean init() {
@@ -464,9 +296,5 @@ public final class BackdropBlur {
       } else {
          return programId;
       }
-   }
-
-   private static int xorControlState(int state, int mask) {
-      return state ^ mask;
    }
 }

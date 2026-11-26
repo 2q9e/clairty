@@ -131,14 +131,20 @@ public final class Updater {
                            downloadUrls[4] = jarUrl;
                            Path temporaryDownload = currentJar.resolveSibling("clarity.update.tmp");
                            boolean downloadVerified = false;
+                           boolean deadlineReached = false;
                            String lastDownloadError = null;
 
-                           label148:
-                           for (String downloadUrl : downloadUrls) {
+                           for (
+                              int urlIndex = 0;
+                              urlIndex < downloadUrls.length && !downloadVerified && !deadlineReached;
+                              urlIndex++
+                           ) {
+                              String downloadUrl = downloadUrls[urlIndex];
                               for (int retryIndex = 0; retryIndex < 2; retryIndex++) {
                                  if (deadlineEpochMillis > 0L && System.currentTimeMillis() > deadlineEpochMillis) {
                                     lastDownloadError = "deadline";
-                                    break label148;
+                                    deadlineReached = true;
+                                    break;
                                  }
 
                                  try {
@@ -160,7 +166,7 @@ public final class Updater {
                                     String downloadedSha256 = sha256(temporaryDownload);
                                     if (downloadedSha256.equalsIgnoreCase(expectedSha256)) {
                                        downloadVerified = true;
-                                       break label148;
+                                       break;
                                     }
 
                                     lastDownloadError = "hash " + downloadedSha256.substring(0, 12);
