@@ -6,14 +6,14 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 
 final class Diag$TeeStream extends OutputStream {
-   private final OutputStream base;
+   private final OutputStream delegateOutputStream;
    private final String tag;
-   private final ByteArrayOutputStream buf;
+   private final ByteArrayOutputStream pendingLineBytes;
 
-   Diag$TeeStream(OutputStream base, String tag) {
+   Diag$TeeStream(OutputStream delegateOutputStream, String tag) {
       ByteArrayOutputStream buffer = new ByteArrayOutputStream();
-      this.buf = buffer;
-      this.base = base;
+      this.pendingLineBytes = buffer;
+      this.delegateOutputStream = delegateOutputStream;
       this.tag = tag;
    }
 
@@ -27,12 +27,12 @@ final class Diag$TeeStream extends OutputStream {
 
    @Override
    public void write(byte[] bytes, int offset, int length) {
-      this.base.write(bytes, offset, length);
+      this.delegateOutputStream.write(bytes, offset, length);
       String completeText = null;
-      ByteArrayOutputStream lineBuffer = this.buf;
+      ByteArrayOutputStream lineBuffer = this.pendingLineBytes;
       synchronized (lineBuffer) {
-         this.buf.write(bytes, offset, length);
-         byte[] bufferedBytes = this.buf.toByteArray();
+         this.pendingLineBytes.write(bytes, offset, length);
+         byte[] bufferedBytes = this.pendingLineBytes.toByteArray();
          int lastNewlineIndex = -1;
 
          for (int index = bufferedBytes.length - 1; index >= 0; index += -1) {
@@ -48,14 +48,14 @@ final class Diag$TeeStream extends OutputStream {
             String bufferedText = new String(bufferedBytes, 0, completeLineEnd, utf8);
             completeText = bufferedText;
             int remainingByteCount = bufferedBytes.length - (lastNewlineIndex + 1);
-            this.buf.reset();
+            this.pendingLineBytes.reset();
             if (remainingByteCount > 0) {
-               this.buf.write(bufferedBytes, lastNewlineIndex + 1, remainingByteCount);
+               this.pendingLineBytes.write(bufferedBytes, lastNewlineIndex + 1, remainingByteCount);
             }
          }
 
-         if (this.buf.size() > 8192) {
-            this.buf.reset();
+         if (this.pendingLineBytes.size() > 8192) {
+            this.pendingLineBytes.reset();
          }
       }
 
@@ -70,6 +70,6 @@ final class Diag$TeeStream extends OutputStream {
 
    @Override
    public void flush() {
-      this.base.flush();
+      this.delegateOutputStream.flush();
    }
 }

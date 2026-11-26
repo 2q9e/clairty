@@ -10,7 +10,7 @@ public final class CoreConfig {
    private static final Properties FILE;
    private static boolean loaded = false;
    private static String buildOverride = null;
-   private static Boolean dev = null;
+   private static Boolean cachedDevelopmentMode = null;
 
    private CoreConfig() {
    }
@@ -53,8 +53,8 @@ public final class CoreConfig {
    }
 
    public static boolean devMode() {
-      if (dev != null) {
-         return dev;
+      if (cachedDevelopmentMode != null) {
+         return cachedDevelopmentMode;
       } else {
          boolean developmentMode = false;
 
@@ -82,7 +82,7 @@ public final class CoreConfig {
             }
          }
 
-         dev = developmentMode;
+         cachedDevelopmentMode = developmentMode;
          return developmentMode;
       }
    }

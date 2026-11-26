@@ -17,9 +17,9 @@ public class SmoothCamera extends ModuleBase {
    private static boolean posInit = false;
    private static float yaw;
    private static float pitch;
-   private static double px;
-   private static double py;
-   private static double pz;
+   private static double smoothedPositionX;
+   private static double smoothedPositionY;
+   private static double smoothedPositionZ;
    private static long lastRot = 0L;
    private static long lastPos = 0L;
 
@@ -71,16 +71,16 @@ public class SmoothCamera extends ModuleBase {
             long currentTimeNanos = System.nanoTime();
             double elapsedSeconds = (currentTimeNanos - lastPos) / 1.0E9;
             lastPos = currentTimeNanos;
-            double deltaX = targetPosition.x - px;
-            double deltaY = targetPosition.y - py;
-            double deltaZ = targetPosition.z - pz;
+            double deltaX = targetPosition.x - smoothedPositionX;
+            double deltaY = targetPosition.y - smoothedPositionY;
+            double deltaZ = targetPosition.z - smoothedPositionZ;
             if (posInit && !(elapsedSeconds > 0.25) && !(elapsedSeconds <= 0.0) && !(deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ > 400.0)) {
                float positionFollowSpeed = clamp(INSTANCE.getSetting("Position Speed", 4.0F), 0.5F, 30.0F);
                double interpolationAmount = 1.0 - Math.exp(-positionFollowSpeed * elapsedSeconds);
-               px += deltaX * interpolationAmount;
-               py += deltaY * interpolationAmount;
-               pz += deltaZ * interpolationAmount;
-               Vec3 smoothedPosition = new Vec3(px, py, pz);
+               smoothedPositionX += deltaX * interpolationAmount;
+               smoothedPositionY += deltaY * interpolationAmount;
+               smoothedPositionZ += deltaZ * interpolationAmount;
+               Vec3 smoothedPosition = new Vec3(smoothedPositionX, smoothedPositionY, smoothedPositionZ);
                Minecraft minecraft = Minecraft.getInstance();
                if (minecraft != null && minecraft.level != null) {
                   Vec3 eyePosition = entity.getEyePosition(partialTick);
@@ -97,9 +97,9 @@ public class SmoothCamera extends ModuleBase {
 
                return smoothedPosition;
             } else {
-               px = targetPosition.x;
-               py = targetPosition.y;
-               pz = targetPosition.z;
+               smoothedPositionX = targetPosition.x;
+               smoothedPositionY = targetPosition.y;
+               smoothedPositionZ = targetPosition.z;
                posInit = true;
                return null;
             }
