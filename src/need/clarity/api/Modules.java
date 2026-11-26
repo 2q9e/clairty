@@ -54,20 +54,20 @@ public final class Modules {
       return Hooks.bool("Zoom.isActive", false);
    }
 
-   public static void zoomScroll(double var0) {
-      Hooks.run1("Zoom.scroll", var0);
+   public static void zoomScroll(double scrollAmount) {
+      Hooks.run1("Zoom.scroll", scrollAmount);
    }
 
    public static boolean flyActive() {
       return Hooks.bool("Fly.isActive", false);
    }
 
-   public static boolean flyJumpDown(Minecraft var0) {
-      return Hooks.bool1("Fly.isJumpDown", var0, false);
+   public static boolean flyJumpDown(Minecraft minecraftClient) {
+      return Hooks.bool1("Fly.isJumpDown", minecraftClient, false);
    }
 
-   public static boolean flyDescendDown(Minecraft var0) {
-      return Hooks.bool1("Fly.isDescendDown", var0, false);
+   public static boolean flyDescendDown(Minecraft minecraftClient) {
+      return Hooks.bool1("Fly.isDescendDown", minecraftClient, false);
    }
 
    public static boolean flyHasPending() {
@@ -75,15 +75,15 @@ public final class Modules {
    }
 
    public static String flyMode() {
-      Object var1 = Hooks.obj("Fly.mode");
-      String var5;
-      if (var1 == null) {
-         var5 = "";
+      Object modeValue = Hooks.obj("Fly.mode");
+      String modeName;
+      if (modeValue == null) {
+         modeName = "";
       } else {
-         var5 = var1.toString();
+         modeName = modeValue.toString();
       }
 
-      return var5;
+      return modeName;
    }
 
    public static double flyPendingX() {
@@ -106,40 +106,40 @@ public final class Modules {
       return Hooks.bool("Piercing.enabled", false);
    }
 
-   public static void piercingHandleInput(Minecraft var0) {
-      Hooks.run1("Piercing.handleInput", var0);
+   public static void piercingHandleInput(Minecraft minecraftClient) {
+      Hooks.run1("Piercing.handleInput", minecraftClient);
    }
 
    public static boolean viewModelActive() {
       return Hooks.bool("ViewModel.isActive", false);
    }
 
-   public static float viewModelPosX(InteractionHand var0) {
-      return (float)Hooks.dbl1("ViewModel.posX", var0, 0.0);
+   public static float viewModelPosX(InteractionHand hand) {
+      return (float)Hooks.dbl1("ViewModel.posX", hand, 0.0);
    }
 
-   public static float viewModelPosY(InteractionHand var0) {
-      return (float)Hooks.dbl1("ViewModel.posY", var0, 0.0);
+   public static float viewModelPosY(InteractionHand hand) {
+      return (float)Hooks.dbl1("ViewModel.posY", hand, 0.0);
    }
 
-   public static float viewModelPosZ(InteractionHand var0) {
-      return (float)Hooks.dbl1("ViewModel.posZ", var0, 0.0);
+   public static float viewModelPosZ(InteractionHand hand) {
+      return (float)Hooks.dbl1("ViewModel.posZ", hand, 0.0);
    }
 
-   public static float viewModelRotX(InteractionHand var0) {
-      return (float)Hooks.dbl1("ViewModel.rotX", var0, 0.0);
+   public static float viewModelRotX(InteractionHand hand) {
+      return (float)Hooks.dbl1("ViewModel.rotX", hand, 0.0);
    }
 
-   public static float viewModelRotY(InteractionHand var0) {
-      return (float)Hooks.dbl1("ViewModel.rotY", var0, 0.0);
+   public static float viewModelRotY(InteractionHand hand) {
+      return (float)Hooks.dbl1("ViewModel.rotY", hand, 0.0);
    }
 
-   public static float viewModelRotZ(InteractionHand var0) {
-      return (float)Hooks.dbl1("ViewModel.rotZ", var0, 0.0);
+   public static float viewModelRotZ(InteractionHand hand) {
+      return (float)Hooks.dbl1("ViewModel.rotZ", hand, 0.0);
    }
 
-   public static float viewModelScale(InteractionHand var0) {
-      return (float)Hooks.dbl1("ViewModel.scale", var0, 1.0);
+   public static float viewModelScale(InteractionHand hand) {
+      return (float)Hooks.dbl1("ViewModel.scale", hand, 1.0);
    }
 
    public static boolean animationsOverrideSwing() {
@@ -162,53 +162,53 @@ public final class Modules {
       return Hooks.bool("HealthTags.enabled", false);
    }
 
-   public static int healthTagsDisplayHp(Object var0) {
-      return (int)Hooks.dbl1("HealthTags.displayHp", var0, 0.0);
+   public static int healthTagsDisplayHp(Object target) {
+      return (int)Hooks.dbl1("HealthTags.displayHp", target, 0.0);
    }
 
-   public static int healthTagsColor(float var0, float var1) {
-      Object var5 = Hooks.obj2("HealthTags.color", var0, var1);
-      int var13;
-      if (var5 instanceof Number) {
-         var13 = ((Number)var5).intValue();
+   public static int healthTagsColor(float health, float maxHealth) {
+      Object colorValue = Hooks.obj2("HealthTags.color", health, maxHealth);
+      int colorRgb;
+      if (colorValue instanceof Number) {
+         colorRgb = ((Number)colorValue).intValue();
       } else {
-         var13 = 16777215;
+         colorRgb = 16777215;
       }
 
-      return var13;
+      return colorRgb;
    }
 
    public static boolean skinChangerEnabled() {
       return Hooks.bool("SkinChanger.enabled", false);
    }
 
-   public static PlayerSkin skinChangerOverride(PlayerSkin var0) {
-      Object override = Hooks.obj1("SkinChanger.override", var0);
+   public static PlayerSkin skinChangerOverride(PlayerSkin currentSkin) {
+      Object override = Hooks.obj1("SkinChanger.override", currentSkin);
       return override instanceof PlayerSkin ? (PlayerSkin)override : null;
    }
 
    public static String skinChangerCopyName() {
-      Object var1 = Hooks.obj("SkinChanger.copyName");
-      String var5;
-      if (var1 == null) {
-         var5 = "";
+      Object copyNameValue = Hooks.obj("SkinChanger.copyName");
+      String copyName;
+      if (copyNameValue == null) {
+         copyName = "";
       } else {
-         var5 = var1.toString();
+         copyName = copyNameValue.toString();
       }
 
-      return var5;
+      return copyName;
    }
 
    public static String skinChangerSkinId() {
-      Object var1 = Hooks.obj("SkinChanger.skinId");
-      String var5;
-      if (var1 == null) {
-         var5 = "default";
+      Object skinIdValue = Hooks.obj("SkinChanger.skinId");
+      String skinId;
+      if (skinIdValue == null) {
+         skinId = "default";
       } else {
-         var5 = var1.toString();
+         skinId = skinIdValue.toString();
       }
 
-      return var5;
+      return skinId;
    }
 
    public static Object skinChangerTexture() {
@@ -223,17 +223,17 @@ public final class Modules {
       return Hooks.obj("Capes.texture");
    }
 
-   public static boolean noRenderHideExplosionAt(double var0, double var2, double var4) {
-      double[] var12 = new double[]{var0, var2, var4};
-      return Hooks.bool1("NoRender.hideExplosionAt", var12, false);
+   public static boolean noRenderHideExplosionAt(double explosionX, double explosionY, double explosionZ) {
+      double[] explosionPosition = new double[]{explosionX, explosionY, explosionZ};
+      return Hooks.bool1("NoRender.hideExplosionAt", explosionPosition, false);
    }
 
    public static boolean crystalViewActive() {
       return Hooks.bool("CrystalView.active", false);
    }
 
-   public static boolean crystalViewShouldMute(Object var0) {
-      return Hooks.bool1("CrystalView.shouldMute", var0, false);
+   public static boolean crystalViewShouldMute(Object crystal) {
+      return Hooks.bool1("CrystalView.shouldMute", crystal, false);
    }
 
    public static boolean chestStealerTryCapture() {
@@ -245,23 +245,23 @@ public final class Modules {
    }
 
    public static String clientSpooferBrand() {
-      Object var1 = Hooks.obj("ClientSpoofer.brand");
-      String var5;
-      if (var1 == null) {
-         var5 = "";
+      Object brandValue = Hooks.obj("ClientSpoofer.brand");
+      String brand;
+      if (brandValue == null) {
+         brand = "";
       } else {
-         var5 = var1.toString();
+         brand = brandValue.toString();
       }
 
-      return var5;
+      return brand;
    }
 
    public static boolean ghostHandEnabled() {
       return Hooks.bool("GhostHand.enabled", false);
    }
 
-   public static void ghostHandPick(Minecraft var0) {
-      Hooks.run1("GhostHand.pick", var0);
+   public static void ghostHandPick(Minecraft minecraftClient) {
+      Hooks.run1("GhostHand.pick", minecraftClient);
    }
 
    public static boolean noRenderNausea() {
@@ -300,36 +300,36 @@ public final class Modules {
       return Hooks.bool("ServerRotations.shouldApply", false);
    }
 
-   public static float serverRotationsPitchLerp(float var0) {
-      return (float)Hooks.dbl1("ServerRotations.pitchLerp", var0, 0.0);
+   public static float serverRotationsPitchLerp(float partialTick) {
+      return (float)Hooks.dbl1("ServerRotations.pitchLerp", partialTick, 0.0);
    }
 
-   public static void serverRotationsCaptureLast(float var0) {
-      Hooks.run1("ServerRotations.captureLast", var0);
+   public static void serverRotationsCaptureLast(float pitch) {
+      Hooks.run1("ServerRotations.captureLast", pitch);
    }
 
-   public static void serverRotationsCaptureCurrent(float var0) {
-      Hooks.run1("ServerRotations.captureCurrent", var0);
+   public static void serverRotationsCaptureCurrent(float pitch) {
+      Hooks.run1("ServerRotations.captureCurrent", pitch);
    }
 
    public static boolean rotationGcdEnabled() {
       return Hooks.bool("RotationGcd.enabled", false);
    }
 
-   public static float rotationGcdSnapYaw(float var0, float var1) {
-      return (float)Hooks.dbl2("RotationGcd.snapYaw", var0, var1, var1);
+   public static float rotationGcdSnapYaw(float yaw, float rotationStep) {
+      return (float)Hooks.dbl2("RotationGcd.snapYaw", yaw, rotationStep, rotationStep);
    }
 
-   public static float rotationGcdSnapPitch(float var0, float var1) {
-      return (float)Hooks.dbl2("RotationGcd.snapPitch", var0, var1, var1);
+   public static float rotationGcdSnapPitch(float pitch, float rotationStep) {
+      return (float)Hooks.dbl2("RotationGcd.snapPitch", pitch, rotationStep, rotationStep);
    }
 
-   public static boolean themeTexturesShouldRecolor(String var0) {
-      return Hooks.bool1("ThemeTextures.shouldRecolor", var0, false);
+   public static boolean themeTexturesShouldRecolor(String resourcePath) {
+      return Hooks.bool1("ThemeTextures.shouldRecolor", resourcePath, false);
    }
 
-   public static void themeTexturesRecolor(Object var0) {
-      Hooks.run1("ThemeTextures.recolor", var0);
+   public static void themeTexturesRecolor(Object texture) {
+      Hooks.run1("ThemeTextures.recolor", texture);
    }
 
    public static boolean cameraTweaksActive() {
@@ -361,15 +361,15 @@ public final class Modules {
    }
 
    public static String ambienceWeatherMode() {
-      Object var1 = Hooks.obj("Ambience.weatherMode");
-      String var4;
-      if (var1 == null) {
-         var4 = "";
+      Object weatherModeValue = Hooks.obj("Ambience.weatherMode");
+      String weatherMode;
+      if (weatherModeValue == null) {
+         weatherMode = "";
       } else {
-         var4 = var1.toString();
+         weatherMode = weatherModeValue.toString();
       }
 
-      return var4;
+      return weatherMode;
    }
 
    public static boolean ambienceOverrideFogColour() {
@@ -437,15 +437,15 @@ public final class Modules {
    }
 
    public static String handShadersShader() {
-      Object var1 = Hooks.obj("HandShaders.shader");
-      String var5;
-      if (var1 == null) {
-         var5 = "";
+      Object shaderValue = Hooks.obj("HandShaders.shader");
+      String shaderName;
+      if (shaderValue == null) {
+         shaderName = "";
       } else {
-         var5 = var1.toString();
+         shaderName = shaderValue.toString();
       }
 
-      return var5;
+      return shaderName;
    }
 
    public static boolean handShadersGlowApplyToArm() {
@@ -508,33 +508,33 @@ public final class Modules {
       return Hooks.bool("NameProtect.enabled", false);
    }
 
-   public static Component nameProtectReplaceInTree(Component var0) {
-      Object replacement = Hooks.obj1("NameProtect.replaceInTree", var0);
-      return replacement instanceof Component ? (Component)replacement : var0;
+   public static Component nameProtectReplaceInTree(Component component) {
+      Object replacement = Hooks.obj1("NameProtect.replaceInTree", component);
+      return replacement instanceof Component ? (Component)replacement : component;
    }
 
-   public static String nameProtectMaybeReplace(String var0) {
-      Object var3 = Hooks.obj1("NameProtect.maybeReplace", var0);
-      String var7;
-      if (var3 == null) {
-         var7 = var0;
+   public static String nameProtectMaybeReplace(String originalName) {
+      Object replacementValue = Hooks.obj1("NameProtect.maybeReplace", originalName);
+      String resolvedName;
+      if (replacementValue == null) {
+         resolvedName = originalName;
       } else {
-         var7 = var3.toString();
+         resolvedName = replacementValue.toString();
       }
 
-      return var7;
+      return resolvedName;
    }
 
    public static String nameProtectSpoofName() {
-      Object var1 = Hooks.obj("NameProtect.spoofName");
-      String var5;
-      if (var1 == null) {
-         var5 = "";
+      Object spoofNameValue = Hooks.obj("NameProtect.spoofName");
+      String spoofName;
+      if (spoofNameValue == null) {
+         spoofName = "";
       } else {
-         var5 = var1.toString();
+         spoofName = spoofNameValue.toString();
       }
 
-      return var5;
+      return spoofName;
    }
 
    public static float handShadersChromaSpeed() {
@@ -594,27 +594,27 @@ public final class Modules {
    }
 
    public static String playerEspMode() {
-      Object var1 = Hooks.obj("PlayerESP.mode");
-      String var5;
-      if (var1 == null) {
-         var5 = "Outline";
+      Object modeValue = Hooks.obj("PlayerESP.mode");
+      String modeName;
+      if (modeValue == null) {
+         modeName = "Outline";
       } else {
-         var5 = var1.toString();
+         modeName = modeValue.toString();
       }
 
-      return var5;
+      return modeName;
    }
 
    public static String playerEspBoxStyle() {
-      Object var1 = Hooks.obj("PlayerESP.boxStyle");
-      String var5;
-      if (var1 == null) {
-         var5 = "Full";
+      Object styleValue = Hooks.obj("PlayerESP.boxStyle");
+      String boxStyle;
+      if (styleValue == null) {
+         boxStyle = "Full";
       } else {
-         var5 = var1.toString();
+         boxStyle = styleValue.toString();
       }
 
-      return var5;
+      return boxStyle;
    }
 
    public static boolean playerEspOutlineEnabled() {
@@ -661,9 +661,9 @@ public final class Modules {
       Hooks.run("HudLayout.exitNoGrab");
    }
 
-   public static void hudLayoutOnMouseButton(int var0, int var1) {
-      int[] var6 = new int[]{var0, var1};
-      Hooks.run1("HudLayout.onMouseButton", var6);
+   public static void hudLayoutOnMouseButton(int buttonCode, int action) {
+      int[] mouseInputData = new int[]{buttonCode, action};
+      Hooks.run1("HudLayout.onMouseButton", mouseInputData);
    }
 
    public static boolean animationsEnabled() {
@@ -671,15 +671,15 @@ public final class Modules {
    }
 
    public static String animationsMode() {
-      Object var1 = Hooks.obj("Animations.mode");
-      String var5;
-      if (var1 == null) {
-         var5 = "Mode 1";
+      Object modeValue = Hooks.obj("Animations.mode");
+      String modeName;
+      if (modeValue == null) {
+         modeName = "Mode 1";
       } else {
-         var5 = var1.toString();
+         modeName = modeValue.toString();
       }
 
-      return var5;
+      return modeName;
    }
 
    public static int animationsStrength() {
@@ -690,16 +690,16 @@ public final class Modules {
       return Hooks.obj("AimAssist.currentTarget");
    }
 
-   public static float[] smoothCameraSmooth(float var0, float var1) {
-      Object smooth = Hooks.obj2("SmoothCamera.smooth", var0, var1);
+   public static float[] smoothCameraSmooth(float yaw, float pitch) {
+      Object smooth = Hooks.obj2("SmoothCamera.smooth", yaw, pitch);
       return smooth instanceof float[] ? (float[])smooth : null;
    }
 
-   public static Vec3 smoothCameraPosition(Object var0, Object var1, float var2) {
-      Object[] var15 = new Object[]{var0, var1, null};
-      Float var20 = var2;
-      var15[2] = var20;
-      Object position = Hooks.obj1("SmoothCamera.position", var15);
+   public static Vec3 smoothCameraPosition(Object currentPosition, Object cameraEntity, float partialTick) {
+      Object[] hookArguments = new Object[]{currentPosition, cameraEntity, null};
+      Float partialTickValue = partialTick;
+      hookArguments[2] = partialTickValue;
+      Object position = Hooks.obj1("SmoothCamera.position", hookArguments);
       return position instanceof Vec3 ? (Vec3)position : null;
    }
 }
