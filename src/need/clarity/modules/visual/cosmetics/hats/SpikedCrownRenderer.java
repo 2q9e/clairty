@@ -97,7 +97,7 @@ public final class SpikedCrownRenderer implements need.clarity.modules.visual.co
          double ornamentWidth = ornamentRadius * 0.98;
          double ornamentDepth = ornamentRadius * 1.34;
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler ornamentColorSampler = (position, shade) -> HatMeshPrimitives.waveHighlightColor(primaryColor, position, 0.85, frameTime, 0.1);
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.004, ornamentWidth, ornamentDepth, 8, ornamentColorSampler);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawHorizontalRing(context, 0.004, ornamentWidth, ornamentDepth, 8, ornamentColorSampler);
          double ornamentHeight;
          if (primaryOrnament) {
             ornamentHeight = 0.026;

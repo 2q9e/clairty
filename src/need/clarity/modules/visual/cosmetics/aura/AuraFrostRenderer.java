@@ -52,7 +52,7 @@ public final class AuraFrostRenderer implements need.clarity.modules.visual.cosm
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler colorSampler = (x, progress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(secondaryColor, primaryColor, progress), 0.3 * Math.pow(1.0 - progress, 1.3)
       );
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, innerRadius, ringHeight, outerRadius, 28, colorSampler);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawHorizontalRing(context, innerRadius, ringHeight, outerRadius, 28, colorSampler);
    }
 
    private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double[] cameraPosition, double radius, double bodyHeight, int crystalIndex, double animationTime) {

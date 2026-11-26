@@ -239,7 +239,7 @@ public final class AuraStormRenderer implements need.clarity.modules.visual.cosm
          double innerRadius = ringWidth - 0.018;
          double outerRadius = ringWidth + 0.018;
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler colorSampler = (samplePosition, sampleProgress) -> ringColor;
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.0, innerRadius, outerRadius, 8, colorSampler);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawHorizontalRing(context, 0.0, innerRadius, outerRadius, 8, colorSampler);
          context.popTransform();
       }
    }

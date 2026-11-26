@@ -70,13 +70,13 @@ public final class AuraFlameRenderer implements need.clarity.modules.visual.cosm
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(baseColor, darkColor, sampleProgress),
          opacity * sampleProgress * sampleProgress
       );
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.02, innerRadius, radius, 20, innerFlameColors);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawHorizontalRing(context, 0.02, innerRadius, radius, 20, innerFlameColors);
       double outerRadius = radius + 0.32;
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler outerFlameColors = (sampleX, sampleProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(darkColor, baseColor, sampleProgress),
          opacity * (1.0 - sampleProgress) * (1.0 - sampleProgress)
       );
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.02, radius, outerRadius, 20, outerFlameColors);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawHorizontalRing(context, 0.02, radius, outerRadius, 20, outerFlameColors);
    }
 
    private void a(

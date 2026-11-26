@@ -241,7 +241,7 @@ public final class TiaraRenderer implements need.clarity.modules.visual.cosmetic
          double outerRadius = ornamentRadius * 0.98;
          double outerHeight = ornamentRadius * 1.36;
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler decorationColorSampler = (positionAlongDecoration, unusedColorArgument) -> HatMeshPrimitives.waveHighlightColor(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.25), positionAlongDecoration, 0.9, animationTime, 0.1);
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.004, outerRadius, outerHeight, 8, decorationColorSampler);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawHorizontalRing(context, 0.004, outerRadius, outerHeight, 8, decorationColorSampler);
       }
 
       HatMeshPrimitives.drawEllipticalDoubleCone(context, ornamentRadius, ornamentWidth, ornamentCenterY, ornamentHeight, 6, shadowColor, highlightColor, decorationPhase);

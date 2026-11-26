@@ -75,9 +75,9 @@ public final class AuraRuneRenderer implements need.clarity.modules.visual.cosme
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler outerRingColors = need.clarity.modules.visual.cosmetics.aura.AuraGeometryUtils.a(
          (u, v) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardBlack(brightAccentColor, 0.35), brightAccentColor, v), visibility
       );
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.022, 0.12, 0.1425, 6, outerRingColors);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawHorizontalRing(context, 0.022, 0.12, 0.1425, 6, outerRingColors);
       if (detailLevel >= 1) {
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, -0.022, 0.12, 0.1425, 6, outerRingColors);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawHorizontalRing(context, -0.022, 0.12, 0.1425, 6, outerRingColors);
       }
 
       context.popTransform();

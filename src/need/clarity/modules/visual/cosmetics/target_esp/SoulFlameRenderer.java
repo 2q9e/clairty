@@ -187,7 +187,7 @@ public final class SoulFlameRenderer implements need.clarity.modules.visual.cosm
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryFlameColor, 0.2),
          ringOpacity * (1.0 - Math.abs(2.0 * v - 1.0) * 0.7)
       );
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawHorizontalRing(
          context,
          ringY,
          ringRadius - ringThickness,
@@ -204,7 +204,7 @@ public final class SoulFlameRenderer implements need.clarity.modules.visual.cosm
             need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryFlameColor, 0.4),
             0.7 * remainingAge * (1.0 - Math.abs(2.0 * v - 1.0) * 0.6)
          );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawHorizontalRing(
             context,
             flameY + 0.02,
             outerGlowRadius - outerGlowThickness,

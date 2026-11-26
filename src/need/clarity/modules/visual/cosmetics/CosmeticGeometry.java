@@ -105,7 +105,7 @@ public final class CosmeticGeometry {
       return new double[][]{firstPerpendicular, secondPerpendicular};
    }
 
-   public static void a(CosmeticRenderContext context, double y, double innerRadius, double outerRadius, int segmentCount, CosmeticColorSampler colors) {
+   public static void drawHorizontalRing(CosmeticRenderContext context, double y, double innerRadius, double outerRadius, int segmentCount, CosmeticColorSampler colors) {
       for (int segment = 0; segment < segmentCount; segment++) {
          double startU = (double)segment / segmentCount;
          double endU = (double)(segment + 1) / segmentCount;

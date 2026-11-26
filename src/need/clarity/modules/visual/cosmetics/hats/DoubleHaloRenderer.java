@@ -99,9 +99,9 @@ public final class DoubleHaloRenderer implements need.clarity.modules.visual.cos
       double innerHaloRadius = 0.33;
       double outerHaloRadius = 0.43000000000000005;
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler outerGlowSamplerCopy = outerGlowSampler;
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, haloCenterY, innerHaloRadius, outerHaloRadius, 36, outerGlowSamplerCopy);
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.2, 0.25, 0.33, 36, innerGlowSampler);
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.37, 0.24, 0.32, 32, secondaryGlowSampler);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawHorizontalRing(renderContext, haloCenterY, innerHaloRadius, outerHaloRadius, 36, outerGlowSamplerCopy);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawHorizontalRing(renderContext, 0.2, 0.25, 0.33, 36, innerGlowSampler);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawHorizontalRing(renderContext, 0.37, 0.24, 0.32, 32, secondaryGlowSampler);
 
       for (int beamIndex = 0; beamIndex < 4; beamIndex++) {
          double beamAngle = haloRotation + beamIndex * (Math.PI * 2) / 4.0;

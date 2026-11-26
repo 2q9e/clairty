@@ -132,13 +132,13 @@ public final class AuraCircleRenderer implements CosmeticRenderer {
       int tintedColor
    ) {
       CosmeticColorSampler outerBand = createDirectionalColorSampler(accentColor, tintedColor, phase, 0.55, 1.0);
-      CosmeticGeometry.a(context, 0.033, radius * 0.955, radius * 1.0, 48, outerBand);
+      CosmeticGeometry.drawHorizontalRing(context, 0.033, radius * 0.955, radius * 1.0, 48, outerBand);
 
       CosmeticColorSampler rearBand = createDirectionalColorSampler(primaryColor, tintedColor, -phase * 0.7, 0.45, 0.85);
-      CosmeticGeometry.a(context, 0.033, radius * 0.87, radius * 0.885, 48, rearBand);
+      CosmeticGeometry.drawHorizontalRing(context, 0.033, radius * 0.87, radius * 0.885, 48, rearBand);
 
       CosmeticColorSampler innerBand = createDirectionalColorSampler(primaryColor, tintedColor, phase * 0.5, 0.45, 0.85);
-      CosmeticGeometry.a(context, 0.033, radius * 0.7, radius * 0.715, 40, innerBand);
+      CosmeticGeometry.drawHorizontalRing(context, 0.033, radius * 0.7, radius * 0.715, 40, innerBand);
    }
 
    private static void drawRingMarkers(CosmeticRenderContext context, double radius, double phase, int color) {
@@ -314,10 +314,10 @@ public final class AuraCircleRenderer implements CosmeticRenderer {
          CosmeticColorUtils.withAlpha(primaryColor, 0.9),
          CosmeticColorUtils.withAlpha(tintedColor, 0.9)
       );
-      CosmeticGeometry.a(context, ringHeight, radius * 0.338, radius * 0.354, 32, outerCoreRing);
+      CosmeticGeometry.drawHorizontalRing(context, ringHeight, radius * 0.338, radius * 0.354, 32, outerCoreRing);
 
       CosmeticColorSampler innerCoreRing = CosmeticGeometry.constantColorSampler(CosmeticColorUtils.withAlpha(tintedColor, 0.95));
-      CosmeticGeometry.a(context, ringHeight, radius * 0.09, radius * 0.108, 20, innerCoreRing);
+      CosmeticGeometry.drawHorizontalRing(context, ringHeight, radius * 0.09, radius * 0.108, 20, innerCoreRing);
 
       double centerPulseRadius = radius * (0.045 + 0.012 * rayPulse);
       int centerStartColor = CosmeticColorUtils.withAlpha(-1, 0.95);
@@ -348,7 +348,7 @@ public final class AuraCircleRenderer implements CosmeticRenderer {
       CosmeticColorSampler haloColor = CosmeticGeometry.constantColorSampler(
          CosmeticColorUtils.withAlpha(CosmeticColorUtils.blendTowardWhite(color, 0.4), alpha)
       );
-      CosmeticGeometry.a(context, 0.039, innerRadius, outerRadius, 40, haloColor);
+      CosmeticGeometry.drawHorizontalRing(context, 0.039, innerRadius, outerRadius, 40, haloColor);
    }
 
    private void drawOrbitSpikes(

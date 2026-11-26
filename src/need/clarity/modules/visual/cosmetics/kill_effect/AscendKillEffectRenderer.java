@@ -220,7 +220,7 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
             brightness
          );
       };
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.0, outerRadius, plumeOuterRadius, 24, plumeColorSampler);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawHorizontalRing(context, 0.0, outerRadius, plumeOuterRadius, 24, plumeColorSampler);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler ringColorSampler = (angleProgress, radialProgress) -> {
          double sampleRadius = innerRadius + radialProgress * (outerRadius - innerRadius);
          double angle = angleProgress * (Math.PI * 2);
@@ -236,7 +236,7 @@ public final class AscendKillEffectRenderer implements need.clarity.modules.visu
          );
          return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(color, brightness);
       };
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.0, innerRadius, outerRadius, 24, ringColorSampler);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawHorizontalRing(context, 0.0, innerRadius, outerRadius, 24, ringColorSampler);
       double spokeRadius = radius + 0.4 * plumeBaseWidth;
       double innerRingOffset = -innerRingWidth;
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler spokeColorSampler = (angleProgress, radialProgress) -> {

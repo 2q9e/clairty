@@ -56,7 +56,7 @@ public final class OrbitingOrbsHatRenderer implements need.clarity.modules.visua
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler haloColorSampler = (angleProgress, widthProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(primaryColor, secondaryColor, 1.0 - Math.abs(2.0 * angleProgress - 1.0)), 0.2 * (1.0 - Math.abs(2.0 * widthProgress - 1.0))
       );
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.0, 0.322, 0.338, 36, haloColorSampler);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawHorizontalRing(renderContext, 0.0, 0.322, 0.338, 36, haloColorSampler);
 
       for (int orbitIndex = 0; orbitIndex < 5; orbitIndex++) {
          int orbitColor;

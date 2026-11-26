@@ -91,7 +91,7 @@ public final class RoyalCrownRenderer implements need.clarity.modules.visual.cos
          double ornamentDepthScale = 1.32;
          double ornamentDepth = outerOrnamentDepth * ornamentDepthScale;
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler ornamentBandColor = (colorPosition, shade) -> HatMeshPrimitives.waveHighlightColor(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.25), colorPosition, 0.9, animationTime, 0.12);
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, decorationHeight, ornamentWidth, ornamentDepth, 8, ornamentBandColor);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawHorizontalRing(renderContext, decorationHeight, ornamentWidth, ornamentDepth, 8, ornamentBandColor);
          double crownOrnamentWidth;
          if (isPrimaryOrnament) {
             crownOrnamentWidth = 0.044;

@@ -167,7 +167,7 @@ public final class LightPillarRenderer implements need.clarity.modules.visual.co
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler beamColorSampler = (angularProgress, verticalProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
             beamColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.alpha(beamColor) / 255.0 * (1.0 - Math.abs(2.0 * verticalProgress - 1.0) * 0.7)
          );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, beamBottomY, beamLowerRadius, beamUpperRadius, PILLAR_SEGMENT_COUNT, beamColorSampler);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawHorizontalRing(context, beamBottomY, beamLowerRadius, beamUpperRadius, PILLAR_SEGMENT_COUNT, beamColorSampler);
       }
 
       for (byte beamIndex = 0; beamIndex < 2; beamIndex += 1) {
@@ -189,7 +189,7 @@ public final class LightPillarRenderer implements need.clarity.modules.visual.co
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler pillarColorSampler = (angularProgress, verticalProgress) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
             sparkColor, need.clarity.modules.visual.cosmetics.CosmeticColorUtils.alpha(sparkColor) / 255.0 * (0.25 + 0.75 * verticalProgress)
          );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, beamY, beamLowerRadius, beamUpperRadius, PILLAR_SEGMENT_COUNT, pillarColorSampler);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawHorizontalRing(context, beamY, beamLowerRadius, beamUpperRadius, PILLAR_SEGMENT_COUNT, pillarColorSampler);
       }
 
       for (byte sparkIndex = 0; sparkIndex < SPARK_COUNT; sparkIndex += 1) {

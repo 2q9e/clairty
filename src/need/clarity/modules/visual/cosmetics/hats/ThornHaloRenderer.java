@@ -143,7 +143,7 @@ public final class ThornHaloRenderer implements need.clarity.modules.visual.cosm
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler haloColorSampler = (haloProgress, haloShade) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite((Integer)colorAtProgress.apply(haloProgress), 0.45), 0.34 * (1.0 - haloShade) * (1.0 - haloShade)
       );
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, -0.012, 0.27999999999999997, 0.44, 36, haloColorSampler);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawHorizontalRing(renderContext, -0.012, 0.27999999999999997, 0.44, 36, haloColorSampler);
       renderContext.popTransform();
    }
 }

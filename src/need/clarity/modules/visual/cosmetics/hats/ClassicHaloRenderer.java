@@ -96,10 +96,10 @@ public final class ClassicHaloRenderer implements need.clarity.modules.visual.co
       double glowBottomY = 0.0;
       double glowTopY = 0.18;
       double glowRadius = 0.3;
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawHorizontalRing(
          context, glowBottomY, glowTopY, glowRadius, 36, upperGlowColors
       );
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawHorizontalRing(
          context, 0.0, 0.3, 0.42, 36, lowerGlowColors
       );
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler innerHaloColors = (circumferenceU, tubeV) ->

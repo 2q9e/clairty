@@ -122,7 +122,7 @@ public final class AuraRingRenderer implements need.clarity.modules.visual.cosme
          double combinedOpacity = ringOpacity * cameraVisibility * (0.55 + 0.45 * verticalShade);
          return need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(gradientColor, combinedOpacity);
       };
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(renderContext, 0.0, ringRadius - 0.018, ringRadius + 0.018, segmentCount, ringColorSampler);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawHorizontalRing(renderContext, 0.0, ringRadius - 0.018, ringRadius + 0.018, segmentCount, ringColorSampler);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler sideColorSampler = (sideProgress, sideShade) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.scaleAlpha(ringColorSampler.at(sideProgress, 0.5), 0.75 + 0.25 * sideShade);
       double innerHeight = -0.015;
       double outerHeight = 0.015;

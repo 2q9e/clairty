@@ -66,7 +66,7 @@ public final class AuraSakuraRenderer implements need.clarity.modules.visual.cos
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler ringColorSampler = (angleFraction, radialFraction) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
          need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendArgb(secondaryColor, primaryColor, radialFraction), 0.26 * Math.pow(1.0 - radialFraction, 1.3)
       );
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, ringHeight, innerRadius, outerRadius, 24, ringColorSampler);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawHorizontalRing(context, ringHeight, innerRadius, outerRadius, 24, ringColorSampler);
    }
 
    private void a(need.clarity.modules.visual.cosmetics.CosmeticRenderContext context, double petalSize, double facingScale, double visibility) {

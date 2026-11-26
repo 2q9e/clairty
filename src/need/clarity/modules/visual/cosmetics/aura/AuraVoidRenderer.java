@@ -71,7 +71,7 @@ public final class AuraVoidRenderer implements need.clarity.modules.visual.cosme
          CosmeticColorUtils.blendArgb(context.secondaryColor, accentColor, radialProgress),
          rippleFactor(angle, animationPhase) * radialProgress
       );
-      CosmeticGeometry.a(context, 0.028, firstWispInnerRadius, firstWispOuterRadius, 20, firstWispSampler);
+      CosmeticGeometry.drawHorizontalRing(context, 0.028, firstWispInnerRadius, firstWispOuterRadius, 20, firstWispSampler);
 
       double secondWispInnerRadius = coreRadius * 0.9;
       double secondWispOuterRadius = coreRadius;
@@ -79,7 +79,7 @@ public final class AuraVoidRenderer implements need.clarity.modules.visual.cosme
          CosmeticColorUtils.blendArgb(accentColor, context.primaryColor, radialProgress),
          rippleFactor(angle, animationPhase) * (1.0 - radialProgress)
       );
-      CosmeticGeometry.a(context, 0.028, secondWispInnerRadius, secondWispOuterRadius, 20, secondWispSampler);
+      CosmeticGeometry.drawHorizontalRing(context, 0.028, secondWispInnerRadius, secondWispOuterRadius, 20, secondWispSampler);
 
       double strandRotation = context.animate ? animationPhase * 0.7 : 0.0;
       for (int strandIndex = 0; strandIndex < 4; strandIndex++) {
@@ -334,7 +334,7 @@ public final class AuraVoidRenderer implements need.clarity.modules.visual.cosme
          int color = CosmeticColorUtils.blendArgb(foregroundColor, darkAccent, animatedWave);
          return CosmeticColorUtils.withAlpha(color, visibility);
       };
-      CosmeticGeometry.a(context, 0.0, horizonRadius, outerRadius, 28, horizonSampler);
+      CosmeticGeometry.drawHorizontalRing(context, 0.0, horizonRadius, outerRadius, 28, horizonSampler);
       context.popTransform();
    }
 

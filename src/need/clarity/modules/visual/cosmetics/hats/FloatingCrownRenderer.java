@@ -80,7 +80,7 @@ public final class FloatingCrownRenderer implements need.clarity.modules.visual.
          need.clarity.modules.visual.cosmetics.CosmeticColorSampler floatingBandColor = (position, shade) -> need.clarity.modules.visual.cosmetics.CosmeticColorUtils.withAlpha(
             secondaryShade, 0.55 * peakGlowIntensity * Math.sin(Math.PI * shade)
          );
-         need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, crownPeakHeight, floatingCrownRadius, crownPeakRadius, 28, floatingBandColor);
+         need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawHorizontalRing(context, crownPeakHeight, floatingCrownRadius, crownPeakRadius, 28, floatingBandColor);
       }
 
       double animatedScale;
@@ -190,7 +190,7 @@ public final class FloatingCrownRenderer implements need.clarity.modules.visual.
       context.rotateX(0.9);
       context.rotateY(animationTime * 0.8);
       need.clarity.modules.visual.cosmetics.CosmeticColorSampler centerpieceBandColor = (position, shade) -> HatMeshPrimitives.waveHighlightColor(need.clarity.modules.visual.cosmetics.CosmeticColorUtils.blendTowardWhite(primaryColor, 0.15), position, 0.9, animationTime, 0.12);
-      need.clarity.modules.visual.cosmetics.CosmeticGeometry.a(context, 0.0, 0.088, 0.097, 20, centerpieceBandColor);
+      need.clarity.modules.visual.cosmetics.CosmeticGeometry.drawHorizontalRing(context, 0.0, 0.088, 0.097, 20, centerpieceBandColor);
       context.popTransform();
       context.popTransform();
       context.popTransform();

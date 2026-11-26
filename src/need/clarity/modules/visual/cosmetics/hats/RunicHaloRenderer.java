@@ -174,7 +174,7 @@ public final class RunicHaloRenderer implements CosmeticRenderer {
          CosmeticColorUtils.blendTowardWhite(CosmeticColorUtils.blendArgb(firstColor, secondColor, 1.0 - Math.abs(2.0 * progress - 1.0)), 0.4),
          0.3 * (1.0 - heightProgress) * (1.0 - heightProgress)
       );
-      CosmeticGeometry.a(context, -0.0875, 0.29, 0.43, 36, lowerBandSampler);
+      CosmeticGeometry.drawHorizontalRing(context, -0.0875, 0.29, 0.43, 36, lowerBandSampler);
       context.popTransform();
    }
 }
