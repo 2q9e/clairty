@@ -48,44 +48,44 @@ public final class ShaderCapes {
    private ShaderCapes() {
    }
 
-   public static boolean isShaderCape(String var0) {
-      return styleOf(var0) >= 0;
+   public static boolean isShaderCape(String styleId) {
+      return styleOf(styleId) >= 0;
    }
 
-   public static int styleOf(String var0) {
-      for (int var1 = 0; var1 < IDS.length; var1++) {
-         if (IDS[var1].equals(var0)) {
-            return var1;
+   public static int styleOf(String styleId) {
+      for (int styleIndex = 0; styleIndex < IDS.length; styleIndex++) {
+         if (IDS[styleIndex].equals(styleId)) {
+            return styleIndex;
          }
       }
 
       return -1;
    }
 
-   public static Identifier select(String var0) {
-      style = styleOf(var0);
+   public static Identifier select(String styleId) {
+      style = styleOf(styleId);
       return style >= 0 && !failed ? TEX_ID : null;
    }
 
    public static void frame() {
       if (style >= 0 && !failed) {
-         long var0 = System.nanoTime();
-         if (!registered || var0 - lastDraw >= 16000000L) {
-            lastDraw = var0;
+         long frameTimestamp = System.nanoTime();
+         if (!registered || frameTimestamp - lastDraw >= 16000000L) {
+            lastDraw = frameTimestamp;
 
             try {
-               draw(var0);
-            } catch (Throwable var2) {
+               draw(frameTimestamp);
+            } catch (Throwable ignoredDrawFailure) {
                failed = true;
             }
          }
       }
    }
 
-   private static void draw(long var0) {
+   private static void draw(long frameTimestamp) {
       RenderSystem.assertOnRenderThread();
 
-      try (RawGlStateCapture var2 = RawGlStateCapture.capture()) {
+      try (RawGlStateCapture glStateCapture = RawGlStateCapture.capture()) {
          if (!ensure()) {
             return;
          }
@@ -99,22 +99,22 @@ public final class ShaderCapes {
          GlStateManager._disableCull();
          GL11.glColorMask(true, true, true, true);
          GlStateManager._activeTexture(33984);
-         int var3 = GL11.glGetInteger(35097);
+         int previousSamplerBinding = GL11.glGetInteger(35097);
          GL33.glBindSampler(0, 0);
          GlStateManager._bindTexture(logoTex);
          GL20.glUseProgram(program);
-         int var4 = ThemeColors.getAccentRgb();
-         int var5 = ThemeColors.getAccent2Rgb();
+         int primaryAccentRgb = ThemeColors.getAccentRgb();
+         int secondaryAccentRgb = ThemeColors.getAccent2Rgb();
          GL20.glUniform2f(locRes, 512.0F, 256.0F);
-         GL20.glUniform1f(locTime, (float)((var0 - START) / 1.0E9 % 3600.0));
+         GL20.glUniform1f(locTime, (float)((frameTimestamp - START) / 1.0E9 % 3600.0));
          GL20.glUniform1i(locStyle, style);
-         GL20.glUniform3f(locA, (var4 >> 16 & 0xFF) / 255.0F, (var4 >> 8 & 0xFF) / 255.0F, (var4 & 0xFF) / 255.0F);
-         GL20.glUniform3f(locB, (var5 >> 16 & 0xFF) / 255.0F, (var5 >> 8 & 0xFF) / 255.0F, (var5 & 0xFF) / 255.0F);
+         GL20.glUniform3f(locA, (primaryAccentRgb >> 16 & 0xFF) / 255.0F, (primaryAccentRgb >> 8 & 0xFF) / 255.0F, (primaryAccentRgb & 0xFF) / 255.0F);
+         GL20.glUniform3f(locB, (secondaryAccentRgb >> 16 & 0xFF) / 255.0F, (secondaryAccentRgb >> 8 & 0xFF) / 255.0F, (secondaryAccentRgb & 0xFF) / 255.0F);
          GL20.glUniform1i(locLogo, 0);
          GL30.glBindVertexArray(vao);
          GL11.glDrawArrays(4, 0, 3);
          GL30.glBindVertexArray(0);
-         GL33.glBindSampler(0, var3);
+         GL33.glBindSampler(0, previousSamplerBinding);
       }
    }
 
@@ -145,10 +145,10 @@ public final class ShaderCapes {
          GlStateManager._activeTexture(33984);
          GlStateManager._bindTexture(tex);
          GL11.glTexParameteri(3553, 33085, 0);
-         int var0 = GL11.glGetInteger(35055);
+         int previousPixelUnpackBuffer = GL11.glGetInteger(35055);
          GL15.glBindBuffer(35052, 0);
          GL11.glTexImage2D(3553, 0, 32856, 512, 256, 0, 6408, 5121, (ByteBuffer)null);
-         GL15.glBindBuffer(35052, var0);
+         GL15.glBindBuffer(35052, previousPixelUnpackBuffer);
          fbo = GL30.glGenFramebuffers();
          GL30.glBindFramebuffer(36160, fbo);
          GL30.glFramebufferTexture2D(36160, 36064, 3553, tex, 0);
@@ -156,10 +156,10 @@ public final class ShaderCapes {
             failed = true;
             return false;
          } else {
-            ShaderCapes$BridgeGlTexture var1 = new ShaderCapes$BridgeGlTexture(tex);
-            GpuTextureView var2 = RenderSystem.getDevice().createTextureView(var1);
-            GpuSampler var3 = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
-            Minecraft.getInstance().getTextureManager().register(TEX_ID, new ShaderCapes$BridgeTexture(var1, var2, var3));
+            ShaderCapes$BridgeGlTexture bridgeTexture = new ShaderCapes$BridgeGlTexture(tex);
+            GpuTextureView textureView = RenderSystem.getDevice().createTextureView(bridgeTexture);
+            GpuSampler sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
+            Minecraft.getInstance().getTextureManager().register(TEX_ID, new ShaderCapes$BridgeTexture(bridgeTexture, textureView, sampler));
             registered = true;
             return true;
          }
@@ -167,156 +167,154 @@ public final class ShaderCapes {
    }
 
    private static int loadLogo() {
-      byte[] var0;
+      byte[] imageBytes;
       try {
-         InputStream var1 = ShaderCapes.class.getResourceAsStream("/assets/clarity/textures/fx/clarity_logo.png");
-         if (var1 == null) {
-            boolean var36 = false;
-            if (var1 != null) {
-               var1.close();
+         InputStream imageStream = ShaderCapes.class.getResourceAsStream("/assets/clarity/textures/fx/clarity_logo.png");
+         if (imageStream == null) {
+            if (imageStream != null) {
+               imageStream.close();
             }
 
             return 0;
          }
 
          try {
-            var0 = var1.readAllBytes();
-         } catch (Throwable var31) {
-            if (var1 != null) {
+            imageBytes = imageStream.readAllBytes();
+         } catch (Throwable imageReadFailure) {
+            if (imageStream != null) {
                try {
-                  var1.close();
-               } catch (Throwable var29) {
-                  var31.addSuppressed(var29);
+                  imageStream.close();
+               } catch (Throwable streamCloseFailure) {
+                  imageReadFailure.addSuppressed(streamCloseFailure);
                }
             }
 
-            throw var31;
+            throw imageReadFailure;
          }
 
-         if (var1 != null) {
-            var1.close();
+         if (imageStream != null) {
+            imageStream.close();
          }
-      } catch (Exception var34) {
+      } catch (Exception imageLoadFailure) {
          return 0;
       }
 
-      ByteBuffer var35 = MemoryUtil.memAlloc(var0.length);
-      var35.put(var0).flip();
+      ByteBuffer imageBuffer = MemoryUtil.memAlloc(imageBytes.length);
+      imageBuffer.put(imageBytes).flip();
 
       try {
-         MemoryStack var2 = MemoryStack.stackPush();
+         MemoryStack memoryStack = MemoryStack.stackPush();
 
          label217: {
-            int var11;
+            int logoTextureId;
             try {
-               IntBuffer var3 = var2.mallocInt(1);
-               IntBuffer var4 = var2.mallocInt(1);
-               IntBuffer var5 = var2.mallocInt(1);
-               ByteBuffer var6 = STBImage.stbi_load_from_memory(var35, var3, var4, var5, 4);
-               if (var6 == null) {
-                  boolean var37 = false;
+               IntBuffer imageWidth = memoryStack.mallocInt(1);
+               IntBuffer imageHeight = memoryStack.mallocInt(1);
+               IntBuffer imageChannels = memoryStack.mallocInt(1);
+               ByteBuffer decodedImage = STBImage.stbi_load_from_memory(imageBuffer, imageWidth, imageHeight, imageChannels, 4);
+               if (decodedImage == null) {
                   break label217;
                }
 
                try {
-                  int var7 = GL11.glGenTextures();
+                  int textureId = GL11.glGenTextures();
                   GlStateManager._activeTexture(33984);
-                  GlStateManager._bindTexture(var7);
+                  GlStateManager._bindTexture(textureId);
                   GL11.glTexParameteri(3553, 10241, 9729);
                   GL11.glTexParameteri(3553, 10240, 9729);
                   GL11.glTexParameteri(3553, 10242, 33071);
                   GL11.glTexParameteri(3553, 10243, 33071);
                   GL11.glTexParameteri(3553, 33085, 0);
-                  int var8 = GL11.glGetInteger(35055);
+                  int previousPixelUnpackBuffer = GL11.glGetInteger(35055);
                   GL15.glBindBuffer(35052, 0);
-                  int var9 = GL11.glGetInteger(3317);
-                  int var10 = GL11.glGetInteger(3314);
+                  int previousUnpackAlignment = GL11.glGetInteger(3317);
+                  int previousUnpackRowLength = GL11.glGetInteger(3314);
                   GL11.glPixelStorei(3317, 4);
                   GL11.glPixelStorei(3314, 0);
-                  GL11.glTexImage2D(3553, 0, 32856, var3.get(0), var4.get(0), 0, 6408, 5121, var6);
-                  GL11.glPixelStorei(3317, var9);
-                  GL11.glPixelStorei(3314, var10);
-                  GL15.glBindBuffer(35052, var8);
-                  var11 = var7;
+                  GL11.glTexImage2D(3553, 0, 32856, imageWidth.get(0), imageHeight.get(0), 0, 6408, 5121, decodedImage);
+                  GL11.glPixelStorei(3317, previousUnpackAlignment);
+                  GL11.glPixelStorei(3314, previousUnpackRowLength);
+                  GL15.glBindBuffer(35052, previousPixelUnpackBuffer);
+                  logoTextureId = textureId;
                } finally {
-                  STBImage.stbi_image_free(var6);
+                  STBImage.stbi_image_free(decodedImage);
                }
-            } catch (Throwable var32) {
-               if (var2 != null) {
+            } catch (Throwable textureUploadFailure) {
+               if (memoryStack != null) {
                   try {
-                     var2.close();
-                  } catch (Throwable var28) {
-                     var32.addSuppressed(var28);
+                     memoryStack.close();
+                  } catch (Throwable memoryStackCloseFailure) {
+                     textureUploadFailure.addSuppressed(memoryStackCloseFailure);
                   }
                }
 
-               throw var32;
+               throw textureUploadFailure;
             }
 
-            if (var2 != null) {
-               var2.close();
+            if (memoryStack != null) {
+               memoryStack.close();
             }
 
-            return var11;
+            return logoTextureId;
          }
 
-         if (var2 != null) {
-            var2.close();
+         if (memoryStack != null) {
+            memoryStack.close();
          }
 
          return 0;
       } finally {
-         MemoryUtil.memFree(var35);
+         MemoryUtil.memFree(imageBuffer);
       }
    }
 
-   private static int link(String var0, String var1) {
-      int var2 = compile(35633, var0);
-      int var3 = compile(35632, var1);
-      int var4 = GL20.glCreateProgram();
-      GL20.glAttachShader(var4, var2);
-      GL20.glAttachShader(var4, var3);
-      GL20.glBindAttribLocation(var4, 0, "Position");
-      GL20.glLinkProgram(var4);
-      GL20.glDetachShader(var4, var2);
-      GL20.glDetachShader(var4, var3);
-      GL20.glDeleteShader(var2);
-      GL20.glDeleteShader(var3);
-      if (GL20.glGetProgrami(var4, 35714) == 0) {
-         GL20.glDeleteProgram(var4);
+   private static int link(String vertexShaderSource, String fragmentShaderSource) {
+      int vertexShaderId = compile(35633, vertexShaderSource);
+      int fragmentShaderId = compile(35632, fragmentShaderSource);
+      int programId = GL20.glCreateProgram();
+      GL20.glAttachShader(programId, vertexShaderId);
+      GL20.glAttachShader(programId, fragmentShaderId);
+      GL20.glBindAttribLocation(programId, 0, "Position");
+      GL20.glLinkProgram(programId);
+      GL20.glDetachShader(programId, vertexShaderId);
+      GL20.glDetachShader(programId, fragmentShaderId);
+      GL20.glDeleteShader(vertexShaderId);
+      GL20.glDeleteShader(fragmentShaderId);
+      if (GL20.glGetProgrami(programId, 35714) == 0) {
+         GL20.glDeleteProgram(programId);
          throw new RuntimeException("cape shader link failed");
       } else {
-         return var4;
+         return programId;
       }
    }
 
-   private static int compile(int var0, String var1) {
-      int var2 = GL20.glCreateShader(var0);
-      GL20.glShaderSource(var2, var1);
-      GL20.glCompileShader(var2);
-      if (GL20.glGetShaderi(var2, 35713) == 0) {
-         String var3 = GL20.glGetShaderInfoLog(var2);
-         GL20.glDeleteShader(var2);
-         throw new RuntimeException(var3);
+   private static int compile(int shaderType, String shaderSource) {
+      int shaderId = GL20.glCreateShader(shaderType);
+      GL20.glShaderSource(shaderId, shaderSource);
+      GL20.glCompileShader(shaderId);
+      if (GL20.glGetShaderi(shaderId, 35713) == 0) {
+         String compileLog = GL20.glGetShaderInfoLog(shaderId);
+         GL20.glDeleteShader(shaderId);
+         throw new RuntimeException(compileLog);
       } else {
-         return var2;
+         return shaderId;
       }
    }
 
-   private static String read(String var0) {
+   private static String read(String resourcePath) {
       try {
-         String var2;
-         try (InputStream var1 = ShaderCapes.class.getResourceAsStream("/assets/clarity/" + var0)) {
-            if (var1 == null) {
-               throw new RuntimeException("missing " + var0);
+         String shaderSource;
+         try (InputStream resourceStream = ShaderCapes.class.getResourceAsStream("/assets/clarity/" + resourcePath)) {
+            if (resourceStream == null) {
+               throw new RuntimeException("missing " + resourcePath);
             }
 
-            var2 = new String(var1.readAllBytes(), StandardCharsets.UTF_8);
+            shaderSource = new String(resourceStream.readAllBytes(), StandardCharsets.UTF_8);
          }
 
-         return var2;
-      } catch (IOException var6) {
-         throw new RuntimeException(var6);
+         return shaderSource;
+      } catch (IOException resourceReadFailure) {
+         throw new RuntimeException(resourceReadFailure);
       }
    }
 }

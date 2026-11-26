@@ -18,176 +18,176 @@ public final class Hooks {
    private Hooks() {
    }
 
-   public static void bool0(String var0, Hooks$Bool0 var1) {
-      BOOL0.put(var0, var1);
+   public static void bool0(String hookName, Hooks$Bool0 callback) {
+      BOOL0.put(hookName, callback);
    }
 
-   public static void bool1(String var0, Hooks$Bool1 var1) {
-      BOOL1.put(var0, var1);
+   public static void bool1(String hookName, Hooks$Bool1 callback) {
+      BOOL1.put(hookName, callback);
    }
 
-   public static void dbl0(String var0, Hooks$Dbl0 var1) {
-      DBL0.put(var0, var1);
+   public static void dbl0(String hookName, Hooks$Dbl0 callback) {
+      DBL0.put(hookName, callback);
    }
 
-   public static void dbl1(String var0, Hooks$Dbl1 var1) {
-      DBL1.put(var0, var1);
+   public static void dbl1(String hookName, Hooks$Dbl1 callback) {
+      DBL1.put(hookName, callback);
    }
 
-   public static void obj0(String var0, Hooks$Obj0 var1) {
-      OBJ0.put(var0, var1);
+   public static void obj0(String hookName, Hooks$Obj0 callback) {
+      OBJ0.put(hookName, callback);
    }
 
-   public static void obj1(String var0, Hooks$Obj1 var1) {
-      OBJ1.put(var0, var1);
+   public static void obj1(String hookName, Hooks$Obj1 callback) {
+      OBJ1.put(hookName, callback);
    }
 
-   public static void obj2(String var0, Hooks$Obj2 var1) {
-      OBJ2.put(var0, var1);
+   public static void obj2(String hookName, Hooks$Obj2 callback) {
+      OBJ2.put(hookName, callback);
    }
 
-   public static void dbl2(String var0, Hooks$Dbl2 var1) {
-      DBL2.put(var0, var1);
+   public static void dbl2(String hookName, Hooks$Dbl2 callback) {
+      DBL2.put(hookName, callback);
    }
 
-   public static void act0(String var0, Hooks$Act0 var1) {
-      ACT0.put(var0, var1);
+   public static void act0(String hookName, Hooks$Act0 callback) {
+      ACT0.put(hookName, callback);
    }
 
-   public static void act1(String var0, Hooks$Act1 var1) {
-      ACT1.put(var0, var1);
+   public static void act1(String hookName, Hooks$Act1 callback) {
+      ACT1.put(hookName, callback);
    }
 
-   public static boolean bool(String var0, boolean var1) {
-      Hooks$Bool0 var4 = BOOL0.get(var0);
-      boolean var9;
-      if (var4 != null) {
-         var9 = var4.get();
+   public static boolean bool(String hookName, boolean defaultValue) {
+      Hooks$Bool0 hook = BOOL0.get(hookName);
+      boolean result;
+      if (hook != null) {
+         result = hook.get();
       } else {
-         var9 = var1;
+         result = defaultValue;
       }
 
-      return var9;
+      return result;
    }
 
-   public static boolean bool1(String var0, Object var1, boolean var2) {
-      Hooks$Bool1 var5 = BOOL1.get(var0);
-      boolean var10;
-      if (var5 != null) {
-         var10 = var5.get(var1);
+   public static boolean bool1(String hookName, Object argument, boolean defaultValue) {
+      Hooks$Bool1 hook = BOOL1.get(hookName);
+      boolean result;
+      if (hook != null) {
+         result = hook.get(argument);
       } else {
-         var10 = var2;
+         result = defaultValue;
       }
 
-      return var10;
+      return result;
    }
 
-   public static double dbl(String var0, double var1) {
-      Hooks$Dbl0 var5 = DBL0.get(var0);
-      double var10;
-      if (var5 != null) {
-         var10 = var5.get();
+   public static double dbl(String hookName, double defaultValue) {
+      Hooks$Dbl0 hook = DBL0.get(hookName);
+      double result;
+      if (hook != null) {
+         result = hook.get();
       } else {
-         var10 = var1;
+         result = defaultValue;
       }
 
-      return var10;
+      return result;
    }
 
-   public static double dbl1(String var0, Object var1, double var2) {
-      Hooks$Dbl1 var6 = DBL1.get(var0);
-      double var11;
-      if (var6 != null) {
-         var11 = var6.get(var1);
+   public static double dbl1(String hookName, Object argument, double defaultValue) {
+      Hooks$Dbl1 hook = DBL1.get(hookName);
+      double result;
+      if (hook != null) {
+         result = hook.get(argument);
       } else {
-         var11 = var2;
+         result = defaultValue;
       }
 
-      return var11;
+      return result;
    }
 
-   public static Object obj(String var0) {
-      Hooks$Obj0 var3 = OBJ0.get(var0);
-      Object var8;
-      if (var3 != null) {
-         var8 = var3.get();
+   public static Object obj(String hookName) {
+      Hooks$Obj0 hook = OBJ0.get(hookName);
+      Object result;
+      if (hook != null) {
+         result = hook.get();
       } else {
-         var8 = null;
+         result = null;
       }
 
-      return var8;
+      return result;
    }
 
-   public static Object obj1(String var0, Object var1) {
-      Hooks$Obj1 var4 = OBJ1.get(var0);
-      Object var8;
-      if (var4 != null) {
-         var8 = var4.get(var1);
+   public static Object obj1(String hookName, Object argument) {
+      Hooks$Obj1 hook = OBJ1.get(hookName);
+      Object result;
+      if (hook != null) {
+         result = hook.get(argument);
       } else {
-         var8 = null;
+         result = null;
       }
 
-      return var8;
+      return result;
    }
 
-   public static Object obj2(String var0, Object var1, Object var2) {
-      Hooks$Obj2 var6 = OBJ2.get(var0);
-      Object var11;
-      if (var6 != null) {
-         var11 = var6.get(var1, var2);
+   public static Object obj2(String hookName, Object firstArgument, Object secondArgument) {
+      Hooks$Obj2 hook = OBJ2.get(hookName);
+      Object result;
+      if (hook != null) {
+         result = hook.get(firstArgument, secondArgument);
       } else {
-         var11 = null;
+         result = null;
       }
 
-      return var11;
+      return result;
    }
 
-   public static double dbl2(String var0, Object var1, Object var2, double var3) {
-      Hooks$Dbl2 var8 = DBL2.get(var0);
-      double var13;
-      if (var8 != null) {
-         var13 = var8.get(var1, var2);
+   public static double dbl2(String hookName, Object firstArgument, Object secondArgument, double defaultValue) {
+      Hooks$Dbl2 hook = DBL2.get(hookName);
+      double result;
+      if (hook != null) {
+         result = hook.get(firstArgument, secondArgument);
       } else {
-         var13 = var3;
+         result = defaultValue;
       }
 
-      return var13;
+      return result;
    }
 
-   public static void run(String var0) {
-      Hooks$Act0 var3 = ACT0.get(var0);
-      if (var3 != null) {
-         var3.run();
+   public static void run(String hookName) {
+      Hooks$Act0 hook = ACT0.get(hookName);
+      if (hook != null) {
+         hook.run();
       }
    }
 
-   public static void run1(String var0, Object var1) {
-      Hooks$Act1 var4 = ACT1.get(var0);
-      if (var4 != null) {
-         var4.run(var1);
+   public static void run1(String hookName, Object argument) {
+      Hooks$Act1 hook = ACT1.get(hookName);
+      if (hook != null) {
+         hook.run(argument);
       }
    }
 
    static {
-      ConcurrentHashMap var0 = new ConcurrentHashMap();
-      BOOL0 = var0;
-      ConcurrentHashMap var1 = new ConcurrentHashMap();
-      BOOL1 = var1;
-      ConcurrentHashMap var2 = new ConcurrentHashMap();
-      DBL0 = var2;
-      ConcurrentHashMap var3 = new ConcurrentHashMap();
-      DBL1 = var3;
-      ConcurrentHashMap var4 = new ConcurrentHashMap();
-      OBJ0 = var4;
-      ConcurrentHashMap var5 = new ConcurrentHashMap();
-      OBJ1 = var5;
-      ConcurrentHashMap var6 = new ConcurrentHashMap();
-      OBJ2 = var6;
-      ConcurrentHashMap var7 = new ConcurrentHashMap();
-      DBL2 = var7;
-      ConcurrentHashMap var8 = new ConcurrentHashMap();
-      ACT0 = var8;
-      ConcurrentHashMap var9 = new ConcurrentHashMap();
-      ACT1 = var9;
+      ConcurrentHashMap boolHooksWithoutArguments = new ConcurrentHashMap();
+      BOOL0 = boolHooksWithoutArguments;
+      ConcurrentHashMap boolHooksWithArgument = new ConcurrentHashMap();
+      BOOL1 = boolHooksWithArgument;
+      ConcurrentHashMap doubleHooksWithoutArguments = new ConcurrentHashMap();
+      DBL0 = doubleHooksWithoutArguments;
+      ConcurrentHashMap doubleHooksWithArgument = new ConcurrentHashMap();
+      DBL1 = doubleHooksWithArgument;
+      ConcurrentHashMap objectHooksWithoutArguments = new ConcurrentHashMap();
+      OBJ0 = objectHooksWithoutArguments;
+      ConcurrentHashMap objectHooksWithOneArgument = new ConcurrentHashMap();
+      OBJ1 = objectHooksWithOneArgument;
+      ConcurrentHashMap objectHooksWithTwoArguments = new ConcurrentHashMap();
+      OBJ2 = objectHooksWithTwoArguments;
+      ConcurrentHashMap doubleHooksWithTwoArguments = new ConcurrentHashMap();
+      DBL2 = doubleHooksWithTwoArguments;
+      ConcurrentHashMap actionHooksWithoutArguments = new ConcurrentHashMap();
+      ACT0 = actionHooksWithoutArguments;
+      ConcurrentHashMap actionHooksWithArgument = new ConcurrentHashMap();
+      ACT1 = actionHooksWithArgument;
    }
 }
