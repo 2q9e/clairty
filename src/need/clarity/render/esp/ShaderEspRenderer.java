@@ -251,8 +251,6 @@ public final class ShaderEspRenderer {
       }
    }
 
-   // $VF: Could not verify finally blocks. A semaphore variable has been added to preserve control flow.
-   // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
    private static void drawComposite() {
       if (ensureInit()) {
          RenderTarget mainTarget = Minecraft.getInstance().getMainRenderTarget();
@@ -267,27 +265,15 @@ public final class ShaderEspRenderer {
                   samplerBindings[samplerIndex] = GL11.glGetInteger(35097);
                }
 
-               boolean restoreSamplerBindingsOnExit = false /* VF: Semaphore variable */;
-
                try {
-                  restoreSamplerBindingsOnExit = true;
                   draw(mainTarget);
-                  restoreSamplerBindingsOnExit = false;
                } finally {
-                  if (restoreSamplerBindingsOnExit) {
-                     for (int restoredSamplerIndex = 0; restoredSamplerIndex < 3; restoredSamplerIndex++) {
-                        GL33.glBindSampler(restoredSamplerIndex, samplerBindings[restoredSamplerIndex]);
-                     }
-
-                     GlStateManager._activeTexture(33984);
+                  for (int restoredSamplerIndex = 0; restoredSamplerIndex < 3; restoredSamplerIndex++) {
+                     GL33.glBindSampler(restoredSamplerIndex, samplerBindings[restoredSamplerIndex]);
                   }
-               }
 
-               for (int samplerIndex = 0; samplerIndex < 3; samplerIndex++) {
-                  GL33.glBindSampler(samplerIndex, samplerBindings[samplerIndex]);
+                  GlStateManager._activeTexture(33984);
                }
-
-               GlStateManager._activeTexture(33984);
             } catch (Throwable ignored) {
             }
          }
@@ -367,10 +353,7 @@ public final class ShaderEspRenderer {
                               samplerBindings[samplerIndex] = GL11.glGetInteger(35097);
                            }
 
-                           boolean restoreSamplerBindingsOnExit = false /* VF: Semaphore variable */;
-
                            try {
-                              restoreSamplerBindingsOnExit = true;
                               GlStateManager._disableBlend();
                               GlStateManager._disableDepthTest();
                               GlStateManager._disableScissorTest();
@@ -390,22 +373,13 @@ public final class ShaderEspRenderer {
                               capShader.setUniform3f("uTag", (tagColor >> 16 & 0xFF) / 255.0F, (tagColor >> 8 & 0xFF) / 255.0F, (tagColor & 0xFF) / 255.0F);
                               ShaderHelper.drawFullScreenQuad();
                               capShader.unbind();
-                              restoreSamplerBindingsOnExit = false;
                            } finally {
-                              if (restoreSamplerBindingsOnExit) {
-                                 for (int restoredSamplerIndex = 0; restoredSamplerIndex < 2; restoredSamplerIndex++) {
-                                    GL33.glBindSampler(restoredSamplerIndex, samplerBindings[restoredSamplerIndex]);
-                                 }
-
-                                 GlStateManager._activeTexture(33984);
+                              for (int restoredSamplerIndex = 0; restoredSamplerIndex < 2; restoredSamplerIndex++) {
+                                 GL33.glBindSampler(restoredSamplerIndex, samplerBindings[restoredSamplerIndex]);
                               }
-                           }
 
-                           for (int samplerIndex = 0; samplerIndex < 2; samplerIndex++) {
-                              GL33.glBindSampler(samplerIndex, samplerBindings[samplerIndex]);
+                              GlStateManager._activeTexture(33984);
                            }
-
-                           GlStateManager._activeTexture(33984);
                            float[] cameraRightAxis = new float[3];
                            float[] cameraUpAxis = new float[3];
                            float[] cameraForwardAxis = new float[3];
