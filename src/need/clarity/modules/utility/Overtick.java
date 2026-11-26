@@ -358,8 +358,6 @@ public class Overtick extends ModuleBase {
       }
    }
 
-   // $VF: Handled exception range with multiple entry points by splitting it
-   // $VF: Duplicated exception handlers to handle obfuscated exceptions
    @Override
    public void onEnable() {
       synchronized (this.queuedPackets) {
@@ -612,8 +610,6 @@ public class Overtick extends ModuleBase {
       }
    }
 
-   // $VF: Handled exception range with multiple entry points by splitting it
-   // $VF: Duplicated exception handlers to handle obfuscated exceptions
    private void updateReleaseKeyState(Minecraft minecraft) {
       int keyCode = this.releaseKeyCode();
       if (keyCode > 0 && keyCode != -1) {

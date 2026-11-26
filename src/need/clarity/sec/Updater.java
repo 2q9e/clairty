@@ -244,10 +244,8 @@ public final class Updater {
       Diag.log("updater: installed " + installedBuildId + ", restart to apply");
       Telemetry.info("client.update.installed", Map.of("build", installedBuildId));
       Runnable restartNotificationTask = () -> {
-         int controlState = 215884741;
-         controlState = 1046871863;
          int waitAttempt = 0;
-         controlState = 1536706856;
+         int controlState = 1536706856;
 
          while (waitAttempt < (short)(1536707440 ^ controlState)) {
             label254: {
@@ -321,7 +319,6 @@ public final class Updater {
                         controlState = xorControlState(controlState, 977402868);
                      }
 
-                     controlState = xorControlState(controlState, 1513291678);
                      waitAttempt++;
 
                      controlState = 794917556;
