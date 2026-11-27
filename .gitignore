@@ -1,5 +1,18 @@
+# Gradle and build output
 .gradle/
 build/
 run/
 out/
 *.class
+
+# Local logs, caches, and temporary files
+*.log
+logs/
+.cache/
+cache/
+caches/
+tmp/
+temp/
+
+# Superseded local reference source tree
+/reference/clarity-1.21.11-port/

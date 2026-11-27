@@ -82,7 +82,7 @@ public final class KillFx {
                   float centerY = relativeY + kill.height * 0.5F;
                   switch (styleIndex) {
                      case 0:
-                        bb(relativeX, centerY, relativeZ, 2.2F * scale, 1.3F, stylePrimaryColor, opacity, progress, 0, kill.seed);
+                        billboard(relativeX, centerY, relativeZ, 2.2F * scale, 1.3F, stylePrimaryColor, opacity, progress, 0, kill.seed);
                         ground(relativeX, relativeY, relativeZ, 4.0F * scale, 1.25F, stylePrimaryColor, opacity, progress, 1, kill.seed);
                         break;
                      case 1:
@@ -93,14 +93,14 @@ public final class KillFx {
                         upright(relativeX, relativeY, relativeZ, rightX, rightZ, 0.9F * scale, kill.height * 2.6F * scale, stylePrimaryColor, opacity, progress, 0, kill.seed);
                         break;
                      case 3:
-                        bb(relativeX, centerY, relativeZ, 1.8F * scale, 1.2F, stylePrimaryColor, opacity, progress, 0, kill.seed);
+                        billboard(relativeX, centerY, relativeZ, 1.8F * scale, 1.2F, stylePrimaryColor, opacity, progress, 0, kill.seed);
                         break;
                      case 4:
                         upright(relativeX, relativeY, relativeZ, rightX, rightZ, 0.9F * scale, 24.0F, stylePrimaryColor, opacity, progress, 0, kill.seed);
                         ground(relativeX, relativeY, relativeZ, 1.3F * scale, 1.25F, stylePrimaryColor, opacity, progress, 1, kill.seed);
                         break;
                      default:
-                        bb(relativeX, centerY, relativeZ, 1.4F * scale, 1.0F, stylePrimaryColor, opacity, progress, 0, kill.seed);
+                        billboard(relativeX, centerY, relativeZ, 1.4F * scale, 1.0F, stylePrimaryColor, opacity, progress, 0, kill.seed);
                         if (instanceCount < 32) {
                            int burstIndex = instanceCount++;
                            burstUniformData[burstIndex * 4] = relativeX;
@@ -143,7 +143,7 @@ public final class KillFx {
       }
    }
 
-   private static void bb(float centerX, float centerY, float centerZ, float size, float aspect, float[] color, float opacity, float progress, int effectPhase, float seed) {
+   private static void billboard(float centerX, float centerY, float centerZ, float size, float aspect, float[] color, float opacity, float progress, int effectPhase, float seed) {
       quad(centerX, centerY, centerZ, RIGHT_AXIS[0], RIGHT_AXIS[1], RIGHT_AXIS[2], UP_AXIS[0], UP_AXIS[1], UP_AXIS[2], size * aspect, size * aspect, -aspect, -aspect, aspect, aspect, color, opacity, progress, effectPhase + seed * 0.99F);
    }
 
